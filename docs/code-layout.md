@@ -155,7 +155,9 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/audio.rs`: plays the cues and the menus' beeps (with Kira): the clips,
   which sounds of a busy turn are heard, pitch, distance and volume. The clips
   are in `assets/sounds/`, built into the game; `SOURCES.md` there says where
-  each came from. `src/ui/sound_screen.rs` is the "Sound" screen of the main
+  each came from. `src/audio/background.rs` plays the floor's background loop
+  and says which theme has which; `src/window_focus.rs` tells when the player
+  is in another window. `src/ui/sound_screen.rs` is the "Sound" screen of the main
   menu.
 - `src/game/hits.rs`: hits and misses noted for the map to show; not saved.
 - `src/ui/`: drawing and screens: `world.rs` (map), `message_log.rs` (the log,

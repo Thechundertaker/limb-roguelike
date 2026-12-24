@@ -1896,6 +1896,11 @@ body, parts being accepted, your own steps by what you walk on (every second
 one while you hold the key), and what happens to the floor: seals, stairs,
 springs, altars, vaults and the Hive's alarm.
 
+Every floor has a quiet background that repeats, chosen by the floor's theme
+alone, so it tells you nothing the map doesn't. The 25 themes share nine of
+them (GUESS). It fades over at the stairs, plays on under the main menu, and
+stops when you die. The game is silent while you are in another window.
+
 Of a busy turn at most six sounds are heard, those that concern you first.
 Without a sound device the game plays on in silence.
 

@@ -1,0 +1,14 @@
+PATCH 0.6.2
+===========
+
+New
+---
+
+- Floors have a background sound. There are nine, shared by the kinds of floor: halls, woods, tombs, fire, water, chasms, caves, insects and machines. The sound fades over when you take the stairs. There is still no music.
+- The Sound screen in the main menu has a third volume, Background. Set it to 0 to turn the background off.
+
+Changes
+-------
+
+- The game is silent while you are in another window.
+- Continual improvements to game stability and performance

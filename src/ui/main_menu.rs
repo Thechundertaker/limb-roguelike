@@ -263,6 +263,11 @@ impl MainMenu {
         out
     }
 
+    /// Whether the Sound screen is open.
+    pub fn shows_sound(&self) -> bool {
+        matches!(self.view, View::Sound(_))
+    }
+
     /// Carry out a picked button: open its view or question here, or give
     /// the main loop its choice.
     fn pick(&mut self, button: Button) -> Option<Choice> {

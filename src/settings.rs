@@ -68,6 +68,7 @@ impl Settings {
                 // 0 is a volume like any other.
                 "volume" => parse_volume(value, &mut s.volumes.all),
                 "volume_effects" => parse_volume(value, &mut s.volumes.effects),
+                "volume_background" => parse_volume(value, &mut s.volumes.background),
                 key => s.ui.parse_line(key, value),
             }
             let Ok(v) = value.trim().parse::<f32>() else { continue };
@@ -88,7 +89,7 @@ impl Settings {
 
     pub fn serialize(&self) -> String {
         format!(
-            "# Roguelike settings (delete this file to reset)\nzoom={:.3}\nsidebar_w={:.0}\nlog_h={:.0}\nwindow_w={:.0}\nwindow_h={:.0}\ntutorial_offered={}\nhints={}\nhints_seen={}\nvolume={}\nvolume_effects={}\n{}",
+            "# Roguelike settings (delete this file to reset)\nzoom={:.3}\nsidebar_w={:.0}\nlog_h={:.0}\nwindow_w={:.0}\nwindow_h={:.0}\ntutorial_offered={}\nhints={}\nhints_seen={}\nvolume={}\nvolume_effects={}\nvolume_background={}\n{}",
             self.zoom,
             self.sidebar_w,
             self.log_h,
@@ -99,6 +100,7 @@ impl Settings {
             self.hints_seen.serialize(),
             self.volumes.all,
             self.volumes.effects,
+            self.volumes.background,
             self.ui.serialize()
         )
     }
@@ -173,8 +175,11 @@ mod tests {
 
     #[test]
     fn volumes_round_trip_down_to_silence() {
-        let s = Settings { volumes: Volumes { all: 0, effects: 35 }, ..Settings::default() };
-        assert_eq!(Settings::parse(&s.serialize()), s);
+        for volumes in [Volumes { all: 0, effects: 35, background: 60 }, Volumes { all: 80, effects: 0, background: 0 }]
+        {
+            let s = Settings { volumes, ..Settings::default() };
+            assert_eq!(Settings::parse(&s.serialize()), s);
+        }
         let d = Volumes::default();
         assert_eq!(Settings::parse("volume=101\nvolume_effects=-5").volumes, d);
         assert_eq!(Settings::parse("zoom=1.5").volumes, d, "a file from before there was sound");

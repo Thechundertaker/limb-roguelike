@@ -1,4 +1,5 @@
-//! Plays what a turn sounded like (`game::cues`) and the menus' beeps.
+//! Plays what a turn sounded like (`game::cues`), the menus' beeps and the
+//! floor's background (`background`).
 //! Physical sounds for the game, retro ones for menus, no music (Chig,
 //! 2026-12-23). The rules never call this: they only note cues, and the
 //! main loop hands them over, so tests and sims stay silent. The pitch of
@@ -7,6 +8,8 @@
 //!
 //! Until `start` is called, and on a computer with no sound device, every
 //! function here does nothing.
+
+mod background;
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -17,12 +20,15 @@ use kira::sound::static_sound::StaticSoundData;
 use kira::track::{TrackBuilder, TrackHandle};
 use kira::{AudioManager, AudioManagerSettings, Decibels, DefaultBackend, Panning, PlaybackRate, Tween};
 
+use background::Background;
+
 use crate::creatures::roster::Group;
 use crate::element::Element;
 use crate::game::cues::{
     Change, Contact, Cue, Ground, Handling, Loss, Moment, Outcome, Place, Release, Sound, Warning,
 };
 use crate::rng::Rng;
+use crate::theme::Theme;
 
 // ---- The clips ----
 
@@ -415,12 +421,13 @@ fn decibels(volume: u32) -> f32 {
 pub struct Volumes {
     pub all: u32,
     pub effects: u32,
+    pub background: u32,
 }
 
 impl Default for Volumes {
     /// GUESS: a little under full, so there is room to go up.
     fn default() -> Volumes {
-        Volumes { all: 70, effects: 100 }
+        Volumes { all: 70, effects: 100, background: 100 }
     }
 }
 
@@ -450,6 +457,10 @@ struct Player {
     effects: TrackHandle,
     /// Blows to the player: a part of `effects`, muffled.
     inside: TrackHandle,
+    background: Background,
+    volumes: Volumes,
+    /// The player is in another window: nothing is heard.
+    away: bool,
     /// Clips decoded so far, and the take last played of each.
     decoded: HashMap<(Clip, usize), StaticSoundData>,
     last_take: HashMap<Clip, usize>,
@@ -468,16 +479,27 @@ impl Player {
         let mut effects = manager.add_sub_track(TrackBuilder::new()).ok()?;
         let inside =
             effects.add_sub_track(TrackBuilder::new().with_effect(FilterBuilder::new().cutoff(INSIDE_CUTOFF))).ok()?;
+        let background = Background::new(manager.add_sub_track(TrackBuilder::new()).ok()?);
         Some(Player {
             manager,
             effects,
             inside,
+            background,
+            volumes: Volumes::default(),
+            away: false,
             decoded: HashMap::new(),
             last_take: HashMap::new(),
             waiting: Vec::new(),
             steps: Steps::default(),
             rng: Rng::new(seed),
         })
+    }
+
+    fn apply_volumes(&mut self) {
+        let all = if self.away { 0 } else { self.volumes.all };
+        self.manager.main_track().set_volume(Decibels(decibels(all)), Tween::default());
+        self.effects.set_volume(Decibels(decibels(self.volumes.effects)), Tween::default());
+        self.background.track.set_volume(Decibels(decibels(self.volumes.background)), Tween::default());
     }
 
     /// A take of `clip`, not the one played last if there are others.
@@ -551,9 +573,15 @@ pub fn start(volumes: Volumes, seed: u64) {
 
 pub fn set_volumes(v: Volumes) {
     with(|p| {
-        p.manager.main_track().set_volume(Decibels(decibels(v.all)), Tween::default());
-        p.effects.set_volume(Decibels(decibels(v.effects)), Tween::default());
+        p.volumes = v;
+        p.apply_volumes();
     });
+}
+
+/// The floor whose background is heard, or None for silence. Meant to be
+/// called every frame: only a change does anything.
+pub fn set_floor(theme: Option<Theme>) {
+    with(|p| p.background.set(theme));
 }
 
 /// The player acted: what is left of the turn before is dropped, except
@@ -584,9 +612,17 @@ pub fn sample(now: f64) {
     turn(&[Cue { sound: blow, size: 2, actor: 0, on_player: false, by_player: true, offset: (0, 0) }], now);
 }
 
-/// Play what is due. Call it every frame.
-pub fn update(now: f64) {
-    with(|p| p.play_due(now));
+/// Play what is due. Call it every frame. `focused`: whether the player is
+/// in the game's window; while they aren't, nothing is heard.
+pub fn update(now: f64, focused: bool) {
+    with(|p| {
+        if p.away == focused {
+            p.away = !focused;
+            p.apply_volumes();
+        }
+        p.background.update();
+        p.play_due(now);
+    });
 }
 
 #[cfg(test)]
@@ -708,7 +744,8 @@ mod tests {
         // `start` was never called on this thread.
         beep(Beep::Move);
         turn(&[], 0.0);
-        update(1.0);
+        set_floor(Some(Theme::Halls));
+        update(1.0, true);
         set_volumes(Volumes::default());
     }
 }

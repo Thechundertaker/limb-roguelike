@@ -63,7 +63,7 @@ Every change shows at once on a sample fight beside the list, and is kept betwee
 
 ### Sound
 
-Two volumes from 0 (off) to 100: everything, and effects (fights, creatures, items, steps, warnings and menus). Each change plays a sound at the new volume, and is kept between runs.
+Three volumes from 0 (off) to 100: everything, effects (fights, creatures, items, steps, warnings and menus) and background (the floor around you). Each change is heard at once, and is kept between runs. The game is silent while you are in another window.
 
 | Key / mouse | What it does |
 |---|---|
