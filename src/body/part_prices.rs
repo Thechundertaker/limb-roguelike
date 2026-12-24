@@ -65,6 +65,11 @@ impl PartDef {
         let Some(next) = better.clone().map(|d| d.full_mulch_value()).min() else { return Vec::new() };
         better.filter(|d| d.full_mulch_value() == next).collect()
     }
+
+    /// The upgrade option of this name.
+    pub fn upgrade_option(&self, name: &str) -> Option<&'static PartDef> {
+        self.upgrade_options().into_iter().find(|d| d.name == name)
+    }
 }
 
 /// Every basic part that fits a slot of this kind, cheapest first: what

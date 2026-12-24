@@ -70,6 +70,7 @@ hints! {
     Crossing, "crossing", "A part of yours swims or flies. Point at water or a chasm to see if you can cross it.";
     Vault, "vault", "A vault. Beat or lure out its guard, stand on one prize and press G. V compares the three.";
     Altar, "altar", "An altar. Stand on it and press Enter to give it a part that is at least 50% accepted.";
+    Table, "table", "An operating table. Stand on it and press Enter to see its three operations. It works once.";
     Ability, "ability", "Your body has an ability. B, or its number key, uses or sets it. Click a row in B to change it.";
 }
 
@@ -182,6 +183,7 @@ impl HintWatch {
             Hint::Crossing => me.body.moves().swims || me.body.wing_limit().is_some(),
             Hint::Vault => game.special.iter().any(|s| s.seen && s.prizes.iter().any(|(p, _)| game.player_sees(*p))),
             Hint::Altar => sees_tile(game, |t| t == Tile::Altar),
+            Hint::Table => sees_tile(game, |t| t == Tile::Table),
             Hint::Ability => !game.ability_rows().is_empty(),
         }
     }

@@ -330,6 +330,7 @@ impl Game {
             | Tile::Stem
             | Tile::Heap
             | Tile::Altar
+            | Tile::Table
             | Tile::Bone
             | Tile::Bed
             | Tile::Rack
@@ -486,7 +487,10 @@ impl Game {
 
     /// Whether a tile is dry ground: what a burrower can dig into.
     pub(super) fn is_dry(&self, pos: (i32, i32)) -> bool {
-        matches!(self.map.tile(pos.0, pos.1), Tile::Floor | Tile::Stairs | Tile::Altar | Tile::Plants | Tile::Glass)
+        matches!(
+            self.map.tile(pos.0, pos.1),
+            Tile::Floor | Tile::Stairs | Tile::Altar | Tile::Table | Tile::Plants | Tile::Glass
+        )
     }
 }
 

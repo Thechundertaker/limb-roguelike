@@ -90,6 +90,7 @@ const SHALLOW_COLOR: Color = Color::new(0.45, 0.75, 0.9, 1.0);
 const DEEP_COLOR: Color = Color::new(0.25, 0.42, 0.85, 1.0);
 const CHASM_COLOR: Color = Color::new(0.5, 0.3, 0.5, 1.0);
 const ALTAR_COLOR: Color = Color::new(1.0, 0.7, 0.95, 1.0);
+const TABLE_COLOR: Color = Color::new(0.75, 1.0, 0.85, 1.0);
 const PLANTS_COLOR: Color = Color::new(0.45, 0.8, 0.25, 1.0);
 const STEM_COLOR: Color = Color::new(0.6, 0.9, 0.35, 1.0);
 const HEAP_COLOR: Color = Color::new(0.75, 0.6, 0.55, 1.0);
@@ -113,6 +114,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         Tile::Deep => Some(Color::new(0.03, 0.08, 0.36, 1.0)),
         Tile::Chasm => Some(Color::new(0.13, 0.05, 0.15, 1.0)),
         Tile::Altar => Some(Color::new(0.32, 0.1, 0.3, 1.0)),
+        Tile::Table => Some(Color::new(0.06, 0.3, 0.22, 1.0)),
         Tile::Plants => Some(Color::new(0.05, 0.2, 0.05, 1.0)),
         Tile::Embers => Some(Color::new(0.32, 0.08, 0.02, 1.0)),
         Tile::Spring => Some(Color::new(0.12, 0.45, 0.58, 1.0)),
@@ -164,6 +166,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Deep => (DEEP_COLOR, DIM),
         Tile::Chasm => (CHASM_COLOR, DIM),
         Tile::Altar => (ALTAR_COLOR, STAIRS_DIM),
+        Tile::Table => (TABLE_COLOR, STAIRS_DIM),
         Tile::Plants => (PLANTS_COLOR, DIM),
         Tile::Embers => (EMBERS_COLOR, DIM),
         Tile::Stem => (STEM_COLOR, DIM),
@@ -204,12 +207,12 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
                 lay.fill_cell((x, y), Color::new(color.r, color.g, color.b, STAIRS_TINT));
                 lay.draw_glyph_bold(tile.glyph(), (x, y), color);
             } else {
-                // An altar with nothing left to give is plain stone.
-                let spent = game.altar_at((x, y)) == Some(None);
+                // An altar or a table with nothing left to give is plain stone.
+                let spent = game.altar_at((x, y)) == Some(None) || game.table_at((x, y)) == Some(false);
                 if let Some(ground) = ground_color(tile).filter(|_| !spent) {
                     lay.fill_cell((x, y), dimmed(ground, if game.in_view((x, y)) { 1.0 } else { DIM }));
                 }
-                if tile == Tile::Altar && !spent {
+                if matches!(tile, Tile::Altar | Tile::Table) && !spent {
                     lay.draw_glyph_bold(tile.glyph(), (x, y), color);
                 } else {
                     lay.draw_glyph(tile.glyph(), (x, y), if spent { dimmed(color, DIM) } else { color });
@@ -460,6 +463,7 @@ mod tests {
             Tile::Deep,
             Tile::Chasm,
             Tile::Altar,
+            Tile::Table,
             Tile::Plants,
             Tile::Embers,
             Tile::Stem,

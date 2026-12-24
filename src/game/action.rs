@@ -204,6 +204,22 @@ pub enum Action {
         give: PartId,
         to: PartId,
     },
+    /// Use the graft room's table you stand on, which works once. Costs
+    /// `graft_room::OPERATION_COST`.
+    Operate(Operation),
+}
+
+/// What a graft room's table can do (`graft_room`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Operation {
+    /// `Action::Replace`, but the new part keeps the old one's acceptance
+    /// and acceptance slot. Free.
+    CarefulGraft { part: PartId, source: Source },
+    /// `Action::UpgradePart` at its normal price, but into the option of
+    /// this name.
+    GuidedEvolve { part: PartId, into: &'static str },
+    /// Turn an empty slot into one of type `kind` for good. Free.
+    Reshape { holder: PartId, slot: usize, kind: Category },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]

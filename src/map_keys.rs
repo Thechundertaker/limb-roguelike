@@ -62,6 +62,11 @@ pub(super) fn map_key_command(
             Some(None) => game.refuse("The altar is spent.".to_string()),
             None => {}
         }
+        match game.table_at(game.player().pos) {
+            Some(true) => return Some(Mode::Table(TableScreen::new(game))),
+            Some(false) => game.refuse(game::graft_room::TABLE_USED.to_string()),
+            None => {}
+        }
     }
     if is_key_pressed(KeyCode::Tab) {
         return Some(Mode::Body(BodyScreen::new()));

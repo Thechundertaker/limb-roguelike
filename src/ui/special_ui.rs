@@ -15,10 +15,10 @@ use crate::body::{BodyRow, PartId};
 use crate::game::special_rooms::Prize;
 use crate::game::{Action, Game};
 
-const PANEL_W: f32 = 860.0;
-const PAD: f32 = 18.0;
+pub(super) const PANEL_W: f32 = 860.0;
+pub(super) const PAD: f32 = 18.0;
 /// Rows above the part list: the title, two of text, a gap and the headings.
-const HEAD_ROWS: usize = 6;
+pub(super) const HEAD_ROWS: usize = 6;
 
 /// What the altar's screen is asking.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,7 +36,7 @@ pub struct ShrineScreen {
 
 /// The parts of the player's body in the body screen's order, with their
 /// depth in the tree.
-fn part_rows(game: &Game) -> Vec<(PartId, usize)> {
+pub(super) fn part_rows(game: &Game) -> Vec<(PartId, usize)> {
     let rows = game.player().body.rows().into_iter();
     rows.filter_map(|r| match r {
         BodyRow::Part { id, depth } => Some((id, depth)),
@@ -46,16 +46,16 @@ fn part_rows(game: &Game) -> Vec<(PartId, usize)> {
 }
 
 /// Where the panel and its list are, for `n` part rows.
-struct Place {
-    x: f32,
-    y: f32,
-    h: f32,
-    list_y: f32,
+pub(super) struct Place {
+    pub(super) x: f32,
+    pub(super) y: f32,
+    pub(super) h: f32,
+    pub(super) list_y: f32,
     /// Part rows that fit.
-    shown: usize,
+    pub(super) shown: usize,
 }
 
-fn place(n: usize) -> Place {
+pub(super) fn place(n: usize) -> Place {
     let max_rows = ((screen_height() - 24.0 - 2.0 * PAD) / ROW_H) as usize;
     let shown = n.min(max_rows.saturating_sub(HEAD_ROWS + 2)).max(1);
     let h = (HEAD_ROWS + shown + 2) as f32 * ROW_H + 2.0 * PAD;
@@ -65,8 +65,42 @@ fn place(n: usize) -> Place {
 }
 
 /// The first row shown so that the selected one is in view.
-fn first_row(selected: usize, shown: usize, n: usize) -> usize {
+pub(super) fn first_row(selected: usize, shown: usize, n: usize) -> usize {
     selected.saturating_sub(shown / 2).min(n.saturating_sub(shown))
+}
+
+/// One frame's arrow keys, wheel and clicks on a list of `n` rows. True if a
+/// row was clicked, which is then the selected one.
+pub(super) fn list_input(selected: &mut usize, l: &Place, n: usize) -> bool {
+    if n == 0 {
+        return false;
+    }
+    let wheel = mouse_wheel().1;
+    if any_pressed(&[KeyCode::Up, KeyCode::W]) {
+        *selected = (*selected + n - 1) % n;
+    } else if any_pressed(&[KeyCode::Down, KeyCode::X]) {
+        *selected = (*selected + 1) % n;
+    } else if wheel != 0.0 {
+        *selected = if wheel > 0.0 { selected.saturating_sub(1) } else { (*selected + 1).min(n - 1) };
+    } else if is_mouse_button_pressed(MouseButton::Left) {
+        let first = first_row(*selected, l.shown, n);
+        let under =
+            (0..l.shown.min(n)).find(|i| mouse_in(l.x + 8.0, l.list_y + *i as f32 * ROW_H, PANEL_W - 16.0, ROW_H));
+        if let Some(i) = under {
+            *selected = first + i;
+            return true;
+        }
+    }
+    false
+}
+
+/// Behind a list row: the selected one, or the one under the mouse.
+pub(super) fn row_background(l: &Place, top: f32, selected: bool) {
+    if selected {
+        draw_rectangle(l.x + 8.0, top, PANEL_W - 16.0, ROW_H, SELECT_BG);
+    } else if mouse_in(l.x + 8.0, top, PANEL_W - 16.0, ROW_H) {
+        draw_rectangle(l.x + 8.0, top, PANEL_W - 16.0, ROW_H, HOVER_COLOR);
+    }
 }
 
 impl ShrineScreen {
@@ -138,29 +172,13 @@ impl ShrineScreen {
         }
         let n = part_rows(game).len();
         let l = place(n);
-        let click = is_mouse_button_pressed(MouseButton::Left);
         if confirm {
-            let yes = click && mouse_in(l.x + PAD, l.list_y, PANEL_W - 2.0 * PAD, ROW_H);
+            let yes =
+                is_mouse_button_pressed(MouseButton::Left) && mouse_in(l.x + PAD, l.list_y, PANEL_W - 2.0 * PAD, ROW_H);
             return if yes { self.choose(game) } else { ScreenResult::Stay };
         }
-        if n == 0 {
-            return ScreenResult::Stay;
-        }
-        let wheel = mouse_wheel().1;
-        if any_pressed(&[KeyCode::Up, KeyCode::W]) {
-            self.selected = (self.selected + n - 1) % n;
-        } else if any_pressed(&[KeyCode::Down, KeyCode::X]) {
-            self.selected = (self.selected + 1) % n;
-        } else if wheel != 0.0 {
-            self.selected = if wheel > 0.0 { self.selected.saturating_sub(1) } else { (self.selected + 1).min(n - 1) };
-        } else if click {
-            let first = first_row(self.selected, l.shown, n);
-            if let Some(i) =
-                (0..l.shown).find(|i| mouse_in(l.x + 8.0, l.list_y + *i as f32 * ROW_H, PANEL_W - 16.0, ROW_H))
-            {
-                self.selected = first + i;
-                return self.choose(game);
-            }
+        if list_input(&mut self.selected, &l, n) {
+            return self.choose(game);
         }
         ScreenResult::Stay
     }
@@ -210,11 +228,7 @@ impl ShrineScreen {
         for (i, (id, depth)) in rows.iter().enumerate().skip(first).take(l.shown) {
             let Some(p) = body.part(*id) else { continue };
             let top = l.list_y + (i - first) as f32 * ROW_H;
-            if i == self.selected {
-                draw_rectangle(l.x + 8.0, top, PANEL_W - 16.0, ROW_H, SELECT_BG);
-            } else if mouse_in(l.x + 8.0, top, PANEL_W - 16.0, ROW_H) {
-                draw_rectangle(l.x + 8.0, top, PANEL_W - 16.0, ROW_H, HOVER_COLOR);
-            }
+            row_background(&l, top, i == self.selected);
             let why = self.refusal(game, *id);
             let color = match &why {
                 Some(_) => DIM_TEXT,
@@ -308,7 +322,7 @@ fn targets<'g>(game: &'g Game, g: &crate::items::Gear) -> Vec<&'g str> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::game::special_rooms::Gift;
+    use crate::game::special_rooms::{Gift, SpecialKind, SpecialRoom};
     use crate::map::Tile;
     use crate::test_util::human_game;
 
@@ -318,14 +332,8 @@ mod tests {
         let me = g.player().pos;
         g.map.set(me.0, me.1, Tile::Altar);
         g.rooms = vec![crate::map::Room::rect(me.0 - 1, me.1 - 1, 3, 3)];
-        g.special = vec![crate::game::special_rooms::SpecialRoom {
-            room: 0,
-            kind: crate::game::special_rooms::SpecialKind::Shrine,
-            seen: true,
-            prizes: Vec::new(),
-            gift: Some(Gift::MaxHp(8)),
-            dweller: None,
-        }];
+        g.special =
+            vec![SpecialRoom { seen: true, gift: Some(Gift::MaxHp(8)), ..SpecialRoom::empty(0, SpecialKind::Shrine) }];
         let arm = g.player().body.parts.iter().find(|p| p.name() == "human arm").unwrap().id;
         let mut s = ShrineScreen::new(&g);
         s.choose(&g);

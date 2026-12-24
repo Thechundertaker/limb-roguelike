@@ -17,7 +17,10 @@
 
 use super::*;
 use crate::body::Part;
-use crate::game::{special_rooms::SpecialKind, Thing};
+use crate::game::{
+    special_rooms::{SpecialKind, SpecialRoom},
+    Operation, Thing,
+};
 use crate::map::Moves;
 use crate::mapgen::{walk_distances, walk_distances_by};
 use crate::theme::Theme;
@@ -218,7 +221,8 @@ fn floor_problems(g: &Game) -> Vec<String> {
             }
         }
         let someone = g.actors.iter().skip(1).any(|a| a.mind.room == Some(i));
-        let quiet = g.special.iter().any(|s| s.room == i && s.kind == SpecialKind::Shrine);
+        let quiet =
+            g.special.iter().any(|s| s.room == i && matches!(s.kind, SpecialKind::Shrine | SpecialKind::GraftRoom));
         if !someone && !quiet && Some(i) != g.arrival_room {
             bad.push(format!("nobody lives in room {i}"));
         }
@@ -259,6 +263,12 @@ fn floor_problems(g: &Game) -> Vec<String> {
                 let altar = g.rooms[s.room].tiles().into_iter().find(|t| g.map.tile(t.0, t.1) == Tile::Altar);
                 if s.gift.is_none() || altar.is_none_or(gone) {
                     bad.push("a shrine without a gift or an altar".into());
+                }
+            }
+            SpecialKind::GraftRoom => {
+                let table = g.rooms[s.room].tiles().into_iter().find(|t| g.table_at(*t) == Some(true));
+                if table.is_none_or(gone) {
+                    bad.push("a graft room without a working table".into());
                 }
             }
         }
@@ -517,6 +527,9 @@ fn anything(g: &Game, rng: &mut Rng) -> Action {
     let kinds = [Category::Limb, Category::Appendage, Category::Head, Category::Structural, Category::Extra];
     let near: Vec<u32> = g.visible_enemies();
     let d = DIRS[rng.index(8)];
+    if g.table_here() && rng.percent(70) {
+        return Action::Operate(random_operation(g, rng, part, source));
+    }
     match rng.index(60) {
         0 | 1 => Action::PickUp,
         2 | 3 => Action::Graft { holder: part, slot: rng.index(5), source },
@@ -558,6 +571,7 @@ fn anything(g: &Game, rng: &mut Rng) -> Action {
         }
         31 if rng.percent(20) => Action::CutOff { part },
         32 => Action::Offer { give: part, to: other },
+        37 => Action::Operate(random_operation(g, rng, part, source)),
         33 if !worn.is_empty() => Action::MakeAmmo { launcher: worn[rng.index(worn.len())] },
         34 if !near.is_empty() => {
             Action::Attack { target: near[rng.index(near.len())], attack: rng.index(6), aim: None }
@@ -578,6 +592,20 @@ fn anything(g: &Game, rng: &mut Rng) -> Action {
     }
 }
 
+/// Any of a table's operations, mostly on something it can work on.
+fn random_operation(g: &Game, rng: &mut Rng, part: PartId, source: Source) -> Operation {
+    let kinds = [Category::Limb, Category::Appendage, Category::Head, Category::Structural, Category::Extra];
+    match rng.index(3) {
+        0 => Operation::CarefulGraft { part, source },
+        1 => {
+            let options = g.player().body.part(part).map(|p| p.def.upgrade_options()).unwrap_or_default();
+            let into = if options.is_empty() { "human arm" } else { options[rng.index(options.len())].name };
+            Operation::GuidedEvolve { part, into }
+        }
+        _ => Operation::Reshape { holder: part, slot: rng.index(5), kind: kinds[rng.index(5)] },
+    }
+}
+
 /// A new part somewhere on the player: wings, tails, odd heads.
 fn odd_part(g: &mut Game, rng: &mut Rng) {
     let def = body::ALL_PARTS[rng.index(body::ALL_PARTS.len())];
@@ -586,6 +614,21 @@ fn odd_part(g: &mut Game, rng: &mut Rng) {
     if g.map.is_walkable(at.0, at.1) {
         g.floor.push((at, part));
     }
+}
+
+/// A working operating table where the player stands, if that is plain floor:
+/// they would seldom find one.
+fn table_underfoot(g: &mut Game) {
+    let at = g.player().pos;
+    let Some(room) = g.room_at(at).filter(|_| matches!(g.map.tile(at.0, at.1), Tile::Floor | Tile::Table)) else {
+        return;
+    };
+    if g.special.iter().any(|s| s.room == room && s.kind != SpecialKind::GraftRoom) {
+        return;
+    }
+    g.special.retain(|s| s.room != room);
+    g.special.push(SpecialRoom { table_ready: true, ..SpecialRoom::empty(room, SpecialKind::GraftRoom) });
+    g.map.set(at.0, at.1, Tile::Table);
 }
 
 /// What a monkey got done.
@@ -656,6 +699,7 @@ fn monkey(theme: Theme, seed: u64, steps: usize) -> (Life, Vec<String>) {
             if step % 20 == 0 {
                 g.mulch = g.mulch.max(3000);
                 odd_part(&mut g, &mut rng);
+                table_underfoot(&mut g);
                 let c = g.random_floor_consumable();
                 let at = g.player().pos;
                 if g.map.is_walkable(at.0, at.1) {

@@ -1,6 +1,7 @@
-//! Special rooms (special rooms handoff, 2026-12-22): a vault, a nest or a
-//! shrine in one or two of a floor's dead ends, never on the way to the
-//! stairs. What is decided is Chig's; numbers marked GUESS are not.
+//! Special rooms (special rooms handoff, 2026-12-22): a vault, a nest, a
+//! shrine or a graft room (its table is `graft_room`) in one or two of a
+//! floor's dead ends, never on the way to the stairs. What is decided is
+//! Chig's; numbers marked GUESS are not.
 //!
 //! They are planned before the floor is filled (`plan_special_rooms`), so
 //! that nothing else moves in, and filled last (`fill_special_rooms`), both
@@ -50,16 +51,20 @@ pub enum SpecialKind {
     Nest,
     /// An altar that takes a part of yours for a lasting gift.
     Shrine,
+    /// An operating table that works once.
+    GraftRoom,
 }
 
 impl SpecialKind {
-    pub const ALL: [SpecialKind; 3] = [SpecialKind::Vault, SpecialKind::Nest, SpecialKind::Shrine];
+    pub const ALL: [SpecialKind; 4] =
+        [SpecialKind::Vault, SpecialKind::Nest, SpecialKind::Shrine, SpecialKind::GraftRoom];
 
     pub fn name(self) -> &'static str {
         match self {
             SpecialKind::Vault => "Vault",
             SpecialKind::Nest => "Nest",
             SpecialKind::Shrine => "Shrine",
+            SpecialKind::GraftRoom => "Graft room",
         }
     }
 
@@ -69,6 +74,7 @@ impl SpecialKind {
             SpecialKind::Vault => "Three prizes and one guard, stronger than most creatures of the floor. You may take one prize: the other two crumble. The prizes are gear one quality step better than usual, or parts of strong creatures. No creature can take them. The guard keeps to its room unless something draws it out.",
             SpecialKind::Nest => "A pack of one of the floor's weak creatures, half again as many as a normal room holds. They guard their nest. In it lie two of their organs and a pile of mulch.",
             SpecialKind::Shrine => "An altar that takes one body part for good and gives another part a lasting gift, which you see before you pay. The part you give must be at least 50% accepted, and can't be your last head. Its slot stays, so you can graft something new there. Each shrine works once.",
+            SpecialKind::GraftRoom => "An operating table that works once. Choose one of three operations, each 5 turns long. A careful graft swaps in a loose part that keeps all the acceptance of the part it replaces, and its acceptance slot. A guided evolve costs its normal mulch, but you pick the result. Reshaping turns an empty slot, except an extra slot, into a head, structural, limb or appendage slot for good.",
         }
     }
 }
@@ -174,6 +180,16 @@ pub struct SpecialRoom {
     /// The creature type of a nest, for its log line.
     #[serde(with = "crate::save::by_name")]
     pub dweller: Option<crate::names::Name>,
+    /// A graft room's table hasn't been used.
+    #[serde(default)]
+    pub table_ready: bool,
+}
+
+impl SpecialRoom {
+    /// A room with nothing in it yet.
+    pub fn empty(room: usize, kind: SpecialKind) -> SpecialRoom {
+        SpecialRoom { room, kind, seen: false, prizes: Vec::new(), gift: None, dweller: None, table_ready: false }
+    }
 }
 
 /// The loose things of a floor's vault that can be prizes: weapons,
@@ -226,7 +242,7 @@ impl Game {
             }
             let room = open.remove(rng.index(open.len()));
             let kind = kinds.remove(rng.index(kinds.len()));
-            self.special.push(SpecialRoom { room, kind, seen: false, prizes: Vec::new(), gift: None, dweller: None });
+            self.special.push(SpecialRoom::empty(room, kind));
         }
         rng
     }
@@ -240,6 +256,7 @@ impl Game {
                 SpecialKind::Vault => self.fill_vault(i),
                 SpecialKind::Nest => self.fill_nest(i),
                 SpecialKind::Shrine => self.fill_shrine(i),
+                SpecialKind::GraftRoom => self.fill_graft_room(i),
             }
         }
         std::mem::swap(&mut self.rng, &mut rng);
@@ -362,6 +379,13 @@ impl Game {
         }
     }
 
+    fn fill_graft_room(&mut self, i: usize) {
+        if let Some(at) = self.middle_tiles(self.special[i].room, 1).first() {
+            self.map.set(at.0, at.1, Tile::Table);
+            self.special[i].table_ready = true;
+        }
+    }
+
     /// A shrine's gift, each kind equally likely (GUESS).
     fn roll_gift(&mut self) -> Gift {
         match self.rng.index(4) {
@@ -385,7 +409,7 @@ impl Game {
 
     // ---- What the player knows and does ----
 
-    fn special_in(&self, pos: (i32, i32)) -> Option<&SpecialRoom> {
+    pub(super) fn special_in(&self, pos: (i32, i32)) -> Option<&SpecialRoom> {
         let room = self.room_at(pos)?;
         self.special.iter().find(|s| s.room == room)
     }
@@ -429,13 +453,16 @@ impl Game {
                     capitalised(&with_article(s.dweller.unwrap_or("creature")))
                 ),
                 SpecialKind::Shrine => "A shrine: its altar takes a body part and gives a lasting gift.".to_string(),
+                SpecialKind::GraftRoom => {
+                    "A graft room: its operating table does one of three operations, once.".to_string()
+                }
             };
             self.special[i].seen = true;
             self.message(line);
         }
     }
 
-    /// The log line for stepping onto a prize or an altar.
+    /// The log line for stepping onto a prize, an altar or a table.
     pub(super) fn special_step(&mut self) {
         let pos = self.player().pos;
         let line = match (self.known_prize_at(pos), self.altar_at(pos)) {
@@ -446,7 +473,11 @@ impl Game {
                 format!("An altar. Give it a part, and another gains {}. Press Enter.", gift.text())
             }
             (_, Some(None)) => "The altar is spent.".to_string(),
-            _ => return,
+            _ => match self.table_at(pos) {
+                Some(true) => "An operating table. Press Enter to choose one of its three operations.".to_string(),
+                Some(false) => graft_room::TABLE_USED.to_string(),
+                None => return,
+            },
         };
         self.message(line);
     }
@@ -563,7 +594,7 @@ impl Game {
         Ok(())
     }
 
-    /// Rooms no backfill creature spawns in: vaults and shrines.
+    /// Rooms no backfill creature spawns in: every kind but the nest.
     pub(super) fn is_quiet_room(&self, room: usize) -> bool {
         self.special.iter().any(|s| s.room == room && s.kind != SpecialKind::Nest)
     }

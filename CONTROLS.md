@@ -119,7 +119,7 @@ Game words such as tags ("slithering", "walking"), statuses ("bleeding"), elemen
 | B | Open the abilities screen. |
 | I | Open the run screen: the potions and organs you know, the creatures you have seen and the run's numbers (see Run screen). Works on the death screen too. |
 | `>` (Shift + period) | Go down the stairs: pick one of the two floors they lead to (see Stairs). You must be standing on them, and they must be unsealed; otherwise the message log says why not. |
-| Enter or numpad Enter | On the stairs: go down, like `>`. On a shrine's altar: open the altar screen (see Altar). Anywhere else it does nothing. |
+| Enter or numpad Enter | On the stairs: go down, like `>`. On a shrine's altar: open the altar screen (see Altar). On a graft room's operating table: open its screen (see Operating table). Anywhere else it does nothing. |
 | Tab | Open the body screen. |
 | V while the mouse is over a creature you can see | Open the enemy close-up for that creature. |
 | L | Read older messages (see Messages). |
@@ -386,6 +386,18 @@ Opened with Enter while you stand on a shrine's altar that hasn't been used. It 
 | Up / Down (or W / X), or the mouse wheel | Move the highlight. |
 | Enter, numpad Enter or Space, or left-click a part | Choose that part. |
 | Enter, Space, Y, or left-click "Yes, give it", when it asks if you are sure | Give the part (1 turn). |
+| N, when it asks if you are sure | Go back one step. |
+| Esc | Go back one step, or close the screen. |
+
+## Operating table
+
+Opened with Enter while you stand on a graft room's table that hasn't been used. Choose one of its three operations, then what it is done to, then say yes. Rows that can't be chosen are dimmed, with the reason. Looking and going back are free: only the last yes does anything, and it uses the table up.
+
+| Key / mouse | What it does |
+|---|---|
+| Up / Down (or W / X), or the mouse wheel | Move the highlight. While you pick what a part evolves into, the highlighted result's stats are shown beside the list. |
+| Enter, numpad Enter or Space, or left-click a row | Choose that row. |
+| Enter, Space, Y, or left-click "Yes, do it", when it asks if you are sure | Do the operation (5 turns). A careful graft shows both parts side by side instead: Enter, Y or its Confirm button. |
 | N, when it asks if you are sure | Go back one step. |
 | Esc | Go back one step, or close the screen. |
 

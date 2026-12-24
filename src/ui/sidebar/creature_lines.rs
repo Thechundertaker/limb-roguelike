@@ -413,7 +413,8 @@ pub(in crate::ui) fn state_texts(game: &Game, a: &Actor) -> Vec<(String, Color)>
     out
 }
 
-/// What a vault's prize or a shrine's altar on a tile offers.
+/// What a vault's prize, a shrine's altar or a graft room's table on a tile
+/// offers.
 pub(super) fn special_lines(game: &Game, pos: (i32, i32), width: f32) -> Vec<Line> {
     let mut out = Vec::new();
     match game.known_prize_at(pos) {
@@ -442,6 +443,19 @@ pub(super) fn special_lines(game: &Game, pos: (i32, i32), width: f32) -> Vec<Lin
             out.extend(wrapped_lines("Stand here and press Enter to give a part for it.", width, DIM_TEXT, 2));
         }
         Some(None) => out.push(Line::new("Spent.", DIM_TEXT)),
+        None => {}
+    }
+    match game.table_at(pos) {
+        Some(true) => {
+            out.extend(wrapped_lines(
+                "One operation: a careful graft, a guided evolve or a new type for a slot.",
+                width,
+                HIGHLIGHT,
+                4,
+            ));
+            out.extend(wrapped_lines("Stand here and press Enter to see all three.", width, DIM_TEXT, 2));
+        }
+        Some(false) => out.push(Line::new("Used up.", DIM_TEXT)),
         None => {}
     }
     out
