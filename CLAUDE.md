@@ -193,7 +193,8 @@ Creature data holds no rules.
   Sounds are
   noted there as cues and played by `src/audio.rs`; its random pitch must
   never use `Game::rng`. A new clip goes in `assets/sounds/`, in the
-  `clips!` list and in `SOURCES.md` there.
+  `clips!` list and in `SOURCES.md` there. A floor's background loop goes in
+  `src/audio/background.rs` instead.
 - A change to controls, the body screen, grafting or mulch can make the
   tutorial (`src/game/tutorial.rs`), the hints (`src/hints.rs`) or
   `CONTROLS.md` wrong, so check their text too.
@@ -297,7 +298,7 @@ the review that wrote them; they are listed under what they test.
 | Run screen (journal), one letter per floor, seal mark | `run_info_tests.rs`, `src/ui/run_info.rs` (`mod tests`) |
 | Body screen's slot pictures | `src/ui/slot_view.rs` (`mod tests`) |
 | Customise UI, text size, message log, hits on the map, `?` screens, sidebar, attack menu | `mod tests` in `src/ui/`: `prefs.rs`, `customise.rs`, `scale.rs`, `message_log.rs`, `hits.rs`, `keys_screen.rs`, `sidebar.rs`, `attack_menu.rs` |
-| Sound: the cues of a turn, the clips, the Sound screen | `sound_tests.rs`, `src/audio.rs`, `src/ui/sound_screen.rs` (`mod tests`) |
+| Sound: the cues of a turn, the clips, the Sound screen | `sound_tests.rs`, `src/audio.rs`, `src/audio/background.rs`, `src/ui/sound_screen.rs` (`mod tests`) |
 | UI | `inspect_tests.rs`, `consumable_ui_tests.rs`, `el_ui_tests.rs`, `pcr_ui_tests.rs` |
 | Fixes from the bug hunt | `bug_hunt_fix_tests.rs` |
 | Generated docs | `docs_tests.rs` (`dump_creature_docs`, ignored) |

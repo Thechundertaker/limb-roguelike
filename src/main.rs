@@ -31,6 +31,7 @@ mod rules;
 mod status;
 mod theme;
 mod consumables;
+mod window_focus;
 #[cfg(test)]
 mod run_sim;
 #[cfg(test)]
@@ -52,6 +53,7 @@ use map_keys::*;
 use save::Store;
 use scores::Score;
 use settings::Settings;
+use theme::Theme;
 use ui::abilities::AbilitiesScreen;
 use ui::attack_menu::AttackMenu;
 use ui::body_screen::BodyScreen;
@@ -333,6 +335,14 @@ fn is_real_run(game: &Game) -> bool {
     !game.arena && game.tutorial.is_none()
 }
 
+/// The floor whose background is heard: that of a living run, also under the
+/// main menu. Without one it is quiet, except on the Sound screen, whose
+/// volumes need something to be heard by. GUESS.
+fn floor_heard(run: Option<&Game>, sound_screen: bool) -> Option<Theme> {
+    let living = run.filter(|g| g.state == RunState::Playing);
+    living.map(|g| g.theme).or(sound_screen.then_some(Theme::Halls))
+}
+
 /// Remember the first-launch question's answer.
 fn answer_first_launch(settings: &mut Settings, hints: bool) {
     settings.tutorial_offered = true;
@@ -373,7 +383,8 @@ async fn run_menu(store: &Store, settings: &mut Settings, run: Option<&Game>, pr
             None if after != before => audio::beep(Beep::Move),
             None => {}
         }
-        audio::update(get_time());
+        audio::set_floor(floor_heard(run, menu.shows_sound()));
+        audio::update(get_time(), window_focus::has_focus());
         first = false;
         if is_quit_requested() {
             // Closing the window again while asked about it means yes.
@@ -418,10 +429,14 @@ async fn run_menu(store: &Store, settings: &mut Settings, run: Option<&Game>, pr
                 settings.save();
             }
             Some(Choice::SetVolumes(volumes)) => {
+                // The background is always there to be heard.
+                let needs_sample = settings.volumes.background == volumes.background;
                 settings.volumes = volumes;
                 settings.save();
                 audio::set_volumes(volumes);
-                audio::sample(get_time());
+                if needs_sample {
+                    audio::sample(get_time());
+                }
             }
             Some(Choice::Continue) => match store.load() {
                 Ok(game) => return Next::Loaded(Box::new(game)),
@@ -669,7 +684,8 @@ async fn main() {
             audio::turn(&std::mem::take(&mut game.cues), get_time());
             heard_turn = game.player_turns;
         }
-        audio::update(get_time());
+        audio::set_floor(floor_heard(Some(&game), false));
+        audio::update(get_time(), window_focus::has_focus());
 
         if is_real_run(&game) {
             keep_files(&store, &mut game, before);
@@ -825,6 +841,17 @@ mod main_tests {
             (scores[0].score, scores[0].floor, scores[0].cause.as_str()),
             (7.5, 2, "Lost your last head to a rat")
         );
+    }
+
+    #[test]
+    fn a_floor_is_heard_while_the_run_lives_and_on_the_sound_screen() {
+        let mut game = Game::new_themed(5, Some(Theme::Caves));
+        assert_eq!(floor_heard(Some(&game), false), Some(Theme::Caves));
+        assert_eq!(floor_heard(Some(&game), true), Some(Theme::Caves));
+        game.state = RunState::Dead;
+        assert_eq!(floor_heard(Some(&game), false), None);
+        assert_eq!(floor_heard(None, false), None);
+        assert_eq!(floor_heard(None, true), Some(Theme::Halls));
     }
 
     #[test]

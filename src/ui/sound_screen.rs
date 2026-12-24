@@ -8,11 +8,15 @@ use super::scale::{draw_text, measure_text, mouse_position, screen_height, scree
 use super::*;
 use crate::audio::Volumes;
 
-const ROWS: [(&str, &str); 2] = [("Everything", "All of the game's sound."), ("Effects", "The game and its menus.")];
+const ROWS: [(&str, &str); 3] = [
+    ("Everything", "All of the game's sound."),
+    ("Effects", "The game and its menus."),
+    ("Background", "The floor around you."),
+];
 /// A key press changes a volume by this much.
 const STEP: i32 = 5;
 const W: f32 = 520.0;
-const H: f32 = 200.0;
+const H: f32 = 244.0;
 const ROW_H: f32 = 44.0;
 const BAR_X: f32 = 170.0;
 const BAR_W: f32 = 270.0;
@@ -45,7 +49,8 @@ impl SoundScreen {
     fn volume(&mut self, row: usize) -> &mut u32 {
         match row {
             0 => &mut self.volumes.all,
-            _ => &mut self.volumes.effects,
+            1 => &mut self.volumes.effects,
+            _ => &mut self.volumes.background,
         }
     }
 
@@ -98,7 +103,7 @@ impl SoundScreen {
         let (x, y) = Self::corner();
         panel(x, y, W, H);
         draw_text("Sound", x + 16.0, y + 34.0, 28.0, HIGHLIGHT);
-        let volumes = [self.volumes.all, self.volumes.effects];
+        let volumes = [self.volumes.all, self.volumes.effects, self.volumes.background];
         for (row, ((label, about), volume)) in ROWS.into_iter().zip(volumes).enumerate() {
             let top = Self::row_y(y, row);
             let selected = row == self.selected;
@@ -124,13 +129,15 @@ mod tests {
 
     #[test]
     fn volumes_stop_at_the_ends_and_the_bar_gives_steps() {
-        let mut s = SoundScreen::new(Volumes { all: 5, effects: 100 });
+        let mut s = SoundScreen::new(Volumes { all: 5, effects: 100, background: 50 });
         s.change(-STEP);
         s.change(-STEP);
         assert_eq!(s.volumes.all, 0);
         s.selected = 1;
         s.change(STEP);
-        assert_eq!(s.volumes, Volumes { all: 0, effects: 100 });
+        s.selected = 2;
+        s.change(-STEP);
+        assert_eq!(s.volumes, Volumes { all: 0, effects: 100, background: 45 });
         assert_eq!(volume_at(-50.0, 0.0), 0);
         assert_eq!(volume_at(BAR_W * 0.52, 0.0), 50);
         assert_eq!(volume_at(BAR_W * 2.0, 0.0), 100);
