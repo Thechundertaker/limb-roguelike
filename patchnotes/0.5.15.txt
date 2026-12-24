@@ -1,0 +1,28 @@
+PATCH 0.5.15
+============
+
+New
+---
+
+- Customise UI, a new button in the main menu. Put the sidebar's sections in any order, hide anything you don't want to see on the sidebar, the map, the message log or the body screen, and pick a text size. Changes show at once on a sample fight and are kept between runs.
+- Text size: 100%, 125%, 150% or 200%. If the window is too small for the size you pick, the text gets as big as fits.
+- Hits show on the map for a moment: the damage and the part hit, beside whoever was hit, and misses.
+- The ? key shows every key on one screen, on the map and on the body screen.
+- The L key shows older messages, on the map and on the death screen.
+
+Changed
+-------
+
+- The sidebar shows your whole body when there is room, with a health bar for your head and a count of disabled parts. When room is short, healthy parts are left out first. The list of keys that took up the space is now under ?.
+- With the mouse off the map, the sidebar lists the creatures in view, nearest first, with how dangerous they are and how far away.
+- The message log shows which turn each message belongs to, damage to you in red, and one line with a count instead of the same line many times. Hints have their own line at the bottom.
+- The body screen shows only the keys that do something for the selected part, with their price in mulch.
+- The attack menu lists your best attack first, joins equal attacks into one row, shows how much damage each does on average per swing, and says when a head is the creature's last.
+- The death screen shows what happened in your last turns beside what was left of your body.
+
+Fixes
+-----
+
+- "Lost your last head to a ape" now says "an ape".
+- Empty slots in the body list are no longer cut short.
+- Continual improvements to game stability and performance

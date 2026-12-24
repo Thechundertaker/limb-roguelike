@@ -1,0 +1,22 @@
+PATCH 0.5.11
+============
+
+Potions and organs
+------------------
+
+- The bleeding potion bleeds for 8 turns, down from 20. Drinking an unknown one early in a run no longer costs you your torso.
+- Every kill can now leave an organ, whatever is left of the body. Before, most kills never got the chance. Expect about 2 organs from kills on each floor, up from under 1.
+
+Items
+-----
+
+- Shields protect less: the shield gives +1 protection (was +2) and the tower shield +2 (was +3). Their chance to block shots is unchanged.
+- The spear, quarterstaff and warhammer deal 2 more damage.
+- The greatsword and battleaxe deal 4 more damage.
+- Thorned gear hurts the attacker on half of the melee hits you take, down from every hit.
+- All of this applies to creatures using these items too.
+
+Other
+-----
+
+- Continual improvements to game stability and performance

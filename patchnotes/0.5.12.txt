@@ -1,0 +1,25 @@
+PATCH 0.5.12
+============
+
+Looking at creatures
+--------------------
+
+- The panel under the mouse no longer runs out of room so easily. When you point at something with a lot to say, the controls list makes way for it, and your gear and parts lists shrink if it needs still more. They come back when you point elsewhere.
+
+Bosses and names
+----------------
+
+- A boss that is a group of creatures now has a name for the whole group, such as "Grishak's pack". Point at one of them, or look closer with V, to see it.
+- Loners and bosses have more names to draw from, so names repeat less often.
+- All dragons and serpents now get hissing names, and more birds, reptiles, bugs and undead creatures get names that suit them.
+
+Fixes
+-----
+
+- A mimic passing for gear no longer vanishes from the map when you walk out of sight, which gave it away. It stays where you last saw it, like real gear.
+- When a creature on your floor grows clever enough to plan and pick its fights, you are told that same turn. Before, the warning could come much later.
+
+Other
+-----
+
+- Continual improvements to game stability and performance

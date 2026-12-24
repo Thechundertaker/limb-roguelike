@@ -1,0 +1,28 @@
+PATCH 0.4.12
+============
+
+This run so far
+---------------
+
+- Press I on the map or on the death screen to see what you have learned this run. Looking takes no time.
+- Potions and organs: every kind you know, with its look and what it does, and the ones you carry but don't know yet.
+- Creatures: every type you have seen, with its floor, how many you killed, its points and what mutation changed. Pick one to see its body.
+- Summary: floor, score, turns, kills, mulch, your best kill and the kills on each floor.
+
+Telling creatures apart
+-----------------------
+
+- The main creature types of a floor no longer share a letter: on one floor, "s" means one species. Followers from the floor above, young and stitched horrors can still share a letter with something else.
+- Creatures with crowded letters (s, b and c) turn up a little less often.
+- A creature carrying a boss seal has a small gold corner.
+
+Menus
+-----
+
+- The throw / fire menu (T) now has Reload and Make ammo in it. R and M still work.
+- After a crossbow shot, the throw / fire menu opens on Reload.
+- When a creature's details don't fit in the sidebar, the last line says "V: see everything". The close-up now also shows its statuses, its ranged attacks and the hit chances both ways.
+- Page Up, Page Down and the mouse wheel scroll what the close-up says about a creature when it doesn't all fit.
+- In a small window, pointing at a creature now always shows its name in the sidebar.
+- The close-up no longer gives away the gear of a creature in disguise.
+- There is a new one-time hint about the I key.

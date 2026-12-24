@@ -1,0 +1,9 @@
+PATCH 0.3.1
+===========
+
+New in this patch: keyword tooltips
+-----------------------------------
+
+- Game words now have a faint underline: hover one to see what it does. That covers part tags (sensing, walking, slithering, grasping, armored), every status (bleeding, slowed, frozen...), the six elements, damage types (sharp, blunt, elemental), abilities (leap, grab, swallow, dig in, brood...), creature temperaments and stats such as speed, evasion, accuracy, vision, acceptance, mulch and affinity.
+- Works in the encyclopedia, the body screen, the swap comparison, the creature close-up, the sidebar and the message log.
+- The controls reminder is left plain, so "throw/fire" there doesn't pop up the Fire element.

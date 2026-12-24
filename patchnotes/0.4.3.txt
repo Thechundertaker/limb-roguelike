@@ -1,0 +1,18 @@
+PATCH 0.4.3
+===========
+
+Fixes
+-----
+
+- Fixed a crash when a giant bee whose head carried a barbed stinger effect (from an organ or gear) struck with its head: it tore its own head off and the next hit crashed the game. The head now stays on.
+
+Changes
+-------
+
+- Seeds give different runs from this version on: a --seed value from 0.4.2 or earlier no longer replays the same run.
+- The encyclopedia's part lists are grouped by creature group (shared parts first, then bugs, animals, dinosaurs, mythic beasts, humanoids, oddities, dragons and serpents, undead) instead of in the order the parts were added.
+
+Other
+-----
+
+- Continual improvements to game stability and performance

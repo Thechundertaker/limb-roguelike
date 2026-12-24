@@ -1,0 +1,15 @@
+PATCH 0.4.1
+===========
+
+Bane enchantments
+-----------------
+
+- Every creature now belongs to one or more families: beast, bird, bug, serpent, reptile, dinosaur, aquatic, plant, undead, spirit, elemental, construct, giant, dragon or humanoid. Some belong to two: a griffin is a beast and a bird, a zombie dog is undead and a beast, a naga is a serpent and a humanoid.
+- Bane enchantments now appear on weapons. A bane deals extra damage to any creature of its family, for example Bug-bane or "of undead slaying".
+- The enemy close-up (V or middle-click) lists a creature's families. A disguised creature shows the families of what it pretends to be.
+- Oozes and slimes belong to no family, so no bane hurts them.
+
+Other
+-----
+
+- Continual improvements to game stability and performance

@@ -1,0 +1,34 @@
+PATCH 0.5.3
+===========
+
+Two new floors
+--------------
+
+- The stairs can now also lead to an Overgrown floor or a Foundry.
+- Overgrown floors have thick patches of tall plants in most rooms. About half of their main creature types are dinosaurs and arthropods.
+- Foundries have glowing channels and pits of embers. About half of their main creature types are oddities, dragons and serpents, those with fire affinity most of all.
+
+Tall plants
+-----------
+
+- Anyone can walk through them, but nobody can see or shoot past them.
+- Standing at the edge of a patch, you can see out and be seen. Deeper in, you see only the tiles next to you, and only from there can you be seen.
+- Creatures follow the same rule, so something may be standing in there.
+
+Embers
+------
+
+- Stepping onto embers, and every turn you spend on them, has an even chance to set you Burning. Standing still doesn't put the fire out while you are on them.
+- Fliers are safe. You can always reach every room and the stairs without touching embers.
+- Creatures without fire affinity walk round embers, and cross them only when there is no other way to get at you. You can knock them in, and a kill by the embers is then yours.
+- Clicking to walk goes round embers, unless you click on the embers themselves.
+
+Menus
+-----
+
+- The encyclopedia covers both floors, tall plants and embers, and there are new one-time hints for the last two.
+
+Other
+-----
+
+- The same seed can now offer different floors at the stairs than before.

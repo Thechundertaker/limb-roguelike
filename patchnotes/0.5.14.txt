@@ -1,0 +1,11 @@
+PATCH 0.5.14
+============
+
+New
+---
+
+- The body screen (Tab) now has three views. Shift+Tab goes to the next one, or click its heading at the top left.
+  - Body list: the list of your parts, as before.
+  - Limb slots: a picture of your body with a box for every slot you have. Empty slots are dashed and say what kind of part they take.
+  - Gear slots: the same picture with every place for gear: hands, ammo, armour and rings, and what is in each.
+- Grafting, equipping, healing and the rest work the same in all three. Arrow keys or a click select a box, and very big bodies scroll with the mouse wheel.

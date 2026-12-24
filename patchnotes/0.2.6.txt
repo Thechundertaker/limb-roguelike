@@ -1,0 +1,25 @@
+PATCH 0.2.6
+===========
+
+New in this patch: main menu, encyclopedia and elemental chart
+--------------------------------------------------------------
+
+Main menu
+~~~~~~~~~
+- The game now opens on a main menu: Start, Encyclopedia, Elemental chart and Quit.
+- Press Esc on the map to open it during a run. The run is paused, not ended: pick Resume (or press Esc again) to carry on, or New run to start over.
+
+Encyclopedia
+~~~~~~~~~~~~
+- Browse every part (one tab each for heads, torsos, limbs, appendages and extras), every status effect and every element.
+- Parts show their full stats, abilities and which creatures start with them (or "mutation only").
+- Type to search by name. Tab or Left/Right changes section, Up/Down picks an entry, Esc goes back.
+
+Elemental chart
+~~~~~~~~~~~~~~~
+- An ASCII chart of the two element cycles and a table of which hits are strong (++) or resisted (--) against each element. Open it from the menu or with C.
+
+Fixes
+-----
+- Body screen: the controls line at the bottom wraps onto a second row instead of being cut off.
+- Body screen: long part names no longer run over the hp and accept columns. They are cut with ".." and the stats panel shows the full name.

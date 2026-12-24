@@ -1,0 +1,8 @@
+PATCH 0.4.6
+===========
+
+Changes
+-------
+
+- The first floor is about half as deadly. Its creatures are less mutated and a little weaker: you should lose to its lone hunter, its tougher room creatures and its boss about half as often as before. The boss swarm on floor 1 is smaller too (about 5 creatures instead of 7).
+- Floor 2 and every deeper floor are unchanged.

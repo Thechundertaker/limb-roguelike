@@ -1,0 +1,32 @@
+PATCH 0.1.4
+===========
+
+New in this patch
+-----------------
+
+115 new creatures
+~~~~~~~~~~~~~~~~~
+- 110 new species: 20 giant arthropods, 20 mundane animals, 20 fantastic creatures and 50 dinosaurs, with their young (spiderlings, hatchlings).
+- 11 new creature rules: grab, swallow, sweep, bone-crusher, burrow, brood, bone knit, hungry stitches, mimicry (it lies on the floor looking like gear), moult, and poison- and bleed-proof bodies.
+- Five tier 3 creatures: sphinx, lich (stitches loose parts into horrors), dullahan (grafts heads onto its neck), rakshasa (disguised as something weaker), three-headed ogre.
+- Smarter tier 3 creatures: they retreat to heal, line up called shots at your head (with a warning), rally their room, and avoid fights they would lose.
+
+Five new statuses
+~~~~~~~~~~~~~~~~~
+- Frightened: a chance each turn to spend the turn backing away. It works on you too: you lose the turn and step back.
+- Blinded: see less far (never under 1 tile).
+- Weakened: every hit you deal does less (never under 1).
+- Burning: damage to a random part every turn. Spend a turn without moving or attacking to put it out.
+- Exposed: every hit you take does more.
+
+25 new mutation-only extras
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Mutated creatures can now roll 25 extras no species has, such as tusks, an electric organ, a hexing eye, a banshee throat, phoenix feathers and a hellhound maw. They are rarer than other extras. Kill the creature and graft the part to get one.
+
+Downsides
+~~~~~~~~~
+34 extras now come with a downside, shown on its own red "Downside:" line in the part stats. New kinds: conspicuous (creatures notice you from further away), fragile (hits on it do more), fire-bane (it stops working while you burn and for a few turns after a fire attack), and statuses you get yourself when you use the extra. Fire breath, fox fire, ember skin and a few others now count as fire.
+
+Fairer points
+~~~~~~~~~~~~~
+Extras with a status or a ranged attack are now priced by a formula fitted to fight simulations, so mulch value, evolve costs and creature budgets follow what they really do.

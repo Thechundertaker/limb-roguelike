@@ -1,0 +1,10 @@
+PATCH 0.3.4
+===========
+
+New in this patch: parts priced by how creatures use them
+---------------------------------------------------------
+
+- New part prices. A part's point value now comes from how much it helps the creature that carries it, measured in thousands of simulated fights. Heads with good bites, accurate eyes and big torsos are worth a lot more; slow insect legs and plain feet are worth less (as little as 0.25). A torso's slot count no longer adds to its price; its size and armour do.
+- What you'll notice: mulch, heal and upgrade costs follow the new prices, so heads and torsos give and cost more mulch, legs and feet less. Many-legged bugs are no longer mulch farms. Upgrade ladders have new steps.
+- Floors re-tuned: the lone hunter on floors 1 and 2 has a bigger budget (13 and 16), and bosses are re-tuned (mutant 17 / 20.5, swarm 43.5 / 46). Every encounter type is back in its target win range in the sims.
+- Bug fix: a boss form of a creature that started with some acceptance no longer loses it.

@@ -1,0 +1,18 @@
+PATCH 0.5.10
+============
+
+Creatures
+---------
+
+- Eight creatures that were a little too easy for their tier are slightly tougher: giant wolf spider, bear, ammit, lamassu, cait sith, tumbleweed horror, tsuchinoko and jikininki.
+- The lizardman, a little too hard for its tier, is slightly weaker.
+
+Floors
+------
+
+- In a Menagerie, the floor's strongest animal no longer turns up next door to others of its kind. This was rare.
+
+Other
+-----
+
+- Continual improvements to game stability and performance

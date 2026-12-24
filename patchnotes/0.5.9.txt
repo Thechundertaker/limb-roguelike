@@ -1,0 +1,17 @@
+PATCH 0.5.9
+===========
+
+Map
+---
+
+- Tiles you remember but can't see now show the parts, gear, potions, organs, mulch and corpses you last saw on them. Before, they showed what was there at that moment, so the map gave away things that were dropped or taken out of your sight.
+
+Creatures
+---------
+
+- A boss phoenix that rises from its ashes keeps its seal, so the stairs stay shut until you kill it a second time or break the seal. Before, its first death opened them.
+
+Other
+-----
+
+- Continual improvements to game stability and performance

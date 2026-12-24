@@ -1,0 +1,22 @@
+PATCH 0.4.10
+============
+
+Lightning
+---------
+
+- Lightning has a harmful status of its own: Numbed. A lightning hit no longer stuns. Instead it has the same 15% chance to numb the part it strikes for 4 turns.
+- A numb part goes dead: it makes no attack, uses no ability and adds nothing to speed or accuracy. A numb leg slows you down. A numb hand keeps hold of its weapon but can't swing or shoot it. A numb head can't bite and sees only the tiles next to it. The rest of the body works on, and this works on creatures as well as on you.
+- Only one part can be numb at a time. Numbness ends early if the part is cut off or swapped out, and a clarity potion clears it.
+- Lightning has a good status too: Static-charged. Your next 2 hits each deal more damage and jump to one other enemy next to the target for 1 lightning damage. A miss spends nothing, and an unused charge fades after 10 turns.
+- Lightning affinity makes numbness rarer and shorter, and a static charge stronger.
+- Thunderclaps, petrifying gazes and other parts that stun still do.
+
+Potions
+-------
+
+- Three new potions: the lightning tonic (static charge), the lightning poison and the numbing potion (numbs one random part for 20 turns).
+
+Fixes
+-----
+
+- When an ooze splits, a wound or rot on one of its parts now stays on the same part of the copy.

@@ -1,0 +1,23 @@
+PATCH 0.5.6
+===========
+
+Four more floors with one kind of creature
+------------------------------------------
+
+- From floor 3 on, the stairs can offer four new floors where only one category of creature lives, the boss included. With these, all eight categories have one.
+- Menagerie: only mundane animals. An old zoo with a different animal in every pen, a dozen or more kinds on one floor. Iron bars stand between many pens: nobody gets through them, not even by leaping or being knocked back, but everyone sees and shoots through them.
+- Tar Pits: only dinosaurs. Wide valleys with rows of giant ribs, and pools of tar. Whoever wades in tar is 40 slower, you and creatures alike. Swimming doesn't help, flying does.
+- Stronghold: only humanoids. A fort with barracks where half of the creatures with hands start with gear, on top of the weapons some kinds always bring, and drop it when they die. One room at a dead end is the armoury, with two extra pieces of gear.
+- Laboratory: only elementals, constructs and oddities. Rows of benches, broken glass, and twice the usual number of potions.
+
+Menus
+-----
+
+- The encyclopedia covers the four floors and what stands on them.
+- Two new hints explain bars and tar.
+
+Other
+-----
+
+- The same seed can now offer different floors at the stairs than before.
+- Continual improvements to game stability and performance

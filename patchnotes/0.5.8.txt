@@ -1,0 +1,23 @@
+PATCH 0.5.8
+===========
+
+Four more floors for one narrow kind of creature
+------------------------------------------------
+
+- The stairs can offer four more floors that belong to one narrow kind of creature. Like the Hive and the others before them, each comes at most once a run, and never two in a row.
+- Wolf Den, from floor 3: caves full of dogs, wolves, foxes and hyenas, in bigger packs of weaker animals.
+- Hunting Grounds, from floor 3: wide rooms with tall plants, home to raptors and big meat-eaters. They don't keep to their rooms but roam the whole floor in packs, and attack what they see, other packs too. The boss stays at the stairs, and nothing walks into the room you arrive in for the first 20 turns.
+- Giants' Hall, from floor 8: a few huge rooms with wide doors, and one giant in each. Never a group, but each is as strong as a room's whole group would be. The boss is always a single one.
+- Dragon Hoard, from floor 5: big caves with embers, home to dragons and drakes. The boss is always one dragon, and three extra pieces of gear lie in its room.
+
+Menus
+-----
+
+- The encyclopedia covers the four floors.
+- A new hint explains roaming packs.
+
+Other
+-----
+
+- The same seed can now offer different floors at the stairs than before.
+- Continual improvements to game stability and performance

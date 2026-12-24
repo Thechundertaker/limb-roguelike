@@ -1,0 +1,9 @@
+PATCH 0.4.5
+===========
+
+Changes
+-------
+
+- Item downsides are easier to see. An item's stats panel now lists its downsides on their own red line with their real numbers (for example "Downsides: Clumsy (-3 accuracy), Fragile (durability halved)"), right after the curse and before the affixes, so a long affix list can no longer push them out of view.
+- Hovering a tile with gear on it, and your gear list in the sidebar, now show a known item's curse and downsides under its name. Hover a downside's name to see what it does.
+- Downsides and curses still stay hidden until you have held or worn the item once.

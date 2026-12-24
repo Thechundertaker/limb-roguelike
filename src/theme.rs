@@ -1,0 +1,552 @@
+//! Floor themes (themed floors handoff, 2026-12-22): which look a floor
+//! has, who lives there and how often the stairs offer it. `mapgen` builds
+//! the rooms and terrain of each (one file per theme), `game::floors` picks
+//! the creatures. A new theme is a row in `themes!`, the match arms the
+//! compiler then asks for, and a file in `src/mapgen/`.
+
+use crate::creatures::families::families;
+use crate::creatures::roster::Group;
+use crate::game::Species;
+use crate::item_roll::CreatureFamily;
+use crate::map::Moves;
+use crate::rng::Rng;
+
+/// One row per theme: its variant, its name and its set.
+macro_rules! themes {
+    ($($(#[$doc:meta])* $theme:ident, $name:literal, $set:ident;)*) => {
+        /// What a floor looks like and who lives there.
+        #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+        #[derive(serde::Serialize, serde::Deserialize)]
+        pub enum Theme { $($(#[$doc])* $theme),* }
+
+        impl Theme {
+            pub const ALL: [Theme; [$($name),*].len()] = [$(Theme::$theme),*];
+
+            pub fn name(self) -> &'static str {
+                match self { $(Theme::$theme => $name),* }
+            }
+
+            /// Which part of the roll at the stairs it belongs to.
+            pub fn set(self) -> Set {
+                match self { $(Theme::$theme => Set::$set),* }
+            }
+        }
+    };
+}
+
+themes! {
+    /// The plain floor, open to every creature. Floor 1 always (Chig).
+    #[default]
+    Halls, "Halls", Mixed;
+    /// Pools with a shallow edge and a deep middle.
+    Flooded, "Flooded", Mixed;
+    /// Chasms across the rooms.
+    Rifts, "Rifts", Mixed;
+    /// Small rooms with rows of tombs.
+    Crypts, "Crypts", Mixed;
+    /// Big open rooms with a few trees.
+    Wilds, "Wilds", Mixed;
+    /// Halls with thick patches of tall plants.
+    Overgrown, "Overgrown", Mixed;
+    /// Halls with glowing channels and pits of embers.
+    Foundry, "Foundry", Mixed;
+    /// Rooms of rough outline with lumps of rock in them.
+    Caves, "Caves", Mixed;
+    /// Halls with many openings and broken inner walls.
+    Ruins, "Ruins", Mixed;
+    /// Grass stems, litter that hides whoever starts in it, dew pools.
+    Undergrowth, "Undergrowth", Single;
+    /// One chain of long curving halls, the stairs at its far end.
+    WindingDeep, "Winding Deep", Single;
+    /// A field with hardly a wall, where some of the killed get up again.
+    Battlefield, "Battlefield", Single;
+    /// Round rooms with rings of trees, and springs that heal once.
+    SacredGrove, "Sacred Grove", Single;
+    /// An old zoo: pens with bars between them, a different animal in each.
+    Menagerie, "Menagerie", Single;
+    /// Wide valleys with giant bones, and tar that slows walkers.
+    TarPits, "Tar Pits", Single;
+    /// A lived-in fort: barracks, an armoury, and half of its people armed.
+    Stronghold, "Stronghold", Single;
+    /// Rows of benches and broken glass, and twice the usual potions.
+    Laboratory, "Laboratory", Single;
+    /// Many small round cells, whose creatures call the next rooms.
+    Hive, "Hive", Subtype;
+    /// Chasms in nearly every room, the loner over one of them.
+    Aerie, "Aerie", Subtype;
+    /// Straight rows of pillars, creatures that stand still as statues.
+    Workshop, "Workshop", Subtype;
+    /// Crypts in the dark.
+    Haunt, "Haunt", Subtype;
+    /// Caves full of dogs, in bigger packs of weaker ones.
+    WolfDen, "Wolf Den", Subtype;
+    /// Wide rooms with tall plants, where packs roam the whole floor.
+    HuntingGrounds, "Hunting Grounds", Subtype;
+    /// A few huge rooms with one giant in each.
+    GiantsHall, "Giants' Hall", Subtype;
+    /// Big caves with embers; one dragon lies on a hoard by the stairs.
+    DragonHoard, "Dragon Hoard", Subtype;
+}
+
+/// The dogs of the Wolf Den (Chig).
+pub const DOGS: &[Species] = &[
+    Species::SmallDog,
+    Species::Hound,
+    Species::Fox,
+    Species::Wolf,
+    Species::Hyena,
+    Species::Cerberus,
+    Species::Barghest,
+    Species::Hellhound,
+    Species::CuSith,
+    Species::TeumessianFox,
+    Species::Fenrir,
+    Species::Werewolf,
+    Species::SkeletalHound,
+    Species::ZombieDog,
+];
+
+/// The raptors and big meat-eaters of the Hunting Grounds (Chig).
+pub const HUNTERS: &[Species] = &[
+    Species::Microraptor,
+    Species::Sinosauropteryx,
+    Species::Oviraptor,
+    Species::Velociraptor,
+    Species::Dilophosaurus,
+    Species::Herrerasaurus,
+    Species::Utahraptor,
+    Species::Allosaurus,
+    Species::Ceratosaurus,
+    Species::Tyrannosaurus,
+    Species::Spinosaurus,
+    Species::Giganotosaurus,
+    Species::Archaeopteryx,
+    Species::Eoraptor,
+    Species::Sinornithosaurus,
+    Species::Masiakasaurus,
+    Species::Majungasaurus,
+    Species::Carcharodontosaurus,
+    Species::Saurornithoides,
+    Species::Dromaeosaurus,
+    Species::Tarbosaurus,
+];
+
+/// Themes that share a part of the roll for what the stairs offer (Chig).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Set {
+    /// Halls and the themes that suit two creature groups.
+    Mixed,
+    /// Only one creature group lives there.
+    Single,
+    /// One narrow kind of creature lives there. At most once a run, never
+    /// two running (Chig).
+    Subtype,
+}
+
+impl Set {
+    /// How often each comes up (Chig: half mixed, a quarter each of the
+    /// others). One with nothing to offer gives its share to `Mixed`.
+    pub const SHARES: [(Set, usize); 3] = [(Set::Mixed, 2), (Set::Single, 1), (Set::Subtype, 1)];
+}
+
+/// Creatures at home in a theme's terrain, who come up more often there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AtHome {
+    Swimmers,
+    Fliers,
+    /// Creatures with fire affinity.
+    Fiery,
+}
+
+/// A narrow kind of creature, for a subtype floor.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Kin {
+    Species(&'static [Species]),
+    Family(CreatureFamily),
+}
+
+/// Who lives in a Hive: ants, bees, wasps and termites.
+pub const HIVE_KIN: &[Species] = &[
+    Species::GiantAnt,
+    Species::GiantFireAnt,
+    Species::GiantBulletAnt,
+    Species::GiantArmyAnt,
+    Species::GiantVelvetAnt,
+    Species::GiantAntQueen,
+    Species::GiantTermite,
+    Species::GiantTermiteKing,
+    Species::GiantBee,
+    Species::GiantBeeQueen,
+    Species::GiantWasp,
+    Species::GiantHornet,
+];
+
+impl Kin {
+    pub fn has(self, s: Species) -> bool {
+        match self {
+            Kin::Species(list) => list.contains(&s),
+            Kin::Family(f) => families(s).contains(&f),
+        }
+    }
+}
+
+/// Who a floor's creature types are picked from.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Home {
+    Anyone,
+    /// Three of the six main types come from these two groups
+    /// (`floors::THEMED_KINDS`), the rest from anyone.
+    Half([Group; 2], Option<AtHome>),
+    /// Everything the floor is made with is of this group (Chig): the main
+    /// types, the boss, the refill creatures, nests and vault guards.
+    Only(Group),
+    /// Everything is of this kin, or of the wider group where none of it
+    /// fits a budget or has a free letter (Chig).
+    Kin(Kin, Group),
+}
+
+impl Home {
+    /// Whom to pick from when nobody here has a free letter: None if a
+    /// letter is shared instead.
+    pub fn wider(self) -> Option<Home> {
+        match self {
+            Home::Anyone | Home::Only(_) => None,
+            Home::Half(..) => Some(Home::Anyone),
+            Home::Kin(_, group) => Some(Home::Only(group)),
+        }
+    }
+
+    /// Who may stand in for a main type or join them: a vault's guard, and
+    /// the main types that needn't fit a `Half` theme.
+    pub fn others(self) -> Home {
+        match self {
+            Home::Half(..) => Home::Anyone,
+            home => home,
+        }
+    }
+}
+
+impl Theme {
+    /// The theme with this name, whatever its case, spaces and hyphens (the
+    /// `--theme=` flag).
+    pub fn parse(name: &str) -> Option<Theme> {
+        let plain = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).collect::<String>().to_lowercase();
+        Theme::ALL.into_iter().find(|t| plain(t.name()) == plain(name))
+    }
+
+    /// The first floor it can be. Floor 2 has mixed floors only, and dragons
+    /// and giants are too strong for the first few (Chig).
+    pub fn first_floor(self) -> u32 {
+        match (self, self.set()) {
+            (Theme::DragonHoard, _) => 5,
+            (Theme::GiantsHall, _) => 8,
+            (_, Set::Mixed) => 2,
+            (_, Set::Single | Set::Subtype) => 3,
+        }
+    }
+
+    /// The log line for arriving on such a floor.
+    pub fn arrival(self) -> &'static str {
+        match self {
+            Theme::Halls => "Halls: bare stone rooms.",
+            Theme::Flooded => "Flooded: water stands in the rooms. Only swimmers and fliers cross the deep parts.",
+            Theme::Rifts => "Rifts: chasms split the rooms. Only fliers cross them.",
+            Theme::Crypts => "Crypts: small rooms, rows of tombs.",
+            Theme::Wilds => "Wilds: wide open rooms, a few trees.",
+            Theme::Overgrown => "Overgrown: tall plants fill the rooms. Whatever stands deep in them is hidden.",
+            Theme::Foundry => "Foundry: embers glow in the rooms. Stepping on them can set you Burning.",
+            Theme::Caves => "Caves: rough rock, no straight walls.",
+            Theme::Ruins => "Ruins: broken walls, and many ways into every room.",
+            Theme::Undergrowth => "Undergrowth: grass as thick as trees. Things lie in wait in the litter.",
+            Theme::WindingDeep => "Winding Deep: one long chain of halls, and the stairs are at its far end.",
+            Theme::Battlefield => "Battlefield: an open field of the fallen. Some of what you kill gets up once more.",
+            Theme::SacredGrove => "Sacred Grove: rings of trees. A few springs heal the first hurt one to step in.",
+            Theme::Menagerie => {
+                "Menagerie: iron bars, and a different animal in every pen. Sight and shots pass the bars."
+            }
+            Theme::TarPits => "Tar Pits: giant bones in wide valleys. The tar slows whoever wades in.",
+            Theme::Stronghold => "Stronghold: beds, racks and boots on stone. Half of those with hands are armed.",
+            Theme::Laboratory => "Laboratory: rows of benches, broken glass, and potions all over.",
+            Theme::Hive => "The walls hum. This is a hive: hurt one, and the next rooms come running.",
+            Theme::Aerie => "Wind blows up from below. This is an aerie: ledges over chasms, and birds.",
+            Theme::Workshop => "Rows of pillars, rows of statues. This is a workshop, and they are not all statues.",
+            Theme::Haunt => "The light fails, and something whispers. This is a haunt: nobody sees far here.",
+            Theme::WolfDen => "Howls from every side. This is a wolf den, and its packs are big.",
+            Theme::HuntingGrounds => {
+                "Tracks everywhere, and tall plants. These are hunting grounds: packs roam the whole floor."
+            }
+            Theme::GiantsHall => "Everything here is built for something far bigger than you. This is a giants' hall.",
+            Theme::DragonHoard => "Embers glow, and gold glints by the stairs. This is a dragon's hoard.",
+        }
+    }
+
+    /// What it is like, in one short line (the choice at the stairs).
+    pub fn looks(self) -> &'static str {
+        match self {
+            Theme::Halls => "Bare stone rooms.",
+            Theme::Flooded => "Water stands in the rooms.",
+            Theme::Rifts => "Chasms split the rooms.",
+            Theme::Crypts => "Small rooms, rows of tombs.",
+            Theme::Wilds => "Wide open rooms, a few trees.",
+            Theme::Overgrown => "Tall plants to hide in, or be hunted from.",
+            Theme::Foundry => "Glowing embers that can set you burning.",
+            Theme::Caves => "Rough rock, no straight walls.",
+            Theme::Ruins => "Broken walls, many ways in.",
+            Theme::Undergrowth => "Grass like trees, litter to hide in.",
+            Theme::WindingDeep => "One long chain of halls, no shortcuts.",
+            Theme::Battlefield => "An open field where some dead get up.",
+            Theme::SacredGrove => "Rings of trees, springs that heal once.",
+            Theme::Menagerie => "Barred pens, a new animal in each.",
+            Theme::TarPits => "Giant bones, tar that slows you.",
+            Theme::Stronghold => "A fort where half of them are armed.",
+            Theme::Laboratory => "Benches, glass, twice the potions.",
+            Theme::Hive => "Small round cells. Hurt one, and more come.",
+            Theme::Aerie => "Ledges over chasms in nearly every room.",
+            Theme::Workshop => "Rows of pillars, statues that wake.",
+            Theme::Haunt => "Tombs in the dark. Nobody sees far.",
+            Theme::WolfDen => "Caves with big packs of weak dogs.",
+            Theme::HuntingGrounds => "Wide rooms, tall plants, roaming packs.",
+            Theme::GiantsHall => "A few huge rooms, one giant in each.",
+            Theme::DragonHoard => "Caves with embers, gear by the stairs.",
+        }
+    }
+
+    /// Who lives there (`home`), in one short line. "Many" where two groups
+    /// give about half of the floor's creatures.
+    pub fn dwellers(self) -> &'static str {
+        match self {
+            Theme::Halls => "Any creature",
+            Theme::Flooded => "Many dragons, serpents and mundane animals",
+            Theme::Rifts => "Many mythic beasts and dinosaurs",
+            Theme::Crypts => "Many undead and humanoids",
+            Theme::Wilds => "Many mundane animals and mythic beasts",
+            Theme::Overgrown => "Many dinosaurs and arthropods",
+            Theme::Foundry => "Many oddities, dragons and serpents",
+            Theme::Caves => "Many arthropods and undead",
+            Theme::Ruins => "Many humanoids and oddities",
+            Theme::Undergrowth => "Only arthropods live here.",
+            Theme::WindingDeep => "Only dragons and serpents live here.",
+            Theme::Battlefield => "Only undead live here.",
+            Theme::SacredGrove => "Only mythic beasts live here.",
+            Theme::Menagerie => "Only mundane animals live here.",
+            Theme::TarPits => "Only dinosaurs live here.",
+            Theme::Stronghold => "Only humanoids live here.",
+            Theme::Laboratory => "Only elementals and oddities live here.",
+            Theme::Hive => "Ants, bees, wasps and termites.",
+            Theme::Aerie => "Birds of every sort live here.",
+            Theme::Workshop => "Constructs live here.",
+            Theme::Haunt => "Ghosts and spirits live here.",
+            Theme::WolfDen => "Dogs, wolves and foxes live here.",
+            Theme::HuntingGrounds => "Raptors and big meat-eaters live here.",
+            Theme::GiantsHall => "Giants, trolls and cyclopes live here.",
+            Theme::DragonHoard => "Dragons and drakes live here.",
+        }
+    }
+
+    /// What this theme adds to the seed of a floor's random streams, so the
+    /// two floors on offer don't share a layout. Floor 1 is always the same
+    /// one and adds nothing. Taken from the name, so that new themes don't
+    /// change the old ones' floors.
+    pub fn salt(self, depth: u32) -> u64 {
+        if depth <= 1 {
+            return 0;
+        }
+        self.name().bytes().fold(0xCBF2_9CE4_8422_2325, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01B3))
+    }
+
+    /// Who lives there. Chig: every group has exactly two mixed themes (and
+    /// is happy with these pairs), and floors of its own.
+    pub fn home(self) -> Home {
+        match self {
+            Theme::Halls => Home::Anyone,
+            Theme::Flooded => Home::Half([Group::Serpent, Group::Mundane], Some(AtHome::Swimmers)),
+            Theme::Rifts => Home::Half([Group::MythicBeast, Group::Dinosaur], Some(AtHome::Fliers)),
+            Theme::Crypts => Home::Half([Group::Undead, Group::Humanoid], None),
+            Theme::Wilds => Home::Half([Group::Mundane, Group::MythicBeast], None),
+            Theme::Overgrown => Home::Half([Group::Dinosaur, Group::Arthropod], None),
+            Theme::Foundry => Home::Half([Group::Oddity, Group::Serpent], Some(AtHome::Fiery)),
+            Theme::Caves => Home::Half([Group::Arthropod, Group::Undead], None),
+            Theme::Ruins => Home::Half([Group::Humanoid, Group::Oddity], None),
+            Theme::Undergrowth => Home::Only(Group::Arthropod),
+            Theme::WindingDeep => Home::Only(Group::Serpent),
+            Theme::Battlefield => Home::Only(Group::Undead),
+            Theme::SacredGrove => Home::Only(Group::MythicBeast),
+            Theme::Menagerie => Home::Only(Group::Mundane),
+            Theme::TarPits => Home::Only(Group::Dinosaur),
+            Theme::Stronghold => Home::Only(Group::Humanoid),
+            Theme::Laboratory => Home::Only(Group::Oddity),
+            Theme::Hive => Home::Kin(Kin::Species(HIVE_KIN), Group::Arthropod),
+            Theme::Aerie => Home::Kin(Kin::Family(CreatureFamily::Bird), Group::MythicBeast),
+            Theme::Workshop => Home::Kin(Kin::Family(CreatureFamily::Construct), Group::Oddity),
+            Theme::Haunt => Home::Kin(Kin::Family(CreatureFamily::Spirit), Group::Undead),
+            Theme::WolfDen => Home::Kin(Kin::Species(DOGS), Group::Mundane),
+            Theme::HuntingGrounds => Home::Kin(Kin::Species(HUNTERS), Group::Dinosaur),
+            Theme::GiantsHall => Home::Kin(Kin::Family(CreatureFamily::Giant), Group::Humanoid),
+            Theme::DragonHoard => Home::Kin(Kin::Family(CreatureFamily::Dragon), Group::Serpent),
+        }
+    }
+
+    /// The floor's own rule in full, for the encyclopedia.
+    pub fn special_rule(self) -> Option<&'static str> {
+        match self {
+            Theme::Undergrowth => Some("Its creatures start out in the litter, the tall plants, where you can't see them until you stand next to them."),
+            Theme::WindingDeep => Some("Every hall opens into the next one only, so you meet them in order. A few side rooms hang off the chain, and the creature that hunts alone starts in one of them."),
+            Theme::Battlefield => Some("One in four of what you kill lies still for 5 turns and gets up once more, at half health. Only its last death scores or drops parts. Bosses stay down."),
+            Theme::SacredGrove => Some("Two or three springs lie about it. Each heals the first hurt one to step in, you or a creature, as a mending potion of that floor would, and then runs dry."),
+            Theme::Menagerie => Some("Every pen holds a different animal, a dozen or more of them, and no two pens side by side the same one. Nobody gets through the bars, but everyone sees and shoots through them. Every pen has a door somewhere."),
+            Theme::TarPits => Some("Whoever wades in tar is 40 slower, swimmers too. Only fliers aren't. There is always a way round it."),
+            Theme::Stronghold => Some("Half of the creatures with hands start with gear, on top of the weapons some kinds always bring, and drop it when they die. One room at a dead end is the armoury, with two extra pieces of gear."),
+            Theme::Laboratory => Some("Twice as many potions lie about as on other floors. Organs are as common as anywhere."),
+            Theme::Hive => Some("Hurt one, and everything that belongs to its room and the rooms next door comes for you. Those who come call nobody else. The boss is a queen or a king with a swarm of workers, who all carry seals. They stay by the stairs, but hurting one of them calls the rooms next door."),
+            Theme::Aerie => Some("The creature that hunts alone starts out over a chasm, where you can't reach it on foot, and comes for you once it sees you."),
+            Theme::Workshop => Some("Its constructs stand still as statues until you are within 3 tiles in plain sight, or something hits one. A hit also wakes those within 3 tiles of it. The boss, a vault's guard and the creature that hunts alone are awake."),
+            Theme::Haunt => Some("Everyone sees 2 tiles less far, you included, but always at least 1. The stairs show what is around them as usual."),
+            Theme::WolfDen => Some("Its packs are bigger than elsewhere, of weaker animals."),
+            Theme::HuntingGrounds => Some("Its creatures don't keep to rooms. They cross the floor in packs, wait for their stragglers, and attack what they see, other packs too. The boss stays at the stairs, and nothing walks into the room you arrive in for the first 20 turns."),
+            Theme::GiantsHall => Some("There is one giant to a room, never a group, and each is as strong as a room's whole group would be. The boss is always a single one."),
+            Theme::DragonHoard => Some("The boss is always one dragon, and three pieces of gear lie in its room."),
+            _ => None,
+        }
+    }
+}
+
+impl AtHome {
+    /// How many times a creature that moves like this, with fire affinity
+    /// or without, counts in a themed pick: those at home in the terrain
+    /// come up more often.
+    pub fn weight(self, moves: Moves, fiery: bool) -> usize {
+        let at_home = match self {
+            AtHome::Swimmers => moves.swims,
+            AtHome::Fliers => moves.flies,
+            AtHome::Fiery => fiery,
+        };
+        if at_home {
+            AT_HOME_WEIGHT
+        } else {
+            1
+        }
+    }
+}
+
+/// Swimmers in Flooded, fliers in Rifts and creatures with fire affinity in
+/// Foundry count this many times. GUESS.
+pub const AT_HOME_WEIGHT: usize = 3;
+
+/// The two floors the stairs offer as floor `depth`, below a floor that
+/// looks like `above`: always different, and neither is `above` (Chig:
+/// never the same twice in a row). `taken`: the run's floors so far
+/// (`Game::themes_taken`), for the subtype floors. They depend on these
+/// only, on a random stream of their own, so looking again shows the same
+/// two.
+pub fn on_offer(seed: u64, depth: u32, above: Theme, taken: &[(u32, Theme)]) -> [Theme; 2] {
+    // `Rng`'s first roll follows its seed too closely for floors and
+    // seeds that lie side by side: a few are thrown away.
+    let mut rng = Rng::new(seed.wrapping_mul(0xD1B5_4A32_D192_ED03).wrapping_add(depth as u64 * 0x2000_0003));
+    for _ in 0..8 {
+        rng.next_u64();
+    }
+    let open: Vec<Theme> = Theme::ALL
+        .into_iter()
+        .filter(|t| *t != above && t.first_floor() <= depth)
+        .filter(|t| t.set() != Set::Subtype || (above.set() != Set::Subtype && !taken.iter().any(|(_, was)| was == t)))
+        .collect();
+    let first = roll(&open, &mut rng);
+    let rest: Vec<Theme> = open.into_iter().filter(|t| *t != first).collect();
+    [first, roll(&rest, &mut rng)]
+}
+
+/// One of the `open` themes: its set by share, then evenly within the set.
+fn roll(open: &[Theme], rng: &mut Rng) -> Theme {
+    let of = |set: Set| open.iter().copied().filter(|t| t.set() == set).collect::<Vec<Theme>>();
+    let mut at = rng.index(Set::SHARES.iter().map(|(_, share)| share).sum());
+    let mut themes = Vec::new();
+    for (set, share) in Set::SHARES {
+        if at < share {
+            themes = of(set);
+            break;
+        }
+        at -= share;
+    }
+    if themes.is_empty() {
+        themes = of(Set::Mixed);
+    }
+    themes[rng.index(themes.len())]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_stairs_offer_two_different_floors_and_never_the_same_again() {
+        for seed in 0..500 {
+            for depth in 2..12 {
+                for above in Theme::ALL {
+                    let two = on_offer(seed, depth, above, &[]);
+                    assert_ne!(two[0], two[1], "seed {seed} floor {depth}");
+                    assert!(!two.contains(&above), "seed {seed} floor {depth}");
+                    assert_eq!(two, on_offer(seed, depth, above, &[]));
+                    assert!(two.iter().all(|t| t.first_floor() <= depth), "seed {seed} floor {depth}: {two:?}");
+                }
+            }
+        }
+    }
+
+    /// Chig: floor 2 mixed only, then half mixed, a quarter single-type and
+    /// a quarter subtype. The second floor on offer is rolled among the
+    /// rest, evenly too.
+    #[test]
+    fn each_set_comes_up_as_often_as_decided() {
+        for place in 0..2 {
+            let mut sets = [0; 3];
+            let mut each = [0; Theme::ALL.len()];
+            for seed in 0..12_000 {
+                assert_eq!(on_offer(seed, 2, Theme::Halls, &[])[place].set(), Set::Mixed);
+                let t = on_offer(seed, 9, Theme::Halls, &[])[place];
+                sets[Set::SHARES.iter().position(|(s, _)| *s == t.set()).unwrap()] += 1;
+                each[Theme::ALL.iter().position(|x| *x == t).unwrap()] += 1;
+            }
+            for ((set, share), n) in Set::SHARES.into_iter().zip(sets) {
+                assert!((share * 2700..share * 3300).contains(&n), "{set:?}: {n} of 12000");
+            }
+            for (t, n) in Theme::ALL.into_iter().zip(each) {
+                let of_set = Theme::ALL.into_iter().filter(|x| *x != Theme::Halls && x.set() == t.set()).count();
+                let want = if t.set() == Set::Mixed { 6000 } else { 3000 } / of_set;
+                assert!(
+                    t == Theme::Halls || (want * 8 / 10..want * 12 / 10).contains(&n),
+                    "{}: {n}, not {want}",
+                    t.name()
+                );
+            }
+        }
+    }
+
+    /// Chig's rule: every category of creature has two mixed floors that fit
+    /// it. A floor only it lives on comes on top.
+    #[test]
+    fn every_creature_group_has_exactly_two_mixed_themes() {
+        for g in Group::COUNTED {
+            let fits = |t: &Theme| matches!(t.home(), Home::Half(two, _) if two.contains(&g));
+            assert_eq!(Theme::ALL.iter().filter(|t| fits(t)).count(), 2, "{}", g.name());
+            let own = Theme::ALL.iter().filter(|t| t.set() == Set::Single && t.home() == Home::Only(g)).count();
+            assert!(own == 1, "{}", g.name());
+        }
+        for t in Theme::ALL {
+            let fits = match t.set() {
+                Set::Mixed => matches!(t.home(), Home::Anyone | Home::Half(..)),
+                Set::Single => matches!(t.home(), Home::Only(_)),
+                Set::Subtype => matches!(t.home(), Home::Kin(..)),
+            };
+            assert!(fits, "{}", t.name());
+        }
+    }
+
+    #[test]
+    fn themes_are_found_by_name() {
+        for t in Theme::ALL {
+            assert_eq!(Theme::parse(&t.name().to_lowercase()), Some(t));
+            assert_eq!(Theme::parse(&t.name().replace(' ', "-")), Some(t));
+        }
+        assert_eq!(Theme::parse("moon"), None);
+    }
+}

@@ -1,0 +1,14 @@
+PATCH 0.4.8
+===========
+
+Changes
+-------
+
+- Your limbs are much harder to lose. An arm, leg, hand, foot or other limb is now only destroyed when it falls to minus twice its maximum health. Before, it was gone at 0.
+- A limb below 1 health is disabled until it heals. It can't attack, carry you, hold a weapon or shield in a fight or give you its powers, and creatures next to you can no longer aim at it. Shots and effects such as poison can still hurt it.
+- You don't drop what a disabled hand is holding, and your pack stays as it is. A disabled limb can be healed, swapped out or turned into mulch like any other part. The body screen marks it, and the log tells you when a limb stops or starts working.
+- Heads and torsos work as before, and so do creatures' limbs.
+- Evolving a part now needs at least 10% acceptance. Extras, which never gain acceptance, can still be evolved at any time.
+- Floors 1 and 2 no longer have creatures of the highest intelligence, such as the cath sith.
+- Floor 2 is about a quarter less deadly, and floor 3 about an eighth: you should lose to each kind of encounter there that much less often than before.
+- Floor 1 and floors 4 and deeper have the same creature budgets as before.

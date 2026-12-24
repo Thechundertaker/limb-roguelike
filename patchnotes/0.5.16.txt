@@ -1,0 +1,17 @@
+PATCH 0.5.16
+============
+
+New
+---
+
+- The game has sound. Every blow is put together from what hit (teeth, blades, stings, heavy blows, lashes or something soft), its element, and what it did: missed, was stopped by armour or a shield, destroyed a part or cut one off. Big attacks sound lower than small ones, and hits on you sound closer and duller than the ones you land.
+- Bows, crossbows, slings, throws and spitting creatures can be heard when they shoot.
+- Warning sounds: something takes aim at your head, a cunning mind is on the floor, your last head is badly hurt, a limb is disabled, or you catch a harmful status.
+- Small retro beeps for menus, and one when you try something you can't do.
+- Sound, a new button in the main menu, sets how loud everything and the effects are, down to off.
+- Creatures you can't see make no sound, and everything you hear is also in the message log, so you miss nothing with the sound off.
+
+Fixes
+-----
+
+- Continual improvements to game stability and performance

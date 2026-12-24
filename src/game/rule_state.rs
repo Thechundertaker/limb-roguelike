@@ -1,0 +1,63 @@
+//! Creature rule state, in one place.
+//!
+//! Every creature rule that needs to remember something between turns keeps
+//! it here: per creature in [`ActorRules`] (`Actor::rules`), per floor or
+//! run in [`WorldRules`] (`Game::rules`). Both derive `Default`, so a new
+//! rule's state is one field below (its type deriving `Default`) and nothing
+//! else: `Actor::blank` and `Game::base` start them with `default()`.
+//!
+//! Core state that is not one creature rule's (motion, reactive, statuses,
+//! the AI's mind, items, allies) stays on `Actor` / `Game` itself.
+
+use super::terrain::TerrainState;
+use super::undead_rules::{Corpse, UndeadState};
+use super::{D2State, D3State, GrabState, NatureState, NatureWorld, RiseState, RiseWorld, T3State};
+
+/// One creature's rule state (`actor.rules`).
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct ActorRules {
+    /// Heads regrowing (group D2, `regrowing_heads`).
+    pub d2: D2State,
+    /// Group D3 state: a crow's loot, a phoenix that has risen.
+    pub d3: D3State,
+    /// Creature batch 2: who holds or swallowed it (`grab`).
+    pub grab: GrabState,
+    /// Creature batch 2: burrow, brood, moult and the like (`natural_rules`).
+    pub b2: NatureState,
+    /// Tier 3 batch: disguise, stitched-by, called shots, rally (`tier3`).
+    pub t3: T3State,
+    /// Creature batch 3: times it has risen again (`grips_and_rising`).
+    pub rl3: RiseState,
+    /// Creature batch 3, undead: raised by Raise dead, limbs stolen
+    /// (`undead_rules`).
+    pub ud3: UndeadState,
+    /// Water and chasms: where it last stood (`terrain`).
+    pub terrain: TerrainState,
+    /// Hive: turns it still comes for the player, called by an alarm
+    /// (`hive`).
+    pub alarmed: u32,
+    /// Workshop: it stands still until something wakes it (`statues`).
+    pub statue: bool,
+    /// Aerie: it waits over a chasm until it sees someone (`aerie`).
+    pub perched: bool,
+}
+
+/// The game's rule state, for the floor or the run (`game.rules`).
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct WorldRules {
+    /// Creature batch 2 floor state: crawling parts, mimics (`natural_rules`).
+    pub b2: NatureWorld,
+    /// Creature batch 3 floor state: risers waiting to get up (`grips_and_rising`).
+    pub rl3: RiseWorld,
+    /// Creature batch 3, undead: where creatures died, for Raise dead
+    /// (`undead_rules`).
+    pub ud3_corpses: Vec<Corpse>,
+    /// Creature batch 4: the player has been told this run that a floor
+    /// holds a tier 3 mind (`t3_notice`).
+    pub t3_noticed: bool,
+    /// Hive: the pairs of rooms with a door between them (`hive`). Empty on
+    /// other floors.
+    pub hive_doors: Vec<(usize, usize)>,
+}

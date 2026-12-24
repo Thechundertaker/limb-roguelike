@@ -1,0 +1,5 @@
+# Wide lines keep the creature and item tables to one row per entry.
+max_width = 120
+use_small_heuristics = "Max"
+# Module lists are grouped by subject, with comments that belong to their place.
+reorder_modules = false

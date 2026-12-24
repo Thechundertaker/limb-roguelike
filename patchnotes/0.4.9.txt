@@ -1,0 +1,16 @@
+PATCH 0.4.9
+===========
+
+Saving
+------
+
+- Your run is saved when you quit from the menu or close the window, and each time you take the stairs. Pick it up again with Continue at the top of the main menu, which shows the run's floor, score and turn.
+- There is one save. It is deleted when you load it, when you die and when you start a new run, so death is still final.
+- If you update the game with a run saved, Continue warns you that the save is from another version. You can load it anyway, delete it or go back. A save that can't be loaded says so.
+- The save is a file called save.dat in the same folder as the game.
+- Starting a new run now asks first if it would end a run, from the main menu and with Shift+R.
+
+High scores
+-----------
+
+- The main menu has a High scores screen with your ten best runs: score, floor, turns, date, version and how you died. They are also in scores.txt, in the same folder as the game.

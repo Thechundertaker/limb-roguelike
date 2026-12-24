@@ -1,0 +1,15 @@
+PATCH 0.6.0
+===========
+
+New
+---
+
+- Creatures have voices. Each of the eight creature types has its own, deeper for big creatures and higher for small ones. You hear it when a creature first comes for you, when a heavy blow hurts it, when it dies, and when it howls, sings or curses.
+- Items can be heard: picking up and dropping, putting on and taking off (metal sounds different from the rest), loading, drinking, using organs, mulch, and potions that shatter.
+- Your body can be heard: grafting, swapping parts, growing slots and parts, evolving, healing with mulch, and a part becoming half or fully accepted.
+- Floors can be heard: your steps on stone, plants, embers, broken glass and in water or tar, seals breaking, the stairs opening, going down, springs, altars, the prizes left in a vault crumbling, and the Hive's alarm.
+
+Changes
+-------
+
+- Continual improvements to game stability and performance

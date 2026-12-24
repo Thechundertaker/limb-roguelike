@@ -1,0 +1,7 @@
+PATCH 0.6.1
+===========
+
+Licence
+-------
+- The game is now under the PolyForm Noncommercial License 1.0.0 instead of the MIT License. You can play, copy, change and share it for free, but not make money from it. The full text is in LICENSE.
+- The download now has THIRD-PARTY-NOTICES.txt, which credits the libraries, font and sounds the game uses and gives their licences.

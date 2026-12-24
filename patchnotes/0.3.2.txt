@@ -1,0 +1,4 @@
+PATCH 0.3.2
+===========
+
+- Continual improvements to game stability and performance.

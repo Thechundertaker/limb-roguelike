@@ -1,0 +1,693 @@
+//! The main menu: shown when the game starts (Start, Encyclopedia, High
+//! scores, Elemental chart, Quit; Continue and New run instead of Start if
+//! there is a saved run) and over a paused run when Esc is pressed on the
+//! map (Resume and New run instead of Start; Leave tutorial instead of New
+//! run over the tutorial). The first launch ever opens on the question
+//! whether to play the tutorial (`Prompt::FirstLaunch`). The "Hints" toggle
+//! in the bottom right corner turns contextual hints on and off, and
+//! "Customise UI" and "Sound" open `ui::customise` and `ui::sound_screen`. Nothing is generated until
+//! Start is chosen, so a run's seed (when not given with `--seed`) comes
+//! from the moment it starts. The menu only asks; `main.rs` does the
+//! saving and loading.
+
+use macroquad::prelude::*;
+
+use super::scale::{draw_text, measure_text, mouse_position, screen_height, screen_width};
+
+use super::customise::Customise;
+use super::encyclopedia::Encyclopedia;
+use super::prefs::Prefs;
+use super::sound_screen::SoundScreen;
+use super::*;
+use crate::audio::Volumes;
+use crate::save::{Header, Saved, VERSION};
+use crate::scores::Score;
+use crate::settings::Settings;
+
+const TITLE: &str = "ROGUELIKE";
+const TITLE_SIZE: f32 = 72.0;
+const TEXT_SIZE: f32 = 24.0;
+const BUTTON_W: f32 = 240.0;
+const BUTTON_H: f32 = 40.0;
+const BUTTON_GAP: f32 = 10.0;
+/// The highest the first button goes, leaving room for the title.
+const MENU_TOP: f32 = 110.0;
+/// Width the title and buttons need beside the chart (the title is the
+/// widest).
+const COLUMN_W: f32 = 320.0;
+/// Space between the Wu Xing chart and the window's right edge.
+const CHART_GAP: f32 = 40.0;
+const BUTTON_COLOR: Color = Color::new(0.14, 0.14, 0.18, 1.0);
+
+/// What the player picked on the main menu, for the main loop to carry
+/// out. The encyclopedia and the chart are handled inside the menu.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Choice {
+    /// Back to the paused run.
+    Resume,
+    /// Load the saved run.
+    Continue,
+    /// Start a new run (ending the paused or saved one, if any).
+    NewRun,
+    /// Delete the saved run and stay in the menu.
+    DeleteSave,
+    /// Save the paused run, if any, and quit.
+    Quit,
+    /// Quit though the paused run couldn't be saved.
+    QuitUnsaved,
+    /// Start the tutorial (saving the paused run first, if any).
+    Tutorial,
+    /// Leave the tutorial for the main menu.
+    LeaveTutorial,
+    /// The first-launch question's answer; the menu stays open unless the
+    /// tutorial was picked.
+    FirstLaunch { tutorial: bool, hints: bool },
+    /// Turn contextual hints on or off and stay in the menu.
+    SetHints(bool),
+    /// Keep what was picked on the "Customise UI" screen, which stays open.
+    SetUi(Prefs),
+    /// Keep what was picked on the "Sound" screen, which stays open.
+    SetVolumes(Volumes),
+}
+
+/// A question that takes the menu's place until it is answered.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum Prompt {
+    /// A new run would end the saved or paused one.
+    Abandon,
+    /// The save is from this other version.
+    OtherVersion(String),
+    /// The save couldn't be loaded, and why.
+    LoadFailed(String),
+    /// The run couldn't be saved on the way out, and why.
+    SaveFailed(String),
+    /// The game was started for the first time.
+    FirstLaunch,
+    /// The tutorial was played to its end.
+    TutorialComplete,
+}
+
+impl Prompt {
+    fn lines(&self, paused: bool) -> Vec<String> {
+        match self {
+            Prompt::Abandon if paused => vec!["Abandon your run?".to_string()],
+            Prompt::Abandon => vec!["Abandon your saved run?".to_string()],
+            Prompt::OtherVersion(from) => {
+                vec![
+                    format!("This save is from {from} and you're on {VERSION}."),
+                    "It may not load correctly.".to_string(),
+                ]
+            }
+            Prompt::LoadFailed(why) => vec!["The save couldn't be loaded.".to_string(), format!("({why})")],
+            Prompt::SaveFailed(why) => vec!["Your run couldn't be saved.".to_string(), format!("({why})")],
+            Prompt::FirstLaunch => vec![
+                "Welcome! Is this your first time here?".to_string(),
+                "The tutorial takes a few minutes.".to_string(),
+            ],
+            Prompt::TutorialComplete => {
+                vec!["Tutorial complete".to_string(), "The rest you will learn by dying.".to_string()]
+            }
+        }
+    }
+
+    /// The answers, each with what it does (None: back).
+    pub fn answers(&self) -> Vec<(&'static str, Option<Choice>)> {
+        match self {
+            Prompt::Abandon => vec![("No, keep it", None), ("Yes, abandon it", Some(Choice::NewRun))],
+            Prompt::OtherVersion(_) => {
+                vec![("Load anyway", Some(Choice::Continue)), ("Delete save", Some(Choice::DeleteSave)), ("Back", None)]
+            }
+            Prompt::LoadFailed(_) => vec![("Back", None), ("Delete save", Some(Choice::DeleteSave))],
+            Prompt::SaveFailed(_) => vec![("Back", None), ("Quit anyway", Some(Choice::QuitUnsaved))],
+            // Chig's three choices, in this order.
+            Prompt::FirstLaunch => vec![
+                ("Play tutorial", Some(Choice::FirstLaunch { tutorial: true, hints: true })),
+                ("Skip tutorial", Some(Choice::FirstLaunch { tutorial: false, hints: true })),
+                (
+                    "Skip tutorial and turn off contextual hints",
+                    Some(Choice::FirstLaunch { tutorial: false, hints: false }),
+                ),
+            ],
+            Prompt::TutorialComplete => vec![("Main menu", None)],
+        }
+    }
+}
+
+/// What the menu needs to know about the run and the files on disk.
+#[derive(Clone, Default)]
+pub struct MenuInfo {
+    /// A run is paused under the menu: offer Resume, and Esc resumes.
+    pub paused: bool,
+    /// That run is saved on quitting (not a `--arena` fight).
+    pub keeps_run: bool,
+    /// The paused run is the tutorial.
+    pub tutorial: bool,
+    /// Contextual hints are on.
+    pub hints: bool,
+    /// For the "Customise UI" and "Sound" screens.
+    pub settings: Settings,
+    /// The saved run, when no run is paused.
+    pub saved: Option<Saved>,
+    pub scores: Vec<Score>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Button {
+    Resume,
+    Continue,
+    NewRun,
+    Tutorial,
+    LeaveTutorial,
+    Encyclopedia,
+    Scores,
+    Chart,
+    Customise,
+    Sound,
+    Quit,
+}
+
+enum View {
+    Buttons,
+    /// A question, with the selected answer.
+    Prompt(Prompt, usize),
+    Scores,
+    Encyclopedia(Box<Encyclopedia>),
+    Customise(Box<Customise>),
+    Sound(SoundScreen),
+    Chart,
+}
+
+pub struct MainMenu {
+    info: MenuInfo,
+    /// Opened from the map straight to a question: going back from it
+    /// resumes the run instead of showing the menu.
+    straight_to_prompt: bool,
+    selected: usize,
+    view: View,
+    /// Mouse position last frame: hovering selects a button only when the
+    /// mouse moves, so a mouse resting on a button doesn't fight the keys.
+    last_mouse: Option<(f32, f32)>,
+}
+
+impl MainMenu {
+    /// The menu, opened on `prompt` if there is one.
+    pub fn new(info: MenuInfo, prompt: Option<Prompt>) -> MainMenu {
+        let straight_to_prompt = info.paused && prompt.is_some();
+        let view = prompt.map_or(View::Buttons, |p| View::Prompt(p, 0));
+        MainMenu { info, straight_to_prompt, selected: 0, view, last_mouse: None }
+    }
+
+    /// Ask something in place of the menu.
+    pub fn ask(&mut self, prompt: Prompt) {
+        self.view = View::Prompt(prompt, 0);
+    }
+
+    /// The saved run is gone: back to the menu as it is without one.
+    pub fn save_deleted(&mut self) {
+        self.info.saved = None;
+        self.selected = 0;
+        self.view = View::Buttons;
+    }
+
+    /// Back to the buttons.
+    pub fn show_buttons(&mut self) {
+        self.view = View::Buttons;
+    }
+
+    /// Contextual hints were turned on or off.
+    pub fn set_hints(&mut self, on: bool) {
+        self.info.hints = on;
+    }
+
+    /// Whether it is asking if it may quit without saving.
+    pub fn asks_to_quit_unsaved(&self) -> bool {
+        matches!(self.view, View::Prompt(Prompt::SaveFailed(_), _))
+    }
+
+    /// Which view is open, and where its selection is (`ui::spot`).
+    pub fn spot(&self) -> (u8, String) {
+        match &self.view {
+            View::Buttons => (0, spot(self.selected)),
+            View::Prompt(_, selected) => (1, spot(selected)),
+            View::Scores => (2, String::new()),
+            View::Encyclopedia(e) => (3, e.spot()),
+            View::Customise(c) => (4, c.spot()),
+            View::Sound(s) => (5, s.spot()),
+            View::Chart => (6, String::new()),
+        }
+    }
+
+    fn buttons(&self) -> Vec<(&'static str, Button)> {
+        let mut out = Vec::new();
+        if self.info.tutorial {
+            out.push(("Resume", Button::Resume));
+            out.push(("Leave tutorial", Button::LeaveTutorial));
+        } else if self.info.paused {
+            out.push(("Resume", Button::Resume));
+            out.push(("New run", Button::NewRun));
+        } else if self.info.saved.is_some() {
+            out.push(("Continue", Button::Continue));
+            out.push(("New run", Button::NewRun));
+        } else {
+            out.push(("Start", Button::NewRun));
+        }
+        if !self.info.tutorial {
+            out.push(("Tutorial", Button::Tutorial));
+        }
+        out.push(("Encyclopedia", Button::Encyclopedia));
+        out.push(("High scores", Button::Scores));
+        out.push(("Elemental chart (C)", Button::Chart));
+        out.push(("Customise UI", Button::Customise));
+        out.push(("Sound", Button::Sound));
+        out.push((if self.info.keeps_run { "Save and quit" } else { "Quit" }, Button::Quit));
+        out
+    }
+
+    /// Carry out a picked button: open its view or question here, or give
+    /// the main loop its choice.
+    fn pick(&mut self, button: Button) -> Option<Choice> {
+        match button {
+            Button::Resume => return Some(Choice::Resume),
+            Button::Continue => match self.info.saved.as_ref().and_then(|s| s.header.as_ref()) {
+                Some(h) if !h.is_this_version() => self.ask(Prompt::OtherVersion(h.version.clone())),
+                _ => return Some(Choice::Continue),
+            },
+            Button::NewRun if self.info.keeps_run || self.info.saved.is_some() => self.ask(Prompt::Abandon),
+            Button::NewRun => return Some(Choice::NewRun),
+            Button::Tutorial => return Some(Choice::Tutorial),
+            Button::LeaveTutorial => return Some(Choice::LeaveTutorial),
+            Button::Quit => return Some(Choice::Quit),
+            Button::Encyclopedia => self.view = View::Encyclopedia(Box::default()),
+            Button::Scores => self.view = View::Scores,
+            Button::Chart => self.view = View::Chart,
+            Button::Customise => self.view = View::Customise(Box::new(Customise::new(self.info.settings))),
+            Button::Sound => self.view = View::Sound(SoundScreen::new(self.info.settings.volumes)),
+        }
+        None
+    }
+
+    /// Carry out an answer to a question (None: back).
+    fn answer(&mut self, answer: Option<Choice>) -> Option<Choice> {
+        if answer.is_none() {
+            if self.straight_to_prompt {
+                return Some(Choice::Resume);
+            }
+            self.view = View::Buttons;
+        }
+        answer
+    }
+
+    /// Where the Wu Xing chart goes, if the window has room for it beside
+    /// the buttons: (left, top, cell width, cell height). Tries full-size
+    /// cells, then smaller ones; None in a small window.
+    fn chart_rect() -> Option<(f32, f32, f32, f32)> {
+        let (sw, sh) = (screen_width(), screen_height());
+        [(11.0, 19.0), (9.0, 16.0)].into_iter().find_map(|(cw, ch)| {
+            let (w, h) = wuxing::size(cw, ch);
+            let fits = sw >= w + COLUMN_W + 3.0 * CHART_GAP && sh >= h + 70.0;
+            fits.then(|| ((sw - w - CHART_GAP).floor(), ((sh - 30.0 - h) / 2.0).floor().max(10.0), cw, ch))
+        })
+    }
+
+    /// Centre line of the title and buttons: the middle of the window, or
+    /// of the space left of the chart.
+    fn column_cx() -> f32 {
+        match Self::chart_rect() {
+            Some((x, ..)) => (x / 2.0).floor(),
+            None => (screen_width() / 2.0).floor(),
+        }
+    }
+
+    /// Left, top, width and height of button `i` of `labels`, centred under
+    /// the title and wide enough for the longest label. In a low window
+    /// they move up, then get lower, so the last one clears the help line.
+    fn button_rect(i: usize, labels: &[&str]) -> (f32, f32, f32, f32) {
+        let text_w = labels.iter().map(|l| measure_text(l, None, TEXT_SIZE as u16, 1.0).width).fold(0.0, f32::max);
+        let w = BUTTON_W.max(text_w + 24.0);
+        let x = (Self::column_cx() - w / 2.0).floor().max(4.0);
+        let n = labels.len() as f32;
+        let bottom = screen_height() - 34.0;
+        let step = ((bottom - MENU_TOP) / n).floor().clamp(BUTTON_GAP + 24.0, BUTTON_H + BUTTON_GAP);
+        let top = (screen_height() / 2.0 - 40.0).min(bottom - n * step).floor().max(MENU_TOP);
+        (x, top + i as f32 * step, w, step - BUTTON_GAP)
+    }
+
+    /// The hints toggle in the bottom right corner: its label, and left,
+    /// top, width and height. It sits above the help line where the window
+    /// is too narrow for both.
+    fn hints_toggle(&self) -> (&'static str, (f32, f32, f32, f32)) {
+        let label = if self.info.hints { "Hints: On [H]" } else { "Hints: Off [H]" };
+        let w = measure_text(label, None, 20, 1.0).width + 16.0;
+        let x = (screen_width() - w - 8.0).floor();
+        let help_w = measure_text(self.help(), None, 20, 1.0).width;
+        let clear = (screen_width() + help_w) / 2.0 + 8.0 <= x;
+        let y = screen_height() - if clear { 34.0 } else { 64.0 };
+        (label, (x, y, w, 26.0))
+    }
+
+    /// The controls line at the bottom.
+    fn help(&self) -> &'static str {
+        if matches!(self.view, View::Prompt(Prompt::FirstLaunch, _)) {
+            "Up/Down: select   Enter or click: choose"
+        } else if matches!(self.view, View::Prompt(..)) {
+            "Up/Down: select   Enter or click: choose   Esc: back"
+        } else if self.info.paused {
+            "Up/Down: select   Enter or click: choose   C: elemental chart   Esc: resume"
+        } else {
+            "Up/Down: select   Enter or click: choose   C: elemental chart"
+        }
+    }
+
+    /// Move `selected` over the buttons `labels` with this frame's keys and mouse,
+    /// and return the one picked, if any.
+    fn select(&mut self, selected: &mut usize, labels: &[&str]) -> Option<usize> {
+        let n = labels.len();
+        if any_pressed(&[KeyCode::Up, KeyCode::W, KeyCode::Kp8]) {
+            *selected = (*selected + n - 1) % n;
+        }
+        if any_pressed(&[KeyCode::Down, KeyCode::X, KeyCode::Kp2]) {
+            *selected = (*selected + 1) % n;
+        }
+        let mut picked = None;
+        let mouse = mouse_position();
+        let moved = self.last_mouse.is_some_and(|m| m != mouse);
+        self.last_mouse = Some(mouse);
+        for i in 0..n {
+            let (x, y, w, h) = Self::button_rect(i, labels);
+            if mouse_in(x, y, w, h) {
+                if moved {
+                    *selected = i;
+                }
+                if is_mouse_button_pressed(MouseButton::Left) {
+                    *selected = i;
+                    picked = Some(i);
+                }
+            }
+        }
+        if any_pressed(&[KeyCode::Enter, KeyCode::KpEnter, KeyCode::Space]) {
+            picked = Some(*selected);
+        }
+        picked
+    }
+
+    /// Read this frame's input. On the buttons: Up/Down (or W/X) move the
+    /// selection, Enter or Space picks it, a click picks the button under
+    /// the mouse, C opens the elemental chart, H or a click on the toggle
+    /// turns hints on or off and Esc resumes a paused run.
+    /// The chart closes with C or Esc, the high scores and the encyclopedia
+    /// with Esc; Esc goes back from a question.
+    pub fn update(&mut self) -> Option<Choice> {
+        match &mut self.view {
+            View::Encyclopedia(e) => {
+                if !e.update() {
+                    self.view = View::Buttons;
+                }
+                return None;
+            }
+            View::Customise(c) => {
+                let open = c.update();
+                let prefs = c.prefs;
+                if !open {
+                    self.view = View::Buttons;
+                }
+                let changed = std::mem::replace(&mut self.info.settings.ui, prefs) != prefs;
+                return changed.then_some(Choice::SetUi(prefs));
+            }
+            View::Sound(s) => {
+                let open = s.update();
+                let volumes = s.volumes;
+                if !open {
+                    self.view = View::Buttons;
+                }
+                let changed = std::mem::replace(&mut self.info.settings.volumes, volumes) != volumes;
+                return changed.then_some(Choice::SetVolumes(volumes));
+            }
+            View::Chart => {
+                if any_pressed(&[KeyCode::Escape, KeyCode::C]) || is_mouse_button_pressed(MouseButton::Left) {
+                    self.view = View::Buttons;
+                }
+                return None;
+            }
+            View::Scores => {
+                if is_key_pressed(KeyCode::Escape) || is_mouse_button_pressed(MouseButton::Left) {
+                    self.view = View::Buttons;
+                }
+                return None;
+            }
+            View::Prompt(prompt, selected) => {
+                let (answers, mut at) = (prompt.answers(), *selected);
+                // The first launch has no menu to go back to yet.
+                let must_answer = *prompt == Prompt::FirstLaunch;
+                let labels: Vec<&str> = answers.iter().map(|a| a.0).collect();
+                let picked = self.select(&mut at, &labels);
+                if let View::Prompt(_, selected) = &mut self.view {
+                    *selected = at;
+                }
+                if is_key_pressed(KeyCode::Escape) && !must_answer {
+                    return self.answer(None);
+                }
+                return picked.and_then(|i| self.answer(answers[i].1));
+            }
+            View::Buttons => {}
+        }
+        let buttons = self.buttons();
+        let mut at = self.selected;
+        let labels: Vec<&str> = buttons.iter().map(|b| b.0).collect();
+        let mut picked = self.select(&mut at, &labels).map(|i| buttons[i].1);
+        self.selected = at;
+        let (_, (x, y, w, h)) = self.hints_toggle();
+        if is_key_pressed(KeyCode::H) || (is_mouse_button_pressed(MouseButton::Left) && mouse_in(x, y, w, h)) {
+            return Some(Choice::SetHints(!self.info.hints));
+        }
+        if is_key_pressed(KeyCode::C) {
+            picked = Some(Button::Chart);
+        }
+        if self.info.paused && is_key_pressed(KeyCode::Escape) {
+            picked = Some(Button::Resume);
+        }
+        self.pick(picked?)
+    }
+
+    /// Draw the menu filling the window (the caller clears it first).
+    pub fn draw(&self) {
+        match &self.view {
+            View::Encyclopedia(e) => return e.draw(),
+            View::Chart => return element_chart::draw(),
+            View::Customise(c) => return c.draw(),
+            View::Sound(s) => return s.draw(),
+            View::Scores => return draw_scores(&self.info.scores),
+            View::Buttons | View::Prompt(..) => {}
+        }
+        let prompt = match &self.view {
+            View::Prompt(p, selected) => Some((p, *selected)),
+            _ => None,
+        };
+        let buttons: Vec<&str> = match prompt {
+            Some((p, _)) => p.answers().into_iter().map(|(label, _)| label).collect(),
+            None => self.buttons().into_iter().map(|(label, _)| label).collect(),
+        };
+        let selected_now = prompt.map_or(self.selected, |(_, at)| at);
+        let column = Self::column_cx();
+        let centred_at = |cx: f32, s: &str, size: f32, y: f32, color: Color| {
+            let w = measure_text(s, None, size as u16, 1.0).width;
+            draw_text(s, (cx - w / 2.0).floor(), y, size, color);
+        };
+        let centred = |s: &str, size: f32, y: f32, color: Color| centred_at(column, s, size, y, color);
+        if let Some((x, y, cw, ch)) = Self::chart_rect() {
+            wuxing::draw(x, y, cw, ch);
+        }
+        let (_, first_y, ..) = Self::button_rect(0, &buttons);
+        let title_y = first_y - 60.0;
+        if let Some((p, _)) = prompt {
+            let lines = p.lines(self.info.paused);
+            for (i, line) in lines.iter().enumerate() {
+                centred(line, TEXT_SIZE, first_y - 30.0 - (lines.len() - 1 - i) as f32 * 28.0, TEXT_COLOR);
+            }
+        } else {
+            centred(TITLE, TITLE_SIZE, title_y, PLAYER_COLOR);
+            let sub = if self.info.paused { "paused".to_string() } else { format!("version {VERSION}") };
+            centred(&sub, 20.0, title_y + 30.0, DIM_TEXT);
+        }
+
+        // Under "Continue": which run it is.
+        let run = match &self.info.saved {
+            Some(s) if prompt.is_none() && !self.info.paused => {
+                Some(s.header.as_ref().map_or_else(|| "damaged save".to_string(), Header::summary))
+            }
+            _ => None,
+        };
+        for (i, label) in buttons.iter().enumerate() {
+            let (x, y, bw, bh) = Self::button_rect(i, &buttons);
+            let selected = i == selected_now;
+            draw_rectangle(x, y, bw, bh, BUTTON_COLOR);
+            if selected {
+                draw_rectangle(x, y, bw, bh, HOVER_COLOR);
+            }
+            let border = if selected { HIGHLIGHT } else { PANEL_BORDER };
+            draw_rectangle_lines(x, y, bw, bh, 2.0, border);
+            let color = if selected { HIGHLIGHT } else { TEXT_COLOR };
+            let w = measure_text(label, None, TEXT_SIZE as u16, 1.0).width;
+            let note = run.as_ref().filter(|_| i == 0);
+            let baseline = if note.is_some() { y + bh / 2.0 - 1.0 } else { y + (bh / 2.0).floor() + 8.0 };
+            draw_text(label, (x + (bw - w) / 2.0).floor(), baseline, TEXT_SIZE, color);
+            if let Some(note) = note {
+                centred_at(x + bw / 2.0, note, 16.0, y + bh - 6.0, DIM_TEXT);
+            }
+        }
+
+        if prompt.is_none() {
+            let (label, (x, y, w, h)) = self.hints_toggle();
+            let hot = mouse_in(x, y, w, h);
+            draw_rectangle(x, y, w, h, BUTTON_COLOR);
+            draw_rectangle_lines(x, y, w, h, 2.0, if hot { HIGHLIGHT } else { PANEL_BORDER });
+            draw_text(label, x + 8.0, y + 18.0, 20.0, if self.info.hints { TEXT_COLOR } else { DIM_TEXT });
+        }
+        centred_at(screen_width() / 2.0, self.help(), 20.0, screen_height() - 16.0, DIM_TEXT);
+    }
+}
+
+/// The high scores screen: one line per run, best first.
+fn draw_scores(scores: &[Score]) {
+    let (w, h) = (screen_width(), screen_height());
+    const SIZE: f32 = 20.0;
+    let left = ((w - 960.0) / 2.0).max(16.0).floor();
+    draw_text("High scores", left, 60.0, 36.0, PLAYER_COLOR);
+    // Column places from the left edge; the cause takes what is left.
+    const COLUMNS: [f32; 7] = [0.0, 36.0, 120.0, 190.0, 270.0, 380.0, 460.0];
+    let row = |y: f32, cells: [&str; 7], color: Color| {
+        for (x, cell) in COLUMNS.iter().zip(cells) {
+            draw_text(cell, left + x, y, SIZE, color);
+        }
+    };
+    row(100.0, ["", "Score", "Floor", "Turns", "Date", "Version", "Death"], DIM_TEXT);
+    if scores.is_empty() {
+        draw_text("No finished runs yet.", left, 130.0, SIZE, TEXT_COLOR);
+    }
+    for (i, s) in scores.iter().enumerate() {
+        let cause = fit_text(&s.cause, w - left - COLUMNS[6] - 16.0, SIZE);
+        let (rank, score) = (format!("{}.", i + 1), crate::game::fmt_points(s.score));
+        let (floor, turns) = (s.floor.to_string(), s.turns.to_string());
+        let color = if i == 0 { HIGHLIGHT } else { TEXT_COLOR };
+        row(130.0 + i as f32 * 28.0, [&rank, &score, &floor, &turns, &s.date, &s.version, &cause], color);
+    }
+    draw_text("Esc or click: back", left, h - 16.0, SIZE, DIM_TEXT);
+}
+
+/// `text`, cut with "..." if it is wider than `max_w`.
+fn fit_text(text: &str, max_w: f32, size: f32) -> String {
+    let fits = |s: &str| measure_text(s, None, size as u16, 1.0).width <= max_w;
+    if fits(text) {
+        return text.to_string();
+    }
+    let mut cut: Vec<char> = text.chars().collect();
+    while cut.pop().is_some() {
+        let s = cut.iter().collect::<String>() + "...";
+        if fits(&s) {
+            return s;
+        }
+    }
+    String::new()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn saved(version: &str) -> Option<Saved> {
+        let header = Header { version: version.to_string(), floor: 3, score: "12.5".to_string(), turns: 240 };
+        Some(Saved { header: Some(header) })
+    }
+
+    fn labels(m: &MainMenu) -> Vec<&'static str> {
+        m.buttons().into_iter().map(|(l, _)| l).collect()
+    }
+
+    #[test]
+    fn a_saved_run_puts_continue_on_top_and_new_run_asks_first() {
+        let mut m = MainMenu::new(MenuInfo { saved: saved(VERSION), ..Default::default() }, None);
+        assert_eq!(
+            labels(&m),
+            [
+                "Continue",
+                "New run",
+                "Tutorial",
+                "Encyclopedia",
+                "High scores",
+                "Elemental chart (C)",
+                "Customise UI",
+                "Sound",
+                "Quit"
+            ]
+        );
+        assert_eq!(m.info.saved.as_ref().unwrap().header.as_ref().unwrap().summary(), "Floor 3, score 12.5, turn 240");
+        assert_eq!(m.pick(Button::NewRun), None);
+        assert!(matches!(&m.view, View::Prompt(Prompt::Abandon, 0)));
+        // No goes back to the menu, yes starts the run.
+        assert_eq!(Prompt::Abandon.answers()[0].1, None);
+        assert_eq!(m.answer(None), None);
+        assert!(matches!(m.view, View::Buttons));
+        assert_eq!(m.answer(Prompt::Abandon.answers()[1].1), Some(Choice::NewRun));
+        assert_eq!(m.pick(Button::Continue), Some(Choice::Continue));
+        m.save_deleted();
+        assert_eq!(labels(&m)[0], "Start");
+        assert_eq!(m.pick(Button::NewRun), Some(Choice::NewRun));
+    }
+
+    #[test]
+    fn a_save_from_another_version_warns_before_loading() {
+        let mut m = MainMenu::new(MenuInfo { saved: saved("0.0.1"), ..Default::default() }, None);
+        assert_eq!(m.pick(Button::Continue), None);
+        let View::Prompt(p, _) = &m.view else { panic!("no warning") };
+        assert_eq!(p.lines(false)[0], format!("This save is from 0.0.1 and you're on {VERSION}."));
+        let answers: Vec<_> = p.answers();
+        assert_eq!(answers.iter().map(|a| a.0).collect::<Vec<_>>(), ["Load anyway", "Delete save", "Back"]);
+        assert_eq!(answers[0].1, Some(Choice::Continue));
+        assert_eq!(answers[1].1, Some(Choice::DeleteSave));
+    }
+
+    #[test]
+    fn the_first_launch_offers_three_choices_in_order() {
+        let answers = Prompt::FirstLaunch.answers();
+        assert_eq!(
+            answers.iter().map(|a| a.0).collect::<Vec<_>>(),
+            ["Play tutorial", "Skip tutorial", "Skip tutorial and turn off contextual hints"]
+        );
+    }
+
+    #[test]
+    fn the_tutorial_can_be_left_but_not_restarted_as_a_run() {
+        let mut m = MainMenu::new(MenuInfo { paused: true, tutorial: true, ..Default::default() }, None);
+        assert_eq!(
+            labels(&m),
+            [
+                "Resume",
+                "Leave tutorial",
+                "Encyclopedia",
+                "High scores",
+                "Elemental chart (C)",
+                "Customise UI",
+                "Sound",
+                "Quit"
+            ]
+        );
+        assert_eq!(m.pick(Button::LeaveTutorial), Some(Choice::LeaveTutorial));
+        let mut m = MainMenu::new(MenuInfo::default(), None);
+        assert_eq!(labels(&m)[..2], ["Start", "Tutorial"]);
+        assert_eq!(m.pick(Button::Tutorial), Some(Choice::Tutorial));
+    }
+
+    #[test]
+    fn a_question_asked_on_the_map_goes_back_to_the_map() {
+        let info = MenuInfo { paused: true, keeps_run: true, ..Default::default() };
+        let mut m = MainMenu::new(info.clone(), Some(Prompt::Abandon));
+        assert_eq!(m.answer(None), Some(Choice::Resume));
+        // Asked from the paused menu, it goes back to that.
+        let mut m = MainMenu::new(info, None);
+        assert_eq!(labels(&m).last(), Some(&"Save and quit"));
+        assert_eq!(m.pick(Button::NewRun), None);
+        assert_eq!(m.answer(None), None);
+        // A run that isn't kept (an arena fight) just restarts.
+        let mut m = MainMenu::new(MenuInfo { paused: true, ..Default::default() }, None);
+        assert_eq!(m.pick(Button::NewRun), Some(Choice::NewRun));
+    }
+}

@@ -1,0 +1,143 @@
+# Builds the Windows zip and the Linux tarball and publishes a GitHub
+# release with both.
+#
+# Runs when a version tag (v0.1.1, v0.2.0, ...) is pushed, or by hand from
+# the Actions tab ("Run workflow", type the version). The version must match
+# the one in Cargo.toml. Release notes come from
+# docs/release-notes/v<version>.md when that file exists; otherwise GitHub
+# writes them from the merged pull requests.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, without the v (must match Cargo.toml), e.g. 0.1.1"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the version
+        id: v
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            version=${GITHUB_REF_NAME#v}
+          else
+            version=${INPUT_VERSION#v}
+          fi
+          cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "$version" != "$cargo_version" ]; then
+            echo "::error::Asked to release $version but Cargo.toml says $cargo_version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Windows toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gcc-mingw-w64-x86-64 zip
+          rustup target add x86_64-pc-windows-gnu
+
+      - name: Run the tests
+        run: |
+          sudo apt-get install -y -q libx11-dev libxi-dev libgl1-mesa-dev libasound2-dev
+          cargo test --release --locked
+
+      - name: Build the zip
+        run: scripts/package-windows.sh . "${{ needs.version.outputs.version }}" dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/game-${{ needs.version.outputs.version }}-windows.zip
+          if-no-files-found: error
+
+  linux:
+    needs: version
+    # The binary needs the glibc of the machine it was built on, so build on
+    # the oldest supported runner: it then runs on Ubuntu 22.04+, Debian 12+,
+    # Fedora 35+, Mint 21+ and SteamOS.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the libraries macroquad builds against
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libx11-dev libxi-dev libgl1-mesa-dev libasound2-dev xvfb
+
+      - name: Build the tarball
+        run: scripts/package-linux.sh . "${{ needs.version.outputs.version }}" dist
+
+      - name: Smoke test (start the game for a few seconds)
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir smoke
+          tar -C smoke -xzf "dist/game-$VERSION-linux.tar.gz"
+          cd "smoke/game-$VERSION-linux"
+          set +e
+          timeout 8 xvfb-run -a -s "-screen 0 1280x800x24" ./game
+          status=$?
+          set -e
+          # 124: still running when timeout stopped it, which is the pass.
+          if [ "$status" -ne 124 ]; then
+            echo "::error::The game exited with status $status within 8 seconds"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/game-${{ needs.version.outputs.version }}-linux.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: [version, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          notes="docs/release-notes/$tag.md"
+          if [ -f "$notes" ]; then
+            set -- --notes-file "$notes"
+          else
+            set -- --generate-notes
+          fi
+          gh release create "$tag" \
+            "dist/game-$VERSION-windows.zip" \
+            "dist/game-$VERSION-linux.tar.gz" \
+            --target "$GITHUB_SHA" --title "Patch $VERSION" "$@"

@@ -1,0 +1,33 @@
+//! Springs (Sacred Grove, single-type floors handoff): two or three a
+//! floor. A spring heals the first hurt one to step in, the player or a
+//! creature, like a mending potion of the floor's strength, and is plain
+//! shallow water from then on (Chig). Creatures don't seek one out.
+//! GUESS: someone with nothing to heal leaves it as it is.
+
+use super::*;
+
+impl Game {
+    /// Hook in `settle_terrain`: the actor at `idx` just stepped onto its
+    /// tile.
+    pub(super) fn spring_heals(&mut self, idx: usize) {
+        let a = &self.actors[idx];
+        let (x, y) = a.pos;
+        if self.map.tile(x, y) != Tile::Spring || !a.body.parts.iter().any(|p| p.hp < p.max_hp()) {
+            return;
+        }
+        self.map.set(x, y, Tile::Shallow);
+        if !self.unseen(idx) {
+            self.message(format!("The spring heals {}, and runs dry.", self.object(idx)));
+            self.cue_at(idx, Sound::Place(Place::Spring));
+        }
+        self.mend_parts(idx, crate::consumables::potency(self.depth));
+        self.note_limbs(idx);
+    }
+
+    /// What a spring does, for whoever points at one.
+    pub(super) fn spring_note(&self) -> String {
+        let n = crate::consumables::potency(self.depth);
+        let parts = if n == 1 { "most hurt part".to_string() } else { format!("{n} most hurt parts") };
+        format!("It heals the {parts} of the first hurt one to step in, then runs dry.")
+    }
+}

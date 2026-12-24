@@ -1,0 +1,781 @@
+# Census snapshots for the tests (src/tests/snapshot.rs). Each [key] holds
+# what the data or play gives today. Do not edit by hand: re-pin with
+#   UPDATE_SNAPSHOTS=1 cargo test --release <test>
+# then check `git diff src/tests/snapshots.txt` and explain it in the PR.
+
+[elements.bleeding_parts]
+giant army ant slicing head
+blood-drinking fangs
+anteater long claw
+honey badger claw
+forward-pointing teeth
+dimetrodon serrated teeth
+concavenator serrated teeth
+carcharodontosaurus shark teeth
+cactus cat forearm blade
+hidebehind claw
+kamaitachi sickle
+metal feathers
+karkadann great horn
+fated fangs
+fenrir fangs
+cynocephalus dog head
+kallikantzaros clawed hand
+kishi hyena fangs
+werebear clawed hand
+devil iron-clawed hand
+coffin spikes
+obsidian shards
+haemorrhois fangs
+hooked beak
+dullahan fist
+tiyanak fangs
+chonchon fangs
+entrail lash
+pontianak long nails
+
+[elements.element_only_attacks]
+bombardier gland
+lesser gaze
+fire gland
+fox fire
+dragon fire gland
+water spout
+vinegar spray whip tail
+ink sac
+storm crest
+rot breath
+burning dung
+thunder plumes
+ghostfire
+hellfire throat
+thunder roar
+prophet song
+nixie spout
+witch hex
+yuki-onna frost breath
+djinn lightning bolt
+efreet fire breath
+marid water jet
+will-o'-wisp glow
+wisp fire
+rime gland
+boiling spout
+brazen bolt
+thundercloud bolt
+engine bolt
+totem bolt
+bronze furnace
+umibozu spout
+fire page
+frost page
+curse page
+spore vent
+petrifying gaze
+carbuncle eye
+spark gland
+ember gland
+uraeus fire hood
+amaru storm gland
+boitata fire eyes
+storm drake lightning gland
+fire serpent gland
+inkanyamba storm crest
+kulshedra fire gland
+zmey fire gland
+orochi fire gland
+yinglong thunder gland
+ryujin tide jewels
+dracolich frost breath
+skull fire bolt
+neck fire
+
+[elements.species_affinity]
+crab water 3
+giant bombardier beetle wood 1
+giant fire ant fire 1
+giant pistol shrimp water 4
+giant stick insect wood 4
+giant mole cricket earth 3
+giant horseshoe crab water 3
+giant antlion earth 1
+giant vinegaroon wood 2
+giant mantis shrimp water 3
+giant trapdoor spider earth 2
+giant water bug wood 1
+giant water bug water 7
+giant isopod water 3
+giant lobster water 6
+giant eurypterid water 10
+giant ladybird fire 2
+giant mayfly water 2
+giant rust mite metal 2
+giant stink bug wood 2
+giant orchid mantis wood 3
+giant army ant metal 1
+giant golden orb weaver metal 3
+giant king crab water 4
+giant meganeura lightning 2
+giant arthropleura earth 13
+giant termite king earth 1
+sacred scarab fire 7
+mole earth 4
+armadillo earth 1
+octopus water 3
+komodo dragon wood 1
+walrus water 6
+vampire bat metal 1
+chameleon wood 1
+magpie metal 1
+warthog earth 2
+anteater metal 2
+pelican water 3
+honey badger metal 4
+polar bear water 2
+cape buffalo earth 4
+orca water 17
+nothosaurus water 11
+baryonyx water 1
+elasmosaurus water 12
+spinosaurus water 7
+argentinosaurus earth 2
+mosasaurus water 16
+microceratus earth 1
+masiakasaurus metal 1
+masiakasaurus water 2
+dimetrodon fire 2
+dimetrodon metal 1
+ichthyosaurus water 3
+corythosaurus wood 3
+yutyrannus water 4
+pachyrhinosaurus earth 4
+tanystropheus water 3
+concavenator metal 1
+sarcosuchus water 4
+dunkleosteus metal 4
+shantungosaurus wood 4
+carcharodontosaurus metal 1
+kronosaurus water 5
+titanoboa water 5
+cockatrice earth 1
+kitsune fire 1
+cerberus fire 1
+chimera fire 1
+kappa water 6
+phoenix fire 8
+thunderbird lightning 7
+catoblepas wood 1
+nuckelavee wood 1
+nuckelavee water 4
+tanuki wood 2
+hellhound fire 2
+raiju lightning 2
+kelpie water 3
+nue lightning 3
+cactus cat wood 2
+cactus cat metal 2
+carbuncle fire 1
+dahu earth 2
+hidebehind metal 2
+kamaitachi metal 3
+lavellan water 1
+squonk water 1
+wolpertinger wood 1
+ahuizotl water 2
+bonnacon fire 4
+ceryneian hind metal 3
+cu sith wood 3
+hodag earth 3
+impundulu lightning 3
+nekomata fire 3
+shisa earth 2
+splintercat wood 2
+stymphalian bird metal 3
+jersey devil fire 3
+karkadann earth 4
+karkadann metal 2
+kasha fire 8
+orthrus fire 3
+pegasus lightning 4
+teumessian fox metal 1
+tiangou metal 3
+anzu lightning 1
+bulgasari metal 4
+calydonian boar earth 4
+lamassu earth 4
+qilin fire 5
+behemoth earth 5
+sharabha lightning 5
+simurgh wood 5
+taotie metal 5
+ziz lightning 1
+cait sith water 2
+pooka water 3
+gamayun wood 3
+bai ze earth 4
+fenrir metal 6
+troll wood 1
+pixie wood 1
+yeti water 6
+cyclops earth 1
+barbegazi water 4
+brownie wood 1
+domovoi earth 1
+gnome earth 1
+gremlin lightning 1
+knocker metal 1
+kobold metal 2
+leprechaun metal 1
+nixie water 3
+cynocephalus metal 2
+dryad wood 4
+dwarf metal 2
+huldra wood 3
+kallikantzaros fire 2
+kallikantzaros metal 2
+lizardman water 3
+pukwudgie wood 2
+redcap metal 2
+satyr wood 3
+spriggan earth 2
+tengu metal 3
+cambion fire 8
+dokkaebi wood 3
+dokkaebi lightning 1
+kishi metal 1
+leshy wood 3
+oni lightning 4
+siren water 3
+succubus fire 3
+tikbalang earth 3
+valkyrie metal 3
+vodyanoy earth 1
+vodyanoy water 4
+werebear metal 4
+witch wood 4
+yuki-onna water 5
+devil fire 5
+devil metal 4
+djinn lightning 4
+efreet fire 6
+ettin earth 4
+hill giant earth 4
+kapre wood 4
+asura fire 16
+fomorian wood 6
+fomorian earth 5
+hecatoncheires earth 5
+marid water 6
+nephilim metal 4
+titan earth 5
+erlking wood 4
+yaksha earth 4
+troglodyte earth 3
+selkie water 4
+woodwose wood 3
+sasquatch earth 4
+salamander fire 2
+ooze wood 1
+ooze water 2
+gargoyle earth 5
+mandrake wood 7
+will-o'-wisp fire 2
+bog leech water 2
+myconid wood 13
+rock kraken water 21
+treant wood 28
+dust devil earth 3
+green slime water 1
+kodama wood 1
+living candle fire 2
+puffball wood 1
+shrieker wood 2
+static mote lightning 2
+tin soldier metal 2
+clockwork beetle metal 1
+acid jelly water 2
+lightning ball lightning 2
+brass automaton metal 6
+dancing sword metal 1
+giant flytrap wood 3
+hand of glory fire 2
+rime wisp water 3
+strangle vine wood 2
+animated shield metal 3
+ember sprite fire 3
+animated cauldron fire 3
+brazen head metal 2
+brazen head lightning 1
+cinder slime fire 5
+fairy ring wood 3
+flesh golem lightning 1
+green man wood 5
+quicksilver ooze metal 2
+thundercloud lightning 5
+crystal crawler earth 3
+spore cloud wood 3
+tumbleweed horror wood 3
+wax effigy fire 5
+living armour metal 3
+blight mother wood 5
+clockwork knight metal 6
+sandman earth 6
+thunder engine lightning 5
+wicker man fire 6
+ya-te-veo wood 4
+spiked coffin metal 6
+storm totem lightning 4
+wailing willow wood 4
+bronze bull fire 1
+bronze bull metal 6
+devouring blob water 5
+jubokko wood 5
+magma colossus fire 11
+obsidian colossus earth 10
+obsidian colossus metal 1
+sky jelly lightning 7
+talos fire 6
+talos metal 8
+umibozu water 9
+clockwork colossus metal 8
+paper crane wood 4
+animated chandelier fire 2
+living grimoire wood 1
+living grimoire fire 1
+living grimoire water 1
+clockwork oracle metal 6
+mycelial mind wood 7
+drake fire 4
+basilisk earth 1
+hydra wood 2
+dragon fire 9
+vouivre metal 3
+sandworm earth 19
+cerastes earth 1
+dipsas fire 1
+dragonet lightning 2
+ember drakeling fire 4
+haemorrhois metal 1
+hypnale water 1
+jaculus wood 1
+joint snake earth 1
+prester fire 1
+scitalis lightning 1
+seps wood 1
+seps water 1
+wyrmling metal 1
+amphiptere lightning 1
+bolla fire 4
+drac earth 1
+drac water 2
+gwiber wood 2
+mamlambo water 3
+mboi tui metal 1
+mboi tui water 2
+mizuchi water 2
+sand drake earth 4
+tatzelwurm earth 2
+tengshe lightning 2
+tsuchinoko earth 2
+uraeus fire 3
+amaru lightning 4
+boitata fire 4
+cuelebre earth 3
+feathered serpent wood 3
+jiaolong earth 1
+jiaolong water 3
+knucker earth 1
+knucker water 3
+lindworm earth 3
+mushussu metal 3
+peluda fire 3
+snallygaster metal 3
+storm drake lightning 5
+xiuhcoatl fire 4
+ajatar wood 5
+gaasyendietha fire 1
+gaasyendietha metal 4
+inkanyamba lightning 6
+kulshedra fire 5
+makara water 4
+sisiutl water 4
+uktena lightning 4
+zmey fire 7
+azhdaha earth 4
+sea serpent water 4
+bakunawa earth 2
+bakunawa water 5
+bashe wood 5
+grootslang earth 5
+orochi fire 6
+tarasque metal 5
+yinglong lightning 7
+glass serpent earth 2
+frost drake water 4
+nidhogg earth 6
+fafnir metal 8
+ryujin water 10
+zombie wood 4
+wendigo water 5
+lich wood 2
+dullahan metal 12
+revenant metal 2
+banshee metal 2
+mummy wood 1
+mummy earth 3
+wraith water 3
+vampire metal 2
+draugr water 8
+dracolich water 1
+corpse candle fire 2
+severed head wood 1
+tiyanak metal 1
+zombie dog wood 1
+zombie rat wood 1
+zombie rat metal 2
+chonchon metal 1
+flaming skull fire 3
+jiangshi earth 3
+nachzehrer wood 1
+nachzehrer metal 2
+skeleton archer metal 1
+wight metal 2
+zombie boar wood 1
+bog body earth 6
+death knight metal 5
+headless mule fire 1
+penanggalan metal 1
+spectre lightning 3
+strigoi metal 2
+vetala metal 2
+zombie bear wood 1
+barrow king metal 5
+edimmu lightning 4
+jikininki wood 2
+mummy lord wood 1
+mummy lord earth 3
+pontianak metal 2
+vrykolakas metal 2
+wild huntsman lightning 2
+zombie mammoth metal 2
+ahkiyyini earth 4
+ankou metal 3
+grim reaper metal 2
+koschei metal 3
+tzitzimitl lightning 1
+wanyudo fire 8
+bloody bones water 1
+gjenganger metal 2
+
+[elements.tagged_parts]
+wood 95
+fire 104
+earth 85
+metal 98
+water 118
+lightning 55
+total 555
+
+[fingerprint.arena]
+0xB8DED2970F7775A1
+
+[fingerprint.floors]
+0x82F88628F4697D16
+
+[parts.burst_noises]
+shriek: a shriek
+ink gland: a cloud of ink
+roaring larynx: a roar
+chest-beat: a chest-beat
+cockatoo screech: a screech
+tube crest: a booming call
+tyrannosaurus roar: a roar
+diplodocus whip tail: a whip-crack
+hollow helmet crest: a honk
+grave howl: a howl
+toxic flesh: a cloud of poison
+squonk warts: a flood of tears
+erlking lulling song: a song
+puffball spores: a cloud of spores
+static charge: a crackle of sparks
+ball discharge: a crackle of sparks
+burning fingertips: a flicker of witch-light
+cinder flare: a flare of cinders
+drowsy spores: a cloud of spores
+thunderclap: a thunderclap
+spore puff: a cloud of spores
+blight burst: a cloud of spores
+fruiting caps: a cloud of spores
+wendigo skull: a howl
+plague bloat: a cloud of plague
+
+[parts.extra_downsides]
+gauzy wings: Fragile(2)
+dragonfly wings: RangedEvasion(-2.0)
+feathered wings: RangedEvasion(-1.0)
+great feathered wings: RangedEvasion(-1.0)
+small feathered wings: RangedEvasion(-1.0)
+bull horns: Speed(-5.0)
+curling plates: WhenHurt(25, Speed(-20.0))
+carrion gut: Conspicuous(2)
+eyespot wings: Conspicuous(2)
+tymbal: Conspicuous(4)
+glow lantern: Conspicuous(4)
+dust wings: Fragile(1)
+scent gland: Conspicuous(3)
+fairy dust: OnUse(Inflict { kind: Sleep, power: 0, turns: 1, chance: 20, element: None })
+shriek: Conspicuous(4)
+fire gland: OnUse(Inflict { kind: Burning, power: 1, turns: 2, chance: 25, element: None })
+fox fire: Conspicuous(2)
+frost fur: ElementBane(3)
+scorpion tail: Speed(-5.0)
+ash heart: Conspicuous(2), OnUse(Inflict { kind: Weakened, power: 2, turns: 10, chance: 100, element: None })
+dragon fire gland: OnUse(Inflict { kind: Slow, power: 20, turns: 1, chance: 100, element: None })
+beetle horn: Speed(-10.0)
+resilin pad: OnUse(Inflict { kind: Slow, power: 20, turns: 1, chance: 100, element: None })
+pistol claw: Conspicuous(3)
+fluttering wings: Fragile(2)
+elephant trunk: Speed(-5.0)
+quills: Speed(-10.0)
+fat stores: Speed(-5.0)
+goring horns: Speed(-5.0)
+unicorn horn: Conspicuous(3)
+storm crest: OnUse(Inflict { kind: Blinded, power: 3, turns: 2, chance: 100, element: None })
+carbuncle gem: Conspicuous(2)
+squonk warts: Fragile(1)
+needle fur: ElementBane(5)
+glutton gullet: ElementBane(5)
+roc wings: RangedEvasion(-1.0)
+troll gland: ElementBane(5)
+moon blood: WhenHurt(50, Evasion(-2.0))
+brownie quickness: ElementBane(1)
+kobold yapping snout: Conspicuous(3)
+dryad bark skin: ElementBane(1)
+werebear thick hide: ElementBane(1)
+yuki-onna chill: ElementBane(1)
+efreet smoke body: ElementBane(1)
+yeti frost fur: ElementBane(3)
+ember skin: Conspicuous(2)
+stone wings: Evasion(-1.0)
+dry straw: ElementBane(1)
+candle wick: ElementBane(1)
+shrieking gills: Conspicuous(3)
+brass plates: ElementBane(1)
+digestive nectar: ElementBane(1)
+burning fingertips: ElementBane(1)
+still straw: ElementBane(1)
+iron hollow: ElementBane(1)
+ring mycelium: ElementBane(1)
+galvanic heart: ElementBane(1)
+fluttering hollow: ElementBane(1)
+glaring facets: Fragile(2)
+thorny brush: Fragile(2)
+wax mask: Fragile(2)
+knight plate: ElementBane(1)
+catapult beams: ElementBane(1)
+shifting sand: ElementBane(1)
+wicker blaze: ElementBane(1)
+blood roots: ElementBane(1)
+molten core: ElementBane(1)
+volcanic glass: ElementBane(1)
+umibozu tide: ElementBane(1)
+folded paper wings: Fragile(2)
+dry paper crease: ElementBane(1), Conspicuous(2)
+dripping wax: ElementBane(1)
+fluttering pages: Fragile(2)
+difference engine: ElementBane(1)
+creeping threads: ElementBane(1)
+petrifying gaze: OnUse(Inflict { kind: Exposed, power: 1, turns: 1, chance: 100, element: None })
+cobra hood: Conspicuous(2)
+regrowth stumps: ElementBane(10)
+boitata fire eyes: Conspicuous(3)
+makara fish tail: Speed(-10.0)
+blazing brow crystal: Conspicuous(3)
+chaos heart: ElementBane(3)
+dry husk: Fragile(1)
+grave-dust bane: ElementBane(3)
+mummy curse: ElementBane(3)
+bone crow wings: RangedEvasion(-1.0)
+corpse candle wick: Conspicuous(3)
+skull flames: ElementBane(3)
+peach-wood bane: ElementBane(3)
+peat-soaked flesh: ElementBane(3)
+royal shroud: ElementBane(3)
+sluagh ragged wings: RangedEvasion(-1.0)
+
+[parts.fire]
+fire gland
+fox fire
+giant fire ant thorax
+ash heart
+dragon fire gland
+dragon head
+dragon scaly torso
+phoenix head
+phoenix torso
+phoenix feathers
+hellhound maw
+giant ladybird shell
+sacred scarab sun shell
+sun ball
+dimetrodon basking sail
+carbuncle torso
+bonnacon torso
+burning dung
+nekomata torso
+ghostfire
+hellhound head
+hellfire throat
+jersey devil torso
+kasha torso
+kasha burning claw
+kasha flame mantle
+orthrus torso
+qilin torso
+kallikantzaros sooty torso
+cambion torso
+cambion smouldering hand
+cambion fiery blood
+succubus torso
+devil torso
+devil barbed tail
+devil brimstone blood
+efreet torso
+efreet fire breath
+efreet flames
+asura torso
+asura burning hand
+salamander torso
+ember skin
+will-o'-wisp glow
+wisp fire
+candle flame
+candle wick
+glory palm
+burning fingertips
+ember sprite flame
+ember sprite heart
+ember halo
+cauldron pot
+boiling spout
+cinder slime core
+cinder slime body
+smouldering skin
+cinder flare
+wax effigy torso
+wax hand
+wicker ribcage
+wicker cage
+wicker blaze
+bronze furnace
+magma colossus head
+magma colossus torso
+molten core
+magma heat
+talos red-hot fist
+swinging candles
+dripping wax
+fire page
+drake scaly torso
+dipsas parched body
+drakeling ember torso
+ember gland
+ember heart
+prester gaping head
+bolla body
+ember fangs
+uraeus body
+uraeus fire hood
+boitata body
+boitata fire eyes
+peluda shaggy torso
+xiuhcoatl turquoise body
+fire serpent gland
+meteor brow
+kulshedra hairy body
+kulshedra fire gland
+zmey torso
+zmey fire gland
+orochi eight-forked torso
+orochi fire gland
+corpse candle flame
+corpse candle wick
+flaming skull
+skull fire bolt
+skull flames
+neck fire
+wanyudo burning wheel
+wanyudo rolling rim
+wanyudo hellfire hub
+wanyudo burning spokes
+
+[parts.mutation_only_extras]
+electric organ
+rattle
+chameleon skin
+adrenal gland
+heavy shell
+puffer sac
+slime glands
+bighorn skull
+blood-squirting eyes
+wraith shroud
+dread mask
+banshee throat
+hexing eye
+acid drool
+gravecold heart
+mirror scales
+berserker heart
+nightmare horn
+corrosive fangs
+
+[species.group_size]
+75
+
+[species.natural_tier3]
+giant ant queen
+giant bee queen
+giant portia spider
+giant termite king
+sacred scarab
+chimpanzee
+orangutan
+raven
+cockatoo
+orca
+saurornithoides
+dromaeosaurus
+zanabazar
+achillobator
+tarbosaurus
+cait sith
+pooka
+gamayun
+bai ze
+fenrir
+sphinx
+rakshasa
+three-headed ogre
+night hag
+succubus
+valkyrie
+witch
+djinn
+erlking
+brazen head
+brain in a jar
+living grimoire
+clockwork oracle
+mycelial mind
+dragon
+lamia
+nidhogg
+fafnir
+ryujin
+lich
+dullahan
+death knight
+barrow king
+wild huntsman
+koschei

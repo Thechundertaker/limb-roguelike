@@ -1,0 +1,29 @@
+PATCH 0.5.5
+===========
+
+Four floors with one kind of creature
+-------------------------------------
+
+- From floor 3 on, the stairs can lead to floors where only one category of creature lives, the boss included. About one floor in four on offer is one of these. The stairs menu and the sidebar tell you who lives there.
+- Undergrowth: only arthropods. Grass stems as thick as trees, and litter that hides whatever stands in it. Everything there starts out in the litter.
+- Winding Deep: only dragons and serpents. One long chain of curving halls with the stairs at its far end, and no shortcuts. A few side rooms hang off it, and the creature that hunts alone starts in one of them.
+- Battlefield: only undead. One huge open field with hardly a wall. One in four of what you kill there gets up once more after 5 turns, at half health. Only its last death scores or drops parts. Bosses stay down.
+- Sacred Grove: only mythic beasts. Round rooms with rings of trees. Two or three springs each heal the first hurt one to step in, you or a creature, as a mending potion would, and then run dry.
+
+Menus
+-----
+
+- The encyclopedia covers the four floors, grass stems, heaps of the fallen and springs.
+- Two new hints explain springs and creatures that get up again.
+- The menu at the stairs is a little wider.
+
+Fixes
+-----
+
+- After loading a saved run, your kills could stop counting and scoring until you closed the game.
+
+Other
+-----
+
+- The same seed can now offer different floors at the stairs than before.
+- Continual improvements to game stability and performance

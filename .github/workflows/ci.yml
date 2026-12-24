@@ -1,0 +1,53 @@
+# Runs the tests, clippy, the formatting check and the check for committed
+# binaries on every pull request (and on main), so a PR
+# is merged only once all pass. Build threads that auto-merge wait for
+# this check.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Nothing here writes to the repo.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Cargo.toml turns incremental builds on for local test loops; a fresh CI
+  # build gains nothing from it and its cache would only grow.
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No committed builds or other binaries
+        run: scripts/check-binaries.sh
+
+      - name: Install the libraries macroquad links against
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libx11-dev libxi-dev libgl1-mesa-dev libasound2-dev
+
+      - name: Install clippy and rustfmt
+        run: rustup component add clippy rustfmt
+
+      - name: Formatting
+        run: cargo fmt --check
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Tests
+        run: cargo test --release --locked
+
+      - name: Clippy
+        run: cargo clippy --release --locked --all-targets -- -D warnings

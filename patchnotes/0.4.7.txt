@@ -1,0 +1,31 @@
+PATCH 0.4.7
+===========
+
+Changes
+-------
+
+- 48 creatures that were too easy or too hard for their tier have been rebalanced, so a creature's tier is a fairer warning of how dangerous it is. Their parts' mulch values changed to match.
+
+Weaker than before
+------------------
+
+- Yeti: its frost fur now has a 20% chance to start freezing you when you hit it, instead of doing it on every hit.
+- Mimic: its bite is less accurate and does less damage.
+- Ankylosaurus: weaker tail club and less health.
+- Baykok: weaker claws, and it is a little easier to hit.
+- Peryton: weaker antlers and slightly less health.
+- Wendigo: easier to hit.
+- Vampire, centaur, argentinosaurus and animated cauldron: weaker attacks (the centaur also has slightly less health).
+
+Tougher than before
+-------------------
+
+- Basilisk: its body is now armoured and its head has twice the health.
+- Minotaur: harder punches and kicks, and more health.
+- Bull: its horns now gore you in every close fight, not only when it charges.
+- Cassowary: much stronger claws and more health.
+- Spitting cobra: noticeably faster.
+- Gargoyle, allosaurus, ceratosaurus, therizinosaurus and kitsune: harder hits and more health.
+- Giant spider, giant mosquito, giant scorpion, giant vinegaroon and amphisbaena: harder hits and more health.
+- Goat and skunk: harder hits.
+- Giant centipede, giant fire ant, giant wasp, giant hornet, giant assassin bug, velociraptor, troodon, boar, elephant, monkey, komodo dragon, werewolf, ettin, cynocephalus, fomorian, manticore, thunderbird, sharabha, ghoul, animated shield and quicksilver ooze: more health.

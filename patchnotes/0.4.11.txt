@@ -1,0 +1,15 @@
+PATCH 0.4.11
+============
+
+Tutorial
+--------
+
+- There is a tutorial: seven small rooms that teach walking, fighting, aiming, grafting, healing, buying slots, disabled limbs, upgrading parts and boss seals. A box at the top of the map says what to do.
+- You can't die in it: a lost room starts again. Shift+R starts the current room again. It is never saved or scored.
+- The first time you start this version, the game asks whether to play the tutorial, skip it, or skip it and turn off contextual hints. After that, Tutorial is in the main menu. If you open it during a run, the run is saved first.
+
+Contextual hints
+----------------
+
+- The first time you meet something new in a run (an enemy, mulch, a loose part, a disabled limb, a boss seal and so on), a one-line tip appears in the message log. Each tip shows only once.
+- Turn the hints on or off with the Hints toggle in the bottom right corner of the main menu, or with H there.

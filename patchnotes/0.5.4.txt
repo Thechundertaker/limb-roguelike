@@ -1,0 +1,20 @@
+PATCH 0.5.4
+===========
+
+Two new floors
+--------------
+
+- The stairs can now also lead to Caves or Ruins.
+- Caves have rough rooms with no straight walls, and lumps of rock standing in the larger ones. About half of their main creature types are arthropods and undead.
+- Ruins have many more ways between their rooms than other floors, often two between the same two rooms, and broken walls inside the rooms to hide behind. About half of their main creature types are humanoids, elementals, constructs and oddities.
+- With these, every category of creature has two floors that suit it.
+
+Menus
+-----
+
+- The encyclopedia covers both floors.
+
+Other
+-----
+
+- The same seed can now offer different floors at the stairs than before.

@@ -1,0 +1,92 @@
+PATCH 0.4.0
+===========
+
+New in 0.4.0: random items and 343 new creatures
+------------------------------------------------
+
+Two big updates in one release: every weapon, launcher and piece of armour is now rolled, and the roster grows from 217 creatures to 560.
+
+Random items
+------------
+
+Every item is rolled. Weapons, launchers and armour are now a base item plus a material, a quality and up to three enchantments. Ammo and rocks stay plain.
+
+- Two families. Gear lying on a floor (room gear and your starting helmet) is worked: Plain, Tempered, Enchanted or Masterwork for 0 to 3 enchantments. Gear a creature spawns with is a creature item, made from a creature on that floor: Common, Strange, Unusual or Mystical. Creature enchantments are 1.5 times as strong, but each one comes with a downside.
+- Map colours by quality: grey, green, blue, purple; uniques are orange.
+- Deeper is better. Floor 1 rolls 70% plain, 25% one enchantment, 5% two. Each floor shifts the odds upward, three-enchantment items appear from floor 4, and enchantment strength grows every three floors.
+- Materials. Worked: wood (light, weak), bronze, iron, steel. Creature: bone, chitin, horn, fang, scale, hide and shell, each with its own bonus (a horn spear hits big creatures harder, scale armour adds evasion, shell armour is tough but slow). A creature item also takes its source creature's element: armour from a fire salamander gives fire affinity, a spear from a water creature hits as water.
+- Unknown enchantments. You always see an item's base and material. Its enchantments show as "unknown enchantment" until you first hold or wear it.
+- Curses. Unusual and Mystical creature items can be cursed (10% and 25%). You learn it when you put it on, and then it can't be taken off or dropped. To get rid of it: drink a Blessed potion, or cut off the part that holds or wears it. A cursed item that comes off stays cursed.
+- Gear counts. An item's points add to a creature's points and threat colour, and clever (tier 3) creatures pick up and swap gear by its points.
+
+30 new base items (44 in all):
+- Melee: hatchet, battleaxe, mace, warhammer, flail, rapier, scimitar, whip, halberd, trident, pick, scythe, quarterstaff and claw blades.
+- Thrown: javelin, throwing stars, bolas (slows) and net (holds the target for 3 turns).
+- Launchers: longbow, crossbow and hand crossbow (a turn to reload after each shot: press R), blowgun (its darts carry its on-hit enchantments at double chance) and staff sling. New ammo: bolts and darts. Slings now also fire rocks from the floor.
+- Armour: cap, great helm, mask, mail shirt, plate, barding (for size 4+ bodies), greaves, boots, ring, shield, tower shield, tail sheath and wing guard.
+
+New ways to fight:
+- Whips and halberds reach 2 tiles.
+- A scythe also hits a second foe next to you for half damage.
+- Shields are held in a hand: they add protection to every hit on your body and block some ranged hits (20%, tower shield 40%), but that hand makes no attack.
+- Claw blades are worn, so the hand stays free to carry things.
+- Maces, warhammers and picks ignore some protection; a flail is more accurate against a shield-bearer; a scimitar makes bleeding more likely; a quarterstaff adds evasion.
+- Number keys on a selected part in the body screen show that gear's stats and enchantments.
+- A ring fits under a gauntlet, so one hand can wear both.
+
+75 enchantments, all with hover tooltips and encyclopedia entries:
+- Damage and accuracy: Keen, Balanced, Weighted, Piercing, Crushing, Savage, Headhunter, Limb-cutter, Giant-slayer, Swift.
+- Elements: one for each of the six elements. On a weapon the attack takes the element; on armour it adds a point of affinity.
+- On-hit statuses: Serrated (bleed), Venomous, Stunning, Crippling, Dazzling, Dread, Sundering, Sapping, Lulling, Souring, Rotting.
+- Body and mulch: Grafter's (severed parts always drop whole), Bonding, Harvesting, Leeching, Severing, Grasping, Capacious, Lifebound, Regrowing, Moulting (a lost limb regrows).
+- Ranged: Returning, Far-flying, True, Volley, Pinning, Unbreaking, Quick-loading, Ricochet.
+- Defence: Sturdy, Padded, Mailed, Thorned, Evasive, Fleet, Watchful, Focused, Slippery, Hushed, Deflecting, and wards against bleeding, poison, fear and sleep.
+- Banes: extra damage against one creature family (beasts, bugs, undead, dragons...). These start rolling once creatures carry family tags, which comes in a later update.
+- Creature items can also borrow one of their source creature's extras ("of the hound": a hound's nose while you wear it).
+
+Creature item downsides: Fragile, Conspicuous, Clumsy, Heavy, Sluggish, Element-bane, Rejecting, Draining, Hungry, Loud and Bleeding edge.
+
+8 uniques, at most one of each per run, from floor 5: Grafter's Kiss, The Moulted Shell, Mulchmaw (cursed), Hydra's Coil, Stormcaller, The Wandering Eye, Five Phases Ring and Anvil of the Deep.
+
+New actions:
+- Make ammo (M): with a launcher held, spend mulch to make a stack of 8 of its ammo (arrows 3 mulch a shot, darts and stones 2, bolts 4). 1 turn.
+- Cut off (Del): on the body screen, cut off one of your own parts (never your last head). It asks first, takes 1 turn, its children drop loose, and anything it held or wore drops to the floor.
+- Blessed potion: a new potion that lifts every curse on the drinker's gear; thrown, it lifts the target's.
+
+343 new creatures
+-----------------
+
+The roster goes from 217 to 560, and creatures now sort into eight categories of 70 each: arthropods, mundane animals, dinosaurs and prehistoric, plus the old "fantastic" group split into mythic beasts, humanoids, elementals/constructs/oddities, dragons and serpents, and undead. The encyclopedia shows the new categories. Metal, lightning and fire creatures are much more common than before.
+
+One species, any element. Golems, elementals and jotuns (giants) are each one species that picks a random element when it appears (lightning only about 5% of the time) and is named for it: "iron golem", "fire jotun", "water elemental". Their weakness is whatever beats their element on the chart.
+
+15 new creature rules. Each lives on a part, so you can take it for yourself by grafting the part:
+- Corroding bite (giant rust mite): each bite strips 1 armour from the part it hits.
+- Tongue pull (chameleon): a range 3 tongue that drags you next to it.
+- Sticky hide (kelpie): a limb that strikes it gets stuck; 40% a turn to pull free.
+- Snatch (roc): grabs a size 3 or smaller target, flies up to 3 tiles and drops it.
+- Telekinesis (poltergeist): flings loose items and severed parts at you. With nothing to throw it slows down, so you can catch it.
+- Rise again (revenant and other risers): gets up again 5 turns after death (koschei twice), at half health, unless the killing blow carried an element it is weak to.
+- Element-fed (elementals): hits of its own element heal it.
+- Hollow (living armour): no head, so no head shots, blinding, fear or sleep.
+- Hex (witch): a ranged curse that inflicts a random status.
+- Swell (spriggan): the first time it drops below half health it grows a size larger.
+- Split (quicksilver ooze, devouring blob): a sharp hit while it is above half health splits it in two.
+- Weak spot (talos): a heel vein you can aim at; destroy it and the creature dies.
+- Incorporeal (ghosts and spirits): plain hits pass through half the time; elemental hits land unless it resists that element. It can't be grabbed.
+- Raise dead (barrow king, koschei): every 10 turns a nearby corpse stands up as a zombie.
+- Limb thief (jikininki, grim reaper): when it severs your part it stitches it onto itself. Kill it to get the part back.
+
+Most new rules can also turn up on random mutants (rarely). Rise again, Snatch, Raise dead, Limb thief and Split never do.
+
+Clever newcomers. Witch, night hag, succubus, valkyrie, djinn, erlking, lamia, brazen head, brain in a jar, death knight, barrow king, wild huntsman and koschei use the tier 3 behaviours and show up only as lone hunters or bosses.
+
+Every new creature was tuned in the simulator to sit inside its tier's target win rate.
+
+Also in this patch
+------------------
+
+- No more stun locks. After losing a turn to a stun, sleep or freezing solid, you always get one turn of your own before another stun or sleep can take hold (freezing can't freeze you solid again until then). The same holds for creatures.
+- Growing a random limb costs 12 mulch instead of 13.
+- The stone golem is now the element-picking golem.
+- Continual improvements to game stability and performance.

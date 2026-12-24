@@ -1,0 +1,15 @@
+PATCH 0.5.13
+============
+
+Fixes
+-----
+
+- In an Aerie, a weapon dropped by a creature hovering over a chasm no longer hangs over the drop when you arrive. It lies on the nearest ground.
+- Messages now get "a" and "an" right: "an upper slot", "an ettin head grows out of it", "a unicorn".
+- A burst that an organ gave to another part now says what comes out, such as "a cloud of spores", instead of "lets out a torso". The plague corpse lets out a cloud of plague, not "a bloat".
+- Creatures that take on a buckled shoe are called "buckle-shoed", not "buckl-shoed".
+
+Other
+-----
+
+- Continual improvements to game stability and performance

@@ -1,0 +1,62 @@
+THIRD-PARTY NOTICES
+
+The game's own licence is in the LICENSE file. It does not cover the work of
+others that is built into the game, listed here with its own licences.
+
+This file is written by scripts/notices/write.sh. Don't edit it by hand.
+
+
+SOUNDS
+
+Some clips are from, or mixed from, Kenney's "RPG Audio" and "Impact Sounds"
+packs (https://kenney.nl), which are in the public domain (CC0 1.0).
+assets/sounds/SOURCES.md in the source code lists every clip.
+
+
+FONT
+
+ProggyClean, built into macroquad.
+Copyright (c) 2004, 2005 Tristan Grimmer
+Used under the MIT License, whose full text is under "RUST" below.
+
+
+RUST
+
+The Rust standard library.
+Copyright (c) The Rust Project Contributors
+Used under the MIT License:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+LIBRARIES (RUST CRATES)
+
+All are used unmodified. The source of each one is at
+https://crates.io/crates/<name>/<version>.
+{{#each licenses}}
+
+--------------------------------------------------------------------------------
+{{{name}}}
+Used by:
+{{#each used_by}}
+  {{{crate.name}}} {{{crate.version}}}
+{{/each}}
+
+{{{text}}}
+{{/each}}

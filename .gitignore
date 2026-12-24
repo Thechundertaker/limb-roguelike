@@ -1,0 +1,7 @@
+# Builds: they go on the GitHub releases page, never in the repo.
+/target
+/dist
+*.exe
+*.dll
+*.zip
+*.tar.gz

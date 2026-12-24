@@ -1,0 +1,40 @@
+PATCH 0.5.0
+===========
+
+Themed floors
+-------------
+
+- From floor 2 on, every floor has one of five looks: Halls (the plain floor), Flooded, Rifts, Crypts or Wilds. The same look never comes twice in a row. Floor 1 is always Halls.
+- Flooded floors have pools, Rifts have chasms, Crypts are small rooms with rows of tombs, and Wilds are big open rooms with trees.
+- Half of a floor's main creature types now fit its look: dragons, serpents and animals on Flooded floors (swimmers most of all), mythic beasts and dinosaurs in Rifts (fliers most of all), undead and humanoids in Crypts, animals and mythic beasts in the Wilds.
+- The look is named in the sidebar next to the floor number, and in the log when you arrive.
+
+Water and chasms
+----------------
+
+- Shallow water: anyone can wade in it, but it slows you by 20 unless you swim or fly.
+- Deep water: only swimmers and fliers can cross.
+- Chasms: only fliers can cross.
+- You can always reach every room and the stairs on foot, and nobody falls in. A knockback stops at the edge.
+- Stepping into water puts out Burning.
+- Leaps can clear water and chasms if you land on ground you can stand on.
+- What is dropped over deep water or a chasm lands on the nearest floor.
+- If you lose what holds you up half way across, you take no harm, but you can only move back toward solid ground.
+- Some floors have a small islet with an extra find on it.
+- Point at water or a chasm to see whether you can cross it.
+
+Swimming and flying
+-------------------
+
+- Flippers, webbed feet and hands, water gills and fish tails now let their owner swim, and you too if you graft one. Water creatures without any have another part that does it, like a frog's legs or a selkie's sealskin.
+- Wings now let their owner fly, up to a body size: small and insect wings carry size 2, ordinary wings size 3, great wings size 4. Beetle, stub and hopper wings don't fly.
+- The roc, simurgh, ziz, dragon, bakunawa, yinglong and dracolich have wings that carry size 5, on any body.
+- New parts: roc wings and dragon wings.
+- One working part is enough to swim or fly. The part's panel says what it does.
+- Creatures that swim or fly will cross water and chasms to get to you.
+
+Menus
+-----
+
+- The encyclopedia has a new Floors section.
+- There are new one-time hints for water, chasms and your first part that swims or flies.

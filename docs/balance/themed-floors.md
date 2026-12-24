@@ -1,0 +1,163 @@
+# Losses by floor theme (current: v0.5.8)
+
+`sim_themes`: 300 floors of types a row, 20 fights a type, % of fights the
+sim player loses at the floor's ordinary budgets. Budgets are the same on
+every theme and stay as they are (Chig); this is here to see which themes
+play harder. Replace this file when budgets or themes change.
+
+The sim fights in its plain hall. It measures who lives on a themed floor
+a Battlefield's second lives and a Stronghold's armed creatures, not the
+pens, bars, tar, armoury, extra potions, water, chasms, embers, tombs,
+trees, tall plants, springs, roaming packs, rough walls, extra doors or open field, nor
+creatures that cross gaps you can't or wait for you out of sight.
+
+| floor | theme | low type | medium type | loner | boss | room, second low type | room, a medium type |
+|---|---|---|---|---|---|---|---|
+| 2 | Halls | 1.0 | 7.5 | 24.9 | 41.2 | 5.4 | 7.4 |
+| 2 | Flooded | 1.6 | 9.3 | 22.3 | 49.9 | 8.8 | 8.8 |
+| 2 | Rifts | 0.8 | 8.5 | 25.1 | 43.7 | 4.0 | 8.9 |
+| 2 | Crypts | 0.8 | 6.2 | 17.6 | 33.8 | 5.1 | 5.9 |
+| 2 | Wilds | 1.3 | 10.3 | 26.8 | 46.1 | 8.3 | 9.6 |
+| 2 | Overgrown | 0.9 | 8.1 | 21.1 | 43.8 | 5.1 | 7.8 |
+| 2 | Foundry | 0.7 | 7.6 | 20.8 | 37.0 | 5.3 | 7.9 |
+| 2 | Caves | 1.0 | 7.7 | 19.4 | 42.5 | 6.0 | 7.3 |
+| 2 | Ruins | 0.8 | 6.5 | 21.0 | 36.9 | 5.1 | 5.7 |
+| 3 | Halls | 3.7 | 17.8 | 43.1 | 61.8 | 21.1 | 32.5 |
+| 3 | Flooded | 4.2 | 17.1 | 42.6 | 61.6 | 23.1 | 28.7 |
+| 3 | Rifts | 3.6 | 18.7 | 48.7 | 67.6 | 24.1 | 28.2 |
+| 3 | Crypts | 2.7 | 14.1 | 41.7 | 58.7 | 18.7 | 28.2 |
+| 3 | Wilds | 4.1 | 21.3 | 47.6 | 69.5 | 26.6 | 33.8 |
+| 3 | Overgrown | 3.2 | 17.8 | 44.2 | 65.1 | 19.3 | 31.7 |
+| 3 | Foundry | 3.2 | 17.4 | 37.5 | 58.7 | 19.3 | 25.4 |
+| 3 | Caves | 2.9 | 17.4 | 38.3 | 59.2 | 18.2 | 29.1 |
+| 3 | Ruins | 3.2 | 15.2 | 42.5 | 60.8 | 18.4 | 25.7 |
+| 3 | Undergrowth | 1.9 | 15.5 | 42.3 | 66.8 | 9.7 | 26.7 |
+| 3 | Winding Deep | 1.0 | 8.8 | 28.6 | 43.0 | 5.7 | 18.1 |
+| 3 | Battlefield | 2.4 | 10.7 | 36.9 | 47.5 | 12.8 | 20.7 |
+| 3 | Sacred Grove | 2.6 | 23.0 | 55.8 | 77.9 | 22.0 | 38.5 |
+| 3 | Menagerie | 6.6 | 23.2 | 49.0 | 79.1 | 35.3 | 41.6 |
+| 3 | Tar Pits | 2.7 | 17.1 | 43.8 | 72.4 | 23.4 | 32.8 |
+| 3 | Stronghold | 0.6 | 12.3 | 45.3 | 57.9 | 7.2 | 19.7 |
+| 3 | Laboratory | 2.8 | 14.8 | 33.1 | 47.3 | 17.5 | 26.0 |
+| 3 | Hive | 3.5 | 25.0 | 45.8 | 11.5 | 2.5 | 35.1 |
+| 3 | Aerie | 2.2 | 17.8 | 41.0 | 73.5 | 20.1 | 35.4 |
+| 3 | Workshop | 6.0 | 12.4 | 30.4 | 58.0 | 25.6 | 19.1 |
+| 3 | Haunt | 0.6 | 13.7 | 33.9 | 52.2 | 7.4 | 18.5 |
+| 5 | Halls | 13.3 | 48.3 | 76.9 | 90.4 | 62.0 | 78.7 |
+| 5 | Undergrowth | 8.7 | 46.5 | 88.0 | 89.7 | 45.1 | 80.3 |
+| 5 | Winding Deep | 5.5 | 32.7 | 62.7 | 70.5 | 33.0 | 62.2 |
+| 5 | Battlefield | 10.6 | 41.4 | 75.6 | 87.8 | 56.6 | 74.5 |
+| 5 | Sacred Grove | 17.3 | 62.1 | 87.7 | 95.8 | 76.5 | 90.4 |
+| 5 | Menagerie | 15.6 | 54.5 | 83.2 | 95.0 | 72.0 | 79.5 |
+| 5 | Tar Pits | 11.6 | 49.9 | 84.5 | 96.1 | 71.3 | 85.5 |
+| 5 | Stronghold | 9.8 | 46.1 | 81.1 | 93.0 | 64.4 | 80.3 |
+| 5 | Laboratory | 14.1 | 35.0 | 66.3 | 84.0 | 58.0 | 64.8 |
+| 5 | Hive | 15.9 | 61.4 | 86.5 | 61.4 | 20.5 | 65.5 |
+| 5 | Aerie | 10.8 | 44.8 | 84.6 | 94.6 | 64.1 | 80.2 |
+| 5 | Workshop | 13.1 | 39.4 | 62.5 | 84.6 | 54.9 | 75.1 |
+| 5 | Haunt | 13.8 | 34.3 | 67.5 | 86.0 | 64.7 | 69.7 |
+| 3 | Wolf Den | 5.2 | 10.6 | 76.5 | 85.2 | 31.9 | 45.5 |
+| 3 | Hunting Grounds | 1.3 | 17.9 | 43.0 | 73.5 | 11.9 | 31.6 |
+| 5 | Wolf Den | 6.8 | 29.2 | 93.2 | 95.4 | 71.4 | 89.8 |
+| 5 | Hunting Grounds | 9.8 | 48.0 | 82.9 | 95.9 | 64.7 | 85.6 |
+| 5 | Dragon Hoard | 13.6 | 42.1 | 68.3 | 92.1 | 77.4 | 78.3 |
+| 8 | Halls | 29.7 | 74.1 | 92.9 | 96.4 | 87.9 | 94.4 |
+| 8 | Giants' Hall | 95.7 | 90.9 | 96.0 | 98.2 | 96.5 | 91.3 |
+
+- Floor 2 never is Halls (floor 1 is, and no theme comes twice running), so
+  its Halls row is only there to compare with.
+- Crypts are the easiest on floor 2 and Flooded and Wilds the hardest, by up
+  to about 9 points either way against the boss.
+- Overgrown plays like Halls. Foundry is on the easy side, between Crypts and
+  Halls on floor 2. The rows of the seven older themes are from v0.5.0 and
+  v0.5.3; their budgets, creatures and layouts have not changed since.
+- Caves play like Halls on floor 2 and a little easier on floor 3. Ruins are
+  on the easy side here, but may play harder than this says: they have about
+  21 doors a floor instead of 15, so more creatures can reach you at once.
+- The eight single-type floors (from floor 3 on) are on the last rows. Winding
+  Deep is easier than Halls and Battlefield a little easier, its second lives
+  included. Undergrowth is about like Halls: easier low types, a harder boss
+  on floor 3 (5 points) and a harder loner on floor 5 (11 points).
+- **Sacred Grove is clearly harder than Halls on floor 3**: 5 points more
+  losses to a medium type, 13 to the loner and 16 to the boss (14, 11 and 5 on floor 5), before its
+  springs, which the sim doesn't know. Its budgets are unchanged. Proposed:
+  85% of the usual budgets there. That gave 0.8 / 16.3 / 43.8 / 68.7 / 8.4 /
+  47.5 on floor 3; 90% gave 1.6 / 17.6 / 55.1 / 71.2 / 14.3 / 43.3
+  (`SIM_BUDGET=0.85`).
+- **Menagerie is harder than Halls**: 17 points more losses to the boss on
+  floor 3 and 5 on floor 5, and 14 and 10 to a room of low types. Its bars
+  aren't in the sim. Its budgets are unchanged.
+- Tar Pits are about like Halls but for a harder boss (11 points on floor 3,
+  6 on floor 5) and, on floor 5, a harder loner (8). Tar isn't in the sim.
+- Stronghold is a little easier than Halls on floor 3 and about like it on
+  floor 5, with its creatures' extra gear counted.
+- Laboratory is easier than Halls: 15 points fewer losses to the boss on
+  floor 3 and 6 on floor 5, before its extra potions.
+- For a player who walks straight to the stairs, no more creatures are after
+  them at once on a Battlefield than in Halls: at most 3.6 on average on
+  floor 3 and 3.9 on floor 5, against 4.4 and 5.0 (`count_hunters`, 60
+  floors each).
+- **Wolf Den is harder than Halls**, with its groups already cut to 90% of a
+  room's budget: 11 and 13 points more losses to a room on floor 3, and 33 to
+  the loner and 23 to the boss, whose budgets are unchanged. At the whole
+  room budget its rooms cost 47.9 and 66.3 on floor 3 (60 floors of types).
+- Hunting Grounds are about like Halls in single fights but for a harder boss
+  (12 points on floor 3, 6 on floor 5). What its roaming packs do to a player
+  who walks straight to the stairs (`walk_to_the_stairs`, 100 floors, mean
+  damage on floors 3 and 5): 229 and 704, against 191 and 737 in Halls and
+  246 and 766 in Overgrown. With packs at peace with each other it was 788
+  and 3190. About half of them kill each other in the first 50 turns.
+- Dragon Hoard is about like Halls; a room of low types is harder (15
+  points) and the loner easier (9).
+- A Giants' Hall room, one giant, is about as hard as a normal room of floor
+  8, so its low type row has to be read against the room rows of Halls.
+- How often the wider category fills in (300 floors each): never on the first
+  floors. The Wolf Den's loner is no dog 13% of the time on floor 8, 64% on
+  floor 12 and always from 15 on; the Hunting Grounds' loner is no hunter 77%
+  of the time on floor 20, the Giants' Hall's no giant 19%.
+- A boss row moves by a few points between runs, because it is one boss a
+  floor.
+- No floor in these rolls had two main types share a letter. When a theme's
+  groups have no free letter left, that type comes from any group.
+
+## The Hive with its alarm (`sim_alarm`)
+
+`sim_themes` fights one room at a time in a corridor, so its Hive rows leave
+out the point of a Hive. `sim_alarm` fights on 200 real floors a row, from a
+door of a random ordinary room, until nobody is after the player: the alarm
+brings the next rooms. "Lost" is % of fights, "a floor" the lost fights that
+clearing all of the ordinary rooms costs.
+
+| floor | theme, share of the room budget | lost | a floor | boss lost |
+|---|---|---|---|---|
+| 3 | Halls | 36.7 | 2.4 | 59.0 |
+| 3 | Undergrowth | 27.7 | 2.5 | |
+| 3 | Hive, 1.0 | 87.8 | | |
+| 3 | Hive, 0.6 | 65.8 | 3.1 | |
+| 3 | **Hive, 0.5 (chosen)** | 55 to 58 | 2.2 to 2.3 | 86.5 |
+| 3 | Hive, 0.45 | 55.0 | 2.3 | |
+| 3 | Hive, 0.3 | 55.8 | 2.3 | |
+| 5 | Halls | 78.5 | 6.3 | |
+| 5 | Undergrowth | 69.2 | 7.9 | |
+| 5 | Hive, 0.6 | 93.7 | 6.8 | |
+| 5 | Hive, 0.45 | 89.2 | 5.1 | |
+| 5 | Hive, 0.3 | 85.2 | 4.4 | |
+
+- At half groups a whole Hive costs about as much as Halls, in fewer and
+  harder fights. Smaller groups don't make the fights easier on floor 3.
+- **The Hive's boss is harder than Halls'** when the next rooms answer (86.5%
+  against 59.0% on floor 3), and far easier alone in a corridor (11.5%). So
+  it pays to clear the rooms next door first.
+- Called creatures call nobody: if they did, 82.7% of fights were lost
+  instead of 58.2%.
+
+## The other subtype floors
+
+- Aerie is like Halls but for its boss, 12 points harder on floor 3 (4 on
+  floor 5). Chasms and the loner's perch are not in the sim.
+- Workshop and Haunt are a little easier than Halls. The sim fights statues
+  awake and doesn't know the dark.
+- The wider group fills in for none of the six types in Aerie and Haunt. In
+  the Hive that is about 1 of 6 on floor 3, 0.2 to 0.4 on floors 4 and 5, 1.2
+  on floor 8, 2 on floor 12 and 4 on floor 16, as few ants, bees, wasps and
+  termites are worth that much.

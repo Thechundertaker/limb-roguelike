@@ -1,0 +1,17 @@
+PATCH 0.5.2
+===========
+
+Choose your floor
+-----------------
+
+- The stairs now lead to two floors, and you pick one. Press > or Enter on open stairs to see what each looks like and who lives there, then press 1 or 2, or click, to go down. Esc stays where you are.
+- The two are always different, and neither is the kind of floor you are leaving. Looking costs no turn, and the same two are there when you look again.
+- Special rooms, loot and danger aren't shown.
+- The same seed now gives different floors than before from floor 2 on. The same seed with the same choices gives the same floors.
+
+Other
+-----
+
+- The run screen's Summary names the kind of each floor you went through.
+- There is a new hint for the stairs.
+- Continual improvements to game stability and performance
