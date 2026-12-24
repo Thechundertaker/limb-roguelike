@@ -29,29 +29,41 @@ impl Game {
     /// Tear off a part and graft a loose one in its place.
     pub(super) fn swap_part(&mut self, part: PartId, source: Source) -> Result<Option<i32>, String> {
         let old_name = self.player().body.part(part).ok_or("That part is gone.")?.name();
+        let (new, new_name) = self.swap_in(part, source, Body::swap)?;
+        if self.player().body.part(new).is_some() {
+            self.message(format!("You tear off your {old_name} and graft on the {new_name}. (5 turns)"));
+        } else {
+            // A regrown head's slot goes with it (`Body::swap`).
+            self.message(format!(
+                "You tear off your {old_name}. Its slot withers away with it, so the {new_name} has nowhere to go. (5 turns)"
+            ));
+        }
+        Ok(Some(SWAP_COST))
+    }
+
+    /// Put a loose part in the place of one of the player's with `swap`, and
+    /// stash what comes off. Returns the new part's id and name. A refusal
+    /// leaves everything where it was.
+    pub(super) fn swap_in(
+        &mut self,
+        part: PartId,
+        source: Source,
+        swap: fn(&mut Body, PartId, Part) -> Result<Vec<Part>, &'static str>,
+    ) -> Result<(PartId, &'static str), String> {
         let new = self.take_source(source)?;
-        let new_name = new.name();
         if let Some((holder, slot)) = self.player().body.holder_of(part) {
             if let Some(why) = self.slot_mismatch(holder, slot, &new) {
                 self.return_source(source, new);
                 return Err(why);
             }
         }
-        match self.actors[0].body.swap(part, new.clone()) {
+        match swap(&mut self.actors[0].body, part, new.clone()) {
             Ok(loose) => {
-                if self.player().body.part(new.id).is_some() {
-                    self.message(format!("You tear off your {old_name} and graft on the {new_name}. (5 turns)"));
-                } else {
-                    // A regrown head's slot goes with it (`Body::swap`).
-                    self.message(format!(
-                        "You tear off your {old_name}. Its slot withers away with it, so the {new_name} has nowhere to go. (5 turns)"
-                    ));
-                }
                 self.cue_own(Sound::Change(Change::Swap));
                 for p in loose {
                     self.stash(p);
                 }
-                Ok(Some(SWAP_COST))
+                Ok((new.id, new.name()))
             }
             Err(why) => {
                 self.return_source(source, new);
@@ -180,9 +192,17 @@ impl Game {
 
     /// Evolve a part into a random one of its upgrades.
     pub(super) fn evolve_part(&mut self, part: PartId) -> Result<Option<i32>, String> {
+        let cost = self.evolve_cost(part)?;
+        let options = self.player().body.part(part).map(|p| p.def.upgrade_options()).unwrap_or_default();
+        let to = self.pick(&options);
+        self.evolve_into(part, to, cost)?;
+        Ok(Some(UPGRADE_PART_COST))
+    }
+
+    /// The mulch it takes to evolve a part of the player's, or why it can't.
+    pub fn evolve_cost(&self, part: PartId) -> Result<u32, String> {
         let p = self.player().body.part(part).ok_or("That part is gone.")?;
         let name = p.name();
-        let options = p.def.upgrade_options();
         let Some(cost) = p.upgrade_price() else {
             return Err(format!("Your {name} can't be upgraded any further."));
         };
@@ -192,7 +212,12 @@ impl Game {
         if self.mulch < cost {
             return Err(format!("Upgrading your {name} needs {cost} mulch; you have {}.", self.mulch));
         }
-        let to = self.pick(&options);
+        Ok(cost)
+    }
+
+    /// Evolve a part into `to`, one of its upgrades, for `cost` mulch.
+    pub(super) fn evolve_into(&mut self, part: PartId, to: &'static body::PartDef, cost: u32) -> Result<(), String> {
+        let name = self.player().body.part(part).ok_or("That part is gone.")?.name();
         let loose = self.actors[0].body.upgrade(part, to).map_err(|why| format!("You can't: {why}."))?;
         self.mulch -= cost;
         self.message(format!(
@@ -204,7 +229,7 @@ impl Game {
             self.message(format!("Your {} falls off.", p.name()));
             self.stash(p);
         }
-        Ok(Some(UPGRADE_PART_COST))
+        Ok(())
     }
 
     /// Turn a loose part into mulch.

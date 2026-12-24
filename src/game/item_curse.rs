@@ -147,23 +147,17 @@ impl Game {
                 }
             }
             Action::Replace { part, source } => {
-                let new = match source {
-                    Source::Inventory(i) => self.inventory.get(i),
-                    Source::Floor(i) => self.items_at(self.player().pos).get(i).copied(),
-                }?;
-                let mut trial = body.clone();
-                trial.swap(part, new.clone()).ok()?;
-                trial.check_grips();
-                shed_curse(body, &trial).map(|g| format!("{} Cut the part off instead.", stuck(g)))
+                self.swap_curse_refusal(body.preview_swap(part, self.peek_part(source)?)?)
+            }
+            Action::Operate(Operation::CarefulGraft { part, source }) => {
+                self.swap_curse_refusal(body.preview_careful_swap(part, self.peek_part(source)?)?)
             }
             Action::UpgradePart { part } => {
                 let options = body.part(part)?.def.upgrade_options();
-                options.into_iter().find_map(|to| {
-                    let mut trial = body.clone();
-                    trial.upgrade(part, to).ok()?;
-                    trial.check_grips();
-                    shed_curse(body, &trial).map(|g| format!("{} Reshaping that part could shake it loose.", stuck(g)))
-                })
+                options.into_iter().find_map(|to| self.evolve_curse_refusal(part, to))
+            }
+            Action::Operate(Operation::GuidedEvolve { part, into }) => {
+                self.evolve_curse_refusal(part, body.part(part)?.def.upgrade_option(into)?)
             }
             Action::SetLimbPos { part, pos } => {
                 let mut trial = body.clone();
@@ -173,6 +167,22 @@ impl Game {
             }
             _ => None,
         }
+    }
+
+    /// The refusal if the player's body would shed a cursed item by
+    /// becoming `after`, a swap of one of its parts.
+    fn swap_curse_refusal(&self, mut after: Body) -> Option<String> {
+        after.check_grips();
+        shed_curse(&self.player().body, &after).map(|g| format!("{} Cut the part off instead.", stuck(g)))
+    }
+
+    /// The refusal if evolving `part` into `to` would shed a cursed item.
+    fn evolve_curse_refusal(&self, part: PartId, to: &'static body::PartDef) -> Option<String> {
+        let body = &self.player().body;
+        let mut after = body.clone();
+        after.upgrade(part, to).ok()?;
+        after.check_grips();
+        shed_curse(body, &after).map(|g| format!("{} Reshaping that part could shake it loose.", stuck(g)))
     }
 
     /// Cursed armour on a part that is about to be destroyed drops to the

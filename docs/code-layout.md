@@ -50,9 +50,12 @@ declares the files in the folder of its own name (`src/game/`).
   types and room encounters, the boss and its seals, the stairs and what is
   left behind, followers, the backfill creature, and what the player sees and
   remembers.
-- `src/game/special_rooms.rs`: vaults, nests and shrines: where they go, what
-  is in them, taking a prize and giving a part. Screens in
+- `src/game/special_rooms.rs`: vaults, nests, shrines and graft rooms: where
+  they go, what is in them, taking a prize and giving a part. Screens in
   `src/ui/special_ui.rs`, tests in `src/tests/special_room_tests.rs`.
+- `src/game/graft_room.rs`: the operating table's three operations. What they
+  do to a body is in `src/body/table_surgery.rs`, the screen in
+  `src/ui/graft_table.rs`, tests in `src/tests/graft_room_tests.rs`.
 - `src/game/journal.rs`: the creature types seen, the kills on each floor and
   the best kill, for the run screen (`src/ui/run_info.rs`). It only records.
   Tests in `src/tests/run_info_tests.rs`.

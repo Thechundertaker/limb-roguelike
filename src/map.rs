@@ -54,6 +54,8 @@ pub enum Tile {
     Chasm,
     /// A shrine's altar. Anyone can step onto it.
     Altar,
+    /// A graft room's operating table. Anyone can step onto it.
+    Table,
     /// Tall plants (Overgrown): anyone walks through them, but sight and
     /// shots don't pass.
     Plants,
@@ -124,6 +126,7 @@ impl Tile {
             Tile::Shallow | Tile::Deep => '-',
             Tile::Chasm => ':',
             Tile::Altar => '_',
+            Tile::Table => '\u{af}',
             Tile::Plants => '\u{a6}',
             Tile::Embers => '^',
             Tile::Spring => '\u{a4}',
@@ -151,6 +154,7 @@ impl Tile {
             Tile::Deep => "Deep water",
             Tile::Chasm => "Chasm",
             Tile::Altar => "Altar",
+            Tile::Table => "Operating table",
             Tile::Plants => "Tall plants",
             Tile::Embers => "Embers",
             Tile::Spring => "Spring",
@@ -196,6 +200,7 @@ impl Tile {
             | Tile::Stairs
             | Tile::Shallow
             | Tile::Altar
+            | Tile::Table
             | Tile::Plants
             | Tile::Spring
             | Tile::Tar
@@ -228,6 +233,7 @@ impl Tile {
             | Tile::Deep
             | Tile::Chasm
             | Tile::Altar
+            | Tile::Table
             | Tile::Plants
             | Tile::Embers
             | Tile::Spring

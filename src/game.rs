@@ -135,6 +135,7 @@ pub mod tutorial;
 pub mod journal;
 // Vaults, nests and shrines.
 pub mod special_rooms;
+pub mod graft_room;
 pub mod cues;
 mod t3_notice; // creature batch 4: the first tier 3 mind of a run
 #[cfg(test)]

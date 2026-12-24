@@ -26,6 +26,7 @@ pub mod sidebar;
 pub mod slot_menu;
 pub mod slot_view;
 pub mod sound_screen;
+pub mod graft_table;
 pub mod special_ui;
 pub mod stairs_menu;
 pub mod swap_compare;

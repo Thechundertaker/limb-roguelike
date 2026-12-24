@@ -1,4 +1,6 @@
-//! Special rooms: vaults, nests and shrines (`game::special_rooms`).
+//! Special rooms: vaults, nests, shrines and graft rooms
+//! (`game::special_rooms`). What a graft room's table does is in
+//! `graft_room_tests.rs`.
 
 use crate::body::{Category, ExtraEffect, LimbPos, Part, PartId, HUMAN_ARM, HUMAN_HAND};
 use crate::consumables::{Item, HIDE_MAX};
@@ -85,7 +87,10 @@ fn slow_special_rooms_are_plain_dead_ends_off_the_way() {
                 assert!(Some(s.room) != g.stairs_room && Some(s.room) != g.arrival_room, "{what}");
                 assert_eq!(openings(&g, s.room), 1, "{what}: {:?} is a dead end", s.kind);
                 assert!(
-                    g.rooms[s.room].tiles().iter().all(|t| matches!(g.map.tile(t.0, t.1), Tile::Floor | Tile::Altar)),
+                    g.rooms[s.room]
+                        .tiles()
+                        .iter()
+                        .all(|t| matches!(g.map.tile(t.0, t.1), Tile::Floor | Tile::Altar | Tile::Table)),
                     "{what}"
                 );
                 let here: Vec<_> = g.actors.iter().filter(|a| a.mind.room == Some(s.room)).collect();
@@ -135,6 +140,10 @@ fn slow_special_rooms_are_plain_dead_ends_off_the_way() {
                         assert!(here.is_empty() && s.gift.is_some(), "{what}");
                         assert!(g.rooms[s.room].contains(altar(&g)), "{what}");
                     }
+                    SpecialKind::GraftRoom => {
+                        let tables = g.rooms[s.room].tiles().into_iter().filter(|t| g.table_at(*t) == Some(true));
+                        assert!(here.is_empty() && tables.count() == 1, "{what}");
+                    }
                 }
             }
             // Normal loot is not less for it.
@@ -153,7 +162,8 @@ fn slow_special_rooms_are_plain_dead_ends_off_the_way() {
     assert!((deep.len() * 35 / 100..deep.len() * 65 / 100).contains(&two), "{two} of {} have two", deep.len());
     for kind in SpecialKind::ALL {
         let n = all.iter().filter(|(_, k)| k.contains(&kind)).count();
-        assert!((all.len() * 35 / 100..all.len() * 65 / 100).contains(&n), "{kind:?}: {n} of {}", all.len());
+        // Four kinds share about one and a half rooms a floor.
+        assert!((all.len() * 22 / 100..all.len() * 50 / 100).contains(&n), "{kind:?}: {n} of {}", all.len());
     }
 }
 
@@ -224,7 +234,7 @@ fn first_sight_is_told_once_and_names_the_room() {
         let tile = g.rooms[g.special[i].room].center();
         assert!(g.known_special_at(tile).is_none(), "{kind:?}: nothing tells from afar");
         alone_at(&mut g, tile);
-        let word = ["vault", "nest", "shrine"][SpecialKind::ALL.iter().position(|k| *k == kind).unwrap()];
+        let word = ["vault", "nest", "shrine", "graft room"][SpecialKind::ALL.iter().position(|k| *k == kind).unwrap()];
         let told = |g: &Game| g.log.iter().filter(|l| l.starts_with("A") && l.contains(word)).count();
         assert_eq!(told(&g), 0);
         g.player_act(Action::Wait);
@@ -376,7 +386,7 @@ fn saving_keeps_prizes_gifts_and_used_shrines() {
         assert_eq!(show(&g), show(&back), "seed {seed}");
         assert_eq!(g.map.is_whole(), back.map.is_whole());
     }
-    assert_eq!(kinds.len(), 3, "{kinds:?}");
+    assert_eq!(kinds.len(), SpecialKind::ALL.len(), "{kinds:?}");
 }
 
 #[test]

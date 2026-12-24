@@ -185,10 +185,22 @@ impl SwapView {
     /// `new`. The incoming part's stats are as they would be on the body
     /// after the swap, or on its own if the swap would be refused.
     pub fn new(body: &Body, old: &Part, new: &Part) -> SwapView {
+        let refused = || body.clone().swap(old.id, new.clone()).err();
+        SwapView::of(body, old, new, body.preview_swap(old.id, new).ok_or_else(refused))
+    }
+
+    /// `new` for a careful graft at an operating table.
+    pub fn careful(body: &Body, old: &Part, new: &Part) -> SwapView {
+        let refused = || body.clone().careful_swap(old.id, new.clone()).err();
+        SwapView::of(body, old, new, body.preview_careful_swap(old.id, new).ok_or_else(refused))
+    }
+
+    /// The comparison, with the body after the swap or why it is refused.
+    fn of(body: &Body, old: &Part, new: &Part, after: Result<Body, Option<&'static str>>) -> SwapView {
         let old_stats = body.part_stats(old.id);
-        let (after, refused) = match body.preview_swap(old.id, new) {
-            Some(after) => (Some(after), None),
-            None => (None, Some(body.clone().swap(old.id, new.clone()).err().unwrap_or("it doesn't fit"))),
+        let (after, refused) = match after {
+            Ok(after) => (Some(after), None),
+            Err(why) => (None, Some(why.unwrap_or("it doesn't fit"))),
         };
         let (new_stats, new_after) = match &after {
             Some(b) => (b.part_stats(new.id), b.part(new.id).unwrap_or(new)),

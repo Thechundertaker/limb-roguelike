@@ -1,0 +1,17 @@
+PATCH 0.6.3
+===========
+
+New
+---
+
+- Graft rooms: a new special room with an operating table and no guard. Stand on the table and press Enter to choose one of three operations. Each takes 5 turns, so make sure nothing is chasing you, and the table works once.
+- Careful graft: swap in a loose part, and it keeps all the acceptance of the part it replaces. The extra slot from 50% acceptance stays too, with whatever is in it. Free.
+- Guided evolve: evolve a part for the normal mulch, but pick the result yourself.
+- Reshape a slot: turn an empty slot into a head, structural, limb or appendage slot for good. Extra slots can't be made or changed, and your body forgets the slots of what grew there before. Free.
+- Graft rooms turn up as often as vaults, nests and shrines, so each of those is a little rarer.
+
+Other
+-----
+
+- Graft rooms are in the encyclopedia's Floors section, and there is a new hint for operating tables.
+- Continual improvements to game stability and performance

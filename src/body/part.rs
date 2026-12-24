@@ -395,18 +395,18 @@ impl Part {
 
     /// Add a slot of the given category and origin at the end.
     pub(super) fn push_slot(&mut self, kind: Category, origin: SlotOrigin, occupant: Option<PartId>) -> Step {
-        let n = self
-            .slot_steps
-            .iter()
-            .filter_map(|s| match s {
-                Step::Down(o, n) if *o == origin => Some(n + 1),
-                _ => None,
-            })
-            .max()
-            .unwrap_or(0);
-        let step = Step::Down(origin, n);
+        let step = self.next_step(origin);
         self.push_slot_at(kind, origin, step, occupant);
         step
+    }
+
+    /// The step of the next new slot of this origin.
+    pub(super) fn next_step(&self, origin: SlotOrigin) -> Step {
+        let taken = self.slot_steps.iter().filter_map(|s| match s {
+            Step::Down(o, n) if *o == origin => Some(n + 1),
+            _ => None,
+        });
+        Step::Down(origin, taken.max().unwrap_or(0))
     }
 
     /// Add a slot with a given place on the part (a remembered slot coming
@@ -423,6 +423,18 @@ impl Part {
     /// number among the slots of that origin on the part (see `Step::Down`).
     pub fn slot_step(&self, i: usize) -> Step {
         self.slot_steps[i]
+    }
+
+    /// The step a position takes through slot `i`: a head's first structural
+    /// slot is its core, every other slot its own step.
+    pub(super) fn position_step(&self, i: usize) -> Step {
+        let core = self.category() == Category::Head
+            && self.slot_kinds.iter().position(|k| *k == Category::Structural) == Some(i);
+        if core {
+            Step::Core
+        } else {
+            self.slot_step(i)
+        }
     }
 
     /// Give this part the remembered layout slots it lacks, in their old

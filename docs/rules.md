@@ -1069,9 +1069,29 @@ other rooms, as many as ever.
   before you pay: max HP, armour, an elemental affinity or an extra, each
   as likely (guess), about twice what an organ gives. It works once and
   takes a turn (guess).
+- **Graft room.** An operating table (`¯`) and nobody guarding it. Stand on
+  it and press Enter to choose one of three operations. Each takes 5 turns,
+  in which creatures can reach you, and the table works once. Looking and
+  backing out are free, and a refused operation doesn't use it up.
+  - *Careful graft* (free): swap in a loose part of the same type. It takes
+    over all the acceptance of the part it replaces, and its acceptance slot
+    with the extra in it. The old part comes off as in any swap. Refused
+    when nothing would carry over: extras, and parts at 0% without an
+    acceptance slot. Refused for a regrown head with no other head slot to
+    go to.
+  - *Guided evolve* (its normal mulch): evolve a part and pick which of its
+    possible results it becomes. The usual rules hold: 10% acceptance needed,
+    one step up in value, acceptance back to 0%.
+  - *Reshape a slot* (free): turn an empty slot into a head, structural, limb
+    or appendage slot. Extra slots can't be made or changed. Your body
+    remembers the new type, and forgets the slots of what grew there before.
+    Slot prices don't change. A limb's own end slot becomes a slot of your
+    body: it stays when the limb goes, and the next limb there brings its own
+    end slot as well.
 
-Vaults and shrines get no backfill creatures. The code is
-`src/game/special_rooms.rs`, with the screens in `src/ui/special_ui.rs`.
+Vaults, shrines and graft rooms get no backfill creatures. The code is
+`src/game/special_rooms.rs` and `src/game/graft_room.rs`, with the screens in
+`src/ui/special_ui.rs` and `src/ui/graft_table.rs`.
 Losses against guards and nests: `docs/balance/special-rooms.md`.
 
 ### Field of view

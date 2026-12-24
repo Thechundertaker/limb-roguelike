@@ -480,7 +480,7 @@ total 555
 0xB8DED2970F7775A1
 
 [fingerprint.floors]
-0x82F88628F4697D16
+0x84A517DAADA0BD3C
 
 [parts.burst_noises]
 shriek: a shriek

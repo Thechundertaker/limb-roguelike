@@ -57,6 +57,7 @@ use theme::Theme;
 use ui::abilities::AbilitiesScreen;
 use ui::attack_menu::AttackMenu;
 use ui::body_screen::BodyScreen;
+use ui::graft_table::TableScreen;
 use ui::hits::Hits;
 use ui::inspect::InspectScreen;
 use ui::keys_screen::{KeysFor, KeysScreen};
@@ -108,9 +109,13 @@ impl UiState {
     /// screen.
     fn begin_frame(&self, mode: &Mode) {
         let room = match mode {
-            Mode::Body(_) | Mode::Inspect(_) | Mode::Shrine(_) | Mode::Prizes(_) | Mode::Keys(..) | Mode::Run(_) => {
-                Room::Body
-            }
+            Mode::Body(_)
+            | Mode::Inspect(_)
+            | Mode::Shrine(_)
+            | Mode::Table(_)
+            | Mode::Prizes(_)
+            | Mode::Keys(..)
+            | Mode::Run(_) => Room::Body,
             _ => Room::Map,
         };
         begin_frame(&self.settings, room);
@@ -257,6 +262,8 @@ enum Mode {
     Keys(KeysScreen, Box<Mode>),
     /// Enter on a shrine's altar: choose what to give and what gets the gift.
     Shrine(ShrineScreen),
+    /// Enter on a graft room's table: choose one of its operations.
+    Table(TableScreen),
     /// V over a vault's prize, or on one: the prizes side by side.
     Prizes(PrizeScreen),
     /// `>` or Enter on open stairs: pick one of two floors.
@@ -275,6 +282,7 @@ impl Mode {
             Mode::Abilities(screen) => Some(screen.spot()),
             Mode::Run(screen) => Some(screen.spot()),
             Mode::Shrine(screen) => Some(screen.spot()),
+            Mode::Table(screen) => Some(screen.spot()),
             Mode::Stairs(menu) => Some(menu.spot()),
             Mode::Map | Mode::ChooseTarget | Mode::Leap | Mode::Log(_) | Mode::Keys(..) | Mode::Prizes(_) => None,
         }
@@ -606,6 +614,10 @@ async fn main() {
                     let result = screen.update(&game);
                     after_screen(&mut game, result, Mode::Shrine(screen), false)
                 }
+                Mode::Table(mut screen) => {
+                    let result = screen.update(&game);
+                    after_screen(&mut game, result, Mode::Table(screen), false)
+                }
                 Mode::Prizes(mut screen) => {
                     let result = screen.update(&game);
                     after_screen(&mut game, result, Mode::Prizes(screen), false)
@@ -740,6 +752,7 @@ async fn main() {
             Mode::Log(screen) => screen.draw(&game),
             Mode::Keys(screen, _) => screen.draw(),
             Mode::Shrine(screen) => screen.draw(&game),
+            Mode::Table(screen) => screen.draw(&game),
             Mode::Prizes(screen) => screen.draw(&game),
             Mode::Stairs(menu) => menu.draw(),
             Mode::Attack(menu) => menu.draw(&game),

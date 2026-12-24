@@ -23,6 +23,14 @@ impl Game {
         self.inventory.len() + self.gear.len() + self.consumables.len()
     }
 
+    /// The loose part a source points at, without taking it.
+    pub fn peek_part(&self, source: Source) -> Option<&Part> {
+        match source {
+            Source::Inventory(i) => self.inventory.get(i),
+            Source::Floor(i) => self.items_at(self.player().pos).get(i).copied(),
+        }
+    }
+
     /// The gear a source points at, without taking it.
     pub(super) fn peek_gear(&self, source: GearSource) -> Option<&Gear> {
         match source {

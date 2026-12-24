@@ -390,7 +390,8 @@ impl Game {
                 | Action::DescendTo(_)
                 | Action::Shoot { .. }
                 | Action::PickUp
-                | Action::Offer { .. } => Some(Err(inside)),
+                | Action::Offer { .. }
+                | Action::Operate(_) => Some(Err(inside)),
                 _ => None,
             };
         }

@@ -126,6 +126,12 @@ impl Body {
     /// first among the loose parts ("falls off", as in `upgrade`), the old
     /// head's children with it.
     pub fn swap(&mut self, old: PartId, new: Part) -> Result<Vec<Part>, &'static str> {
+        self.replace(old, new, false)
+    }
+
+    /// `swap`, and with `careful` the new part takes over the old one's
+    /// acceptance (`Part::take_acceptance`; see `Body::careful_swap`).
+    pub(super) fn replace(&mut self, old: PartId, new: Part, careful: bool) -> Result<Vec<Part>, &'static str> {
         if self.part(new.id).is_some() {
             return Err("that part is already on you");
         }
@@ -161,6 +167,12 @@ impl Body {
         }
 
         let mut children = trial.children(old);
+        if careful {
+            // Before the children move: what sits in the acceptance slot
+            // needs that slot to go to.
+            let kept = trial.part(old).and_then(|from| new.take_acceptance(from));
+            children.retain(|c| Some(*c) != kept);
+        }
         // Children leading to a head get the new part's slots first, then
         // bigger branches, so as little as possible falls off.
         children.sort_by_key(|c| {
@@ -228,8 +240,17 @@ impl Body {
     /// What the body would be after `swap(old, new)`, without changing
     /// it, for the swap comparison. None if the swap would be refused.
     pub fn preview_swap(&self, old: PartId, new: &Part) -> Option<Body> {
+        self.preview(|b| b.swap(old, new.clone()))
+    }
+
+    /// `preview_swap` for a careful graft (`Body::careful_swap`).
+    pub fn preview_careful_swap(&self, old: PartId, new: &Part) -> Option<Body> {
+        self.preview(|b| b.careful_swap(old, new.clone()))
+    }
+
+    fn preview(&self, swap: impl FnOnce(&mut Body) -> Result<Vec<Part>, &'static str>) -> Option<Body> {
         let mut trial = self.clone();
-        trial.swap(old, new.clone()).ok()?;
+        swap(&mut trial).ok()?;
         trial.refresh_disabled();
         Some(trial)
     }

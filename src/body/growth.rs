@@ -158,12 +158,10 @@ impl Body {
         while let Some((cur, prev, path)) = stack.pop() {
             let Some(part) = self.part(cur) else { continue };
             let is_head = part.category() == Category::Head;
-            let first_struct = (0..part.slots.len()).find(|&i| part.slot_kinds[i] == Category::Structural);
             let mut next: Vec<(PartId, Step)> = Vec::new();
             for (i, c) in part.slots.iter().enumerate() {
                 if let Some(c) = *c {
-                    let step = if is_head && Some(i) == first_struct { Step::Core } else { part.slot_step(i) };
-                    next.push((c, step));
+                    next.push((c, part.position_step(i)));
                 }
             }
             if let Some((h, _)) = self.holder_of(cur) {

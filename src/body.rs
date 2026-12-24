@@ -28,6 +28,7 @@ mod gear_use;
 pub use gear_use::*;
 mod attacks;
 mod surgery;
+mod table_surgery;
 mod part_stats;
 pub use part_stats::*;
 mod random_start;
