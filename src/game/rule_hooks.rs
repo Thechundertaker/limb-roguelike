@@ -11,6 +11,7 @@
 //! - `rules_shrug_status`: `inflict_on_part`, before a status lands; true: the victim shrugs it off.
 //! - `rules_ai_act`: `enemy_act`, after the ally check, before the plan; true: the rule took the turn.
 //! - `rules_before_hit`: `resolve_strike`, right after the hit roll succeeds; true: the hit doesn't land.
+//! - `rules_before_strike`: `strike_with`, notes taken before a strike, for `rules_after_strike`.
 //! - `rules_after_strike`: `strike_with`, after every strike, hit or miss.
 //! - `rules_after_hit`: `strike_with`, after a strike that dealt damage (after the extras pass).
 //! - `rules_after_shot`: `fire_natural`, after every natural shot, hit or miss.
@@ -35,6 +36,14 @@ pub(super) struct CutNotes {
     d2: Vec<(PartId, &'static body::PartDef)>,
     /// Creature batch 2: bone knit, moult.
     b2: B2CutInfo,
+    /// The halos it could fall without.
+    halos: Vec<PartId>,
+}
+
+/// What the rules note about a strike before it is resolved
+/// (`rules_before_strike`), handed back to `rules_after_strike`.
+pub(super) struct StrikeNotes {
+    eye: Option<super::eye_for_an_eye::EyeNote>,
 }
 
 /// No aura of this kind reaches `who`.
@@ -78,10 +87,16 @@ impl Game {
         self.hit_passes_through(att, def, atk)
     }
 
+    /// What the rules need to know before a strike at the actor at `def`.
+    pub(super) fn rules_before_strike(&self, def: usize, atk: &Attack) -> StrikeNotes {
+        StrikeNotes { eye: self.eye_before(def, atk) }
+    }
+
     /// After every strike, by actor ids.
-    pub(super) fn rules_after_strike(&mut self, att_id: u32, def_id: u32) {
+    pub(super) fn rules_after_strike(&mut self, att_id: u32, def_id: u32, atk: &Attack, notes: StrikeNotes) {
         self.brood_after_strike(att_id, def_id); // creature batch 2: burrow bonus spent, brood
         self.swell_after_strike(att_id, def_id); // creature batch 3 humanoids: swell
+        self.eye_after(att_id, def_id, atk, notes.eye); // eye for an eye
     }
 
     /// After a strike that dealt damage, by actor ids.
@@ -111,13 +126,16 @@ impl Game {
             self.tick_risers();
         }
         self.tick_swell(idx); // creature batch 3 humanoids: swell
+        self.tick_mending(idx); // mending
+        self.call_star(idx); // starfall
     }
 
-    /// What the rules need to know about the body before `part` comes off.
-    pub(super) fn rules_before_cut(&self, idx: usize, part: PartId) -> CutNotes {
+    /// What the rules need to know about the body before `killer` takes `part` off.
+    pub(super) fn rules_before_cut(&self, idx: usize, part: PartId, killer: &str) -> CutNotes {
         CutNotes {
             d2: self.d2_heads(idx),                  // group D2: regrowing heads
             b2: self.parts_about_to_fall(idx, part), // creature batch 2: bone knit, moult
+            halos: self.halos_at_risk(idx, killer),
         }
     }
 
@@ -130,6 +148,7 @@ impl Game {
         self.worn_gear_after_cut(idx, &notes.b2);
         self.remember_lost_limbs(idx, notes.b2); // creature batch 2: bone knit, moult
         self.ogre_lost_heads(idx); // tier 3 batch: "The ogre looks confused."
+        self.fall_without_halo(idx, &notes.halos);
     }
 
     /// Whoever this cut would kill gets up instead (the cut is undone).

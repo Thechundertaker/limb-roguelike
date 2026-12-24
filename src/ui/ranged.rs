@@ -51,13 +51,19 @@ enum MenuRow {
         /// False: choosing it only says why not (too little mulch).
         ready: bool,
     },
+    /// Call a star down on a tile (`Game::star_offer`), after this many
+    /// turns.
+    Star {
+        part: &'static str,
+        wait: u64,
+    },
 }
 
 impl MenuRow {
     fn shot(&self) -> Option<Shot> {
         match self {
             MenuRow::Shot(o) => Some(o.shot),
-            MenuRow::Other { .. } => None,
+            MenuRow::Other { .. } | MenuRow::Star { .. } => None,
         }
     }
 
@@ -66,10 +72,11 @@ impl MenuRow {
     }
 }
 
-/// Every shot, then Reload if a held launcher waits on it, then Make ammo
-/// if one is held.
+/// Every shot, then a star to call down, then Reload if a held launcher
+/// waits on it, then Make ammo if one is held.
 fn menu_rows(game: &Game) -> Vec<MenuRow> {
     let mut out: Vec<MenuRow> = game.shot_options().into_iter().map(MenuRow::Shot).collect();
+    out.extend(game.star_offer().map(|(part, wait)| MenuRow::Star { part, wait }));
     if let Some(names) = game.reload_names() {
         out.push(MenuRow::Other {
             action: Action::Reload,
@@ -104,6 +111,8 @@ enum Stage {
         /// when it moves.
         last_hover: Option<(i32, i32)>,
     },
+    /// Choosing the tile to call a star down on.
+    Star { at: (i32, i32), last_hover: Option<(i32, i32)> },
 }
 
 /// The ranged-attack mode: menu, then targeting.
@@ -224,11 +233,24 @@ impl RangedScreen {
         RangedScreen { stage: Self::aim(game, memory, shot), scroll: 0, fire_digit: Some(digit) }
     }
 
+    /// Straight to choosing the tile a star falls on, which starts where
+    /// the enemy you would shoot stands. `digit`: as in `aim_natural`.
+    pub fn aim_star(game: &Game, memory: &RangedMemory, digit: Option<u8>) -> RangedScreen {
+        RangedScreen { stage: Self::star_stage(game, memory), scroll: 0, fire_digit: digit }
+    }
+
+    fn star_stage(game: &Game, memory: &RangedMemory) -> Stage {
+        let me = game.player().pos;
+        let at = Self::first_target(game, memory).and_then(|t| game.actor(t)).map_or(me, |a| a.pos);
+        Stage::Star { at, last_hover: None }
+    }
+
     /// The tile to show in the sidebar's hover panel while aiming: the
     /// target's.
     pub fn focus(&self, game: &Game) -> Option<(i32, i32)> {
         match self.stage {
             Stage::Aim { target: Some(t), .. } => game.actor(t).map(|a| a.pos),
+            Stage::Star { at, .. } => Some(at),
             _ => None,
         }
     }
@@ -237,13 +259,15 @@ impl RangedScreen {
         options.iter().find(|o| o.shot == shot)
     }
 
-    /// Start aiming `shot`: at the last target if it is still in view,
-    /// otherwise at the nearest enemy.
+    /// The last target if it is still in view, otherwise the nearest enemy.
+    fn first_target(game: &Game, memory: &RangedMemory) -> Option<u32> {
+        let order = targets_in_order(game.player().pos, &enemies(game));
+        memory.target.filter(|t| order.contains(t)).or_else(|| order.first().copied())
+    }
+
+    /// Start aiming `shot` at the first target.
     fn aim(game: &Game, memory: &RangedMemory, shot: Shot) -> Stage {
-        let me = game.player().pos;
-        let order = targets_in_order(me, &enemies(game));
-        let target = memory.target.filter(|t| order.contains(t)).or_else(|| order.first().copied());
-        Stage::Aim { shot, target, last_hover: None }
+        Stage::Aim { shot, target: Self::first_target(game, memory), last_hover: None }
     }
 
     /// Where the selection is (`ui::spot`).
@@ -251,6 +275,7 @@ impl RangedScreen {
         match &self.stage {
             Stage::Pick { selected } => spot(selected),
             Stage::Aim { target, .. } => spot(target),
+            Stage::Star { at, .. } => spot(at),
         }
     }
 
@@ -310,9 +335,18 @@ impl RangedScreen {
                     }
                     // Without the mulch the rules say why not.
                     Some(MenuRow::Other { action, .. }) => ScreenResult::Act(*action),
+                    // Not ready: calling it anyway says how long.
+                    Some(MenuRow::Star { wait, .. }) if *wait > 0 => {
+                        ScreenResult::Act(Action::CallStar { at: game.player().pos })
+                    }
+                    Some(MenuRow::Star { .. }) => {
+                        self.stage = Self::star_stage(game, memory);
+                        ScreenResult::Stay
+                    }
                     None => ScreenResult::Stay,
                 }
             }
+            Stage::Star { at, last_hover } => Self::aim_at_tile(game, at, last_hover, self.fire_digit, hover),
             Stage::Aim { shot, target, last_hover } => {
                 if Self::option(&game.shot_options(), *shot).is_none() {
                     return ScreenResult::Close;
@@ -341,8 +375,7 @@ impl RangedScreen {
                         *target = hovered;
                     }
                 }
-                let fire_digit = self.fire_digit.is_some_and(|d| digit_pressed() == Some(d as usize - 1));
-                let fire_key = fire_digit || any_pressed(&[KeyCode::Enter, KeyCode::KpEnter, KeyCode::F, KeyCode::T]);
+                let fire_key = fire_pressed(self.fire_digit);
                 let click = is_mouse_button_pressed(MouseButton::Left);
                 if click && hovered.is_some() {
                     *target = hovered;
@@ -359,10 +392,55 @@ impl RangedScreen {
         }
     }
 
+    /// A frame of choosing a star's tile: the direction keys move it a tile,
+    /// Tab goes round the enemies in view, the mouse points.
+    fn aim_at_tile(
+        game: &Game,
+        at: &mut (i32, i32),
+        last_hover: &mut Option<(i32, i32)>,
+        digit: Option<u8>,
+        hover: Option<(i32, i32)>,
+    ) -> ScreenResult {
+        if is_mouse_button_pressed(MouseButton::Right) || game.star_offer().is_none() {
+            return ScreenResult::Close;
+        }
+        if is_key_pressed(KeyCode::Tab) {
+            let order = targets_in_order(game.player().pos, &enemies(game));
+            let now = game.actor_at(*at).map(|a| a.id);
+            let next = cycle_target(&order, now, if shift_down() { -1 } else { 1 });
+            *at = next.and_then(|t| game.actor(t)).map_or(*at, |a| a.pos);
+        }
+        if let Some((dx, dy)) = direction_tapped() {
+            let next = (at.0 + dx, at.1 + dy);
+            if game.map.in_bounds(next.0, next.1) {
+                *at = next;
+            }
+        }
+        if hover != *last_hover {
+            *last_hover = hover;
+            *at = hover.unwrap_or(*at);
+        }
+        let click = is_mouse_button_pressed(MouseButton::Left) && hover.is_some();
+        if click {
+            *at = hover.unwrap_or(*at);
+        }
+        // A tile no star can reach only shows why, in the banner.
+        if (click || fire_pressed(digit)) && game.star_refusal(*at).is_none() {
+            return ScreenResult::Act(Action::CallStar { at: *at });
+        }
+        ScreenResult::Stay
+    }
+
     /// Highlights on the map while aiming: the line of fire, the target,
     /// and a faint mark on every other enemy in view. Draw after the world
     /// and before the panels.
     pub fn draw_map(&self, game: &Game, lay: &Layout) {
+        if let Stage::Star { at, .. } = self.stage {
+            if lay.tile_visible(at) {
+                lay.outline_cell(at, 2.0, if game.star_refusal(at).is_none() { HIGHLIGHT } else { ENEMY_COLOR });
+            }
+            return;
+        }
         let Stage::Aim { shot, target, .. } = self.stage else { return };
         let me = game.player().pos;
         for (id, pos) in enemies(game) {
@@ -399,6 +477,7 @@ impl RangedScreen {
                 let Some(o) = Self::option(&options, shot) else { return };
                 draw_banner(game, lay, o, target, self.fire_digit);
             }
+            Stage::Star { at, .. } => draw_star_banner(game, lay, at, self.fire_digit),
         }
     }
 
@@ -441,6 +520,17 @@ impl RangedScreen {
                 |s: &str, c: Color| text(&clip_text(s, c_dmg - 12.0 - (tx + 30.0), TEXT_SIZE), tx + 30.0, top, c);
             let o = match entry {
                 MenuRow::Shot(o) => o,
+                MenuRow::Star { part, wait } => {
+                    let ready = *wait == 0;
+                    label(&format!("call a star down ({part})"), if ready { color } else { DIM_TEXT });
+                    let note = if ready {
+                        "4-8, half next to it; any tile in sight, lands in 2 turns".to_string()
+                    } else {
+                        format!("ready in {}", crate::game::turns_text(*wait))
+                    };
+                    text(&note, c_dmg, top, DIM_TEXT);
+                    continue;
+                }
                 MenuRow::Other { label: what, note, ready, .. } => {
                     label(what, if *ready { color } else { DIM_TEXT });
                     text(note, c_dmg, top, if *ready { MULCH_COLOR } else { DIM_TEXT });
@@ -470,6 +560,30 @@ impl RangedScreen {
             DIM_TEXT,
         );
     }
+}
+
+/// Whether a key that fires was pressed; the digit that opened the screen
+/// is one.
+fn fire_pressed(digit: Option<u8>) -> bool {
+    digit.is_some_and(|d| digit_pressed() == Some(d as usize - 1))
+        || any_pressed(&[KeyCode::Enter, KeyCode::KpEnter, KeyCode::F, KeyCode::T])
+}
+
+/// The strip while choosing a star's tile.
+fn draw_star_banner(game: &Game, lay: &Layout, at: (i32, i32), digit: Option<u8>) {
+    let w = lay.map_area_w;
+    draw_rectangle(0.0, 0.0, w, BANNER_H, Color::new(PANEL_BG.r, PANEL_BG.g, PANEL_BG.b, 0.92));
+    draw_line(0.0, BANNER_H, w, BANNER_H, 1.0, PANEL_BORDER);
+    let (text, color) = match game.star_refusal(at) {
+        Some(why) => (format!("Call a star down here: {why}"), ENEMY_COLOR),
+        None => ("Call a star down here: it lands in 2 turns and spares only you".to_string(), HIGHLIGHT),
+    };
+    draw_text(clip_text(&text, w - 16.0, TEXT_SIZE), 8.0, 20.0, TEXT_SIZE, color);
+    let keys = digit.map_or(String::new(), |d| format!("{d} / "));
+    let help = format!(
+        "direction: move the mark    Tab: next enemy    {keys}Enter / F / T / click: call    Esc / right-click: cancel"
+    );
+    draw_text(clip_text(&help, w - 16.0, 17.0), 8.0, 42.0, 17.0, DIM_TEXT);
 }
 
 /// The strip across the top of the map while aiming: what, at whom, the

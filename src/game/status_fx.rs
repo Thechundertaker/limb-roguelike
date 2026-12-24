@@ -336,7 +336,8 @@ impl Game {
             + self.status_power(&self.actors[def], StatusKind::Exposed)
             + self.status_power(&self.actors[att], StatusKind::Kindled)
             + self.actors[att].status.power(StatusKind::StaticCharge)
-            + super::hex_and_swell::swell_damage_bonus(&self.actors[att].body); // creature batch 3 humanoids: swell
+            + super::hex_and_swell::swell_damage_bonus(&self.actors[att].body) // creature batch 3 humanoids: swell
+            + self.choir_damage(&self.actors[att]);
         let iron = self.status_power(&self.actors[def], StatusKind::Ironclad);
         if iron > 0 && dmg >= 1 {
             (dmg - iron).max(1)
@@ -529,22 +530,40 @@ impl Game {
         let source = if a == 0 { "you" } else { self.actors[a].name() };
         self.provoke(victim, att, true);
         let quiet = a != 0 && self.unseen(v);
-        let e = Element::Lightning;
-        let (dmg, mends) = self.elem_hit_damage(v, Some(e), STATIC_JUMP_DAMAGE);
-        if let Some(mends) = mends {
-            let what = format!("{} {}", self.owner(v), self.actors[v].body.part(target).map_or("", |p| p.name()));
-            let line = self.elem_mend(v, target, e, mends, &what);
+        let e = Some(Element::Lightning);
+        self.harm_part(v, target, e, STATIC_JUMP_DAMAGE, source, "Lightning jumps to", quiet);
+    }
+
+    /// Damage from something that is no blow (a jumping charge, a falling
+    /// star) to one part, after the body's affinity for its element: at a
+    /// multiplier of 0 or below it mends instead. Wakes a sleeper. Logged as
+    /// "`what` your arm (2)." unless `quiet`.
+    #[allow(clippy::too_many_arguments)] // as `wear_down`, which it feeds
+    pub(super) fn harm_part(
+        &mut self,
+        idx: usize,
+        target: PartId,
+        element: Option<Element>,
+        dmg: i32,
+        source: &'static str,
+        what: &str,
+        quiet: bool,
+    ) {
+        let (dmg, mends) = self.elem_hit_damage(idx, element, dmg);
+        if let (Some(e), Some(mends)) = (element, mends) {
+            let whose = format!("{} {}", self.owner(idx), self.actors[idx].body.part(target).map_or("", |p| p.name()));
+            let line = self.elem_mend(idx, target, e, mends, &whose);
             if !quiet {
                 self.message(line);
             }
         } else if dmg > 0 {
             if !quiet {
-                self.wake_sleeper(v);
+                self.wake_sleeper(idx);
             } else {
-                self.actors[v].status.remove(StatusKind::Sleep);
+                self.actors[idx].status.remove(StatusKind::Sleep);
             }
-            self.rules.rl3.blow = Some(e); // creature batch 3: rise again
-            self.wear_down(v, target, dmg, source, "Lightning jumps to", quiet);
+            self.rules.rl3.blow = element; // creature batch 3: rise again
+            self.wear_down(idx, target, dmg, source, what, quiet);
             self.rules.rl3.blow = None;
         }
     }

@@ -2,8 +2,8 @@
 //! section 1): every active creature rule on the player's body gets a
 //! setting the player chooses: Disabled, Automatic, or bound to a key 1-9
 //! (top-row digits; numpad digits are movement). Toggle-only rules (sweep,
-//! knockback, charge knockback) get Disabled or Automatic, and Leap gets
-//! Disabled or a key (it has no sensible Automatic: where to?).
+//! knockback, charge knockback) get Disabled or Automatic, and Leap and
+//! Starfall get Disabled or a key (they have no sensible Automatic: where to?).
 //!
 //! Settings are kept per (part def name, rule kind), not per part
 //! instance, so re-grafting the same kind of part keeps its setting
@@ -40,6 +40,8 @@ pub enum AbilityKind {
     Sweep,
     Knockback,
     ChargeKnockback,
+    /// Call a star down on a tile.
+    Starfall,
 }
 
 /// How the player set an ability.
@@ -110,6 +112,7 @@ impl AbilityKind {
             AbilityKind::Sweep => "sweep",
             AbilityKind::Knockback => "knockback",
             AbilityKind::ChargeKnockback => "charge knockback",
+            AbilityKind::Starfall => "starfall",
         }
     }
 
@@ -118,9 +121,10 @@ impl AbilityKind {
         matches!(self, AbilityKind::Sweep | AbilityKind::Knockback | AbilityKind::ChargeKnockback)
     }
 
-    /// Whether Automatic is a mode this rule has (Leap has none).
+    /// Whether Automatic is a mode this rule has (what needs a place to aim
+    /// at has none).
     pub fn has_auto(self) -> bool {
-        !matches!(self, AbilityKind::Leap)
+        !matches!(self, AbilityKind::Leap | AbilityKind::Starfall)
     }
 
     /// Whether a new row of this kind starts bound to a free digit rather
@@ -128,7 +132,7 @@ impl AbilityKind {
     /// defaults to Key (O2); the rest that already ran by themselves before
     /// this build start on Automatic.
     pub fn default_keyed(self) -> bool {
-        matches!(self, AbilityKind::Leap | AbilityKind::Ranged)
+        matches!(self, AbilityKind::Leap | AbilityKind::Ranged | AbilityKind::Starfall)
     }
 
     /// The modes this kind cycles through, in order.
@@ -381,6 +385,7 @@ impl Game {
             | AbilityKind::Sweep
             | AbilityKind::Knockback
             | AbilityKind::ChargeKnockback => self.combat_ability_wait(row),
+            AbilityKind::Starfall => u32::try_from(self.star_wait(self.player())).ok().filter(|w| *w > 0),
             AbilityKind::Brood | AbilityKind::Stitch => self.ally_wait(row),
             AbilityKind::DigIn | AbilityKind::Disguise | AbilityKind::HungryStitches | AbilityKind::NeckStump => {
                 self.stealth_ability_wait(row)
@@ -417,6 +422,7 @@ impl Game {
             | AbilityKind::Sweep
             | AbilityKind::Knockback
             | AbilityKind::ChargeKnockback => self.combat_ability_blocked(row),
+            AbilityKind::Starfall => self.star_blocked(),
             AbilityKind::Brood | AbilityKind::Stitch => self.ally_blocked(row),
             AbilityKind::DigIn | AbilityKind::Disguise | AbilityKind::HungryStitches | AbilityKind::NeckStump => {
                 self.stealth_ability_blocked(row)
@@ -462,10 +468,10 @@ impl Game {
             return Err(why);
         }
         match kind {
-            // Ranged and Leap are keyed through the UI (targeting / a
-            // direction prompt), which then sends `Action::Shoot` or
-            // `Action::Leap`.
-            AbilityKind::Ranged | AbilityKind::Leap => Err(String::new()),
+            // Keyed through the UI (targeting, a direction prompt), which
+            // then sends `Action::Shoot`, `Action::Leap` or
+            // `Action::CallStar`.
+            AbilityKind::Ranged | AbilityKind::Leap | AbilityKind::Starfall => Err(String::new()),
             AbilityKind::Grab | AbilityKind::Swallow | AbilityKind::OneShot => {
                 // Pressed while that part holds something: let go instead.
                 if let Some(r) = self.let_go_of_held(part, kind) {

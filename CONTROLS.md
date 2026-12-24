@@ -115,7 +115,7 @@ Game words such as tags ("slithering", "walking"), statuses ("bleeding"), elemen
 | G | Pick up what lies on your tile. On a vault's prize it takes the prize, and the others crumble. |
 | Shift + E | Use a potion or organ. Plain E is the up-right direction key, so Use needs Shift on the map. Opens the body screen with a potion or organ shown (the first one on your tile, else the first one you carry) and its one description line ("Effect unknown." until you learn it); press E there to use it (see Body screen, "Potions and organs"). With none on your tile or in your pack, the message log says "You have nothing to use." |
 | J | Leap: the game asks "Leap which way?". Press a direction key to leap, or Esc to cancel. If you have nothing to leap with, the leap is not ready yet, or every leaping part is set to Off on the abilities screen, the message log says so and no prompt opens. |
-| 1 to 9 (top row, not the numpad) | Use the ability bound to that key (see Abilities screen). A natural ranged attack opens targeting on that shot straight away; press the same digit again (or Enter / F / T) to fire. A leap asks "Leap which way?" like J. Anything else is used at once. With nothing bound to the key, the message log says so. |
+| 1 to 9 (top row, not the numpad) | Use the ability bound to that key (see Abilities screen). A natural ranged attack opens targeting on that shot straight away; press the same digit again (or Enter / F / T) to fire. Starfall opens targeting too, on any open tile in sight. A leap asks "Leap which way?" like J. Anything else is used at once. With nothing bound to the key, the message log says so. |
 | B | Open the abilities screen. |
 | I | Open the run screen: the potions and organs you know, the creatures you have seen and the run's numbers (see Run screen). Works on the death screen too. |
 | `>` (Shift + period) | Go down the stairs: pick one of the two floors they lead to (see Stairs). You must be standing on them, and they must be unsealed; otherwise the message log says why not. |
@@ -173,6 +173,8 @@ Opened with T on the map. Under everything you can throw or fire, the menu also 
 | Left-click an enemy in view | Target that enemy and fire. |
 | Esc or right-click | Cancel and go back to the map. |
 
+A star (Starfall) is called down on a tile instead of an enemy. The mark starts on the enemy you would shoot. The direction keys move it one tile, Tab jumps to the next enemy and the mouse points at any tile. The keys that fire call the star down. It lands 2 turns later.
+
 ## Messages
 
 The message log shows the turn each message belongs to, damage to you in red, and one line with a count where the same line comes several times. The newest hint has its own line at the bottom for a while. Hits also show for a moment on the map, beside whoever was hit. All of this can be turned off under Customise UI in the main menu.
@@ -210,7 +212,7 @@ Each rule has up to three modes:
 - **Key 1-9**: pressing that top-row digit on the map uses it.
 - **Off**: it never works. A natural ranged attack set to Off is not in the T menu either.
 
-Leaps have no Auto (Key or Off only). Sweep, knockback and charge knockback have no key (Auto or Off only). New leaps and natural ranged attacks get the first free digit; the rest start on Auto. Settings belong to the kind of part, so a new copy of the same part keeps them, and they last for the run.
+Leaps and starfall have no Auto (Key or Off only). Sweep, knockback and charge knockback have no key (Auto or Off only). New leaps, starfalls and natural ranged attacks get the first free digit; the rest start on Auto. Settings belong to the kind of part, so a new copy of the same part keeps them, and they last for the run.
 
 | Key / mouse | What it does |
 |---|---|

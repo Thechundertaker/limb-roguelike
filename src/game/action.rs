@@ -166,6 +166,11 @@ pub enum Action {
         dx: i32,
         dy: i32,
     },
+    /// Mark an open tile in sight for a falling star (`starfall`). Costs
+    /// `TURN`.
+    CallStar {
+        at: (i32, i32),
+    },
     /// Use a keyed ability (`abilities`) of a part kind on your body.
     /// Grab, swallow and one-shot arm (or disarm) the next landed hit:
     /// free. Others cost what the rule says.

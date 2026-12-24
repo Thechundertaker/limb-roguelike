@@ -160,7 +160,6 @@ impl Game {
         }
         let temper = self.temperament_of(&self.actors[idx]);
         let me = self.actors[idx].pos;
-        let species = self.actors[idx].species;
         let since_hit = self.actors[idx].mind.since_hit;
         // Whoever hit it, while they live and it remembers them.
         // (creature batch 2, rulesa: a swallowed actor can't be targeted.)
@@ -193,17 +192,11 @@ impl Game {
         };
         // Tier 3 batch: a lich and its stitched horrors never target each other.
         // Horrors of two different liches are not kin (`treats_as_kin`).
-        let kin = (self.actors[idx].id, self.actors[idx].rules.t3.stitched_by, species);
         // The player's allies count as the player.
-        // On a floor where packs roam, they and the boss leave each other
-        // alone (`hunting_packs`).
-        let boss = self.actors[idx].role == Some(Role::Boss);
-        let apart = self.theme == Theme::HuntingGrounds;
-        let foreign =
-            |a: &Actor| !super::tier3::treats_as_kin(kin, a) && !(apart && (boss || a.role == Some(Role::Boss)));
-        let other_species = |a: &Actor| a.is_player() || a.allied() || foreign(a);
+        let foreign = |g: &Game, a: &Actor| !g.spares(&g.actors[idx], a);
+        let other_species = |g: &Game, a: &Actor| a.is_player() || a.allied() || foreign(g, a);
         let aggressive_other = |g: &Game, a: &Actor| {
-            a.is_player() || a.allied() || (foreign(a) && g.temperament_of(a) == Temperament::Aggressive)
+            a.is_player() || a.allied() || (foreign(g, a) && g.temperament_of(a) == Temperament::Aggressive)
         };
         // Who it fought last turn, if it can still see them.
         let last = self.actors[idx].mind.target.and_then(|id| self.index_of(id)).filter(|t| self.can_target(idx, *t));
@@ -215,7 +208,7 @@ impl Game {
                 if let Some(f) = foe_seen {
                     return Plan::Fight(f);
                 }
-                if let Some(t) = seen(self, &other_species).first() {
+                if let Some(t) = seen(self, &|a| other_species(self, a)).first() {
                     return Plan::Fight(*t);
                 }
                 foe.map_or(Plan::Prowl, Plan::Fight)
@@ -266,7 +259,7 @@ impl Game {
                     Some(r) => r.distance_to(p) <= ROOM_AGGRO,
                     None => distance(me, p) <= TERRITORY_AGGRO,
                 };
-                let near = seen(self, &other_species);
+                let near = seen(self, &|a| other_species(self, a));
                 match near.iter().find(|t| trespasses(self.actors[**t].pos)) {
                     Some(t) => Plan::Fight(*t),
                     None if away > rest => Plan::Home,

@@ -1877,6 +1877,32 @@ extras.
   ape arm and the ape hand onto itself!" (heads, torsos and seals are not
   taken). Stolen parts drop when it dies. Kept out of the mutation pool.
 
+#### Halo, choir, mending, starfall and eye for an eye
+
+The celestials' rules. No creature has them yet. All five join the mutation
+pool at the rare weight, and the numbers are guesses.
+
+- **Halo.** A body that lives through losing its halo, cut off or
+  destroyed, falls: +20% damage for the rest of its life ("Its halo gone,
+  the X falls"). It falls once, however many halos it had. A halo you cut
+  off yourself doesn't count.
+- **Choir.** +1 damage a hit for each other singing friend within 3 tiles,
+  at most +2. A friend is anyone it would not attack: your allies for you;
+  for a creature its own kind and whoever its temperament leaves alone, as
+  long as the two aren't fighting.
+- **Mending.** Every 4 turns the most hurt friend within 3 tiles, itself
+  included, heals 3 HP on its most hurt part.
+- **Starfall.** Every 8 turns it marks a tile, and 2 turns later a star
+  lands there: 4-8 damage to whoever stands on it and half that on the 8
+  tiles round it, less the armour of the part hit. The star has the part's
+  element, spares only its owner, and falls even if the owner is dead. The
+  marked tiles are drawn on the map. A creature marks whoever it is
+  fighting. You call one down on any open tile in sight, from the throw /
+  fire menu or with its key.
+- **Eye for an eye.** A melee blow that takes a part off a body that lives
+  costs the part that struck 3 HP, whatever its armour, but never its last
+  HP. With a weapon that is the hand holding it. Shots don't set it off.
+
 ## Sound
 
 The game has dry, physical sounds and its menus have retro beeps; there is

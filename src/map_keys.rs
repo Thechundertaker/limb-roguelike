@@ -184,7 +184,7 @@ pub(super) fn leap_prompt(game: &mut Game) -> Mode {
 }
 
 /// A top-row digit on the map: use the ability bound to it. A natural
-/// shot opens targeting (the same digit fires), a leap asks which way,
+/// shot or a starfall opens targeting (the same digit fires), a leap asks which way,
 /// anything else is used now.
 pub(super) fn ability_key(game: &mut Game, ranged: &mut RangedMemory, digit: u8) -> Mode {
     let Some(row) = game.ability_for_key(digit) else {
@@ -203,6 +203,13 @@ pub(super) fn ability_key(game: &mut Game, ranged: &mut RangedMemory, digit: u8)
             }
         }
         game::AbilityKind::Leap => leap_prompt(game),
+        game::AbilityKind::Starfall => match game.ability_blocked(&row) {
+            Some(why) => {
+                game.refuse(why);
+                Mode::Map
+            }
+            None => Mode::Ranged(RangedScreen::aim_star(game, ranged, Some(digit))),
+        },
         kind => {
             game.player_act(Action::Ability { part: row.part_name, kind });
             Mode::Map

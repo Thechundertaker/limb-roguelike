@@ -184,7 +184,7 @@ impl Part {
     }
 
     /// `extras`, even while the part is disabled.
-    pub(super) fn all_extras(&self) -> impl Iterator<Item = ExtraEffect> + '_ {
+    pub(crate) fn all_extras(&self) -> impl Iterator<Item = ExtraEffect> + '_ {
         self.def
             .extra
             .iter()

@@ -175,6 +175,7 @@ impl Game {
         self.floor_consumables.clear();
         self.mulch_piles.clear();
         self.rules.rl3.risers.clear(); // creature batch 3: the risers stay behind
+        self.rules.stars.clear();
         self.left_arrival = false;
         self.floor_turns = 0;
         self.hunting_packs.clear();
@@ -403,9 +404,13 @@ impl Game {
 
     // ---- Things that happen as turns pass on a floor ----
 
-    /// Once per player turn: followers come closer, and every
+    /// Once per player turn: called stars land, followers come closer, and every
     /// `BACKFILL_TURNS` a backfill creature spawns.
     pub(super) fn tick_floor(&mut self) {
+        self.land_stars();
+        if self.state != RunState::Playing {
+            return;
+        }
         if self.arena || self.tutorial.is_some() {
             return;
         }

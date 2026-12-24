@@ -283,7 +283,31 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
             draw_hp_bar(actor, lay, x, y);
         }
     }
+    draw_star_marks(game, lay);
 }
+
+/// A tile a star is about to land on: a box in the star's colour over
+/// whoever stands there, fuller on its last turn. The 8 tiles round it get a
+/// faint one.
+fn draw_star_marks(game: &Game, lay: &Layout) {
+    for (at, turns) in game.marked_tiles() {
+        for y in at.1 - 1..=at.1 + 1 {
+            for x in at.0 - 1..=at.0 + 1 {
+                if lay.tile_visible((x, y)) && !game.map.is_solid((x, y)) {
+                    let (width, alpha) = if (x, y) == at { (2.0, 1.0) } else { (1.0, 0.35) };
+                    lay.outline_cell((x, y), width, Color::new(STAR_COLOR.r, STAR_COLOR.g, STAR_COLOR.b, alpha));
+                }
+            }
+        }
+        if lay.tile_visible(at) {
+            let alpha = if turns <= 1 { 0.45 } else { 0.2 };
+            lay.fill_cell(at, Color::new(STAR_COLOR.r, STAR_COLOR.g, STAR_COLOR.b, alpha));
+        }
+    }
+}
+
+/// A falling star's mark. GUESS.
+const STAR_COLOR: Color = Color::new(1.0, 0.45, 0.75, 1.0);
 
 /// Side of the gold corner on a creature with a boss seal, at zoom 1.
 const SEAL_MARK: f32 = 6.0;

@@ -176,6 +176,11 @@ impl ExtraEffect {
             E::LimbThief => keyword("limb thief"),
             E::Swims => keyword("swims"),
             E::Flies(_) => keyword("flies"),
+            E::Halo => rare("halo"),
+            E::Choir => RuleFacts { once_per_body: Some(8), ..rare("choir") },
+            E::Mending => RuleFacts { once_per_body: Some(9), ..rare("mending") },
+            E::Starfall => RuleFacts { once_per_body: Some(10), ability: Some(A::Starfall), ..rare("starfall") },
+            E::EyeForAnEye => RuleFacts { once_per_body: Some(11), ..rare("eye for an eye") },
         }
     }
 }

@@ -221,7 +221,7 @@ impl Game {
             self.message(format!("The {} falls to the floor.", a.label()));
             self.floor_gear.push((pos, a));
         }
-        self.cut(0, part, "yourself", Cut::Destroy);
+        self.cut(0, part, halo::OWN_HAND, Cut::Destroy);
         Ok(Some(CUT_OFF_COST))
     }
 

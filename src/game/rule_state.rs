@@ -9,6 +9,7 @@
 //! Core state that is not one creature rule's (motion, reactive, statuses,
 //! the AI's mind, items, allies) stays on `Actor` / `Game` itself.
 
+use super::starfall::Star;
 use super::terrain::TerrainState;
 use super::undead_rules::{Corpse, UndeadState};
 use super::{D2State, D3State, GrabState, NatureState, NatureWorld, RiseState, RiseWorld, T3State};
@@ -41,6 +42,8 @@ pub struct ActorRules {
     pub statue: bool,
     /// Aerie: it waits over a chasm until it sees someone (`aerie`).
     pub perched: bool,
+    /// Its own turn count when it last called a star down (`starfall`).
+    pub last_star: Option<u64>,
 }
 
 /// The game's rule state, for the floor or the run (`game.rules`).
@@ -60,4 +63,6 @@ pub struct WorldRules {
     /// Hive: the pairs of rooms with a door between them (`hive`). Empty on
     /// other floors.
     pub hive_doors: Vec<(usize, usize)>,
+    /// Stars on their way down (`starfall`).
+    pub stars: Vec<Star>,
 }
