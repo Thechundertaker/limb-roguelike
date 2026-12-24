@@ -322,7 +322,7 @@ impl Theme {
             Theme::Halls => "Any creature",
             Theme::Flooded => "Many dragons, serpents and mundane animals",
             Theme::Rifts => "Many mythic beasts and dinosaurs",
-            Theme::Crypts => "Many undead and humanoids",
+            Theme::Crypts => "Many undead and celestials",
             Theme::Wilds => "Many mundane animals and mythic beasts",
             Theme::Overgrown => "Many dinosaurs and arthropods",
             Theme::Foundry => "Many oddities, dragons and serpents",
@@ -366,13 +366,13 @@ impl Theme {
             Theme::Halls => Home::Anyone,
             Theme::Flooded => Home::Half([Group::Serpent, Group::Mundane], Some(AtHome::Swimmers)),
             Theme::Rifts => Home::Half([Group::MythicBeast, Group::Dinosaur], Some(AtHome::Fliers)),
-            Theme::Crypts => Home::Half([Group::Undead, Group::Humanoid], None),
+            Theme::Crypts => Home::Half([Group::Undead, Group::Celestial], None),
             Theme::Wilds => Home::Half([Group::Mundane, Group::MythicBeast], None),
             Theme::Overgrown => Home::Half([Group::Dinosaur, Group::Arthropod], None),
             Theme::Foundry => Home::Half([Group::Oddity, Group::Serpent], Some(AtHome::Fiery)),
             Theme::Caves => Home::Half([Group::Arthropod, Group::Undead], None),
             Theme::Ruins => Home::Half([Group::Humanoid, Group::Oddity], None),
-            Theme::Temple => Home::Anyone,
+            Theme::Temple => Home::Half([Group::Celestial, Group::Humanoid], None),
             Theme::Undergrowth => Home::Only(Group::Arthropod),
             Theme::WindingDeep => Home::Only(Group::Serpent),
             Theme::Battlefield => Home::Only(Group::Undead),
@@ -531,12 +531,12 @@ mod tests {
     /// it. A floor only it lives on comes on top.
     #[test]
     fn every_creature_group_has_exactly_two_mixed_themes() {
-        // The celestials' floors come in the next change.
-        for g in Group::COUNTED.into_iter().filter(|g| *g != Group::Celestial) {
+        for g in Group::COUNTED {
             let fits = |t: &Theme| matches!(t.home(), Home::Half(two, _) if two.contains(&g));
             assert_eq!(Theme::ALL.iter().filter(|t| fits(t)).count(), 2, "{}", g.name());
             let own = Theme::ALL.iter().filter(|t| t.set() == Set::Single && t.home() == Home::Only(g)).count();
-            assert!(own == 1, "{}", g.name());
+            // The celestials' own floor is designed later (Chig).
+            assert_eq!(own, usize::from(g != Group::Celestial), "{}", g.name());
         }
         for t in Theme::ALL {
             let fits = match t.set() {

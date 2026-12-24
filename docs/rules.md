@@ -849,7 +849,7 @@ at the stairs.
 | Halls | As above | Anyone |
 | Flooded | Pools: a shallow edge, a deep middle | Dragons and serpents, mundane animals; swimmers count three times |
 | Rifts | Chasms, some right across a room with a bridge 2 or 3 wide | Mythic beasts, dinosaurs; fliers count three times |
-| Crypts | Sides 6 to 12, rows of tombs | Undead, humanoids |
+| Crypts | Sides 6 to 12, rows of tombs | Undead, celestials |
 | Wilds | Sides 12 to 20, 3 to 8 trees each | Mundane animals, mythic beasts |
 | Overgrown | As Halls, about two thirds of them 25 to 45% covered in tall plants | Dinosaurs, arthropods |
 | Foundry | As Halls, about half with embers: a channel 1 or 2 wide with a bridge 2 or 3 wide, or a small pit | Oddities, dragons and serpents; those with fire affinity count three times |
@@ -978,6 +978,12 @@ enough to hunt alone deep down.
   get 1 to 3 broken walls: one tile thick, 3 to 6 long, half of those of 4
   or more with a tile missing, and at least 2 tiles from the room's edge and
   everything else.
+- **Temple** (all numbers a guess). The high altar is 2 to 5 tiles across,
+  one tile from the end wall, in the middle. Where a door or the stairs are in
+  the way it stands at the other end, or the hall has none; at least half of a
+  floor's halls have one. It takes no offerings, unlike a shrine's altar. The
+  pillars stand 3 tiles apart, about a quarter of the hall's width from each
+  long wall, but not next to a door.
 
 - **Creatures of the mixed themes.** Exactly three of the floor's six main
   types come from its two groups (guess); the other three, the boss and the backfill can be

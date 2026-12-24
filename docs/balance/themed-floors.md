@@ -8,29 +8,31 @@ play harder. Replace this file when budgets or themes change.
 The sim fights in its plain hall. It measures who lives on a themed floor
 a Battlefield's second lives and a Stronghold's armed creatures, not the
 pens, bars, tar, armoury, extra potions, water, chasms, embers, tombs,
-trees, tall plants, springs, roaming packs, rough walls, extra doors or open field, nor
+pillars, trees, tall plants, springs, roaming packs, rough walls, extra doors or open field, nor
 creatures that cross gaps you can't or wait for you out of sight.
 
 | floor | theme | low type | medium type | loner | boss | room, second low type | room, a medium type |
 |---|---|---|---|---|---|---|---|
-| 2 | Halls | 1.0 | 7.5 | 24.9 | 41.2 | 5.4 | 7.4 |
+| 2 | Halls | 0.9 | 8.1 | 22.2 | 40.6 | 4.1 | 7.7 |
 | 2 | Flooded | 1.6 | 9.3 | 22.3 | 49.9 | 8.8 | 8.8 |
 | 2 | Rifts | 0.8 | 8.5 | 25.1 | 43.7 | 4.0 | 8.9 |
-| 2 | Crypts | 0.8 | 6.2 | 17.6 | 33.8 | 5.1 | 5.9 |
+| 2 | Crypts | 0.6 | 5.8 | 21.9 | 37.5 | 3.0 | 4.9 |
 | 2 | Wilds | 1.3 | 10.3 | 26.8 | 46.1 | 8.3 | 9.6 |
 | 2 | Overgrown | 0.9 | 8.1 | 21.1 | 43.8 | 5.1 | 7.8 |
 | 2 | Foundry | 0.7 | 7.6 | 20.8 | 37.0 | 5.3 | 7.9 |
 | 2 | Caves | 1.0 | 7.7 | 19.4 | 42.5 | 6.0 | 7.3 |
 | 2 | Ruins | 0.8 | 6.5 | 21.0 | 36.9 | 5.1 | 5.7 |
-| 3 | Halls | 3.7 | 17.8 | 43.1 | 61.8 | 21.1 | 32.5 |
+| 2 | Temple | 0.6 | 6.1 | 20.1 | 40.3 | 3.5 | 6.5 |
+| 3 | Halls | 2.8 | 17.5 | 44.2 | 64.3 | 18.3 | 34.0 |
 | 3 | Flooded | 4.2 | 17.1 | 42.6 | 61.6 | 23.1 | 28.7 |
 | 3 | Rifts | 3.6 | 18.7 | 48.7 | 67.6 | 24.1 | 28.2 |
-| 3 | Crypts | 2.7 | 14.1 | 41.7 | 58.7 | 18.7 | 28.2 |
+| 3 | Crypts | 2.6 | 14.7 | 37.5 | 60.4 | 18.0 | 28.6 |
 | 3 | Wilds | 4.1 | 21.3 | 47.6 | 69.5 | 26.6 | 33.8 |
 | 3 | Overgrown | 3.2 | 17.8 | 44.2 | 65.1 | 19.3 | 31.7 |
 | 3 | Foundry | 3.2 | 17.4 | 37.5 | 58.7 | 19.3 | 25.4 |
 | 3 | Caves | 2.9 | 17.4 | 38.3 | 59.2 | 18.2 | 29.1 |
 | 3 | Ruins | 3.2 | 15.2 | 42.5 | 60.8 | 18.4 | 25.7 |
+| 3 | Temple | 1.8 | 15.3 | 42.0 | 60.5 | 15.7 | 27.7 |
 | 3 | Undergrowth | 1.9 | 15.5 | 42.3 | 66.8 | 9.7 | 26.7 |
 | 3 | Winding Deep | 1.0 | 8.8 | 28.6 | 43.0 | 5.7 | 18.1 |
 | 3 | Battlefield | 2.4 | 10.7 | 36.9 | 47.5 | 12.8 | 20.7 |
@@ -66,11 +68,15 @@ creatures that cross gaps you can't or wait for you out of sight.
 
 - Floor 2 never is Halls (floor 1 is, and no theme comes twice running), so
   its Halls row is only there to compare with.
-- Crypts are the easiest on floor 2 and Flooded and Wilds the hardest, by up
-  to about 9 points either way against the boss.
+- The rows of Halls, Crypts and Temple on floors 2 and 3 were run with the
+  celestials in the game. The others are from before: celestials can only be
+  among the three types there that needn't fit the theme.
+- Temple and Crypts play about like Halls or a little easier: at most 7
+  points fewer losses in any column. On floor 2 Flooded and Wilds are the
+  hardest, by up to about 9 points against the boss.
 - Overgrown plays like Halls. Foundry is on the easy side, between Crypts and
-  Halls on floor 2. The rows of the seven older themes are from v0.5.0 and
-  v0.5.3; their budgets, creatures and layouts have not changed since.
+  Halls on floor 2. The rows of the older mixed themes are from v0.5.0 and
+  v0.5.3; their budgets and layouts have not changed since.
 - Caves play like Halls on floor 2 and a little easier on floor 3. Ruins are
   on the easy side here, but may play harder than this says: they have about
   21 doors a floor instead of 15, so more creatures can reach you at once.
