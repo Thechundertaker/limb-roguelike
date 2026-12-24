@@ -128,6 +128,9 @@ clips! {
     UndeadCall: "voice-undead-notice-1" "voice-undead-notice-2";
     UndeadHurt: "voice-undead-hurt-1" "voice-undead-hurt-2" "voice-undead-hurt-3";
     UndeadDie: "voice-undead-die-1" "voice-undead-die-2";
+    CelestialCall: "voice-celestial-notice-1" "voice-celestial-notice-2" "voice-celestial-notice-3";
+    CelestialHurt: "voice-celestial-hurt-1" "voice-celestial-hurt-2" "voice-celestial-hurt-3" "voice-celestial-hurt-4";
+    CelestialDie: "voice-celestial-die-1" "voice-celestial-die-2" "voice-celestial-die-3";
     MenuMove: "menu-move";
     MenuChoose: "menu-choose";
     MenuRefused: "menu-refused";
@@ -155,8 +158,7 @@ fn element_clip(e: Element) -> Clip {
     }
 }
 
-/// A group's voice. The young have one of the others (`cues`), and the
-/// celestials borrow the humanoids' until they have clips of their own.
+/// A group's voice. The young have one of the others (`cues`).
 fn voice_clip(group: Group, moment: Moment) -> Clip {
     match (group, moment) {
         (Group::Arthropod | Group::Young, Moment::Call) => Clip::ArthropodCall,
@@ -171,9 +173,9 @@ fn voice_clip(group: Group, moment: Moment) -> Clip {
         (Group::MythicBeast, Moment::Call) => Clip::MythicBeastCall,
         (Group::MythicBeast, Moment::Hurt) => Clip::MythicBeastHurt,
         (Group::MythicBeast, Moment::Die) => Clip::MythicBeastDie,
-        (Group::Humanoid | Group::Celestial, Moment::Call) => Clip::HumanoidCall,
-        (Group::Humanoid | Group::Celestial, Moment::Hurt) => Clip::HumanoidHurt,
-        (Group::Humanoid | Group::Celestial, Moment::Die) => Clip::HumanoidDie,
+        (Group::Humanoid, Moment::Call) => Clip::HumanoidCall,
+        (Group::Humanoid, Moment::Hurt) => Clip::HumanoidHurt,
+        (Group::Humanoid, Moment::Die) => Clip::HumanoidDie,
         (Group::Oddity, Moment::Call) => Clip::OddityCall,
         (Group::Oddity, Moment::Hurt) => Clip::OddityHurt,
         (Group::Oddity, Moment::Die) => Clip::OddityDie,
@@ -183,6 +185,9 @@ fn voice_clip(group: Group, moment: Moment) -> Clip {
         (Group::Undead, Moment::Call) => Clip::UndeadCall,
         (Group::Undead, Moment::Hurt) => Clip::UndeadHurt,
         (Group::Undead, Moment::Die) => Clip::UndeadDie,
+        (Group::Celestial, Moment::Call) => Clip::CelestialCall,
+        (Group::Celestial, Moment::Hurt) => Clip::CelestialHurt,
+        (Group::Celestial, Moment::Die) => Clip::CelestialDie,
     }
 }
 
@@ -636,6 +641,18 @@ mod tests {
 
     fn cue(sound: Sound, on_player: bool, by_player: bool) -> Cue {
         Cue { sound, size: 2, actor: u32::from(!on_player), on_player, by_player, offset: (0, 0) }
+    }
+
+    #[test]
+    fn every_counted_group_has_a_voice_of_its_own() {
+        let mut heard = Vec::new();
+        for group in Group::COUNTED {
+            for moment in [Moment::Call, Moment::Hurt, Moment::Die] {
+                let clip = voice_clip(group, moment);
+                assert!(!heard.contains(&clip), "{group:?} borrows {clip:?}");
+                heard.push(clip);
+            }
+        }
     }
 
     #[test]
