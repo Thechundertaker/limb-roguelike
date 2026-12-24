@@ -855,6 +855,7 @@ at the stairs.
 | Foundry | As Halls, about half with embers: a channel 1 or 2 wide with a bridge 2 or 3 wide, or a small pit | Oddities, dragons and serpents; those with fire affinity count three times |
 | Caves | Sides 8 to 20, all with rough outlines; lumps of rock instead of pillars | Arthropods, undead |
 | Ruins | As Halls, with about 21 doors a floor instead of 15 and broken inner walls | Humanoids, oddities |
+| Temple | Square-cornered halls, sides 8 to 20, two rows of pillars down the long side and a high altar (`¨`, solid) in the middle of one end | Celestials, humanoids |
 
 Every category of creature has two mixed floors that fit it. Room sizes and
 counts are guesses.

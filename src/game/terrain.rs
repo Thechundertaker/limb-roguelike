@@ -331,6 +331,7 @@ impl Game {
             | Tile::Heap
             | Tile::Altar
             | Tile::Table
+            | Tile::HighAltar
             | Tile::Bone
             | Tile::Bed
             | Tile::Rack

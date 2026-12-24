@@ -24,13 +24,8 @@ fn add_rows(lay: &mut Layout, rng: &mut Rng, room: usize, plain: &[bool]) {
     let r = lay.rooms[room];
     let across = rng.percent(50);
     let (long, wide) = if across { (r.w, r.h) } else { (r.h, r.w) };
-    // The first of as many as fit at this step, with even margins.
-    let line = |side: i32, step: i32| {
-        let span = side - 1 - 2 * PILLAR_MARGIN;
-        (PILLAR_MARGIN + span.max(0) % step / 2..side - PILLAR_MARGIN).step_by(step as usize)
-    };
-    for v in line(wide, PILLAR_ROW_STEP) {
-        for u in line(long, PILLAR_STEP) {
+    for v in evenly_along(wide, PILLAR_MARGIN, PILLAR_ROW_STEP) {
+        for u in evenly_along(long, PILLAR_MARGIN, PILLAR_STEP) {
             let at = if across { (r.x + u, r.y + v) } else { (r.x + v, r.y + u) };
             add_solid(lay, room, plain, at, Tile::Wall);
         }

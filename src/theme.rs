@@ -54,6 +54,8 @@ themes! {
     Caves, "Caves", Mixed;
     /// Halls with many openings and broken inner walls.
     Ruins, "Ruins", Mixed;
+    /// Square halls with two rows of pillars and an altar at one end.
+    Temple, "Temple", Mixed;
     /// Grass stems, litter that hides whoever starts in it, dew pools.
     Undergrowth, "Undergrowth", Single;
     /// One chain of long curving halls, the stairs at its far end.
@@ -257,6 +259,7 @@ impl Theme {
             Theme::Foundry => "Foundry: embers glow in the rooms. Stepping on them can set you Burning.",
             Theme::Caves => "Caves: rough rock, no straight walls.",
             Theme::Ruins => "Ruins: broken walls, and many ways into every room.",
+            Theme::Temple => "Temple: tall halls, rows of pillars, an altar at the end of each.",
             Theme::Undergrowth => "Undergrowth: grass as thick as trees. Things lie in wait in the litter.",
             Theme::WindingDeep => "Winding Deep: one long chain of halls, and the stairs are at its far end.",
             Theme::Battlefield => "Battlefield: an open field of the fallen. Some of what you kill gets up once more.",
@@ -292,6 +295,7 @@ impl Theme {
             Theme::Foundry => "Glowing embers that can set you burning.",
             Theme::Caves => "Rough rock, no straight walls.",
             Theme::Ruins => "Broken walls, many ways in.",
+            Theme::Temple => "Pillared halls, an altar in each.",
             Theme::Undergrowth => "Grass like trees, litter to hide in.",
             Theme::WindingDeep => "One long chain of halls, no shortcuts.",
             Theme::Battlefield => "An open field where some dead get up.",
@@ -324,6 +328,7 @@ impl Theme {
             Theme::Foundry => "Many oddities, dragons and serpents",
             Theme::Caves => "Many arthropods and undead",
             Theme::Ruins => "Many humanoids and oddities",
+            Theme::Temple => "Many celestials and humanoids",
             Theme::Undergrowth => "Only arthropods live here.",
             Theme::WindingDeep => "Only dragons and serpents live here.",
             Theme::Battlefield => "Only undead live here.",
@@ -367,6 +372,7 @@ impl Theme {
             Theme::Foundry => Home::Half([Group::Oddity, Group::Serpent], Some(AtHome::Fiery)),
             Theme::Caves => Home::Half([Group::Arthropod, Group::Undead], None),
             Theme::Ruins => Home::Half([Group::Humanoid, Group::Oddity], None),
+            Theme::Temple => Home::Anyone,
             Theme::Undergrowth => Home::Only(Group::Arthropod),
             Theme::WindingDeep => Home::Only(Group::Serpent),
             Theme::Battlefield => Home::Only(Group::Undead),

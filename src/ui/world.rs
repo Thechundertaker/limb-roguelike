@@ -97,6 +97,7 @@ const HEAP_COLOR: Color = Color::new(0.75, 0.6, 0.55, 1.0);
 const SPRING_COLOR: Color = Color::new(0.8, 1.0, 1.0, 1.0);
 const BARS_COLOR: Color = Color::new(0.72, 0.78, 0.86, 1.0);
 const TAR_COLOR: Color = Color::new(0.55, 0.4, 0.22, 1.0);
+const HIGH_ALTAR_COLOR: Color = Color::new(1.0, 0.85, 0.45, 1.0);
 const BONE_COLOR: Color = Color::new(0.92, 0.9, 0.78, 1.0);
 const BED_COLOR: Color = Color::new(0.8, 0.5, 0.45, 1.0);
 const RACK_COLOR: Color = Color::new(0.7, 0.62, 0.45, 1.0);
@@ -120,6 +121,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         Tile::Spring => Some(Color::new(0.12, 0.45, 0.58, 1.0)),
         Tile::Bars => Some(Color::new(0.1, 0.12, 0.16, 1.0)),
         Tile::Tar => Some(Color::new(0.13, 0.08, 0.03, 1.0)),
+        Tile::HighAltar => Some(Color::new(0.3, 0.29, 0.26, 1.0)),
         Tile::Wall
         | Tile::Floor
         | Tile::Stairs
@@ -174,6 +176,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Spring => (SPRING_COLOR, DIM),
         Tile::Bars => (BARS_COLOR, DIM),
         Tile::Tar => (TAR_COLOR, DIM),
+        Tile::HighAltar => (HIGH_ALTAR_COLOR, DIM),
         Tile::Bone => (BONE_COLOR, DIM),
         Tile::Bed => (BED_COLOR, DIM),
         Tile::Rack => (RACK_COLOR, DIM),
@@ -495,6 +498,7 @@ mod tests {
             Tile::Spring,
             Tile::Bars,
             Tile::Tar,
+            Tile::HighAltar,
             Tile::Bone,
             Tile::Bed,
             Tile::Rack,

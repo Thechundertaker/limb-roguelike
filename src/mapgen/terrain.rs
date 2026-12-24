@@ -98,6 +98,13 @@ pub(super) fn add_solid_row(lay: &mut Layout, room: usize, plain: &[bool], row: 
     true
 }
 
+/// The places along a side with a thing every `step` tiles: as many as fit,
+/// `margin` or more from both ends and as far from one as from the other.
+pub(super) fn evenly_along(side: i32, margin: i32, step: i32) -> impl Iterator<Item = i32> {
+    let span = side - 1 - 2 * margin;
+    (margin + span.max(0) % step / 2..side - margin).step_by(step as usize)
+}
+
 /// Lumps of rock in a large cave room, in place of pillars. Each keeps a
 /// tile of floor all round it, and one that cut anything off for walkers
 /// would be taken out again.

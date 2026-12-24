@@ -325,7 +325,7 @@ fn example_power(k: StatusKind) -> i32 {
 }
 
 /// What the Floors tab says of each kind of terrain (`game::terrain`).
-const TERRAIN: [(Tile, &str); 17] = [
+const TERRAIN: [(Tile, &str); 18] = [
     (
         Tile::Shallow,
         "Anyone can wade through it, 20 slower unless they swim or fly. Stepping into water puts out Burning. It doesn't block sight or shots.",
@@ -361,6 +361,10 @@ const TERRAIN: [(Tile, &str); 17] = [
     (
         Tile::Tar,
         "Anyone can wade through it, 40 slower. Swimming doesn't help, only flying does. It neither burns nor puts out fire, and creatures don't go round it.",
+    ),
+    (
+        Tile::HighAltar,
+        "A block of stone with candles on it. It blocks the way, sight and shots, like a pillar. It takes no offerings: only a shrine's altar does.",
     ),
     (Tile::Bone, "A rib of something huge. It blocks the way, sight and shots, like a pillar."),
     (Tile::Bed, "Someone sleeps here. It blocks the way, sight and shots, like a pillar."),
