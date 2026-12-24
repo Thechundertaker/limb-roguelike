@@ -81,7 +81,7 @@ macro_rules! undead_species {
             GrimReaper => { tier: 5, name: "grim reaper", key: "grim-reaper", diet: Neutral, group: Undead, family: [Undead], body: undead_b3::grim_reaper },
             Koschei => { tier: 5, name: "koschei", diet: Predator, group: Undead, family: [Undead], body: undead_b3::koschei },
             Legion => { tier: 5, name: "legion", diet: Predator, group: Undead, family: [Undead, Spirit], body: undead_b3::legion },
-            Tzitzimitl => { tier: 5, name: "tzitzimitl", diet: Predator, group: Undead, family: [Undead], body: undead_b3::tzitzimitl },
+            Tzitzimitl => { tier: 5, name: "tzitzimitl", diet: Predator, group: Undead, family: [Undead, Celestial], body: undead_b3::tzitzimitl },
             Wanyudo => { tier: 5, name: "wanyudo", diet: Predator, group: Undead, family: [Undead], body: undead_b3::wanyudo },
             BloodyBones => { tier: 1, name: "bloody bones", key: "bloody-bones", diet: Predator, group: Undead, family: [Undead], body: super::undead_b4::bloody_bones },
             Bhoot => { tier: 2, name: "bhoot", diet: Neutral, group: Undead, family: [Undead, Spirit], body: super::undead_b4::bhoot },

@@ -23,7 +23,11 @@ fn every_counted_group_has_the_same_size() {
 fn young_are_the_only_uncounted_group() {
     for s in Species::ALL {
         if s.group() == Group::Young {
-            assert!(matches!(s, Species::Spiderling | Species::Hatchling), "{} is young", s.name());
+            assert!(
+                matches!(s, Species::Spiderling | Species::Hatchling | Species::YoungLocust),
+                "{} is young",
+                s.name()
+            );
         }
     }
 }

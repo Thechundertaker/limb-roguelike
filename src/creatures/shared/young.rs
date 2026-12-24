@@ -1,9 +1,10 @@
-//! Young for the Brood rule (creature batch 2): the spiderling and the
-//! hatchling. Size 1, weak, tier 1, worth few points. They only ever come
+//! Young for the Brood rule (creature batch 2): the spiderling, the
+//! hatchling and the young locust. Size 1, weak, tier 1, worth few points. They only ever come
 //! from a brooding parent (`natural_rules`): never a floor template, a
 //! mutation donor or an arena spawn (`is_young`). All stats GUESS.
 
 use crate::body::*;
+use crate::creatures::parts::*;
 use crate::game::Species;
 use Category::{Extra as X, Head as H, Limb as L, Structural as S};
 use LimbPos::Lower;
@@ -11,11 +12,12 @@ use LimbPos::Lower;
 /// Whether a species is a brood's young: it never spawns on its own and is
 /// never a mutation template or donor.
 pub fn is_young(s: Species) -> bool {
-    matches!(s, Species::Spiderling | Species::Hatchling)
+    matches!(s, Species::Spiderling | Species::Hatchling | Species::YoungLocust)
 }
 
 const YOUNG_HEAD_SLOTS: &[Category] = &[S, X];
 const SPIDERLING_BODY_SLOTS: &[Category] = &[H, L, L, L, L, L, L, L, L];
+const YOUNG_LOCUST_BODY_SLOTS: &[Category] = &[H, L, L, L, L, L, L];
 const HATCHLING_BODY_SLOTS: &[Category] = &[H, L, L];
 
 // ---- Spiderling: tier 1, size 1. A fast little biter. ----
@@ -119,4 +121,20 @@ pub fn hatchling(ids: &mut IdGen) -> Body {
             (&HATCHLING_EGG_TOOTH, Some(0), Lower),
         ],
     )
+}
+
+// ---- Young locust: tier 1, size 1. A swarmling with a human face. ----
+
+pub static YOUNG_LOCUST_HEAD: PartDef =
+    head("young locust head", YOUNG_HEAD_SLOTS, 2, 1, 4.0, 6, sharp("bite", 1, 2, 1)); // GUESS
+pub static YOUNG_LOCUST_BODY: PartDef = torso("young locust body", 2, 1, YOUNG_LOCUST_BODY_SLOTS, 10); // GUESS
+pub static YOUNG_LOCUST_LEG: PartDef = bare_leg("young locust leg", 1, 1, 14.0, 0.5); // GUESS
+/// Tiny extra: stubby wings (+5 speed, GUESS).
+pub static YOUNG_LOCUST_WINGS: PartDef = extra("young locust wings", 1, 1, &[ExtraEffect::Speed(5.0)], 0.0);
+
+pub fn young_locust(ids: &mut IdGen) -> Body {
+    let mut spec = vec![(&YOUNG_LOCUST_HEAD, None, Lower), (&YOUNG_LOCUST_BODY, Some(0), Lower)];
+    spec.extend([(&YOUNG_LOCUST_LEG, Some(1), Lower); 6]);
+    spec.push((&YOUNG_LOCUST_WINGS, Some(0), Lower));
+    build(ids, &spec)
 }

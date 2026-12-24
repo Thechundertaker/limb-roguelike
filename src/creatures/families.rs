@@ -47,6 +47,7 @@ mod tests {
                 Group::Arthropod => Some(F::Bug),
                 Group::Dinosaur => Some(F::Dinosaur),
                 Group::Undead => Some(F::Undead),
+                Group::Celestial => Some(F::Celestial),
                 _ => None,
             };
             if let Some(f) = want {

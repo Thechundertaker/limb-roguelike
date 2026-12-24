@@ -16,7 +16,7 @@ use crate::game::Species;
 const OUT: &str = "docs/creatures.md";
 
 /// The groups in `Group` order, each section of the doc.
-const GROUPS: [Group; 9] = [
+const GROUPS: [Group; 10] = [
     Group::Arthropod,
     Group::Mundane,
     Group::Dinosaur,
@@ -25,6 +25,7 @@ const GROUPS: [Group; 9] = [
     Group::Oddity,
     Group::Serpent,
     Group::Undead,
+    Group::Celestial,
     Group::Young,
 ];
 

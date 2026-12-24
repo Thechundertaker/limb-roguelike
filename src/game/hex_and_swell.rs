@@ -148,8 +148,10 @@ impl Game {
     /// whatever it was given to hold going in its pack. The first is its
     /// own (`Body::given_gear`): it never drops it for its bare hands.
     pub(super) fn hand_out_weapon(&mut self, id: u32) {
+        let weapons =
+            |s| creatures::humanoids_b3::given_weapons(s).or_else(|| creatures::celestials_shared::given_weapon(s));
         let Some(idx) = self.index_of(id) else { return };
-        let Some((def, n)) = self.actors[idx].species.and_then(crate::creatures::humanoids_b3::given_weapons) else {
+        let Some((def, n)) = self.actors[idx].species.and_then(weapons) else {
             return;
         };
         let held: Vec<GearId> = self.actors[idx].body.grips.iter().map(|g| g.gear.id).collect();

@@ -13,10 +13,11 @@
 //! sims depend on it. Append rows at the end of a group's list.
 
 use super::{
-    arthropods_b2, arthropods_b3, arthropods_ranged, beasts_b1, beasts_b2, beasts_b3, beasts_ranged, bugs, dinos_a,
-    dinos_b, dinos_b3, humanoids_b1, humanoids_b2, humanoids_b3, humanoids_t3, mundane, mundane_b2, mundane_b3,
-    mundane_ranged, oddities_b1, oddities_b2, oddities_b3, serpents_b1, serpents_b2, serpents_b3, undead_b1, undead_b2,
-    undead_b3, undead_t3, young,
+    arthropods_b2, arthropods_b3, arthropods_ranged, beasts_b1, beasts_b2, beasts_b3, beasts_ranged, bugs,
+    celestials_tier1, celestials_tier2, celestials_tier3, celestials_tier4, celestials_tier5, dinos_a, dinos_b,
+    dinos_b3, humanoids_b1, humanoids_b2, humanoids_b3, humanoids_t3, mundane, mundane_b2, mundane_b3, mundane_ranged,
+    oddities_b1, oddities_b2, oddities_b3, serpents_b1, serpents_b2, serpents_b3, undead_b1, undead_b2, undead_b3,
+    undead_t3, young,
 };
 use crate::body::{self, Body, IdGen};
 use crate::item_roll::CreatureFamily;
@@ -30,7 +31,7 @@ pub enum Diet {
 }
 
 /// The creature groups. Chig 2026-12-20: every group but `Young` holds the
-/// same number of species (70 once creature batch 3 is in).
+/// same number of species.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Group {
     Arthropod,
@@ -43,13 +44,15 @@ pub enum Group {
     /// Dragons and serpents.
     Serpent,
     Undead,
-    /// Young a brood spawns (spiderling, hatchling); not counted.
+    /// Angels and other dwellers of the sky and the stars.
+    Celestial,
+    /// Young a brood spawns (spiderling, hatchling, young locust); not counted.
     Young,
 }
 
 impl Group {
     #[cfg_attr(not(test), allow(dead_code))]
-    pub const COUNTED: [Group; 8] = [
+    pub const COUNTED: [Group; 9] = [
         Group::Arthropod,
         Group::Mundane,
         Group::Dinosaur,
@@ -58,6 +61,7 @@ impl Group {
         Group::Oddity,
         Group::Serpent,
         Group::Undead,
+        Group::Celestial,
     ];
 
     pub fn name(self) -> &'static str {
@@ -70,6 +74,7 @@ impl Group {
             Group::Oddity => "elementals, constructs and oddities",
             Group::Serpent => "dragons and serpents",
             Group::Undead => "undead",
+            Group::Celestial => "celestials",
             Group::Young => "young",
         }
     }
@@ -185,6 +190,7 @@ macro_rules! roster_end {
 }
 
 use super::arthropods::arthropods_list::arthropods_species;
+use super::celestials::celestials_list::celestials_species;
 use super::dinosaurs::dinosaurs_list::dinosaurs_species;
 use super::humanoids::humanoids_list::humanoids_species;
 use super::mundane_animals::mundane_animals_list::mundane_animals_species;
@@ -198,5 +204,5 @@ use super::undead::undead_list::undead_species;
 // in `Group` order, young (`shared`) last.
 arthropods_species! {
     [mundane_animals_species dinosaurs_species mythic_beasts_species humanoids_species oddities_species
-     serpents_species undead_species shared_species roster_end]
+     serpents_species undead_species celestials_species shared_species roster_end]
 }

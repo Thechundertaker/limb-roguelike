@@ -90,10 +90,11 @@ pub enum CreatureFamily {
     Giant,
     Dragon,
     Humanoid,
+    Celestial,
 }
 
 impl CreatureFamily {
-    pub const ALL: [CreatureFamily; 15] = [
+    pub const ALL: [CreatureFamily; 16] = [
         CreatureFamily::Beast,
         CreatureFamily::Bird,
         CreatureFamily::Bug,
@@ -109,6 +110,7 @@ impl CreatureFamily {
         CreatureFamily::Giant,
         CreatureFamily::Dragon,
         CreatureFamily::Humanoid,
+        CreatureFamily::Celestial,
     ];
 
     pub fn name(self) -> &'static str {
@@ -128,6 +130,7 @@ impl CreatureFamily {
             CreatureFamily::Giant => "giant",
             CreatureFamily::Dragon => "dragon",
             CreatureFamily::Humanoid => "humanoid",
+            CreatureFamily::Celestial => "celestial",
         }
     }
 

@@ -155,7 +155,8 @@ fn element_clip(e: Element) -> Clip {
     }
 }
 
-/// A group's voice. The young have one of the others (`cues`).
+/// A group's voice. The young have one of the others (`cues`), and the
+/// celestials borrow the humanoids' until they have clips of their own.
 fn voice_clip(group: Group, moment: Moment) -> Clip {
     match (group, moment) {
         (Group::Arthropod | Group::Young, Moment::Call) => Clip::ArthropodCall,
@@ -170,9 +171,9 @@ fn voice_clip(group: Group, moment: Moment) -> Clip {
         (Group::MythicBeast, Moment::Call) => Clip::MythicBeastCall,
         (Group::MythicBeast, Moment::Hurt) => Clip::MythicBeastHurt,
         (Group::MythicBeast, Moment::Die) => Clip::MythicBeastDie,
-        (Group::Humanoid, Moment::Call) => Clip::HumanoidCall,
-        (Group::Humanoid, Moment::Hurt) => Clip::HumanoidHurt,
-        (Group::Humanoid, Moment::Die) => Clip::HumanoidDie,
+        (Group::Humanoid | Group::Celestial, Moment::Call) => Clip::HumanoidCall,
+        (Group::Humanoid | Group::Celestial, Moment::Hurt) => Clip::HumanoidHurt,
+        (Group::Humanoid | Group::Celestial, Moment::Die) => Clip::HumanoidDie,
         (Group::Oddity, Moment::Call) => Clip::OddityCall,
         (Group::Oddity, Moment::Hurt) => Clip::OddityHurt,
         (Group::Oddity, Moment::Die) => Clip::OddityDie,

@@ -17,6 +17,7 @@ macro_rules! parts_end {
 }
 
 use super::arthropods::arthropods_list::arthropods_parts;
+use super::celestials::celestials_list::celestials_parts;
 use super::dinosaurs::dinosaurs_list::dinosaurs_parts;
 use super::humanoids::humanoids_list::humanoids_parts;
 use super::mundane_animals::mundane_animals_list::mundane_animals_parts;
@@ -30,5 +31,5 @@ use super::undead::undead_list::undead_parts;
 // shared parts (the human first), then the groups in `Group` order.
 shared_parts! {
     [arthropods_parts mundane_animals_parts dinosaurs_parts mythic_beasts_parts humanoids_parts oddities_parts
-     serpents_parts undead_parts parts_end]
+     serpents_parts undead_parts celestials_parts parts_end]
 }
