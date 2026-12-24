@@ -278,7 +278,7 @@ the review that wrote them; they are listed under what they test.
 | Bodies, slots, grafting, evolve, disabled limbs | `limb_tests.rs`, `slot_tests.rs`, `regrown_slot_tests.rs`, `edge_tests.rs`, `design5_tests.rs`, `review2_tests.rs` |
 | Floors, rooms, stairs, seals, backfill, followers | `floor_tests.rs`, `cluster_tests.rs`, `review_tests.rs`, `review3_tests.rs` |
 | What remembered tiles show | `last_seen_tests.rs` |
-| Themes, water, chasms, tall plants and embers, swimming and flying | `terrain_tests.rs`, `src/theme.rs` (`mod tests`) |
+| Themes, water, chasms, tall plants and embers, swimming and flying | `terrain_tests.rs`, `src/theme.rs`, `src/mapgen/temple.rs` (`mod tests`) |
 | Single-type floors: who lives there, second lives, springs | `single_type_tests.rs` |
 | Single-type floors 2: bars and pens, tar, armed creatures, potions | `single_type2_tests.rs` |
 | Subtype floors: who lives there, the Hive's alarm, statues, the dark | `subtype_tests.rs` |

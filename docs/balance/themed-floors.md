@@ -1,4 +1,4 @@
-# Losses by floor theme (current: v0.5.8)
+# Losses by floor theme (current: v0.6.5)
 
 `sim_themes`: 300 floors of types a row, 20 fights a type, % of fights the
 sim player loses at the floor's ordinary budgets. Budgets are the same on
