@@ -125,6 +125,11 @@ pub use grips_and_rising::{RiseState, RiseWorld};
 pub(crate) mod hex_and_swell; // creature batch 3, humanoids: hex, swell, given weapons
                               // creature batch 3 oddities: split, weak spot
 mod splitting;
+// The celestials' rules.
+mod halo;
+mod choir_and_mending;
+mod starfall;
+mod eye_for_an_eye;
 // Creature batch 3, undead: incorporeal, raise dead, limb thief.
 mod undead_rules;
 mod rule_state;

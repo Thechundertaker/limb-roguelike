@@ -83,6 +83,9 @@ declares the files in the folder of its own name (`src/game/`).
   the undead's incorporeal, raise dead and limb thief in
   `src/game/undead_rules.rs` (tests in `src/tests/b3_undead_tests.rs`).
   Dragons and serpents have no rules of their own.
+- The celestials' rules, each with its tests: `src/game/halo.rs` (the fall),
+  `src/game/choir_and_mending.rs` (also who counts as a friend),
+  `src/game/starfall.rs` and `src/game/eye_for_an_eye.rs`.
 - `src/game/t3_notice.rs`: the one-off notice the first time in a run a floor
   holds a tier 3 mind (tests in `src/tests/b4_t3_notice_tests.rs`).
 - `src/game/floor_ui.rs`: what the screens may know about a floor (the stairs'

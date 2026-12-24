@@ -69,7 +69,7 @@ impl Game {
         let Some(part_name) = self.actors[idx].body.part(part).map(|p| p.name()) else { return };
         let what = self.actors[idx].owned(part_name);
         // creature rules: heads, bone knit, moult
-        let notes = self.rules_before_cut(idx, part);
+        let notes = self.rules_before_cut(idx, part, killer);
         // Creature rules: an ash heart or rise again saves the player.
         if self.rules_player_rises(idx, part, how) {
             return;

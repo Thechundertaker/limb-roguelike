@@ -174,7 +174,7 @@ impl Game {
 
     /// A random part of the actor at `idx`, weighted by size (where a hit
     /// lands). None for a body with no parts.
-    pub(super) fn random_part_by_size(&mut self, idx: usize) -> Option<PartId> {
+    pub(in crate::game) fn random_part_by_size(&mut self, idx: usize) -> Option<PartId> {
         let total: i32 = self.actors[idx].body.parts.iter().map(|p| p.def.size.max(1)).sum();
         if total <= 0 {
             return None;

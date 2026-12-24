@@ -83,9 +83,11 @@ impl Game {
         let statue = self.actors[def].rules.statue;
         let hive = self.hive_home(att, def);
         let prev = self.begin_item_strike(att, def, atk); // item hits: the striking item, Loud
+        let notes = self.rules_before_strike(def, atk);
         let dealt = self.resolve_strike(att, def, atk, aim, chance, rolled);
-        self.rules_after_strike(ids.0, ids.1); // creature rules: burrow bonus, brood, swell
-                                               // player stealth: disguise drops
+        // Creature rules: burrow bonus, brood, swell, eye for an eye.
+        self.rules_after_strike(ids.0, ids.1, atk, notes);
+        // player stealth: disguise drops
         self.stealth_after_strike(ids.0, ids.1, dealt.is_some());
         // Hive: who hears it. Workshop: who wakes, also if the blow killed.
         if let Some(room) = hive.filter(|_| dealt.is_some_and(|d| d > 0)) {

@@ -140,6 +140,7 @@ impl Game {
             Action::Descend => self.descend(None).map(|_| Some(TURN)),
             Action::DescendTo(theme) => self.descend(Some(theme)).map(|_| Some(TURN)),
             Action::Leap { dx, dy } => self.player_leap(dx, dy).map(|_| Some(TURN)),
+            Action::CallStar { at } => self.player_calls_star(at).map(|_| Some(TURN)),
             Action::Ability { part, kind } => self.use_ability(part, kind),
             Action::Use { source, part } => self.use_consumable(source, part).map(|_| Some(consume::USE_COST)),
             Action::Move(dx, dy) => self.step_or_bump(dx, dy),

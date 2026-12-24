@@ -88,9 +88,11 @@ impl Body {
         crate::body::extra_total!(self, TorsoArmour) as i32
     }
 
-    /// Multiplier on attack damage from `Damage` extras (moon blood).
+    /// Multiplier on attack damage from `Damage` extras (moon blood) and
+    /// from having fallen (`Body::fallen`).
     pub fn damage_mult(&self) -> f32 {
-        1.0 + crate::body::extra_total!(self, Damage)
+        let fallen = if self.fallen { crate::body::FALLEN_DAMAGE } else { 0.0 };
+        1.0 + crate::body::extra_total!(self, Damage) + fallen
     }
 
     /// The extra on `part` that would take a hit meant for it (a lizard's

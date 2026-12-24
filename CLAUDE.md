@@ -286,6 +286,7 @@ the review that wrote them; they are listed under what they test.
 | Tier 3 species and the tier 3 notice | `t3_species_tests.rs`, `b4_t3_notice_tests.rs` |
 | Creature rules, batch 2 | `b2_special_tests.rs`, `b2_strike_tests.rs` (grab, swallow, sweep), `b2_gaps_tests.rs`, `review4_tests.rs` |
 | Creature rules, batch 3 | `b3_rules_tests.rs` (shared rules), `b3_corrode_tests.rs`, `b3_hex_tests.rs`, `b3_split_tests.rs`, `b3_tongue_tests.rs`, `b3_undead_tests.rs` |
+| Celestial rules (halo, choir, mending, starfall, eye for an eye) | `mod tests` in `src/game/`: `halo.rs`, `choir_and_mending.rs`, `starfall.rs`, `eye_for_an_eye.rs` |
 | Extras and statuses | `extras_pass_tests.rs`, `extras_review_tests.rs`, `mutation_extras_tests.rs`, `status5_tests.rs` |
 | Lightning's statuses (Numbed, Static charge) | `lightning_tests.rs` |
 | Elements | `el_data_tests.rs`, `el_damage_tests.rs`, `el_status_tests.rs`, `el_mutation_tests.rs`, `el_review_tests.rs`, `el_ui_tests.rs` |

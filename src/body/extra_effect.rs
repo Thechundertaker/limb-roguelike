@@ -281,6 +281,28 @@ pub enum ExtraEffect {
     /// The body can cross chasms and water while it is no bigger than this
     /// size class. One working part is enough (`Body::moves`).
     Flies(i32),
+    // The celestials' rules. Until the celestials are in, only tests build
+    // them, hence the `allow`s.
+    /// Halo: when this part is cut off or destroyed and its owner lives, the
+    /// owner falls (src/game/halo.rs).
+    #[allow(dead_code)]
+    Halo,
+    /// Choir: this body hits harder for each other singer among its friends
+    /// nearby (src/game/choir_and_mending.rs).
+    #[allow(dead_code)]
+    Choir,
+    /// Mending: every few turns the most hurt friend nearby, or the body
+    /// itself, heals (src/game/choir_and_mending.rs).
+    #[allow(dead_code)]
+    Mending,
+    /// Starfall: marks a tile where a star lands two turns later
+    /// (src/game/starfall.rs).
+    #[allow(dead_code)]
+    Starfall,
+    /// Eye for an eye: a melee blow that takes a part off this body hurts
+    /// the part that struck (src/game/eye_for_an_eye.rs).
+    #[allow(dead_code)]
+    EyeForAnEye,
 }
 
 impl ExtraEffect {
@@ -394,6 +416,11 @@ impl ExtraEffect {
             ExtraEffect::RaiseDead => "raise dead: every 10 turns a corpse within 3 tiles rises as a slow, bloodless zombie on its side".to_string(),
             ExtraEffect::Swims => "swims".to_string(),
             ExtraEffect::Flies(n) => format!("flies up to size {n}"),
+            ExtraEffect::Halo => "halo: losing it makes its owner fall (+20% damage for the rest of its life)".to_string(),
+            ExtraEffect::Choir => "choir: +1 damage a hit for each other singing friend within 3 tiles, at most +2".to_string(),
+            ExtraEffect::Mending => "mending: every 4 turns, the most hurt friend within 3 tiles (or itself) heals 3 HP".to_string(),
+            ExtraEffect::Starfall => "starfall: every 8 turns, marks a tile where a star lands 2 turns later (4-8 damage, half next to it)".to_string(),
+            ExtraEffect::EyeForAnEye => "eye for an eye: a melee blow that takes a part off its body costs the striking part 3 HP (never the last)".to_string(),
             ExtraEffect::LimbThief => "limb thief: a part its strike cuts off is stitched onto it at once".to_string(),
         }
     }

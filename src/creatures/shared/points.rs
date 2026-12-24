@@ -434,7 +434,7 @@ pub fn formula_points(def: &PartDef) -> Option<f32> {
 pub const ONCE_PER_BODY_BONUS: f32 = 0.5;
 
 /// How many kinds `pt_once_per_body` tells apart.
-pub const ONCE_PER_BODY_KINDS: usize = 8;
+pub const ONCE_PER_BODY_KINDS: usize = 12;
 
 /// The effects that do not stack (a body leaps with its longest `Leap`,
 /// digs in if any part has `Burrow`): each kind's index, from

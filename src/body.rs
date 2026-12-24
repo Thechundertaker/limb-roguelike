@@ -304,7 +304,13 @@ pub struct Body {
     /// and destroyed only at `LIMB_DESTROYED_AT` x their max HP below 0.
     /// False for every other creature, whose parts all go at 0 HP.
     pub limbs_hold: bool,
+    /// It lost a halo and fell (`game::halo`): `FALLEN_DAMAGE` more damage
+    /// for the rest of its life.
+    pub fallen: bool,
 }
+
+/// Extra damage of a fallen body, as a share. GUESS.
+pub const FALLEN_DAMAGE: f32 = 0.2;
 
 /// One remembered layout slot (`Body::memory`): its place on the part, its
 /// type, and whether it was bought (bought ones count for the slot price
@@ -370,7 +376,15 @@ impl Body {
                 p
             })
             .collect();
-        Body { parts, grips: Vec::new(), memory: None, still: false, given_gear: None, limbs_hold: false }
+        Body {
+            parts,
+            grips: Vec::new(),
+            memory: None,
+            still: false,
+            given_gear: None,
+            limbs_hold: false,
+            fallen: false,
+        }
     }
 
     /// Whether `p` can go under 0 HP without being destroyed. A hollow part

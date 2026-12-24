@@ -395,6 +395,7 @@ pub(in crate::ui) fn state_texts(game: &Game, a: &Actor) -> Vec<(String, Color)>
         shown.reactive_statuses(),
         a.d3_lines(),
         game.natural_rule_lines(a),
+        game.celestial_lines(a),
         game.grab_lines(a),
         game.motion_status(a),
     ];
@@ -515,6 +516,7 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
             out.extend(warn_lines(shown.reactive_statuses()));
             out.extend(warn_lines(a.d3_lines()));
             out.extend(warn_lines(game.natural_rule_lines(a))); // creature batch 2
+            out.extend(warn_lines(game.celestial_lines(a)));
             out.extend(warn_lines(game.tier3_hover_lines(a))); // tier 3 batch
             out.extend(status_lines(game, a));
             out.extend(element_lines(b, width));
@@ -557,6 +559,10 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
                 out.extend(wrapped_lines(&note, width, DIM_TEXT, 3));
             }
         }
+    }
+    if let Some((turns, here)) = game.star_over(pos) {
+        let whom = if here { "A star falls here" } else { "A star falls next to here" };
+        out.push(Line::new(format!("{whom} in {}", crate::game::turns_text(turns)), ENEMY_COLOR));
     }
     // What lies there: as it is now in view, as last seen out of view.
     let mulch: u32 = game.known_mulch().into_iter().filter(|(p, _)| *p == pos).map(|(_, n)| n).sum();

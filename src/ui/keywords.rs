@@ -255,6 +255,13 @@ fn build_glossary() -> Vec<Keyword> {
         kw(&["incorporeal"], "Incorporeal", HIGHLIGHT, "A hit that would land passes through half the time. An elemental hit always lands, unless the body resists that element (then it may pass like a plain hit). It can't be grabbed or swallowed."),
         kw(&["raise dead"], "Raise dead", HIGHLIGHT, "Every 10 of its turns, a creature that died within 3 tiles stands up as a zombie of its kind at half health: slow, bloodless and hostile to you."),
         kw(&["limb thief"], "Limb thief", HIGHLIGHT, "A part its strike cuts off is stitched onto its own open slot at once instead of falling. Kill it to get the part back."),
+        // The celestials' rules (src/game/halo.rs, choir_and_mending.rs, starfall.rs, eye_for_an_eye.rs).
+        kw(&["halo", "halos"], "Halo", HIGHLIGHT, "If it is cut off or destroyed while its owner lives, the owner falls: +20% damage for the rest of its life, once. A part you take off yourself is no fall."),
+        kw(&["fallen"], "Fallen", ENEMY_COLOR, "It lost its halo: +20% damage for the rest of its life."),
+        kw(&["choir"], "Choir", HIGHLIGHT, "Each hit deals 1 more damage for every other friendly creature with a singing part within 3 tiles, at most 2 more. On you, your allies count."),
+        kw(&["mending"], "Mending", HIGHLIGHT, "Every 4 of its turns, the most hurt part of the most hurt friend within 3 tiles heals 3 HP. It counts itself. On you, that is you or an ally."),
+        kw(&["starfall"], "Starfall (ability)", HIGHLIGHT, "Every 8 turns it marks the tile its target stands on. 2 turns later a star lands there: 4-8 damage, half to the 8 tiles around, to everyone but its owner. On you: aim at any tile in sight (T, or its number key)."),
+        kw(&["eye for an eye"], "Eye for an eye", HIGHLIGHT, "When a melee blow takes a part off its body and it lives, the part that struck takes 3 damage, but keeps at least 1 HP. With a held weapon, the hand takes it."),
         // Water and chasms (src/game/terrain.rs).
         kw(&["swims", "swim"], "Swims", HIGHLIGHT, "One working part that swims is enough for the whole body: it crosses deep water, and shallow water doesn't slow it."),
         kw(&["tall plants"], "Tall plants", HIGHLIGHT, "Anyone walks through them, but nobody sees or shoots past them. Only the edge of a patch is seen from outside."),
@@ -458,6 +465,7 @@ mod tests {
             AbilityKind::Sweep,
             AbilityKind::Knockback,
             AbilityKind::ChargeKnockback,
+            AbilityKind::Starfall,
         ];
         for k in kinds {
             assert!(has(k.name()), "ability {}", k.name());
