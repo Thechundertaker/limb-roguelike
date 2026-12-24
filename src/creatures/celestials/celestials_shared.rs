@@ -10,9 +10,10 @@ use LimbPos::Upper;
 
 /// What the celestials' rules add to a part's price (`PartDef::point_bonus`),
 /// the once-per-body half point included. Choir and Mending are priced for a
-/// body among friends: alone, the bump sim sees nothing of a choir and only
-/// the healer's own share of the mending. GUESS.
-pub const CHOIR_BONUS: f32 = 1.0;
+/// body among friends, where each saves about as many of its trio
+/// (`sim_friends`): alone, the bump sim sees nothing of a choir and only the
+/// healer's own share of the mending. GUESS.
+pub const CHOIR_BONUS: f32 = 1.5;
 pub const MENDING_BONUS: f32 = 1.5;
 pub const STARFALL_BONUS: f32 = 1.5;
 pub const EYE_FOR_AN_EYE_BONUS: f32 = 1.0;
@@ -45,4 +46,25 @@ pub fn given_weapon(s: crate::game::Species) -> Option<(&'static GearDef, usize)
         Sp::Ugallu => (&items::KNIFE, 1),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::Species;
+    use crate::test_util::*;
+
+    #[test]
+    fn the_armed_celestials_spawn_holding_their_own_weapon() {
+        let armed: Vec<Species> = Species::ALL.into_iter().filter(|s| given_weapon(*s).is_some()).collect();
+        assert_eq!(armed.len(), 10);
+        for s in armed {
+            let mut g = gearless_arena(1, (3, 4));
+            let id = g.add_test_enemy(s, (25, 7));
+            let body = &g.actor(id).expect("just added").body;
+            let own = body.grips.iter().find(|grip| Some(grip.gear.id) == body.given_gear);
+            let (weapon, _) = given_weapon(s).expect("filtered");
+            assert!(own.is_some_and(|grip| std::ptr::eq(grip.gear.def, weapon)), "{}", s.name());
+        }
+    }
 }

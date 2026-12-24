@@ -8,6 +8,7 @@ keeps the history.
   tier's band.
 - `ranged.md`: creatures that shoot against the basic human from a distance,
   and which are too hard for their tier.
+- `friends.md`: what choirs and menders are worth, three against one.
 - `affinity-healing.md`: how often elemental affinity gets high enough for hits
   to heal, and what it is worth.
 - `floor-budgets.md`: the runs behind the current floor and boss budgets

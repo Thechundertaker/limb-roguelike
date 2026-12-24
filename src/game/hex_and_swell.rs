@@ -9,7 +9,8 @@
 //!   torso's part becomes a copy one size larger (so the size class goes
 //!   up), it heals 2, and every hit it lands deals 1 more. The grown torso
 //!   is how the game remembers it swelled, so it happens once per body.
-//! - Given weapons (`humanoids_b3::given_weapons`): a humanoid the doc
+//! - Given weapons (`humanoids_b3::given_weapons`,
+//!   `celestials_shared::given_weapon`): a creature the doc
 //!   says "holds" a weapon spawns holding that gear, like the ogre's maul,
 //!   and never drops it for its bare hands (`Body::given_gear`, first
 //!   weapon only).
@@ -143,7 +144,7 @@ impl Game {
         }
     }
 
-    /// Hook in `add_creature`: a humanoid that holds a weapon in the doc
+    /// Hook in `add_creature`: a creature that holds a weapon in the doc
     /// spawns holding it (one in each of its first `n` hands that can),
     /// whatever it was given to hold going in its pack. The first is its
     /// own (`Body::given_gear`): it never drops it for its bare hands.

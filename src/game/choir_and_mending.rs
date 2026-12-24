@@ -204,6 +204,22 @@ mod tests {
     }
 
     #[test]
+    fn three_of_any_singing_creature_sing_together() {
+        let singers: Vec<Species> = Species::ALL
+            .into_iter()
+            .filter(|s| s.body(&mut IdGen::default()).active_extras().any(|e| e == ExtraEffect::Choir))
+            .collect();
+        assert!(singers.len() >= 6, "{singers:?}");
+        for s in singers {
+            let mut g = bare_arena(1, (3, 4));
+            for i in 0..3 {
+                sturdy(&mut g, s, (MID.0 + i, MID.1));
+            }
+            assert_eq!(sung(&g, 2), CHOIR_MAX, "{}", s.name());
+        }
+    }
+
+    #[test]
     fn a_disabled_singer_is_silent() {
         let mut g = choir(2);
         for p in g.actors[2].body.parts.iter_mut() {

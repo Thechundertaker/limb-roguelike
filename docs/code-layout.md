@@ -14,9 +14,10 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/creatures/`: all creature data, one folder per creature group. Each
   group folder lists its species rows (tier, name, diet, group, families, body
   builder) and its parts in `<folder>_list.rs`; `roster.rs` joins them into
-  `Species` and `all_parts.rs` into `ALL_PARTS` (order matters). The eight
+  `Species` and `all_parts.rs` into `ALL_PARTS` (order matters). The nine
   group folders (`arthropods/`, `mundane_animals/`, `dinosaurs/`,
-  `mythic_beasts/`, `humanoids/`, `oddities/`, `serpents/`, `undead/`) hold
+  `mythic_beasts/`, `humanoids/`, `oddities/`, `serpents/`, `undead/`,
+  `celestials/`) hold
   each group's parts and body builders, one file per batch (`*_first`, `*_b1`,
   `*_b2`, `*_b3`, `*_t3`, `*_ranged`, `*_d2`, plus the older `bugs.rs`,
   `mundane.rs`, `dinos_a.rs` and `dinos_b.rs`). `shared/` holds the extras and

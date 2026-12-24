@@ -299,7 +299,7 @@ pub static BARQUE_PROW: PartDef = head("barque prow", HEAD_X, 21, 3, 5.0, 8, blu
 /// A heavy hull: hits on it deal 2 less. GUESS.
 pub static BARQUE_HULL: PartDef = PartDef {
     extra: &[TorsoArmour(2)],
-    point_bonus: 2.0,
+    point_bonus: 1.0,
     ..torso("barque hull", 39, 5, &[H, L, L, L, L, L, L, X], 25)
 };
 /// Six oars for legs. GUESS.
@@ -332,7 +332,7 @@ pub static THRONE_CREST: PartDef = head("throne crest", HEAD, 13, 3, 5.0, 10, bl
 pub static THRONE_SEAT: PartDef = PartDef {
     element: Some(Element::Fire),
     extra: &[TorsoArmour(2)],
-    point_bonus: 2.0,
+    point_bonus: 1.0,
     ..torso("throne seat", 32, 5, FOUR_LIMBS_XXX, 25)
 };
 /// A wheel is a leg with its rim for a foot, so it can be grafted. GUESS.

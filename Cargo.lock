@@ -273,7 +273,7 @@ dependencies = [
 
 [[package]]
 name = "game"
-version = "0.6.3"
+version = "0.6.4"
 dependencies = [
  "kira",
  "macroquad",

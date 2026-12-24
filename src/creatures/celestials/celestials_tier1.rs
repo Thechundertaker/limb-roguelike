@@ -233,7 +233,7 @@ pub static OLIVE_DOVE_FOOT: PartDef = foot("olive dove foot", 1, 1, sharp("scrat
 pub static OLIVE_TWIG: PartDef =
     PartDef { element: Some(Element::Wood), ..extra("olive dove twig", 1, 1, &[RegenEvery(1, 3)], 0.5) };
 /// Torso extra: white wings, +2 evasion. GUESS.
-pub static OLIVE_DOVE_WINGS: PartDef = extra("olive dove white wings", 2, 1, &[Evasion(2.0), Flies(2)], 0.5);
+pub static OLIVE_DOVE_WINGS: PartDef = extra("olive dove white wings", 2, 1, &[Evasion(2.0), Flies(2)], 0.0);
 
 /// Olive dove: white wings and a leafy twig.
 pub fn olive_dove(ids: &mut IdGen) -> Body {
@@ -292,13 +292,16 @@ pub static SUNBEAM_SHAFT: PartDef = PartDef {
 };
 /// Extra: a flash that blinds one target 3 tiles off for 2 turns, every 5
 /// turns. GUESS.
-pub static SUNBEAM_FLASH: PartDef = b2f_shooter(
-    "sunbeam flash",
-    1,
-    b2f_shot("glare", (0, 0), 1, DamageType::Elemental, 3, 5, Some(Inflict::new(Blinded, 2, 2))),
-    &[],
-    0.0,
-);
+pub static SUNBEAM_FLASH: PartDef = PartDef {
+    element: Some(Element::Fire),
+    ..b2f_shooter(
+        "sunbeam flash",
+        1,
+        b2f_shot("glare", (0, 0), 1, DamageType::Elemental, 3, 5, Some(Inflict::new(Blinded, 2, 2))),
+        &[],
+        0.0,
+    )
+};
 /// Extra: light, and nothing in it. Hollow, and hits on it do 1 more. GUESS.
 pub static SUNBEAM_HOLLOW: PartDef = extra("sunbeam hollow", 2, 1, &[Hollow, PoisonProof, BleedProof, Fragile(1)], 0.5);
 

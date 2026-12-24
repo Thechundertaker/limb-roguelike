@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use crate::body::{LimbPos, Part, SEAL};
 use crate::game::{floors, Action, Actor, Game, Species};
-use crate::mutate::{self, Role};
+use crate::mutate::{self, Kind, Role};
 use crate::rng::Rng;
 use crate::test_util::{bare_arena, par_seeds, spawn};
 use crate::theme::{Set, Theme};
@@ -77,7 +77,8 @@ fn with_every_letter_taken_a_type_still_comes_out() {
 fn types_are_listed_once_seen_and_kills_are_counted() {
     let mut g = Game::new(5);
     let start = g.journal.seen.len();
-    let kind = g.kinds[0].clone();
+    let unseen = |k: &&Kind| g.journal.seen.iter().all(|s| s.name != k.name);
+    let kind = g.kinds.iter().find(unseen).expect("nobody sees a whole floor from the start").clone();
     let me = g.player().pos;
     let a = g.spawn_kind(&kind, (me.0 + 1, me.1), None);
     let b = g.spawn_kind(&kind, (me.0 - 1, me.1), None);

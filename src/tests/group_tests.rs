@@ -31,3 +31,14 @@ fn young_are_the_only_uncounted_group() {
         }
     }
 }
+
+/// A save names its parts, and loading looks them up in the list.
+#[test]
+fn every_part_of_every_species_is_in_the_parts_list() {
+    let listed: std::collections::HashSet<&str> = crate::body::ALL_PARTS.iter().map(|d| d.name).collect();
+    for s in Species::ALL {
+        for p in &s.body(&mut crate::body::IdGen::default()).parts {
+            assert!(listed.contains(p.def.name), "{} of the {}", p.def.name, s.name());
+        }
+    }
+}

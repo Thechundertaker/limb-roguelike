@@ -1,0 +1,20 @@
+PATCH 0.6.4
+===========
+
+New
+---
+
+- Celestials: a ninth creature type with 75 new creatures, from the putto, the moon rabbit and the stray halo to the seraph, the locust king and the living orrery. Ten of them have tier 3 minds. For now they turn up on floors where any creature can live.
+- Halo: a creature that loses its halo and lives falls, and deals 20% more damage from then on.
+- Choir: singing creatures hit harder for each singing friend within 3 tiles, up to +2 damage.
+- Mending: some celestials heal the most hurt friend near them, or themselves, every 4 turns.
+- Starfall: some celestials mark a tile, and 2 turns later a star lands there. The marked tiles are shown on the map, so step off them.
+- Eye for an eye: cutting or smashing a part off some celestials costs the part you struck with 3 HP. It never destroys it.
+- Graft their parts to use these rules yourself. A choir counts your allies, mending can heal them, and starfall is in the throw / fire menu.
+- Rare mutations can now give other creatures these rules too.
+
+Changed
+-------
+
+- Items can roll Celestial-bane. It also works on the valkyrie, nephilim, pegasus, tiangou, lamassu, qilin and tzitzimitl.
+- Continual improvements to game stability and performance
