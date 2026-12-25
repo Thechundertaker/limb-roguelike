@@ -1,7 +1,7 @@
 //! The Menagerie's rule (single-type floors handoff): every pen holds a
 //! different animal (Chig). The floor rolls more types than the usual six,
 //! as many as it finds free letters for, and once each has a pen they come
-//! again, never in rooms next to each other. The boss and the refill
+//! again, never in rooms next to each other. The guardian and the refill
 //! creatures come from the first six.
 
 use super::floors::{LOW_MUTATION_SHARES, MAIN_KINDS};
@@ -93,8 +93,8 @@ impl Game {
         None
     }
 
-    /// The types the boss of this floor may come from (the first six).
-    pub(super) fn boss_kinds(&self) -> Vec<Kind> {
+    /// The types the guardian of this floor may come from (the first six).
+    pub(super) fn guardian_kinds(&self) -> Vec<Kind> {
         let main: Vec<usize> = (0..self.kinds.len().min(MAIN_KINDS)).collect();
         let kinds = match self.stairs_room {
             Some(r) => self.kinds_for_pen(r, main),

@@ -11,7 +11,7 @@ pens, bars, tar, armoury, extra potions, water, chasms, embers, tombs,
 pillars, trees, tall plants, springs, roaming packs, rough walls, extra doors or open field, nor
 creatures that cross gaps you can't or wait for you out of sight.
 
-| floor | theme | low type | medium type | loner | boss | room, second low type | room, a medium type |
+| floor | theme | low type | medium type | loner | guardian | room, second low type | room, a medium type |
 |---|---|---|---|---|---|---|---|
 | 2 | Halls | 0.9 | 8.1 | 22.2 | 40.6 | 4.1 | 7.7 |
 | 2 | Flooded | 1.6 | 9.3 | 22.3 | 49.9 | 8.8 | 8.8 |
@@ -73,7 +73,7 @@ creatures that cross gaps you can't or wait for you out of sight.
   among the three types there that needn't fit the theme.
 - Temple and Crypts play about like Halls or a little easier: at most 7
   points fewer losses in any column. On floor 2 Flooded and Wilds are the
-  hardest, by up to about 9 points against the boss.
+  hardest, by up to about 9 points against the guardian.
 - Overgrown plays like Halls. Foundry is on the easy side, between Crypts and
   Halls on floor 2. The rows of the older mixed themes are from v0.5.0 and
   v0.5.3; their budgets and layouts have not changed since.
@@ -82,22 +82,22 @@ creatures that cross gaps you can't or wait for you out of sight.
   21 doors a floor instead of 15, so more creatures can reach you at once.
 - The eight single-type floors (from floor 3 on) are on the last rows. Winding
   Deep is easier than Halls and Battlefield a little easier, its second lives
-  included. Undergrowth is about like Halls: easier low types, a harder boss
+  included. Undergrowth is about like Halls: easier low types, a harder guardian
   on floor 3 (5 points) and a harder loner on floor 5 (11 points).
 - **Sacred Grove is clearly harder than Halls on floor 3**: 5 points more
-  losses to a medium type, 13 to the loner and 16 to the boss (14, 11 and 5 on floor 5), before its
+  losses to a medium type, 13 to the loner and 16 to the guardian (14, 11 and 5 on floor 5), before its
   springs, which the sim doesn't know. Its budgets are unchanged. Proposed:
   85% of the usual budgets there. That gave 0.8 / 16.3 / 43.8 / 68.7 / 8.4 /
   47.5 on floor 3; 90% gave 1.6 / 17.6 / 55.1 / 71.2 / 14.3 / 43.3
   (`SIM_BUDGET=0.85`).
-- **Menagerie is harder than Halls**: 17 points more losses to the boss on
+- **Menagerie is harder than Halls**: 17 points more losses to the guardian on
   floor 3 and 5 on floor 5, and 14 and 10 to a room of low types. Its bars
   aren't in the sim. Its budgets are unchanged.
-- Tar Pits are about like Halls but for a harder boss (11 points on floor 3,
+- Tar Pits are about like Halls but for a harder guardian (11 points on floor 3,
   6 on floor 5) and, on floor 5, a harder loner (8). Tar isn't in the sim.
 - Stronghold is a little easier than Halls on floor 3 and about like it on
   floor 5, with its creatures' extra gear counted.
-- Laboratory is easier than Halls: 15 points fewer losses to the boss on
+- Laboratory is easier than Halls: 15 points fewer losses to the guardian on
   floor 3 and 6 on floor 5, before its extra potions.
 - For a player who walks straight to the stairs, no more creatures are after
   them at once on a Battlefield than in Halls: at most 3.6 on average on
@@ -105,9 +105,9 @@ creatures that cross gaps you can't or wait for you out of sight.
   floors each).
 - **Wolf Den is harder than Halls**, with its groups already cut to 90% of a
   room's budget: 11 and 13 points more losses to a room on floor 3, and 33 to
-  the loner and 23 to the boss, whose budgets are unchanged. At the whole
+  the loner and 23 to the guardian, whose budgets are unchanged. At the whole
   room budget its rooms cost 47.9 and 66.3 on floor 3 (60 floors of types).
-- Hunting Grounds are about like Halls in single fights but for a harder boss
+- Hunting Grounds are about like Halls in single fights but for a harder guardian
   (12 points on floor 3, 6 on floor 5). What its roaming packs do to a player
   who walks straight to the stairs (`walk_to_the_stairs`, 100 floors, mean
   damage on floors 3 and 5): 229 and 704, against 191 and 737 in Halls and
@@ -121,7 +121,7 @@ creatures that cross gaps you can't or wait for you out of sight.
   floors. The Wolf Den's loner is no dog 13% of the time on floor 8, 64% on
   floor 12 and always from 15 on; the Hunting Grounds' loner is no hunter 77%
   of the time on floor 20, the Giants' Hall's no giant 19%.
-- A boss row moves by a few points between runs, because it is one boss a
+- A guardian row moves by a few points between runs, because it is one guardian a
   floor.
 - No floor in these rolls had two main types share a letter. When a theme's
   groups have no free letter left, that type comes from any group.
@@ -134,7 +134,7 @@ door of a random ordinary room, until nobody is after the player: the alarm
 brings the next rooms. "Lost" is % of fights, "a floor" the lost fights that
 clearing all of the ordinary rooms costs.
 
-| floor | theme, share of the room budget | lost | a floor | boss lost |
+| floor | theme, share of the room budget | lost | a floor | guardian lost |
 |---|---|---|---|---|
 | 3 | Halls | 36.7 | 2.4 | 59.0 |
 | 3 | Undergrowth | 27.7 | 2.5 | |
@@ -151,7 +151,7 @@ clearing all of the ordinary rooms costs.
 
 - At half groups a whole Hive costs about as much as Halls, in fewer and
   harder fights. Smaller groups don't make the fights easier on floor 3.
-- **The Hive's boss is harder than Halls'** when the next rooms answer (86.5%
+- **The Hive's guardian is harder than Halls'** when the next rooms answer (86.5%
   against 59.0% on floor 3), and far easier alone in a corridor (11.5%). So
   it pays to clear the rooms next door first.
 - Called creatures call nobody: if they did, 82.7% of fights were lost
@@ -159,7 +159,7 @@ clearing all of the ordinary rooms costs.
 
 ## The other subtype floors
 
-- Aerie is like Halls but for its boss, 12 points harder on floor 3 (4 on
+- Aerie is like Halls but for its guardian, 12 points harder on floor 3 (4 on
   floor 5). Chasms and the loner's perch are not in the sim.
 - Workshop and Haunt are a little easier than Halls. The sim fights statues
   awake and doesn't know the dark.

@@ -1,5 +1,5 @@
 //! Creature names (Chig 2026-12-20): an element swap replaces the element
-//! word already in a species name, and each floor's loner and mutant boss
+//! word already in a species name, and each floor's loner and mutant guardian
 //! get a personal name after their type.
 
 use crate::element::Element;
@@ -35,11 +35,11 @@ fn a_name_without_an_element_word_still_takes_the_element_in_front() {
     assert_eq!(elemented_name(Species::GiantAnt, Element::Water), "water giant ant");
 }
 
-/// Floors 1 to 3 of a few runs: the loner and a lone mutant boss are
+/// Floors 1 to 3 of a few runs: the loner and a lone mutant guardian are
 /// named, everything else is not, and the name follows the type.
 #[test]
-fn loners_and_mutant_bosses_get_personal_names() {
-    let (mut loners, mut bosses) = (0, 0);
+fn loners_and_mutant_guardians_get_personal_names() {
+    let (mut loners, mut guardians) = (0, 0);
     for seed in 0..12u64 {
         let mut g = Game::new(seed);
         for depth in 1..=3 {
@@ -55,12 +55,12 @@ fn loners_and_mutant_bosses_get_personal_names() {
                 g.theme == crate::theme::Theme::Hive
                     && a.species.unwrap().name().contains(" queen") | a.species.unwrap().name().contains(" king")
             };
-            let boss_copies = g.actors.iter().filter(|a| a.role == Some(Role::Boss)).count();
+            let guardian_copies = g.actors.iter().filter(|a| a.role == Some(Role::Guardian)).count();
             let mut given = Vec::new();
             for a in g.actors.iter().filter(|a| !a.is_player()) {
                 let named = match a.role {
                     Some(Role::Loner) => true,
-                    Some(Role::Boss) => boss_copies == 1 || ruler(a),
+                    Some(Role::Guardian) => guardian_copies == 1 || ruler(a),
                     _ => false,
                 };
                 assert_eq!(a.given.is_some(), named, "seed {seed} floor {depth}: {} ({:?})", a.name(), a.role);
@@ -71,13 +71,13 @@ fn loners_and_mutant_bosses_get_personal_names() {
                     given.push(name);
                     match a.role {
                         Some(Role::Loner) => loners += 1,
-                        _ => bosses += 1,
+                        _ => guardians += 1,
                     }
                 }
             }
         }
     }
-    assert!(loners >= 30 && bosses >= 6, "{loners} loners, {bosses} bosses named");
+    assert!(loners >= 30 && guardians >= 6, "{loners} loners, {guardians} guardians named");
 }
 
 #[test]
@@ -86,21 +86,21 @@ fn the_same_seed_names_the_same_way() {
     assert_eq!(names(5), names(5));
 }
 
-/// Every copy of a swarm boss belongs to one named pack; nobody else does.
+/// Every copy of a swarm guardian belongs to one named pack; nobody else does.
 #[test]
-fn a_swarm_boss_shares_a_pack_name() {
+fn a_swarm_guardian_shares_a_pack_name() {
     let mut packs = 0;
     for seed in 0..12u64 {
         let g = Game::new(seed);
-        let boss: Vec<_> = g.actors.iter().filter(|a| a.role == Some(Role::Boss)).collect();
-        assert!(g.actors.iter().all(|a| a.pack.is_none() || a.role == Some(Role::Boss)));
-        if boss.len() < 2 {
-            assert!(boss.iter().all(|a| a.pack.is_none()), "seed {seed}: one creature is no pack");
+        let guardian: Vec<_> = g.actors.iter().filter(|a| a.role == Some(Role::Guardian)).collect();
+        assert!(g.actors.iter().all(|a| a.pack.is_none() || a.role == Some(Role::Guardian)));
+        if guardian.len() < 2 {
+            assert!(guardian.iter().all(|a| a.pack.is_none()), "seed {seed}: one creature is no pack");
             continue;
         }
-        let pack = boss[0].pack.expect("a pack name");
-        assert!(boss.iter().all(|a| a.pack == Some(pack)), "seed {seed}");
-        assert!(boss.iter().all(|a| a.name() == a.type_name()), "seed {seed}: the log keeps the plain name");
+        let pack = guardian[0].pack.expect("a pack name");
+        assert!(guardian.iter().all(|a| a.pack == Some(pack)), "seed {seed}");
+        assert!(guardian.iter().all(|a| a.name() == a.type_name()), "seed {seed}: the log keeps the plain name");
         packs += 1;
     }
     assert!(packs >= 2, "{packs} packs");

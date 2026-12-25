@@ -42,7 +42,7 @@ fn rooms_touch(g: &Game, a: usize, b: usize) -> bool {
 }
 
 /// Chig: every room holds a different animal; then they repeat, never next
-/// door. Nests, vault guards and the boss included.
+/// door. Nests, vault guards and the guardian included.
 #[test]
 fn slow_no_two_neighbouring_pens_share_an_animal() {
     let counts = par_seeds(0..60, |seed| {

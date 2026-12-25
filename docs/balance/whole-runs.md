@@ -2,7 +2,7 @@
 
 A bot plays real runs through the public game API (`src/run_sim.rs`): it
 explores every room, fights, gathers mulch and gear, heals between fights,
-grafts, evolves, kills the boss last and takes the stairs. No balance was
+grafts, evolves, kills the guardian last and takes the stairs. No balance was
 changed for these runs. The last two sections were played on v0.5.8.
 
     RUN_STYLES=1 RUN_FLOORS=8 RUN_N=240 cargo test --release sim_runs -- --ignored --nocapture
@@ -47,7 +47,7 @@ damage and endurance):
 | never changes the body | 0.6 | 1.3 | 2.5 | 4.1 | 7.2 | 11 | 15 | 19 |
 
 - **Floor 1 is the hardest floor for every player.** Most deaths there are to
-  the loner and the medium types, few to the boss.
+  the loner and the medium types, few to the guardian.
 - **Later floors get easier for anyone who grows.** From floor 5 on both
   growing players lose under 4% a floor.
 - **The step from floor 3 to 4 does not show.** Losses fall or stay level.

@@ -316,7 +316,7 @@ pub const MULCH_COLOR: Color = Color::new(0.72, 0.52, 0.28, 1.0);
 /// Weapons, armour and ammo (on the floor and in lists): a cool steel blue,
 /// apart from the purple of loose parts.
 pub const GEAR_COLOR: Color = Color::new(0.55, 0.78, 0.95, 1.0);
-/// The stairs while boss seals lock them: a warning orange.
+/// The stairs while guardian seals lock them: a warning orange.
 pub const STAIRS_SEALED: Color = Color::new(1.0, 0.55, 0.2, 1.0);
 /// The stairs once they can be taken: a bright cyan no other glyph uses.
 pub const STAIRS_OPEN: Color = Color::new(0.35, 1.0, 0.95, 1.0);

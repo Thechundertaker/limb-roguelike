@@ -3,7 +3,7 @@
 //! `sim_floors` reports how the sim player does against the creature types
 //! the game generates from `FLOOR_BUDGETS`; `sim_floor_search` is the
 //! search that found those numbers. Both make their types with the game's
-//! own functions (`roll_kinds_with`, `roll_boss_with`, `make_kind`,
+//! own functions (`roll_kinds_with`, `roll_guardian_with`, `make_kind`,
 //! `spawn_kind`, `spawn_group`), so a change to mutation or spawning shows
 //! up here without touching the sim.
 
@@ -189,19 +189,19 @@ pub(super) fn roll_rng(i: usize, salt: u64) -> Rng {
     Rng::new((i as u64 + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ salt)
 }
 
-/// One generated floor's worth of types: the seven kinds and the boss.
+/// One generated floor's worth of types: the seven kinds and the guardian.
 pub(super) struct FloorRoll {
     pub(super) kinds: Vec<Kind>,
-    pub(super) boss: BossPlan,
+    pub(super) guardian: GuardianPlan,
 }
 
-/// `n` floors' types for a (low, medium, loner) triple and a boss
+/// `n` floors' types for a (low, medium, loner) triple and a guardian
 /// budget, rolled as `enter_floor` rolls them. The same `n` and `depth`
 /// always use the same random streams, so two budgets are compared on
 /// the same luck.
 pub(super) fn roll_floors(
     budgets: (f32, f32, f32),
-    boss_budget: (f32, f32),
+    guardian_budget: (f32, f32),
     theme: Theme,
     depth: u32,
     n: usize,
@@ -210,8 +210,8 @@ pub(super) fn roll_floors(
         .map(|i| {
             let mut rng = roll_rng(i, depth as u64);
             let kinds = floors::roll_kinds_with(budgets, theme, depth, &mut rng);
-            let boss = floors::roll_boss_with(theme, &kinds, boss_budget, depth, &mut rng);
-            FloorRoll { kinds, boss }
+            let guardian = floors::roll_guardian_with(theme, &kinds, guardian_budget, depth, &mut rng);
+            FloorRoll { kinds, guardian }
         })
         .collect()
 }
@@ -222,9 +222,9 @@ pub(super) enum Bout<'a> {
     Duel(&'a Kind),
     /// A room's group in the hall.
     Room(&'a Kind, usize, Entry),
-    /// The boss encounter in the hall. `true`: fought until every boss
+    /// The guardian encounter in the hall. `true`: fought until every guardian
     /// creature is dead, not just until the seals are gone.
-    Boss(&'a BossPlan, Entry, bool),
+    Guardian(&'a GuardianPlan, Entry, bool),
 }
 
 /// One type (or encounter) and its fights.
@@ -233,21 +233,21 @@ pub(super) struct Run {
     pub(super) points: f32,
     pub(super) copies: usize,
     pub(super) tally: Tally,
-    /// Boss fights won with a boss creature still alive (its seal cut off).
+    /// Guardian fights won with a guardian creature still alive (its seal cut off).
     pub(super) seal_only: u32,
 }
 
-/// The boss's type and how many of it; a Hive's workers come on top
-/// (`boss_workers`).
-pub(super) fn boss_parts(plan: &BossPlan) -> (&Kind, usize) {
+/// The guardian's type and how many of it; a Hive's workers come on top
+/// (`guardian_workers`).
+pub(super) fn guardian_parts(plan: &GuardianPlan) -> (&Kind, usize) {
     match plan {
-        BossPlan::Mutant(k) | BossPlan::Court(k, _, _) => (k, 1),
-        BossPlan::Swarm(k, n) => (k, *n),
+        GuardianPlan::Mutant(k) | GuardianPlan::Court(k, _, _) => (k, 1),
+        GuardianPlan::Swarm(k, n) => (k, *n),
     }
 }
 
-pub(super) fn boss_workers(plan: &BossPlan) -> Option<(&Kind, usize)> {
-    if let BossPlan::Court(_, worker, n) = plan {
+pub(super) fn guardian_workers(plan: &GuardianPlan) -> Option<(&Kind, usize)> {
+    if let GuardianPlan::Court(_, worker, n) = plan {
         Some((worker, *n))
     } else {
         None
@@ -260,18 +260,18 @@ pub(super) fn run_bout(bout: &Bout, theme: Theme, depth: u32, salt: usize, seeds
     let (kind, copies) = match bout {
         Bout::Duel(k) => (*k, 1),
         Bout::Room(k, n, _) => (*k, *n),
-        Bout::Boss(plan, _, _) => boss_parts(plan),
+        Bout::Guardian(plan, _, _) => guardian_parts(plan),
     };
     let mut run = Run { name: kind.name, points: kind.points, copies, tally: Tally::default(), seal_only: 0 };
     for s in 0..seeds {
         let seed = salt as u64 * 1009 + s;
         let o = match bout {
             Bout::Duel(k) => kind_duel(seed, k, theme, depth),
-            Bout::Room(_, _, entry) | Bout::Boss(_, entry, _) => {
-                let seals = matches!(bout, Bout::Boss(_, _, false));
+            Bout::Room(_, _, entry) | Bout::Guardian(_, entry, _) => {
+                let seals = matches!(bout, Bout::Guardian(_, _, false));
                 let (mut game, mut ids) = kind_group(seed, kind, copies, theme, depth, *entry);
-                if let Bout::Boss(plan, _, _) = bout {
-                    if let Some((worker, n)) = boss_workers(plan) {
+                if let Bout::Guardian(plan, _, _) = bout {
+                    if let Some((worker, n)) = guardian_workers(plan) {
                         ids.extend(game.spawn_group(worker, 0, n));
                     }
                 }
@@ -294,9 +294,13 @@ pub(super) fn run_bouts_on(bouts: &[Bout], theme: Theme, depth: u32, seeds: u64)
     par_map(bouts, |i, b| run_bout(b, theme, depth, i, seeds))
 }
 
-/// Of one boss run per floor, those whose boss is a swarm (or a mutant).
-pub(super) fn boss_runs<'a>(runs: &[&'a Run], rolls: &[FloorRoll], swarm: bool) -> Vec<&'a Run> {
-    runs.iter().zip(rolls).filter(|(_, f)| matches!(f.boss, BossPlan::Swarm(..)) == swarm).map(|(r, _)| *r).collect()
+/// Of one guardian run per floor, those whose guardian is a swarm (or a mutant).
+pub(super) fn guardian_runs<'a>(runs: &[&'a Run], rolls: &[FloorRoll], swarm: bool) -> Vec<&'a Run> {
+    runs.iter()
+        .zip(rolls)
+        .filter(|(_, f)| matches!(f.guardian, GuardianPlan::Swarm(..)) == swarm)
+        .map(|(r, _)| *r)
+        .collect()
 }
 
 pub(super) fn pooled(runs: &[&Run]) -> Tally {
@@ -386,8 +390,8 @@ pub(super) const REPORT_SEEDS: u64 = 40;
 pub(super) const REPORT_REAL_FLOORS: u64 = 200;
 
 /// The floor budget report for one floor depth and one set of budgets.
-pub(super) fn floor_report(depth: u32, budgets: (f32, f32, f32), boss_budget: (f32, f32), n: usize, seeds: u64) {
-    let rolls = roll_floors(budgets, boss_budget, Theme::Halls, depth, n);
+pub(super) fn floor_report(depth: u32, budgets: (f32, f32, f32), guardian_budget: (f32, f32), n: usize, seeds: u64) {
+    let rolls = roll_floors(budgets, guardian_budget, Theme::Halls, depth, n);
     let role_kinds = |role: Role| -> Vec<&Kind> {
         rolls.iter().flat_map(|f| f.kinds.iter().filter(move |k| k.role == role)).collect()
     };
@@ -400,7 +404,7 @@ pub(super) fn floor_report(depth: u32, budgets: (f32, f32, f32), boss_budget: (f
         cuts.push(bouts.len());
     }
     for entry in [Entry::Corridor, Entry::Inside] {
-        bouts.extend(rolls.iter().map(|f| Bout::Boss(&f.boss, entry, false)));
+        bouts.extend(rolls.iter().map(|f| Bout::Guardian(&f.guardian, entry, false)));
         cuts.push(bouts.len());
     }
     // Whole rooms: each of the three low types and the first medium type
@@ -417,37 +421,45 @@ pub(super) fn floor_report(depth: u32, budgets: (f32, f32, f32), boss_budget: (f
             cuts.push(bouts.len());
         }
     }
-    // The boss again, fought until every boss creature is dead.
-    bouts.extend(rolls.iter().map(|f| Bout::Boss(&f.boss, Entry::Corridor, true)));
+    // The guardian again, fought until every guardian creature is dead.
+    bouts.extend(rolls.iter().map(|f| Bout::Guardian(&f.guardian, Entry::Corridor, true)));
     cuts.push(bouts.len());
     let runs = run_bouts(&bouts, depth, seeds);
     let block = |i: usize| -> Vec<&Run> { runs[if i == 0 { 0 } else { cuts[i - 1] }..cuts[i]].iter().collect() };
     let (low, medium, loner) = budgets;
 
     println!(
-        "\n### Floor {depth}: low {low}, medium {medium}, loner {loner}, boss {} (mutant) / {} (swarm)\n",
-        boss_budget.0, boss_budget.1
+        "\n### Floor {depth}: low {low}, medium {medium}, loner {loner}, guardian {} (mutant) / {} (swarm)\n",
+        guardian_budget.0, guardian_budget.1
     );
     println!("{FLOOR_HEADER}");
     println!("{}", floor_row("low", &format!("{low}"), &block(0), Some(BAND_LOW)));
     println!("{}", floor_row("medium", &format!("{medium}"), &block(1), Some(BAND_MEDIUM)));
     println!("{}", floor_row("loner", &format!("{loner}"), &block(2), Some(BAND_LONER)));
-    let boss = block(3);
-    println!("{}", floor_row("boss", &format!("{} / {}", boss_budget.0, boss_budget.1), &boss, Some(BAND_BOSS)));
-    let part = boss_runs;
-    println!("{}", floor_row("boss: mutant", "", &part(&boss, &rolls, false), None));
-    println!("{}", floor_row("boss: swarm", "", &part(&boss, &rolls, true), None));
+    let guardian = block(3);
+    println!(
+        "{}",
+        floor_row(
+            "guardian",
+            &format!("{} / {}", guardian_budget.0, guardian_budget.1),
+            &guardian,
+            Some(BAND_GUARDIAN)
+        )
+    );
+    let part = guardian_runs;
+    println!("{}", floor_row("guardian: mutant", "", &part(&guardian, &rolls, false), None));
+    println!("{}", floor_row("guardian: swarm", "", &part(&guardian, &rolls, true), None));
     let inside = block(4);
-    println!("{}", floor_row("boss, player inside", "", &inside, None));
-    println!("{}", floor_row("boss: mutant, inside", "", &part(&inside, &rolls, false), None));
-    println!("{}", floor_row("boss: swarm, inside", "", &part(&inside, &rolls, true), None));
+    println!("{}", floor_row("guardian, player inside", "", &inside, None));
+    println!("{}", floor_row("guardian: mutant, inside", "", &part(&inside, &rolls, false), None));
+    println!("{}", floor_row("guardian: swarm, inside", "", &part(&inside, &rolls, true), None));
     let dead = block(13);
-    println!("{}", floor_row("boss, all killed", "", &dead, None));
-    println!("{}", floor_row("boss: mutant, all killed", "", &part(&dead, &rolls, false), None));
-    println!("{}", floor_row("boss: swarm, all killed", "", &part(&dead, &rolls, true), None));
+    println!("{}", floor_row("guardian, all killed", "", &dead, None));
+    println!("{}", floor_row("guardian: mutant, all killed", "", &part(&dead, &rolls, false), None));
+    println!("{}", floor_row("guardian: swarm, all killed", "", &part(&dead, &rolls, true), None));
 
     println!("\nWorst types for the player (same-named types merged):\n");
-    for (i, label) in ["low", "medium", "loner", "boss"].iter().enumerate() {
+    for (i, label) in ["low", "medium", "loner", "guardian"].iter().enumerate() {
         println!("- {label}: {}", worst(&block(i), 5));
     }
 
@@ -498,20 +510,20 @@ pub(super) fn floor_report(depth: u32, budgets: (f32, f32, f32), boss_budget: (f
         );
     }
     let swarms: Vec<usize> =
-        rolls.iter().filter_map(|f| if let BossPlan::Swarm(_, n) = f.boss { Some(n) } else { None }).collect();
+        rolls.iter().filter_map(|f| if let GuardianPlan::Swarm(_, n) = f.guardian { Some(n) } else { None }).collect();
     let mut sizes = swarms.clone();
     sizes.sort();
     println!(
-        "- boss: a swarm on {:.0}% of floors; swarm size mean {:.1}, median {}, largest {}; a \"swarm\" of one on {:.0}% of swarm floors",
+        "- guardian: a swarm on {:.0}% of floors; swarm size mean {:.1}, median {}, largest {}; a \"swarm\" of one on {:.0}% of swarm floors",
         100.0 * swarms.len() as f64 / rolls.len() as f64,
         mean(swarms.iter().map(|n| *n as f64)),
         sizes.get(sizes.len() / 2).copied().unwrap_or(0),
         sizes.last().copied().unwrap_or(0),
         100.0 * swarms.iter().filter(|n| **n == 1).count() as f64 / swarms.len().max(1) as f64,
     );
-    let tb = pooled(&boss);
+    let tb = pooled(&guardian);
     println!(
-        "- boss fights won with a boss creature still alive (its seal cut off or destroyed): {:.1}% of wins",
-        100.0 * boss.iter().map(|r| r.seal_only).sum::<u32>() as f64 / tb.wins.max(1) as f64
+        "- guardian fights won with a guardian creature still alive (its seal cut off or destroyed): {:.1}% of wins",
+        100.0 * guardian.iter().map(|r| r.seal_only).sum::<u32>() as f64 / tb.wins.max(1) as f64
     );
 }

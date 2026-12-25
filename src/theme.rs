@@ -200,7 +200,7 @@ pub enum Home {
     /// (`floors::THEMED_KINDS`), the rest from anyone.
     Half([Group; 2], Option<AtHome>),
     /// Everything the floor is made with is of this group (Chig): the main
-    /// types, the boss, the refill creatures, nests and vault guards.
+    /// types, the guardian, the refill creatures, nests and vault guards.
     Only(Group),
     /// Everything is of this kin, or of the wider group where none of it
     /// fits a budget or has a free letter (Chig).
@@ -397,20 +397,20 @@ impl Theme {
         match self {
             Theme::Undergrowth => Some("Its creatures start out in the litter, the tall plants, where you can't see them until you stand next to them."),
             Theme::WindingDeep => Some("Every hall opens into the next one only, so you meet them in order. A few side rooms hang off the chain, and the creature that hunts alone starts in one of them."),
-            Theme::Battlefield => Some("One in four of what you kill lies still for 5 turns and gets up once more, at half health. Only its last death scores or drops parts. Bosses stay down."),
+            Theme::Battlefield => Some("One in four of what you kill lies still for 5 turns and gets up once more, at half health. Only its last death scores or drops parts. Guardians stay down."),
             Theme::SacredGrove => Some("Two or three springs lie about it. Each heals the first hurt one to step in, you or a creature, as a mending potion of that floor would, and then runs dry."),
             Theme::Menagerie => Some("Every pen holds a different animal, a dozen or more of them, and no two pens side by side the same one. Nobody gets through the bars, but everyone sees and shoots through them. Every pen has a door somewhere."),
             Theme::TarPits => Some("Whoever wades in tar is 40 slower, swimmers too. Only fliers aren't. There is always a way round it."),
             Theme::Stronghold => Some("Half of the creatures with hands start with gear, on top of the weapons some kinds always bring, and drop it when they die. One room at a dead end is the armoury, with two extra pieces of gear."),
             Theme::Laboratory => Some("Twice as many potions lie about as on other floors. Organs are as common as anywhere."),
-            Theme::Hive => Some("Hurt one, and everything that belongs to its room and the rooms next door comes for you. Those who come call nobody else. The boss is a queen or a king with a swarm of workers, who all carry seals. They stay by the stairs, but hurting one of them calls the rooms next door."),
+            Theme::Hive => Some("Hurt one, and everything that belongs to its room and the rooms next door comes for you. Those who come call nobody else. The guardian is a queen or a king with a swarm of workers, who all carry seals. They stay by the stairs, but hurting one of them calls the rooms next door."),
             Theme::Aerie => Some("The creature that hunts alone starts out over a chasm, where you can't reach it on foot, and comes for you once it sees you."),
-            Theme::Workshop => Some("Its constructs stand still as statues until you are within 3 tiles in plain sight, or something hits one. A hit also wakes those within 3 tiles of it. The boss, a vault's guard and the creature that hunts alone are awake."),
+            Theme::Workshop => Some("Its constructs stand still as statues until you are within 3 tiles in plain sight, or something hits one. A hit also wakes those within 3 tiles of it. The guardian, a vault's guard and the creature that hunts alone are awake."),
             Theme::Haunt => Some("Everyone sees 2 tiles less far, you included, but always at least 1. The stairs show what is around them as usual."),
             Theme::WolfDen => Some("Its packs are bigger than elsewhere, of weaker animals."),
-            Theme::HuntingGrounds => Some("Its creatures don't keep to rooms. They cross the floor in packs, wait for their stragglers, and attack what they see, other packs too. The boss stays at the stairs, and nothing walks into the room you arrive in for the first 20 turns."),
-            Theme::GiantsHall => Some("There is one giant to a room, never a group, and each is as strong as a room's whole group would be. The boss is always a single one."),
-            Theme::DragonHoard => Some("The boss is always one dragon, and three pieces of gear lie in its room."),
+            Theme::HuntingGrounds => Some("Its creatures don't keep to rooms. They cross the floor in packs, wait for their stragglers, and attack what they see, other packs too. The guardian stays at the stairs, and nothing walks into the room you arrive in for the first 20 turns."),
+            Theme::GiantsHall => Some("There is one giant to a room, never a group, and each is as strong as a room's whole group would be. The guardian is always a single one."),
+            Theme::DragonHoard => Some("The guardian is always one dragon, and three pieces of gear lie in its room."),
             _ => None,
         }
     }

@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 
 use crate::body::{self, human, Body, Category, IdGen, LimbPos, Part, PartId};
-use crate::game::floors::{boss_budgets, budgets};
+use crate::game::floors::{budgets, guardian_budgets};
 use crate::game::{Action, Cut, Game, RunState, Species, Temperament, DIRECTIONS, PLAYER_ID};
 use crate::map::{distance, Tile};
 use crate::mapgen;
@@ -93,7 +93,7 @@ fn explore_all_species_generate() {
                     bad.push(format!("{what}: spent {} of {budget}", mutate::budget_spent(&k.proto)));
                 }
                 let b2 = mutate::mutate_further(&k, budget * 2.0, &mut rng);
-                let what2 = format!("{what} => boss {}", b2.name);
+                let what2 = format!("{what} => guardian {}", b2.name);
                 if let Err(e) = sound(&b2.proto, &what2) {
                     bad.push(e);
                 }
@@ -104,7 +104,7 @@ fn explore_all_species_generate() {
                     bad.push(format!("{what2}: root head"));
                 }
                 if b2.points + 1e-3 < k.points && k.history.donor.is_some() == b2.history.donor.is_some() {
-                    bad.push(format!("{what2}: boss worth less {} < {}", b2.points, k.points));
+                    bad.push(format!("{what2}: guardian worth less {} < {}", b2.points, k.points));
                 }
                 let mut ids = IdGen::default();
                 let c = k.body(&mut ids);
@@ -292,10 +292,10 @@ fn explore_sight_asymmetry() {
     println!("enemy LOS but not in player FOV: {los_not_fov}; in FOV but player has no LOS (shot refused): {fov_not_los}; both: {both}; example {example:?}");
 }
 
-/// A tier 3 boss creature that loots: can it lose its seal without the seal crumbling?
+/// A tier 3 guardian creature that loots: can it lose its seal without the seal crumbling?
 #[test]
 #[ignore = "exploratory fuzz: run with --release -- --ignored --nocapture"]
-fn explore_tier3_boss_swaps_its_seal_away() {
+fn explore_tier3_guardian_swaps_its_seal_away() {
     let mut hits = Vec::new();
     for species in [Species::Dragon] {
         for (pi, def) in body::ALL_PARTS.iter().enumerate() {
@@ -311,7 +311,7 @@ fn explore_tier3_boss_swaps_its_seal_away() {
             let tiles: Vec<(i32, i32)> =
                 g.rooms[room].tiles().into_iter().filter(|t| g.map.tile(t.0, t.1) == Tile::Floor).collect();
             let pos = tiles[0];
-            let id = g.spawn_kind(&Kind::plain(species, Role::Boss), pos, Some(room));
+            let id = g.spawn_kind(&Kind::plain(species, Role::Guardian), pos, Some(room));
             assert_eq!(g.seals(), 1);
             for k in 0..3 {
                 let part = Part::grown(g.ids().next(), def);
@@ -410,7 +410,7 @@ fn fuzz_seed(seed: u64, steps: usize, tough: bool) -> Result<(u32, u128), String
             toughen(&mut g);
         }
         if step % 150 == 149 {
-            // walk to the boss room honestly? No: kill carriers, go to the stairs.
+            // walk to the guardian room honestly? No: kill carriers, go to the stairs.
             let carriers: Vec<u32> =
                 g.actors.iter().filter(|a| !a.is_player() && a.body.has_seal()).map(|a| a.id).collect();
             for id in carriers {
@@ -476,7 +476,7 @@ fn explore_fuzz_many_actions() {
 
 #[test]
 #[ignore = "exploratory fuzz: run with --release -- --ignored --nocapture"]
-fn explore_boss_tiers() {
+fn explore_guardian_tiers() {
     let (mut t3, mut n, mut thief, mut zero) = (0, 0, 0, 0);
     for seed in 0..300u64 {
         let mut g = Game::new(seed);
@@ -485,31 +485,31 @@ fn explore_boss_tiers() {
                 g.enter_floor(depth);
             }
             n += 1;
-            let boss: Vec<_> = g.actors.iter().filter(|a| a.body.has_seal()).collect();
-            if boss.is_empty() {
+            let guardian: Vec<_> = g.actors.iter().filter(|a| a.body.has_seal()).collect();
+            if guardian.is_empty() {
                 zero += 1;
             }
-            if boss.iter().any(|a| g.tier_of(a) >= 3) {
+            if guardian.iter().any(|a| g.tier_of(a) >= 3) {
                 t3 += 1;
             }
-            if boss.iter().any(|a| a.body.has_thieving_crop()) {
+            if guardian.iter().any(|a| a.body.has_thieving_crop()) {
                 thief += 1;
             }
         }
     }
-    println!("floors {n}: tier-3 boss {t3}, thieving boss {thief}, no boss {zero}");
+    println!("floors {n}: tier-3 guardian {t3}, thieving guardian {thief}, no guardian {zero}");
 }
 
 // ======================= Proofs of findings =======================
 
-/// FINDING: a tier 3 boss creature (3% of floors) loots like any tier 3.
+/// FINDING: a tier 3 guardian creature (3% of floors) loots like any tier 3.
 /// `graft_plan` swaps out its weakest extra, which is the seal, and
 /// `Body::swap` hands the seal back as an ordinary loose part: it lies on
 /// the floor intact (spec 6.3: "never drops intact and can't be grafted"),
 /// the stairs open without the "last seal" line, and the player can graft
 /// the seal and lock the stairs on themselves.
 #[test]
-fn finding_a_tier_3_boss_that_grafts_never_leaves_its_seal_lying_intact() {
+fn finding_a_tier_3_guardian_that_grafts_never_leaves_its_seal_lying_intact() {
     let mut g = Game::new(3);
     g.actors.truncate(1);
     g.floor_gear.clear();
@@ -519,7 +519,7 @@ fn finding_a_tier_3_boss_that_grafts_never_leaves_its_seal_lying_intact() {
     let r = g.rooms[room];
     // The room's first floor tiles (the corner of its box can be rock).
     let tiles: Vec<(i32, i32)> = r.tiles().into_iter().filter(|t| g.map.tile(t.0, t.1) == Tile::Floor).collect();
-    let id = g.spawn_kind(&Kind::plain(Species::Dragon, Role::Boss), tiles[0], Some(room));
+    let id = g.spawn_kind(&Kind::plain(Species::Dragon, Role::Guardian), tiles[0], Some(room));
     assert_eq!(g.seals(), 1);
     let horns = body::ALL_PARTS.iter().copied().find(|d| d.name == "bull horns").unwrap();
     for k in 0..3 {
@@ -530,7 +530,7 @@ fn finding_a_tier_3_boss_that_grafts_never_leaves_its_seal_lying_intact() {
         g.player_act(Action::Wait);
         toughen(&mut g);
     }
-    assert!(g.actor(id).is_some(), "the boss is alive and was never touched");
+    assert!(g.actor(id).is_some(), "the guardian is alive and was never touched");
     assert!(!g.floor.iter().any(|(_, p)| p.is_seal()), "an intact seal lies on the floor");
     assert!(g.seals() == 1 || g.log.iter().any(|l| l.contains("stairs are open")), "the stairs opened without a word");
 }

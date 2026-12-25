@@ -66,7 +66,7 @@ impl Game {
             let at = s.part.and_then(|id| self.actors[d].body.parts.iter().position(|p| p.id == id));
             s.part = at.map(|i| copy.body.parts[i].id);
         }
-        // A boss seal stays with the original.
+        // A guardian seal stays with the original.
         let seals: Vec<PartId> = copy.body.parts.iter().filter(|p| p.is_seal()).map(|p| p.id).collect();
         for s in seals {
             copy.body.destroy(s);

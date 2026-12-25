@@ -139,7 +139,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
 }
 
 /// The colour of a map tile's glyph for what the player knows of it;
-/// None when it is not drawn. `sealed` is whether boss seals still lock
+/// None when it is not drawn. `sealed` is whether guardian seals still lock
 /// the stairs, `theme` the floor's.
 pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Option<Color> {
     let (base, dim) = match tile {
@@ -315,13 +315,13 @@ fn draw_star_marks(game: &Game, lay: &Layout) {
 /// A falling star's mark. GUESS.
 const STAR_COLOR: Color = Color::new(1.0, 0.45, 0.75, 1.0);
 
-/// Side of the gold corner on a creature with a boss seal, at zoom 1.
+/// Side of the gold corner on a creature with a guardian seal, at zoom 1.
 const SEAL_MARK: f32 = 6.0;
 /// That corner's gold: deeper than the yellows of the player and of threat
 /// colours. GUESS.
 const SEAL_COLOR: Color = Color::new(1.0, 0.72, 0.1, 1.0);
 
-/// Whether a creature is marked as carrying a boss seal. A disguise hides
+/// Whether a creature is marked as carrying a guardian seal. A disguise hides
 /// it, as it does in the sidebar.
 pub fn shows_seal(actor: &Actor) -> bool {
     !actor.is_player() && !actor.disguised() && actor.body.has_seal()

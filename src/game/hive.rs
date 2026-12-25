@@ -1,9 +1,9 @@
 //! The Hive's rules (subtype floors handoff): hurt one and the next rooms
-//! come running (Chig), and its boss is a queen or a king with a swarm.
+//! come running (Chig), and its guardian is a queen or a king with a swarm.
 //! What is decided is Chig's; numbers marked GUESS are not.
 
 use super::ai_act::Plan;
-use super::floors::{budgets, BossPlan};
+use super::floors::{budgets, GuardianPlan};
 use super::*;
 use crate::mutate;
 use crate::theme::HIVE_KIN;
@@ -16,7 +16,7 @@ pub const ALARM_TURNS: u32 = 20;
 /// costs clearly more than others). GUESS, simmed
 /// (docs/balance/themed-floors.md).
 pub const HIVE_ROOM_SHARE: f32 = 0.5;
-/// A boss's workers are worth this share of the floor's low budget each, or
+/// A guardian's workers are worth this share of the floor's low budget each, or
 /// what the plainest is worth if that is more. GUESS.
 pub const WORKER_SHARE: f32 = 0.5;
 
@@ -30,12 +30,12 @@ const COURTS: [(Species, &[Species]); 3] = [
     (Species::GiantTermiteKing, &[Species::GiantTermite]),
 ];
 
-/// The boss of a hive with these types: one queen or king, and workers of
+/// The guardian of a hive with these types: one queen or king, and workers of
 /// her kind for the rest of the `swarm` budget (Chig). They keep off the
 /// letters of the floor's other types if they can.
-pub fn court(kinds: &[Kind], swarm: f32, depth: u32, rng: &mut Rng) -> BossPlan {
+pub fn court(kinds: &[Kind], swarm: f32, depth: u32, rng: &mut Rng) -> GuardianPlan {
     let clash = |s: Species| {
-        let letter = Kind::plain(s, Role::Boss).letter();
+        let letter = Kind::plain(s, Role::Guardian).letter();
         kinds.iter().any(|k| k.species != s && k.letter() == letter) as usize
     };
     let (low, _, loner) = budgets(depth);
@@ -60,13 +60,13 @@ pub fn court(kinds: &[Kind], swarm: f32, depth: u32, rng: &mut Rng) -> BossPlan 
     // Mutated, but never into another creature's body or a tier 3 mind.
     let mut grow = |s, budget| {
         let ok = |k: &Kind| k.history.donor.is_none() && !mutate::is_smart(k);
-        let rolls = (0..mutate::REROLLS).map(|_| mutate::generate(s, Role::Boss, budget, rng)).find(ok);
-        rolls.unwrap_or_else(|| Kind::plain(s, Role::Boss))
+        let rolls = (0..mutate::REROLLS).map(|_| mutate::generate(s, Role::Guardian, budget, rng)).find(ok);
+        rolls.unwrap_or_else(|| Kind::plain(s, Role::Guardian))
     };
     let ruler = grow(ruler, loner);
     let worker = grow(worker, budget);
     let copies = ((swarm - ruler.points) / worker.points.max(0.5)).floor().max(1.0) as usize;
-    BossPlan::Court(ruler, worker, copies)
+    GuardianPlan::Court(ruler, worker, copies)
 }
 
 impl Game {
@@ -82,7 +82,7 @@ impl Game {
 
     /// One that belongs to `room` was hurt by the player's side: everyone
     /// who belongs there or in a room next door comes for the player. Not
-    /// the boss and her swarm, nor a refill creature, which never leave
+    /// the guardian and her swarm, nor a refill creature, which never leave
     /// their rooms (GUESS). Whoever comes sets off no alarm of its own.
     pub(super) fn hive_alarm(&mut self, room: usize) {
         let near: Vec<usize> = self
@@ -94,7 +94,7 @@ impl Game {
         let mut next_door = false;
         for a in self.actors.iter_mut().skip(1) {
             let Some(of) = a.mind.room.filter(|r| *r == room || near.contains(r)) else { continue };
-            if a.allied() || a.mind.bound || a.role == Some(Role::Boss) {
+            if a.allied() || a.mind.bound || a.role == Some(Role::Guardian) {
                 continue;
             }
             // Its own room calls no less for having been called.

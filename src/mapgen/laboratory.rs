@@ -18,7 +18,7 @@ pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
     let mut lay = room_clusters(rng, ROOM_SIDES, Outlines::Rect, false);
     let plain = plain_tiles(&lay);
     let mut benches = false;
-    // The stairs room gets none, so the boss fight stays as tuned.
+    // The stairs room gets none, so the guardian fight stays as tuned.
     for r in (0..lay.rooms.len()).filter(|r| *r != lay.stairs_room).collect::<Vec<_>>() {
         if rng.percent(BENCH_ROOM_CHANCE) {
             benches |= add_benches(&mut lay, rng, r, &plain);

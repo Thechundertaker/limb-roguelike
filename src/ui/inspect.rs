@@ -318,7 +318,7 @@ pub fn title(name: &str) -> String {
 }
 
 /// What the heading says about the creature, from what the sidebar's hover
-/// panel already tells: how far it is, boss / loner / seal, what mutation
+/// panel already tells: how far it is, guardian / loner / seal, what mutation
 /// changed, how it thinks, and its gear.
 pub fn facts(game: &Game, a: &Actor) -> Vec<Fact> {
     let mut out: Vec<Fact> = Vec::new();

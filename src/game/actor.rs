@@ -60,10 +60,10 @@ pub struct Actor {
     pub label: Option<crate::names::Name>,
     /// Its personal name, then its whole name with its type in front
     /// ("Grishak", "winged fire rat Grishak"): floor loners and mutant
-    /// bosses only (`names`).
+    /// guardians only (`names`).
     #[serde(with = "crate::save::by_name")]
     pub given: Option<(&'static str, &'static str)>,
-    /// The name of the swarm boss it is one of ("Grishak's pack"),
+    /// The name of the swarm guardian it is one of ("Grishak's pack"),
     /// shared by every copy (`names::pack_name`).
     #[serde(default, with = "crate::save::by_name")]
     pub pack: Option<crate::names::Name>,

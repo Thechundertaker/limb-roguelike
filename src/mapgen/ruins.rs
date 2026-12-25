@@ -22,7 +22,7 @@ pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
     let mut lay = room_clusters(rng, ROOM_SIDES, Outlines::Mixed, true);
     add_openings(&mut lay, rng);
     let plain = plain_tiles(&lay);
-    // The stairs room gets none, so the boss fight stays as tuned.
+    // The stairs room gets none, so the guardian fight stays as tuned.
     for r in (0..lay.rooms.len()).filter(|r| *r != lay.stairs_room).collect::<Vec<_>>() {
         add_stubs(&mut lay, rng, r, &plain);
     }
@@ -32,7 +32,7 @@ pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
 /// More doors, second ones too, and between rooms whose walls are too thick
 /// for a door elsewhere (up to `DOOR_DEPTH_MAX`). `PLAIN_DEAD_ENDS` dead
 /// ends get none, so that special rooms have a place, and nor does the
-/// stairs room, so that the boss fight stays as it was tuned.
+/// stairs room, so that the guardian fight stays as it was tuned.
 fn add_openings(lay: &mut Layout, rng: &mut Rng) {
     let mut open = vec![true; lay.rooms.len()];
     open[lay.stairs_room] = false;

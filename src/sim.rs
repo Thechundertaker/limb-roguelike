@@ -14,7 +14,7 @@ use extras_fit::*;
 mod friends;
 
 use crate::body::{self, Body, Category, LimbPos, PartId, CRAB_CLAW, HUMAN_HAND};
-use crate::game::floors::{self, BossPlan};
+use crate::game::floors::{self, GuardianPlan};
 use crate::game::{Action, Game, RunState, Species};
 use crate::map::distance;
 use crate::map::{Map, Room, Tile};
@@ -566,4 +566,4 @@ const FLOOR2_ACCEPTANCE: f32 = 0.5;
 const BAND_LOW: (f64, f64) = (95.0, 100.0);
 const BAND_MEDIUM: (f64, f64) = (75.0, 92.0);
 const BAND_LONER: (f64, f64) = (45.0, 70.0);
-const BAND_BOSS: (f64, f64) = (20.0, 45.0);
+const BAND_GUARDIAN: (f64, f64) = (20.0, 45.0);

@@ -8,6 +8,7 @@ use crate::game::{Action, ConsumableSource, Game, GearSource, RunState, Source, 
 use crate::item_roll::{Affix, AffixRoll, Roll};
 use crate::items::{self, Gear};
 use crate::map::distance;
+use crate::mutate::Role;
 use crate::rng::Rng;
 use crate::save::{decode, encode, ByName, Store, VERSION};
 use crate::scores::{Score, KEPT};
@@ -72,7 +73,7 @@ fn seen(g: &Game) -> Vec<&'static str> {
     };
     note(parts().any(|p| body::copied_from(p.def).is_some()), "a copied part");
     note(g.player().body.parts.iter().any(|p| p.disabled && p.hp < 0), "a disabled limb");
-    note(parts().any(|p| p.is_seal()), "a boss seal");
+    note(parts().any(|p| p.is_seal()), "a guardian seal");
     note(parts().any(|p| p.armour.is_some()), "worn armour");
     note(g.actors.iter().any(|a| a.given.is_some()), "a personal name");
     note(g.actors.iter().any(|a| a.label.is_some()), "a mutant's name");
@@ -136,7 +137,7 @@ fn slow_save_and_load_on_floors_changes_nothing() {
     .collect();
     for what in [
         "a copied part",
-        "a boss seal",
+        "a guardian seal",
         "worn armour",
         "a personal name",
         "a mutant's name",
@@ -388,4 +389,11 @@ fn kills_still_score_after_loading_a_run_with_a_wound_you_dealt() {
     g.test_kill(id, "you");
     assert_eq!(g.kills, 1);
     assert!(g.score > 0.0);
+}
+
+/// Before 0.7.0 the guardian's role was called "Boss".
+#[test]
+fn an_older_saves_boss_is_a_guardian() {
+    let old = rmp_serde::to_vec_named("Boss").unwrap();
+    assert_eq!(rmp_serde::from_slice::<Role>(&old).unwrap(), Role::Guardian);
 }

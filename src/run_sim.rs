@@ -36,7 +36,7 @@ const FLOOR_TURNS: u64 = 5_000;
 #[derive(Clone, Copy, Debug)]
 struct Style {
     name: &'static str,
-    /// Clears every room before the boss; otherwise it goes for the stairs
+    /// Clears every room before the guardian; otherwise it goes for the stairs
     /// and fights only what is in its way.
     clears: bool,
     /// Turns a floor it will spend standing still to heal.
@@ -182,8 +182,8 @@ struct Visit {
     evolves: u32,
     slots: u32,
     rested: u64,
-    /// Share of the health left when the boss fight began.
-    boss_health: Option<f64>,
+    /// Share of the health left when the guardian fight began.
+    guardian_health: Option<f64>,
     /// Creatures given up on after 80 blows that did nothing.
     stalemates: u32,
     /// The body as the floor began (`facts`).
@@ -208,7 +208,7 @@ struct Bot<'a> {
     skip: HashMap<(i32, i32), usize>,
     tried_gear: HashSet<PartId>,
     v: Visit,
-    boss_on: bool,
+    guardian_on: bool,
     /// Where it is walking to: kept until it is there or no longer worth it.
     goal: Option<(i32, i32)>,
     /// The creature it is after and where it saw it last.
@@ -219,7 +219,7 @@ struct Bot<'a> {
     kills: u32,
     /// Steps taken into nooks and creatures let go since the last kill.
     nooks: u32,
-    /// The boss and the player can't hurt each other: the run ends here.
+    /// The guardian and the player can't hurt each other: the run ends here.
     beaten: bool,
     dropped: u32,
     /// Growth was weighed: not again before there is this much mulch, or
@@ -243,7 +243,7 @@ impl Bot<'_> {
             skip: HashMap::new(),
             tried_gear: HashSet::new(),
             v: Visit::default(),
-            boss_on: false,
+            guardian_on: false,
             goal: None,
             quarry: None,
             blows: (0, 0, 0),
@@ -271,7 +271,7 @@ impl Bot<'_> {
         let (from_turn, from_kills, depth) = (g.player_turns, g.kills, g.depth);
         self.chase.clear();
         self.skip.clear();
-        self.boss_on = false;
+        self.guardian_on = false;
         self.goal = None;
         self.quarry = None;
         self.fails = 0;
@@ -376,8 +376,8 @@ impl Bot<'_> {
         if self.v.died {
             // The most dangerous after the player in the last fight.
             let worst = |r: Role| near.iter().any(|n| n.0 == r);
-            self.v.by = if worst(Role::Boss) {
-                "boss"
+            self.v.by = if worst(Role::Guardian) {
+                "guardian"
             } else if worst(Role::Loner) {
                 "loner"
             } else if worst(Role::Guard) {
@@ -686,7 +686,7 @@ impl Bot<'_> {
         self.v.rested < self.style.rests && !Self::whole(&g.player().body) && Self::health(&g.player().body) < 0.97
     }
 
-    fn is_boss_room(g: &Game, t: (i32, i32)) -> bool {
+    fn is_guardian_room(g: &Game, t: (i32, i32)) -> bool {
         g.stairs_room.is_some_and(|r| g.rooms[r].contains(t))
     }
 }
@@ -796,7 +796,7 @@ fn median(v: impl Iterator<Item = f64>) -> f64 {
 /// Floor by floor for one style of play.
 fn run_report(style: Style, floors: u32, n: usize) {
     println!("\n### {}\n", style.name);
-    println!("| floor | played | lost % | stuck | reach it % | killed by: boss, loner, medium, low, other % | power in | power out | points in | kills | turns | mulch gained | healed | grown | in hand | grafts | evolves | slots | rested | health at boss | limb down % of turns | limbs saved |");
+    println!("| floor | played | lost % | stuck | reach it % | killed by: guardian, loner, medium, low, other % | power in | power out | points in | kills | turns | mulch gained | healed | grown | in hand | grafts | evolves | slots | rested | health at guardian | limb down % of turns | limbs saved |");
     println!("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
     let mut pool: Vec<Vec<u8>> = Vec::new();
     let mut reach = 100.0;
@@ -830,7 +830,7 @@ fn run_report(style: Style, floors: u32, n: usize) {
             format!("{:.0}", 100.0 * v.iter().filter(|x| x.died && names.contains(&x.by)).count() as f64 / count)
         };
         let killers = [
-            by(&["boss"]),
+            by(&["guardian"]),
             by(&["loner"]),
             by(&["medium type"]),
             by(&["low type"]),
@@ -856,7 +856,7 @@ fn run_report(style: Style, floors: u32, n: usize) {
             m(&|x| x.evolves as f64),
             m(&|x| x.slots as f64),
             m(&|x| x.rested as f64),
-            mean(v.iter().filter_map(|x| x.boss_health)),
+            mean(v.iter().filter_map(|x| x.guardian_health)),
             100.0 * v.iter().map(|x| x.limb_down).sum::<u64>() as f64 / v.iter().map(|x| x.turns).sum::<u64>().max(1) as f64,
             m(&|x| x.limbs_saved as f64),
         );

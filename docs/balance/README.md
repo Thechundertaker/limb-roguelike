@@ -11,7 +11,7 @@ keeps the history.
 - `friends.md`: what choirs and menders are worth, three against one.
 - `affinity-healing.md`: how often elemental affinity gets high enough for hits
   to heal, and what it is worth.
-- `floor-budgets.md`: the runs behind the current floor and boss budgets
+- `floor-budgets.md`: the runs behind the current floor and guardian budgets
   (v0.3.4), and the element value check.
 - `themed-floors.md`: the sim player's losses on floors 2, 3 and 5 by theme.
 - `whole-runs.md`: a bot's losses floor by floor over whole runs, with

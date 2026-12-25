@@ -306,7 +306,7 @@ impl Work {
     pub(super) fn donors(&self) -> Vec<(Species, f32)> {
         let f = facts();
         let me = f.of(self.species);
-        // A conversion gives back what starting acceptance cost (a boss's).
+        // A conversion gives back what starting acceptance cost (a guardian's).
         let left = self.left() + self.acceptance;
         f.species
             .iter()
@@ -337,12 +337,12 @@ impl Work {
         self.history.donor = Some(donor);
         self.points = self.body.total_points() + surcharge(&self.history);
         // The donor's body is all new parts: the old starting acceptance
-        // (a boss's) goes with the old body.
+        // (a guardian's) goes with the old body.
         self.acceptance = 0.0;
         true
     }
 
-    /// How much more a part's starting acceptance (a boss's) costs once
+    /// How much more a part's starting acceptance (a guardian's) costs once
     /// the part is `to`: acceptance is priced by the part's points.
     pub(super) fn accept_delta(&self, id: PartId, to: &'static PartDef) -> f32 {
         self.body.part(id).map_or(0.0, |p| to.point_value() * p.acceptance_bonus() - acceptance_cost(p))

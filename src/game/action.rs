@@ -148,7 +148,7 @@ pub enum Action {
     Drop {
         thing: Thing,
     },
-    /// Take the stairs down from the stairs tile. Refused while a boss
+    /// Take the stairs down from the stairs tile. Refused while a guardian
     /// seal is left on the floor. Costs `TURN`. Goes to the first of the
     /// two floors on offer (`Game::floors_below`).
     Descend,

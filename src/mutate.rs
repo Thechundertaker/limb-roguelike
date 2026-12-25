@@ -154,11 +154,11 @@ pub fn make_kind_with(
 /// giving up. GUESS.
 pub const REROLLS: u32 = 50;
 
-/// The boss form of a type: the same creature mutated further until it
+/// The guardian form of a type: the same creature mutated further until it
 /// reaches `budget` (Chig). It keeps every part and all the acceptance it
 /// has, so it is never converted here (a conversion replaces the body);
 /// a type that already is a conversion goes on adding its donor's parts.
-/// Its role becomes `Role::Boss`.
+/// Its role becomes `Role::Guardian`.
 pub fn mutate_further(kind: &Kind, budget: f32, rng: &mut Rng) -> Kind {
     let body = kind.proto.clone();
     let mut work = Work {
@@ -171,12 +171,12 @@ pub fn mutate_further(kind: &Kind, budget: f32, rng: &mut Rng) -> Kind {
         budget,
         may_convert: kind.role != Role::Backfill,
     };
-    // An unmutated type may still be fully converted as a boss (the boss
+    // An unmutated type may still be fully converted as a guardian (the guardian
     // budget is how a rat ever affords a dragon's body); the conversion
     // rebuilds the body, so its starting acceptance starts again from
     // nothing (`Work::convert`). Without one it keeps its acceptance.
     work.run(rng);
-    finish(kind.species, Role::Boss, work.body, work.history)
+    finish(kind.species, Role::Guardian, work.body, work.history)
 }
 
 /// A type mutated further up to `budget` that stays what it is on its floor.

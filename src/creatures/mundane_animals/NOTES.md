@@ -37,7 +37,7 @@ proof, `src/game/tongue_pull.rs`; rules in docs/rules.md).
 Five thinking animals (`src/creatures/mundane_animals/mundane_b4.rs`,
 group mundane), all born at intelligence tier 3: each head has
 intelligence 12, like the dragon's. So they spawn only as loners or
-bosses and use every tier 3 behaviour (retreat and heal, called shots,
+guardians and use every tier 3 behaviour (retreat and heal, called shots,
 rally, picking their fights). No new rule: every extra is an existing
 effect. There is no water on the map yet, so the orca heaves itself
 along on its flippers and lunges with its flukes.

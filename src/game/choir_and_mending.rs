@@ -33,12 +33,12 @@ fn missing_hp(a: &Actor) -> i32 {
 
 impl Game {
     /// Whether `a` never picks a fight with `b` for what it is: its own
-    /// kind, or where packs roam, the floor's boss (`hunting_packs`). Allies
+    /// kind, or where packs roam, the floor's guardian (`hunting_packs`). Allies
     /// count as the player, whom nobody spares.
     pub(super) fn spares(&self, a: &Actor, b: &Actor) -> bool {
-        let boss = |x: &Actor| x.role == Some(Role::Boss);
+        let guardian = |x: &Actor| x.role == Some(Role::Guardian);
         super::tier3::treats_as_kin((a.id, a.rules.t3.stitched_by, a.species), b)
-            || self.theme == Theme::HuntingGrounds && (boss(a) || boss(b))
+            || self.theme == Theme::HuntingGrounds && (guardian(a) || guardian(b))
     }
 
     /// Whether `b` is someone else `a` would not attack: one of the player's

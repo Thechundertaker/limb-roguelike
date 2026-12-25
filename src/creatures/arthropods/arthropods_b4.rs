@@ -1,7 +1,7 @@
 //! Arthropods, creature batch 4 (groups to 75, Chig 2026-12-21): five
 //! insects and spiders with a tier 3 mind (head intelligence 12), the
 //! arthropods' first natural tier 3 creatures. Each one is a loner or
-//! boss only (`mutate::natural_tier3`) and gets the automatic tier 3
+//! guardian only (`mutate::natural_tier3`) and gets the automatic tier 3
 //! behaviours (src/game/tier3_ai.rs): rally the room, retreat and heal,
 //! called shots, pick its fights.
 //!

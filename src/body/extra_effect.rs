@@ -137,7 +137,7 @@ pub enum ExtraEffect {
     /// and flees with it; it drops the item when it dies. Does nothing
     /// for the player.
     ThievingCrop,
-    /// A boss creature's seal (floors handoff, section 6): the stairs
+    /// A guardian creature's seal (floors handoff, section 6): the stairs
     /// stay locked while any is left on the floor. Does nothing else.
     Seal,
     // Extras pass (handoff/extras-pass-handoff.md): sections 3-5. Game

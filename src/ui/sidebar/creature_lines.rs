@@ -180,14 +180,14 @@ pub(super) fn stairs_color(state: Option<StairsState>) -> Color {
 /// The hover panel's line about the stairs tile itself.
 pub(super) fn stairs_hover_text(state: Option<StairsState>) -> String {
     match state {
-        Some(StairsState::Sealed(1)) => "Sealed: 1 boss seal left".to_string(),
-        Some(StairsState::Sealed(n)) => format!("Sealed: {n} boss seals left"),
+        Some(StairsState::Sealed(1)) => "Sealed: 1 seal left".to_string(),
+        Some(StairsState::Sealed(n)) => format!("Sealed: {n} seals left"),
         _ => "Open: stand here and press >".to_string(),
     }
 }
 
 /// `role_text` for a creature, after the pack it belongs to if it is one
-/// of a swarm boss: "Grishak's pack. Boss: carries a seal".
+/// of a swarm guardian: "Grishak's pack. Guardian: carries a seal".
 pub(in crate::ui) fn role_line(a: &Actor) -> Option<String> {
     let text = role_text(a.role, a.body.has_seal());
     match (text, a.pack) {
@@ -199,8 +199,8 @@ pub(in crate::ui) fn role_line(a: &Actor) -> Option<String> {
 /// A plain marker for the floor's special creatures; None for the rest.
 pub(super) fn role_text(role: Option<Role>, has_seal: bool) -> Option<&'static str> {
     match (role, has_seal) {
-        (Some(Role::Boss), true) => Some("Boss: carries a seal"),
-        (Some(Role::Boss), false) => Some("Boss: its seal is gone"),
+        (Some(Role::Guardian), true) => Some("Guardian: carries a seal"),
+        (Some(Role::Guardian), false) => Some("Guardian: its seal is gone"),
         (_, true) => Some("Carries a seal"),
         (Some(Role::Loner), false) => Some("Loner: hunts alone"),
         (Some(Role::Guard), false) => Some("Guard: watches over a vault"),
@@ -234,7 +234,7 @@ pub(super) fn cap_rows(mut lines: Vec<String>, max: usize) -> Vec<String> {
     lines
 }
 
-/// The hover panel's lines on what kind of creature this is: the boss or
+/// The hover panel's lines on what kind of creature this is: the guardian or
 /// loner marker, then what mutation changed.
 pub(super) fn kind_lines(a: &Actor, width: f32) -> Vec<Line> {
     let mut out = Vec::new();
@@ -506,7 +506,7 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
             if a.allied() {
                 out.push(Line::new("Your ally. Bump to swap places.", super::super::world::ALLY_COLOR));
             }
-            // Boss or loner, and what mutation changed.
+            // Guardian or loner, and what mutation changed.
             out.extend(kind_lines(a, width));
             // What it can do to you from a distance, and how it thinks.
             out.extend(enemy_mind_lines(game, a, width));

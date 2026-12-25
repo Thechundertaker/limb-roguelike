@@ -65,7 +65,7 @@ choices! {
         HealthBars, "health_bars", "Health bars", "The bar under each creature on the map.";
         Hits, "hits", "Hits on the map", "The damage, the part hit and misses, beside whoever was hit.";
         Outlines, "outlines", "Outlines", "The outline round creatures you can attack.";
-        SealMarks, "seal_marks", "Seal corners", "The gold corner on a creature with a boss seal.";
+        SealMarks, "seal_marks", "Seal corners", "The gold corner on a guardian that carries a seal.";
         TurnMarks, "turn_marks", "Turn numbers", "Which turn each message belongs to.";
         Repeats, "repeats", "Join repeated lines", "One line with a count, instead of the same line many times.";
         HintLine, "hint_line", "Hints on their own line", "Hints at the bottom of the log, out of the way of messages.";

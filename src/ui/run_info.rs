@@ -129,17 +129,17 @@ fn creatures(game: &Game) -> Vec<&Sighting> {
     list
 }
 
-/// "Boss" or "Loner" for a floor's special types.
+/// "Guardian" or "Loner" for a floor's special types.
 fn role_word(role: Option<Role>) -> Option<&'static str> {
     match role {
-        Some(Role::Boss) => Some("Boss"),
+        Some(Role::Guardian) => Some("Guardian"),
         Some(Role::Loner) => Some("Loner"),
         Some(Role::Guard) => Some("Vault guard"),
         _ => None,
     }
 }
 
-/// The last column of the creature list: "Boss. dragon torso, +1 rat head".
+/// The last column of the creature list: "Guardian. dragon torso, +1 rat head".
 fn note(s: &Sighting) -> String {
     let mut out: Vec<String> = role_word(s.role).map(|w| format!("{w}.")).into_iter().collect();
     if !s.changes.is_empty() {

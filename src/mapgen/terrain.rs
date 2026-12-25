@@ -159,7 +159,7 @@ pub(super) fn add_lumps(lay: &mut Layout, rng: &mut Rng, room: usize, plain: &[b
 }
 
 /// The rooms that may have terrain, in random order: not the stairs room,
-/// so the boss fight stays as it was tuned, and not `PLAIN_DEAD_ENDS` dead
+/// so the guardian fight stays as it was tuned, and not `PLAIN_DEAD_ENDS` dead
 /// ends.
 pub(super) fn terrain_rooms(lay: &Layout, rng: &mut Rng) -> Vec<usize> {
     let mut rooms: Vec<usize> = (0..lay.rooms.len()).filter(|r| *r != lay.stairs_room).collect();
