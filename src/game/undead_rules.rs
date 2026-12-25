@@ -130,7 +130,8 @@ impl Game {
         let verb = if self.actors[att].is_player() { atk.verb.to_string() } else { third_person(atk.verb) };
         let whose = if self.actors[att].is_player() { "your" } else { "its" };
         self.message(format!(
-            "{subject} {verb} at {object} with {whose} {}, but it passes through ({chance}%).",
+            "{subject} {} {object} with {whose} {}, but it passes through ({chance}%).",
+            toward(&verb),
             atk.source_name
         ));
     }

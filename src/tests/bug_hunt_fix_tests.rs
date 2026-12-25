@@ -62,3 +62,26 @@ fn nothing_lies_over_a_gap_on_a_new_floor() {
     });
     assert_eq!(left.iter().sum::<usize>(), 0, "{left:?}");
 }
+
+/// A verb of several words changes only its first, and gets no second "at":
+/// the bone giant once "hurl a bone ats at" its target.
+#[test]
+fn verbs_of_several_words_read_right() {
+    let mut read = 0;
+    for (species, says) in [(Species::BoneGiant, "hurls a bone at you"), (Species::CharnelHeap, "claws at you")] {
+        let logs = par_seeds(0..40, |seed| {
+            let mut g = bare_arena(seed, (10, 7));
+            toughen(&mut g);
+            let foe = spawn(&mut g, species, (14, 7));
+            tough(&mut g, foe);
+            for _ in 0..12 {
+                g.player_act(Action::Wait);
+            }
+            g.log
+        });
+        let lines: Vec<&String> = logs.iter().flatten().collect();
+        read += lines.iter().filter(|l| l.contains(says)).count().min(1);
+        assert!(!lines.iter().any(|l| l.contains("ats ") || l.contains("at at ")), "{species:?}");
+    }
+    assert_eq!(read, 2);
+}

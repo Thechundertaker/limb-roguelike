@@ -135,7 +135,8 @@ impl Game {
             };
             let its = if player { "your" } else { "its" };
             self.message(format!(
-                "{subject} {verb} at {object} with {its} {} and {how} ({chance}%).",
+                "{subject} {} {object} with {its} {} and {how} ({chance}%).",
+                toward(&verb),
                 attack.source_name
             ));
             self.cue_shot(att, &attack);
