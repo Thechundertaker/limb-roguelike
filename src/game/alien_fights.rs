@@ -6,6 +6,7 @@
 //! Chig has not confirmed.
 
 use super::alien_speech::Remark;
+use super::endings::Offer;
 use super::floors::guardian_budgets;
 use super::*;
 use crate::mapgen::alien_places::far_side;
@@ -83,6 +84,9 @@ pub struct AlienFight {
     stairs: (i32, i32),
     /// Whether all of them are dead.
     pub over: bool,
+    /// What they offer the winner of Freedom.
+    #[serde(default)]
+    pub offer: Option<Offer>,
 }
 
 impl Game {
@@ -138,7 +142,7 @@ impl Game {
         let places = far_side(&self.rooms[0], self.arrival, which.len());
         let aliens = which.zip(places).filter_map(|(i, at)| self.add_alien(i, budget, at)).collect();
         self.alien_fights.been_to[stop as usize] = true;
-        self.alien_fights.now = Some(AlienFight { stop, aliens, seen: false, stairs, over: false });
+        self.alien_fights.now = Some(AlienFight { stop, aliens, seen: false, stairs, over: false, offer: None });
     }
 
     // ---- The fight ----
@@ -179,22 +183,32 @@ impl Game {
     }
 
     /// The aliens are dead: what they shed dies with them, the player is
-    /// whole again (Chig) and the stairs open.
+    /// whole again (Chig), and the stairs open. In Freedom that waits for the
+    /// player's answer to the aliens.
     fn win_alien_fight(&mut self) {
         let Some(fight) = &mut self.alien_fights.now else { return };
         fight.over = true;
-        let stairs = fight.stairs;
+        let stop = fight.stop;
         self.actors.retain(|a| a.is_player() || !a.rules.alien.sides_with_aliens);
         self.refresh_grips();
         self.heal_player_fully();
-        self.map.set(stairs.0, stairs.1, Tile::Stairs);
-        self.stairs = Some(stairs);
-        self.stairs_room = Some(0);
         let was = std::mem::replace(&mut self.mute, false);
-        self.message(
-            "The last of them stops moving. Every wound you have closes, and stairs open in the floor.".into(),
-        );
+        self.message("The last of them is dead, and every wound you have closes.".to_string());
         self.mute = was;
+        match stop {
+            Stop::TheProof => self.open_the_way_out(),
+            Stop::Freedom => self.make_offer(),
+        }
+        self.update_fov();
+    }
+
+    /// Open the stairs out of a stop.
+    pub(super) fn open_the_way_out(&mut self) {
+        let Some(at) = self.alien_fights.now.as_ref().map(|f| f.stairs) else { return };
+        self.map.set(at.0, at.1, Tile::Stairs);
+        self.stairs = Some(at);
+        self.stairs_room = Some(0);
+        self.message("Stairs open in the middle of the floor.".to_string());
         self.cue_own(Sound::Place(Place::StairsOpen));
         self.update_fov();
     }

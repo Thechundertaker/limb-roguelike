@@ -58,6 +58,7 @@ use ui::abilities::AbilitiesScreen;
 use ui::attack_menu::AttackMenu;
 use ui::body_screen::BodyScreen;
 use ui::boss_picks::PicksScreen;
+use ui::ending::EndingScreen;
 use ui::graft_table::TableScreen;
 use ui::hits::Hits;
 use ui::inspect::InspectScreen;
@@ -274,6 +275,8 @@ enum Mode {
     Stairs(StairsMenu),
     /// A fed boss died: take parts of its body.
     Picks(PicksScreen),
+    /// Freedom is won: the aliens' offer, until it is answered.
+    Ending(EndingScreen),
 }
 
 impl Mode {
@@ -291,6 +294,7 @@ impl Mode {
             Mode::Table(screen) => Some(screen.spot()),
             Mode::Stairs(menu) => Some(menu.spot()),
             Mode::Picks(screen) => Some(screen.spot()),
+            Mode::Ending(screen) => Some(screen.spot()),
             Mode::Map
             | Mode::ChooseTarget
             | Mode::Leap
@@ -530,15 +534,15 @@ async fn main() {
             next = Some(run_menu(&store, &mut ui_state.settings, None, Some(Prompt::TutorialComplete)).await);
         } else if is_key_pressed(KeyCode::R) && shift && !in_menu && game.tutorial.is_some() {
             game.tutorial_restart_room("You start the room again.");
-        } else if is_key_pressed(KeyCode::R) && !in_menu && (shift || game.state == RunState::Dead) {
+        } else if is_key_pressed(KeyCode::R) && !in_menu && (shift || game.state != RunState::Playing) {
             // Ending a living run asks first.
             next = Some(if keeps_run(&game) {
                 run_menu(&store, &mut ui_state.settings, Some(&game), Some(Prompt::Abandon)).await
             } else {
                 Next::NewRun
             });
-        } else if !in_menu && is_key_pressed(KeyCode::Escape) {
-            // Esc on the map (or the death screen) opens the main menu; the
+        } else if (!in_menu || matches!(mode, Mode::Ending(_))) && is_key_pressed(KeyCode::Escape) {
+            // Esc on the map (or once the run is over) opens the main menu; the
             // run waits underneath until Resume.
             next = Some(run_menu(&store, &mut ui_state.settings, Some(&game), None).await);
         }
@@ -644,6 +648,10 @@ async fn main() {
                     ScreenResult::Close if screen.leaving && game.picks_left() > 0 => go_down(&mut game),
                     result => after_screen(&mut game, result, Mode::Picks(screen), true),
                 },
+                Mode::Ending(mut screen) => {
+                    let result = screen.update(&game);
+                    after_screen(&mut game, result, Mode::Ending(screen), false)
+                }
                 Mode::ChooseTarget => {
                     if is_key_pressed(KeyCode::Escape) {
                         Mode::Map
@@ -691,8 +699,8 @@ async fn main() {
                     map_input(&mut game, &mut walk, hover, &mut ranged, MapKeys { shift, stairs })
                 }
             };
-        } else if game.state == RunState::Dead && !restart {
-            // Only the run screen and the messages open over the death screen.
+        } else if game.state != RunState::Playing && !restart {
+            // Only the run screen and the messages open over the last screen.
             mode = match mode {
                 Mode::Run(mut screen) => {
                     if screen.update(&game) {
@@ -717,6 +725,11 @@ async fn main() {
         // The boss just died: its body opens by itself.
         if picks_before == 0 && matches!(mode, Mode::Map) && game.state == RunState::Playing {
             mode = PicksScreen::open(&game, false).map_or(mode, Mode::Picks);
+        }
+
+        // The aliens don't wait for a key, nor do they after a save is loaded.
+        if matches!(mode, Mode::Map) && game.open_ending().is_some() {
+            mode = Mode::Ending(EndingScreen::default());
         }
 
         if let (Some(was), Some(now)) = (spot_before, mode.spot()) {
@@ -789,6 +802,7 @@ async fn main() {
             Mode::Prizes(screen) => screen.draw(&game),
             Mode::Stairs(menu) => menu.draw(),
             Mode::Picks(screen) => screen.draw(&game),
+            Mode::Ending(screen) => screen.draw(&game),
             Mode::Attack(menu) => menu.draw(&game),
             Mode::Ranged(screen) => screen.draw(&game, &lay),
             Mode::ChooseTarget => draw_prompt("Attack which way? (direction key, Esc to cancel)"),
@@ -796,9 +810,9 @@ async fn main() {
             Mode::WallStep => draw_prompt("Step through which wall? (direction key, Esc to cancel)"),
             Mode::Map => {}
         }
-        if game.state == RunState::Dead && !matches!(mode, Mode::Run(_) | Mode::Log(_)) {
+        if game.state != RunState::Playing && !matches!(mode, Mode::Run(_) | Mode::Log(_)) {
             ui::keywords::clear();
-            ui::death::draw_death_screen(&game);
+            ui::death::draw_last_screen(&game);
         }
         ui::keywords::draw_tooltip();
         next_frame().await;
@@ -829,9 +843,9 @@ fn show_hint(game: &mut Game, hints: &mut HintWatch, settings: &mut Settings) {
 
 /// Keep the files on disk in step with what this frame did to the run
 /// (`before`: its place and state at the start): a new floor autosaves,
-/// and a death deletes the save and goes on the high scores.
+/// and a death or a victory deletes the save and goes on the high scores.
 fn keep_files(store: &Store, game: &mut Game, before: (Place, RunState)) {
-    if game.state == RunState::Dead {
+    if game.state != RunState::Playing {
         if before.1 == RunState::Playing {
             store.delete();
             // A list that can't be written is not worth a crash.

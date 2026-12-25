@@ -1212,6 +1212,13 @@ the places are in `src/mapgen/alien_places.rs`.
   what it says. Aliens talk while they fight, and what they say is always
   true: which part they strike at next, or that a blow hurt their core. Below
   intelligence tier 4 all of it is gibberish.
+- **The offer after Freedom.** You are healed, and before the stairs open the
+  aliens make you an offer. There are four, and your intelligence tier picks
+  which (Chig): tier 1 becomes a weapon dropped on unruly worlds, tier 2
+  serves a captain, tier 3 is sent home to rule Earth, and tier 4 joins them.
+  Take it and the run ends as a victory. Turn it down and the stairs open: the
+  dungeon goes on as before, and no alien ever comes again. Nothing else can be
+  done until you answer. The texts are in `src/game/endings.rs`.
 
 ### Special rooms
 
@@ -1351,7 +1358,8 @@ Each floor has one staircase down and none up.
   it is still on its way, it keeps following, with the walk across the
   floor you just left added to its countdown.
 - **Death screen.** It shows the floor you reached. Score is still kills
-  only.
+  only. A victory has a screen of its own, and stands out in the high scores.
+  It is worth no extra score (guess).
 
 ### The creatures on a floor
 
@@ -2162,8 +2170,8 @@ already shown (`hints_seen`) and that the first-launch question was answered
 There is one suspend save, so death stays final. The run is written to
 `save.dat` when you quit from the menu or close the window, and each time
 you take the stairs (after the new floor is made). Loading it with
-Continue on the main menu deletes the file, and so do dying and starting a
-new run. Going down is permanent: only the current floor is saved.
+Continue on the main menu deletes the file, and so do dying, winning and
+starting a new run. Going down is permanent: only the current floor is saved.
 `--arena` fights are never saved.
 
 `save.dat` and the ten best runs (`scores.txt`, plain text) sit next to the

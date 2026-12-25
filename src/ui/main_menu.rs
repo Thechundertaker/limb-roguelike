@@ -564,7 +564,7 @@ fn draw_scores(scores: &[Score]) {
             draw_text(cell, left + x, y, SIZE, color);
         }
     };
-    row(100.0, ["", "Score", "Floor", "Turns", "Date", "Version", "Death"], DIM_TEXT);
+    row(100.0, ["", "Score", "Floor", "Turns", "Date", "Version", "How it ended"], DIM_TEXT);
     if scores.is_empty() {
         draw_text("No finished runs yet.", left, 130.0, SIZE, TEXT_COLOR);
     }
@@ -572,7 +572,11 @@ fn draw_scores(scores: &[Score]) {
         let cause = fit_text(&s.cause, w - left - COLUMNS[6] - 16.0, SIZE);
         let (rank, score) = (format!("{}.", i + 1), crate::game::fmt_points(s.score));
         let (floor, turns) = (s.floor.to_string(), s.turns.to_string());
-        let color = if i == 0 { HIGHLIGHT } else { TEXT_COLOR };
+        let color = match (s.won, i) {
+            (true, _) => GOOD_COLOR,
+            (_, 0) => HIGHLIGHT,
+            _ => TEXT_COLOR,
+        };
         row(130.0 + i as f32 * 28.0, [&rank, &score, &floor, &turns, &s.date, &s.version, &cause], color);
     }
     draw_text("Esc or click: back", left, h - 16.0, SIZE, DIM_TEXT);

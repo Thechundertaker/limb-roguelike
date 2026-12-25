@@ -2,13 +2,16 @@
 //! save (`save::Store`). Plain text, one run a line, so it can be read
 //! outside the game; lines that make no sense are skipped.
 
-use crate::game::{fmt_points, Game};
+use crate::game::{fmt_points, Game, RunState};
 use crate::save::{Store, VERSION};
 
 /// How many runs the list keeps.
 pub const KEPT: usize = 10;
 const SCORES_FILE: &str = "scores.txt";
-const TITLE: &str = "# Roguelike high scores: score, floor, turns, date (UTC), version, cause of death";
+const TITLE: &str = "# Roguelike high scores: score, floor, turns, date (UTC), version, how it ended, victory";
+
+/// What the line of a victory ends in.
+const VICTORY: &str = "\tvictory";
 
 /// One finished run.
 #[derive(Clone, Debug, PartialEq)]
@@ -19,7 +22,9 @@ pub struct Score {
     /// "2026-12-21".
     pub date: String,
     pub version: String,
+    /// How it ended.
     pub cause: String,
+    pub won: bool,
 }
 
 impl Score {
@@ -33,16 +38,20 @@ impl Score {
             date: date(secs),
             version: VERSION.to_string(),
             cause: game.cause_of_death.clone().unwrap_or_else(|| "You died.".to_string()),
+            won: game.state == RunState::Won,
         }
     }
 
     fn line(&self) -> String {
         let cause = self.cause.replace(['\t', '\n', '\r'], " ");
-        format!("{}\t{}\t{}\t{}\t{}\t{cause}", fmt_points(self.score), self.floor, self.turns, self.date, self.version)
+        // Last, and only on a victory: older versions wrote and read six fields.
+        let won = if self.won { VICTORY } else { "" };
+        let Score { floor, turns, date, version, .. } = self;
+        format!("{}\t{floor}\t{turns}\t{date}\t{version}\t{cause}{won}", fmt_points(self.score))
     }
 
     fn parse(line: &str) -> Option<Score> {
-        let mut f = line.splitn(6, '\t').map(str::trim);
+        let mut f = line.splitn(7, '\t').map(str::trim);
         Some(Score {
             score: f.next()?.parse().ok().filter(|s: &f32| s.is_finite())?,
             floor: f.next()?.parse().ok()?,
@@ -50,6 +59,7 @@ impl Score {
             date: f.next()?.to_string(),
             version: f.next()?.to_string(),
             cause: f.next()?.to_string(),
+            won: f.next().is_some_and(|x| x == VICTORY.trim()),
         })
     }
 }
@@ -110,5 +120,14 @@ mod tests {
         let list = parse(&format!("{TITLE}\n\nnonsense\nNaN\t1\t1\ta\tb\tc\n{good}\n1\t2"));
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].line(), good);
+        assert!(!list[0].won);
+    }
+
+    #[test]
+    fn a_victory_is_kept_as_one() {
+        let line = "80\t11\t2400\t2026-12-25\t0.7.0\tVictory: one of them\tvictory";
+        let score = Score::parse(line).expect("a run");
+        assert!(score.won && score.cause == "Victory: one of them");
+        assert_eq!(score.line(), line);
     }
 }

@@ -436,6 +436,10 @@ impl Bot<'_> {
     }
 
     fn choose(&mut self, g: &mut Game) -> Action {
+        if g.open_ending().is_some() {
+            // It plays on: the runs are about the floors.
+            return Action::AnswerAliens { accept: false };
+        }
         if g.player().swallowed() {
             return self.heal_now(g).unwrap_or(Action::Move(1, 0));
         }

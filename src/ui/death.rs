@@ -1,11 +1,12 @@
-//! The death screen shown when the run ends: how you died, your score,
-//! the last messages, what your body looked like at the end, and the gear
-//! left where you fell.
+//! The last screen of a run: how you died, or how you won and what became of
+//! you, your score, the last messages, what your body looked like at the end,
+//! and the gear left where you fell.
 
 use macroquad::prelude::*;
 
 use super::scale::{draw_text, measure_text, screen_height, screen_width};
 
+use super::sidebar::wrap_words;
 use super::*;
 use crate::body::{Body, BodyRow, Category, Part};
 use crate::game::Game;
@@ -13,6 +14,8 @@ use crate::game::Game;
 const TITLE_SIZE: f32 = 72.0;
 const TEXT_SIZE: f32 = 24.0;
 const LIST_SIZE: f32 = 20.0;
+/// Widest line of what became of a winner.
+const ENDING_W: f32 = 1000.0;
 const LIST_LINE_H: f32 = 22.0;
 /// Fixed advance for tree-drawing characters, so the branches line up even
 /// though the default font is proportional.
@@ -143,16 +146,31 @@ fn death_stats(floor: u32, score: &str, kills: u32, turns: u64, mulch: u32) -> S
     format!("Floor {floor}     Score {score}     Kills {kills}     Turns {turns}     Mulch {mulch}")
 }
 
-pub fn draw_death_screen(game: &Game) {
+/// How the run ended, from the title down. Returns where the next line goes.
+fn draw_outcome(game: &Game) -> f32 {
+    let mut y = 90.0;
+    let cause = game.cause_of_death.clone().unwrap_or_else(|| "You died.".to_string());
+    let Some(ending) = game.won_ending() else {
+        draw_centered("YOU DIED", y, TITLE_SIZE, ENEMY_COLOR);
+        y += 50.0;
+        draw_centered(&cause, y, TEXT_SIZE, TEXT_COLOR);
+        return y + 36.0;
+    };
+    draw_centered("VICTORY", y, TITLE_SIZE, GOOD_COLOR);
+    y += 44.0;
+    let width = |s: &str| measure_text(s, None, TEXT_SIZE as u16, 1.0).width;
+    for line in wrap_words(ending.accepted, (screen_width() - 48.0).min(ENDING_W), width) {
+        draw_centered(&line, y, TEXT_SIZE, TEXT_COLOR);
+        y += 28.0;
+    }
+    y + 12.0
+}
+
+pub fn draw_last_screen(game: &Game) {
     let (w, h) = (screen_width(), screen_height());
     draw_rectangle(0.0, 0.0, w, h, Color::new(0.0, 0.0, 0.0, 0.98));
 
-    let mut y = 90.0;
-    draw_centered("YOU DIED", y, TITLE_SIZE, ENEMY_COLOR);
-    y += 50.0;
-    let cause = game.cause_of_death.clone().unwrap_or_else(|| "You died.".to_string());
-    draw_centered(&cause, y, TEXT_SIZE, TEXT_COLOR);
-    y += 36.0;
+    let mut y = draw_outcome(game);
     let stats =
         death_stats(game.depth, &crate::game::fmt_points(game.score), game.kills, game.player_turns, game.mulch);
     draw_centered(&stats, y, TEXT_SIZE, HIGHLIGHT);
@@ -182,8 +200,9 @@ pub fn draw_death_screen(game: &Game) {
     draw_centered_at(title, cx, y, TEXT_SIZE, ITEM_COLOR);
     y += 34.0;
 
-    // Gear left on your tile, wrapped under the list.
-    let labels: Vec<String> = game.gear_at(game.player().pos).into_iter().map(|g| g.label()).collect();
+    // Gear left on your tile, wrapped under the list. A winner left nothing.
+    let left = game.gear_at(game.player().pos).into_iter().filter(|_| game.won_ending().is_none());
+    let labels: Vec<String> = left.map(|g| g.label()).collect();
     let gear_lines = if labels.is_empty() {
         Vec::new()
     } else {
