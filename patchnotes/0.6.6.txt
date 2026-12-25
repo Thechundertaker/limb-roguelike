@@ -1,0 +1,7 @@
+PATCH 0.6.6
+===========
+
+New
+---
+
+- Celestials have voices of their own instead of the humanoids': choir, bells and wing beats when they notice you, when a heavy blow lands and when they die. As with every other type, small ones sound higher and big ones deeper.
