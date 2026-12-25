@@ -1081,7 +1081,8 @@ The code is `src/game/boss_floor.rs` and the layout `src/mapgen/colosseum.rs`.
   so a boss thinks at tier 4 and fights as a tier 3 creature does: called shots, better gear. The
   mind can be hit, and a boss that loses it is only as clever as its own head
   (guess). A boss never avoids you, never breaks off to heal (but for a mythic
-  beast's springs) and never leaves its arena (guess).
+  beast's springs), never digs in once the gate is shut and never leaves its
+  arena (guess).
 - **What you get.** Whatever drops from its body, as from any creature, and one
   unique item. Once you have had all eight, a masterwork item instead (guess).
   It scores double. A head of a boss that you take is an ordinary one: no
