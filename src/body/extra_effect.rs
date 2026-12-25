@@ -300,6 +300,48 @@ pub enum ExtraEffect {
     /// Eye for an eye: a melee blow that takes a part off this body hurts
     /// the part that struck (src/game/eye_for_an_eye.rs).
     EyeForAnEye,
+    // The rules only alien parts have (creatures/aliens/alien_parts.rs).
+    /// What stands within this many tiles is seen through walls
+    /// (src/game/strange_senses.rs).
+    SeesThroughWalls(i32),
+    /// Every creature on the floor is known to it (src/game/strange_senses.rs).
+    SensesAll,
+    /// Never Blinded (src/game/strange_senses.rs).
+    BlindProof,
+    /// Nobody more than this many tiles off sees the body
+    /// (src/game/strange_senses.rs).
+    HardToSee(i32),
+    /// A hit on the body for `damage` or more shakes a `young` loose, once
+    /// every `every` of its turns (src/game/strange_flesh.rs).
+    HatchWhenStruck { damage: i32, every: u32, young: crate::game::Species },
+    /// No hit severs what hangs from this part (src/game/alien_parts.rs).
+    HoldsFast,
+    /// Once a floor, a blow that would kill leaves the part it struck at 1 HP
+    /// (src/game/strange_flesh.rs).
+    SecondPulse,
+    /// This part, and whatever grows on its end, strikes from 2 tiles off
+    /// (src/game/item_hits.rs, with the reach weapons).
+    LongReach,
+    /// This part, or whatever grows on its end, strikes any foe that steps
+    /// away from its owner (src/game/strange_strikes.rs).
+    StrikesLeavers,
+    /// This part's hits hand one of its owner's harmful statuses to the
+    /// target (src/game/strange_strikes.rs).
+    PassStatus,
+    /// Sharp hits by this part sever this much more often (1.0: twice as
+    /// often; src/game/strange_strikes.rs).
+    SeverBonus(f32),
+    /// Steps through a wall one tile thick, once every so many turns
+    /// (src/game/wall_step.rs).
+    WallStep(u32),
+    /// The body walks over water and chasms, whatever its size
+    /// (`Body::moves`).
+    Strides,
+    /// This hand holds two things at once (src/body/gear_use.rs).
+    HoldsTwo,
+    /// Adds this much to the body's intelligence, on any part. Never scaled
+    /// by an alien part's share: the tier would then follow from itself.
+    Intelligence(i32),
 }
 
 impl ExtraEffect {
@@ -419,6 +461,23 @@ impl ExtraEffect {
             ExtraEffect::Mending => "mending: every 4 turns, the most hurt friend within 3 tiles (or itself) heals 3 HP".to_string(),
             ExtraEffect::Starfall => "starfall: every 8 turns, marks a tile where a star lands 2 turns later (4-8 damage, half next to it)".to_string(),
             ExtraEffect::EyeForAnEye => "eye for an eye: a melee blow that takes a part off its body costs the striking part 3 HP (never the last)".to_string(),
+            ExtraEffect::SeesThroughWalls(n) => format!("sees through walls within {n} tiles"),
+            ExtraEffect::SensesAll => "senses every creature on the floor".to_string(),
+            ExtraEffect::BlindProof => "never blinded".to_string(),
+            ExtraEffect::HardToSee(n) => format!("can't be seen from more than {n} tiles away"),
+            ExtraEffect::HatchWhenStruck { damage, every, young } => {
+                format!("a hit for {damage} or more shakes a {} loose from it, at most every {every} turns", young.name())
+            }
+            ExtraEffect::HoldsFast => "nothing attached to it can be cut off".to_string(),
+            ExtraEffect::SecondPulse => "once a floor, a killing blow leaves you at 1 HP".to_string(),
+            ExtraEffect::LongReach => "strikes from 2 tiles away".to_string(),
+            ExtraEffect::StrikesLeavers => "strikes anything that steps away from it".to_string(),
+            ExtraEffect::PassStatus => "its hits pass one of your harmful statuses to the target".to_string(),
+            ExtraEffect::SeverBonus(x) => format!("{:+.0}% sever chance on its sharp hits", x * 100.0),
+            ExtraEffect::WallStep(t) => format!("wall step: steps through a wall one tile thick, every {t} turns"),
+            ExtraEffect::Strides => "walks over water and chasms".to_string(),
+            ExtraEffect::HoldsTwo => "holds two things at once".to_string(),
+            ExtraEffect::Intelligence(x) => format!("{x:+} intelligence"),
             ExtraEffect::LimbThief => "limb thief: a part its strike cuts off is stitched onto it at once".to_string(),
         }
     }

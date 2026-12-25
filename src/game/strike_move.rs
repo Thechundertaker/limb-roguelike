@@ -133,6 +133,7 @@ impl Game {
                     self.knock_back(att_id, def_id, n)
                 }
                 ExtraEffect::HealOnHit(n) => self.heal_on_hit(att_id, atk, n),
+                ExtraEffect::PassStatus => self.pass_status(att_id, def_id, atk),
                 _ => {}
             }
         }

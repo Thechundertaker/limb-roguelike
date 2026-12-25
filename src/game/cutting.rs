@@ -27,6 +27,16 @@ struct Rot {
     dropped: usize,
 }
 
+/// Whether a body dies of this cut.
+pub(super) fn would_kill(body: &Body, part: PartId, how: Cut) -> bool {
+    let mut after = body.clone();
+    match how {
+        Cut::Sever => drop(after.sever(part)),
+        Cut::Destroy => drop(after.destroy(part)),
+    }
+    !after.is_alive()
+}
+
 impl Game {
     /// Sever a part (a sharp hit's clean cut): it drops intact along with
     /// everything beyond it.

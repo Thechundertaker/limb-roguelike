@@ -303,12 +303,14 @@ impl Game {
                 *v |= s;
             }
         }
+        self.show_through_walls();
         if self.explored.len() != size {
             self.explored = vec![false; size];
         }
         for (e, v) in self.explored.iter_mut().zip(&self.visible) {
             *e |= *v;
         }
+        self.show_sensed();
         self.note_last_seen();
     }
 

@@ -40,7 +40,7 @@ impl OnPart {
 /// worn armour.
 pub(super) fn on_part(body: &Body, id: PartId) -> Vec<OnPart> {
     let mut out = Vec::new();
-    if let Some(g) = body.grip_of(id) {
+    for g in body.grips_of(id) {
         let main = g.hands.first() == Some(&id);
         let how = if main { How::Holding } else { How::Helping };
         out.push(OnPart { gear: g.gear.id, label: g.gear.label(), how });
@@ -60,12 +60,13 @@ pub(super) fn row_gear_text(on: &[OnPart]) -> (Option<String>, Option<String>) {
     // Armour and a ring under it show together: "[gauntlet, ring]".
     let worn: Vec<&str> = on.iter().filter(|o| o.how == How::Worn).map(|o| o.label.as_str()).collect();
     let armour = (!worn.is_empty()).then(|| format!("[{}]", worn.join(", ")));
-    let held = on.iter().find_map(|o| match o.how {
+    let held = on.iter().filter_map(|o| match o.how {
         How::Holding => Some(format!("holding {}", o.label)),
         How::Helping => Some(format!("helping hold {}", o.label)),
         _ => None,
     });
-    (armour, held)
+    let held: Vec<String> = held.collect();
+    (armour, (!held.is_empty()).then(|| held.join(", ")))
 }
 
 /// Hands of grip `grip` it takes to hold gear of `size` when every hand

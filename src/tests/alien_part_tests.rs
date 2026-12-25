@@ -205,7 +205,7 @@ fn a_sharp_blow_never_severs_one() {
     for (def, severs) in [(&SPORE_VENTS, false), (&CAT_WHISKERS, true)] {
         let id = graft(&mut g, 0, def, None);
         g.actors[0].body.part_mut(id).unwrap().hp = 0;
-        assert_eq!(sever_chance_on(worn(&g, id)) > 0.0, severs, "{}", def.name);
+        assert_eq!(sever_chance_on(&g.player().body, worn(&g, id)) > 0.0, severs, "{}", def.name);
     }
 }
 

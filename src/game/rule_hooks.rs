@@ -51,6 +51,9 @@ pub(super) fn rules_status_immune(who: &Actor, kind: StatusKind) -> bool {
     if kind == StatusKind::Frightened && super::tongue_pull::b3t_fear_proof(&who.body) {
         return true; // creature batch 3: fear-proof
     }
+    if kind == StatusKind::Blinded && who.body.blind_proof() {
+        return true;
+    }
     super::grips_and_rising::hollow_never_takes(&who.body, kind) // creature batch 3: hollow
 }
 
@@ -61,6 +64,7 @@ impl Game {
             || self.b3t_shrugs_fear(victim, kind) // creature batch 3: fear-proof
             || self.hollow_shrugs(victim, kind) // creature batch 3: hollow
             || self.undead_shrugs(victim, kind) // creature batch 3, undead: bloodless raised dead
+            || self.shrugs_blindness(victim, kind) // never blinded
     }
 
     /// A creature rule takes the enemy's turn. Leaves `mute` set for the
@@ -164,7 +168,7 @@ impl Game {
         }
         // Creature batch 3: rise again keeps the player up, or lets a
         // creature get up later.
-        self.player_rises_again(idx, part, how)
+        self.player_rises_again(idx, part, how) || self.pulses_again(idx, part, how)
     }
 
     /// A creature has died and is about to be removed from `actors`.

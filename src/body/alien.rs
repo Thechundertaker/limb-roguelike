@@ -124,12 +124,16 @@ impl ExtraEffect {
         let whole = |make: fn(i32) -> E, x: i32| Some(share.round(x)).filter(|x| *x != 0).map(make);
         let status = |make: fn(Inflict) -> E, i: Inflict| share.inflict(i).map(make);
         match self {
+            // Max HP and intelligence stay whole (see the top of this file).
+            E::Intelligence(_) => Some(self),
             E::Evasion(x) => real(E::Evasion, x),
             E::Speed(x) => real(E::Speed, x),
             E::Accuracy(x) => real(E::Accuracy, x),
             E::RangedEvasion(x) => real(E::RangedEvasion, x),
             E::SmallEvasion(x) => real(E::SmallEvasion, x),
             E::Damage(x) => real(E::Damage, x),
+            E::SeverBonus(x) => real(E::SeverBonus, x),
+            E::SeesThroughWalls(x) => whole(E::SeesThroughWalls, x),
             E::Vision(x) => whole(E::Vision, x),
             E::Regen(x) => whole(E::Regen, x),
             E::Protection(x) => whole(E::Protection, x),
@@ -220,6 +224,18 @@ impl ExtraEffect {
             | E::Mending
             | E::Starfall
             | E::EyeForAnEye
+            | E::SensesAll
+            | E::BlindProof
+            | E::HardToSee(_)
+            | E::HatchWhenStruck { .. }
+            | E::HoldsFast
+            | E::SecondPulse
+            | E::LongReach
+            | E::StrikesLeavers
+            | E::PassStatus
+            | E::WallStep(_)
+            | E::Strides
+            | E::HoldsTwo
             | E::BossMind => share.works_whole().then_some(self),
         }
     }

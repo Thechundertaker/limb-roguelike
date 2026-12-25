@@ -604,7 +604,7 @@ fn anything(g: &Game, rng: &mut Rng) -> Action {
         26 if g.star_offer().is_some() => {
             Action::CallStar { at: near.first().and_then(|id| g.actor(*id)).map_or(g.player().pos, |a| a.pos) }
         }
-        26 => Action::Leap { dx: d.0, dy: d.1 },
+        26 => Action::WallStep { dx: d.0, dy: d.1 },
         27..=30 => {
             let rows = g.ability_rows();
             if rows.is_empty() {

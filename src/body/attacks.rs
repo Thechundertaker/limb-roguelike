@@ -38,63 +38,69 @@ impl Body {
         let base_acc = self.head_accuracy() + self.extra_accuracy();
         let mut out = Vec::new();
         for p in self.parts.iter().filter(|p| p.works()) {
-            let grip = self.grip_of(p.id).filter(|g| Some(g.gear.id) != without);
-            if grip.is_some_and(|g| g.hands[0] != p.id) {
-                continue;
+            let mut held = self.grips_of(p.id).filter(|g| Some(g.gear.id) != without).peekable();
+            if held.peek().is_none() {
+                out.extend(self.attack_of(p, None, base_acc));
             }
-            // Something it can't use fills the hand.
-            if grip.is_some_and(|g| !self.grip_works(g)) {
-                continue;
-            }
-            // Item generation: a hand holding a shield makes no attack.
-            if grip.is_some_and(|g| g.gear.def.shield.is_some()) {
-                continue;
-            }
-            // A held weapon's attack, else worn claw blades' (the
-            // appendage stays free to hold and carry).
-            let weapon: Option<(&Gear, crate::items::MeleeDef, &[PartId])> = match grip {
-                Some(g) => g.gear.melee().map(|m| (&g.gear, m, &g.hands[1..])),
-                None => p.worn_weapon().and_then(|b| b.melee().map(|m| (b, m, &[][..]))),
-            };
-            let (verb, damage, size, kind, source_name, extra_acc) = match (weapon, &p.def.attack) {
-                (Some((g, m, _)), _) => (m.verb, m.damage, m.size, m.kind, g.def.name, m.accuracy),
-                (None, Some(atk)) => (atk.verb, atk.damage, atk.size, atk.damage_type(), p.name(), 0),
-                (None, None) => continue,
-            };
-            let mut acc = base_acc + extra_acc as f32;
-            let mut dmg_bonus = 0.0;
-            if let Some(limb) = self.parent(p.id).filter(|l| l.category() == Category::Limb && !l.numbed) {
-                let accepted = 1.0 + limb.acceptance_bonus();
-                match limb.pos {
-                    LimbPos::Upper => {
-                        acc += limb.def.upper_accuracy * (1.0 + appendage_eff(p, LimbPos::Upper)) * accepted
-                    }
-                    LimbPos::Lower => {
-                        dmg_bonus = limb.def.lower_damage * (1.0 + appendage_eff(p, LimbPos::Lower)) * accepted
-                    }
-                }
-            }
-            let bonus = dmg_bonus.round() as i32;
-            let own = (1.0 + p.acceptance_bonus()) * self.damage_mult();
-            let scale = |d: i32| (d as f32 * own).round() as i32;
-            out.push(Attack {
-                source: p.id,
-                source_name,
-                verb,
-                damage: (scale(damage.0) + bonus, scale(damage.1) + bonus),
-                size,
-                accuracy: acc.round() as i32,
-                damage_type: kind,
-                element: match weapon {
-                    Some((g, _, _)) => g.attack_element(),
-                    None => p.def.attack_element(),
-                },
-                weapon: weapon.map(|(g, _, _)| g.id),
-                helpers: weapon.map(|(_, _, h)| h.to_vec()).unwrap_or_default(),
-                range: None,
-            });
+            out.extend(held.filter_map(|g| self.attack_of(p, Some(g), base_acc)));
         }
         out
+    }
+
+    /// The attack a part makes with what it holds in `grip`, or by itself.
+    fn attack_of(&self, p: &Part, grip: Option<&Grip>, base_acc: f32) -> Option<Attack> {
+        if grip.is_some_and(|g| g.hands[0] != p.id) {
+            return None;
+        }
+        // Something it can't use fills the hand.
+        if grip.is_some_and(|g| !self.grip_works(g)) {
+            return None;
+        }
+        // Item generation: a hand holding a shield makes no attack.
+        if grip.is_some_and(|g| g.gear.def.shield.is_some()) {
+            return None;
+        }
+        // A held weapon's attack, else worn claw blades' (the
+        // appendage stays free to hold and carry).
+        let weapon: Option<(&Gear, crate::items::MeleeDef, &[PartId])> = match grip {
+            Some(g) => g.gear.melee().map(|m| (&g.gear, m, &g.hands[1..])),
+            None => p.worn_weapon().and_then(|b| b.melee().map(|m| (b, m, &[][..]))),
+        };
+        let (verb, damage, size, kind, source_name, extra_acc) = match (weapon, &p.def.attack) {
+            (Some((g, m, _)), _) => (m.verb, m.damage, m.size, m.kind, g.def.name, m.accuracy),
+            (None, Some(atk)) => (atk.verb, atk.damage, atk.size, atk.damage_type(), p.name(), 0),
+            (None, None) => return None,
+        };
+        let mut acc = base_acc + extra_acc as f32;
+        let mut dmg_bonus = 0.0;
+        if let Some(limb) = self.parent(p.id).filter(|l| l.category() == Category::Limb && !l.numbed) {
+            let accepted = 1.0 + limb.acceptance_bonus();
+            match limb.pos {
+                LimbPos::Upper => acc += limb.def.upper_accuracy * (1.0 + appendage_eff(p, LimbPos::Upper)) * accepted,
+                LimbPos::Lower => {
+                    dmg_bonus = limb.def.lower_damage * (1.0 + appendage_eff(p, LimbPos::Lower)) * accepted
+                }
+            }
+        }
+        let bonus = dmg_bonus.round() as i32;
+        let own = (1.0 + p.acceptance_bonus()) * self.damage_mult();
+        let scale = |d: i32| (d as f32 * own).round() as i32;
+        Some(Attack {
+            source: p.id,
+            source_name,
+            verb,
+            damage: (scale(damage.0) + bonus, scale(damage.1) + bonus),
+            size,
+            accuracy: acc.round() as i32,
+            damage_type: kind,
+            element: match weapon {
+                Some((g, _, _)) => g.attack_element(),
+                None => p.def.attack_element(),
+            },
+            weapon: weapon.map(|(g, _, _)| g.id),
+            helpers: weapon.map(|(_, _, h)| h.to_vec()).unwrap_or_default(),
+            range: None,
+        })
     }
 
     /// Ranged attacks that need no thrown item: shots from held launchers

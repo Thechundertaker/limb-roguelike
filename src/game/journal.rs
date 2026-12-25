@@ -83,7 +83,7 @@ impl Game {
     pub(crate) fn note_sightings(&mut self) {
         for i in 1..self.actors.len() {
             let a = &self.actors[i];
-            if self.is_noted(a) || a.allied() || a.swallowed() || !self.in_view(a.pos) || self.is_hidden(a) {
+            if self.is_noted(a) || a.allied() || a.swallowed() || !self.in_view(a.pos) || self.out_of_sight(a) {
                 continue;
             }
             let mut a = a.clone();

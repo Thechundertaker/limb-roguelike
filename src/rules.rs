@@ -182,6 +182,23 @@ impl ExtraEffect {
             E::Mending => RuleFacts { once_per_body: Some(9), ..rare("mending") },
             E::Starfall => RuleFacts { once_per_body: Some(10), ability: Some(A::Starfall), ..rare("starfall") },
             E::EyeForAnEye => RuleFacts { once_per_body: Some(11), ..rare("eye for an eye") },
+            // Only on alien parts, which are in no pool; their effects read
+            // in full, without a keyword.
+            E::SeesThroughWalls(_)
+            | E::SensesAll
+            | E::BlindProof
+            | E::HardToSee(_)
+            | E::HatchWhenStruck { .. }
+            | E::HoldsFast
+            | E::SecondPulse
+            | E::LongReach
+            | E::StrikesLeavers
+            | E::PassStatus
+            | E::SeverBonus(_)
+            | E::Strides
+            | E::HoldsTwo
+            | E::Intelligence(_) => RuleFacts { pool: KeptOut, ..PLAIN },
+            E::WallStep(_) => RuleFacts { pool: KeptOut, ..ability(A::WallStep, "wall step") },
         }
     }
 }
