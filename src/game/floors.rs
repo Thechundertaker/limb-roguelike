@@ -417,6 +417,9 @@ impl Game {
             _ => format!("You take the stairs down to floor {depth}."),
         });
         self.cue_own(Sound::Place(Place::Descend));
+        if matches!(way, Way::Stop(_)) {
+            self.cue_own(Sound::Alien(alien_sounds::Strange::Hatch));
+        }
         self.message(self.theme.arrival().to_string());
         self.ally_arrive(allies);
         if parts + organs > 0 {

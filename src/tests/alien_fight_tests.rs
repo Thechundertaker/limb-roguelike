@@ -48,7 +48,7 @@ fn ready(seed: u64, depth: u32, parts: usize) -> Game {
 }
 
 /// At a stop, with the fight still to come.
-fn at(stop: Stop, seed: u64) -> Game {
+pub(super) fn at(stop: Stop, seed: u64) -> Game {
     let mut g = ready(seed, 6, stop.parts_needed());
     g.alien_fights.been_to[0] = stop == Stop::Freedom;
     assert!(g.player_act(Action::Descend), "{:?}", g.log.last());
@@ -316,7 +316,7 @@ fn a_fight_goes_on_after_a_save() {
 // ---- What they say ----
 
 /// The step from a floor tile into a camera, standing on it.
-fn by_a_camera(g: &mut Game) -> ((i32, i32), (i32, i32)) {
+pub(super) fn by_a_camera(g: &mut Game) -> ((i32, i32), (i32, i32)) {
     let camera = g.map.tiles_of(Tile::Camera)[0];
     let down = if camera.1 < g.rooms[0].y { 1 } else { -1 };
     g.actors[0].pos = (camera.0, camera.1 + down);

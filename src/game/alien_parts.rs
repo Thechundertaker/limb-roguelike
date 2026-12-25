@@ -5,6 +5,7 @@
 //! hangs from, or on a graft room's table: the player's stays whole, a
 //! creature's dissolves (Chig: only fed bosses give any, as a pick).
 
+use super::alien_sounds::Strange;
 use super::*;
 use crate::creatures::alien_builder::fit_alien_parts;
 
@@ -63,6 +64,9 @@ impl Game {
         let whole = self.actors[idx].rules.alien.is_alien();
         if whole {
             self.message(format!("What is left of {} dissolves.", self.object(idx)));
+        }
+        if whole || !alien.is_empty() {
+            self.cue_at(idx, Sound::Alien(Strange::Dissolves));
         }
         for mut p in alien {
             if !whole {

@@ -9,6 +9,7 @@
 //! sounds have no line of their own: the player's steps, and the voice of a
 //! creature that comes for them, which only one in plain sight has.
 
+use super::alien_sounds::Strange;
 use super::*;
 use crate::creatures::roster::Group;
 use crate::item_roll::Material;
@@ -150,12 +151,22 @@ pub enum Sound {
     Shot(Release),
     Warning(Warning),
     Voice(Group, Moment),
+    /// The voice of an alien, which is in no group.
+    AlienVoice(Moment),
+    Alien(Strange),
     Handling(Handling),
     Change(Change),
     Step(Ground),
     Place(Place),
     /// The game says no to what the player tried.
     Refused,
+}
+
+impl Sound {
+    /// Whether it comes out of a creature's mouth: one of them a turn.
+    fn is_voice(self) -> bool {
+        matches!(self, Sound::Voice(..) | Sound::AlienVoice(_) | Sound::Alien(Strange::Speaks))
+    }
 }
 
 /// One sound of a turn.
@@ -242,6 +253,8 @@ fn contact(atk: &Attack) -> Option<Contact> {
         // A tongue or a long neck reaches; a voice or a look doesn't.
         return match atk.verb {
             "lash" | "flick" | "snap" => verb_contact(atk.verb),
+            // The visor's beam, which has no element to be heard by.
+            "burn" => Some(Contact::Soft),
             _ => None,
         };
     }
@@ -256,6 +269,13 @@ fn voice_of(species: Species) -> Group {
         Species::Hatchling => Group::Dinosaur,
         _ => species.group(),
     }
+}
+
+/// Whose voice an actor has. One that passes for something else sounds like
+/// that.
+fn voice_of_actor(a: &Actor) -> Group {
+    let shown = a.rules.t3.disguise.as_ref().map(|d| d.species).or(a.species);
+    shown.map_or(Group::Humanoid, voice_of)
 }
 
 /// What the player hears underfoot on a tile.
@@ -345,7 +365,7 @@ impl Game {
             (None, _) if atk.weapon.is_some() => Release::Throw,
             (None, verb) => match verb_release(verb) {
                 Some(Some(release)) => release,
-                Some(None) => return,
+                Some(None) => return self.cue_alien_part(att, atk.source, Strange::Ray),
                 None => Release::Throw,
             },
         };
@@ -362,25 +382,30 @@ impl Game {
     /// and its death is heard instead of anything before it.
     pub(crate) fn cue_voice(&mut self, idx: usize, moment: Moment) {
         let a = &self.actors[idx];
+        let sound = self.alien_voice(idx, moment).unwrap_or(Sound::Voice(voice_of_actor(a), moment));
+        self.cue_voice_as(idx, a.shown_body().size_class(), sound);
+    }
+
+    /// `cue_voice` with this sound, which is one of a voice.
+    pub(super) fn cue_voice_as(&mut self, idx: usize, size: i32, sound: Sound) {
+        let a = &self.actors[idx];
         if a.is_player() || !self.heard(idx) {
             return;
         }
         let id = a.id;
-        let own = |c: &Cue| c.actor == id && matches!(c.sound, Sound::Voice(..));
-        if moment == Moment::Die {
+        let own = |c: &Cue| c.actor == id && c.sound.is_voice();
+        if matches!(sound, Sound::Voice(_, Moment::Die) | Sound::AlienVoice(Moment::Die)) {
             self.cues.retain(|c| !own(c));
         } else if self.cues.iter().any(own) {
             return;
         }
-        self.push_voice(idx, None, moment);
+        self.push_cue(idx, false, size, sound);
     }
 
     /// The actor at `idx` sounds like `species`, or else like what it is.
-    /// One that passes for something else sounds like that.
     fn push_voice(&mut self, idx: usize, species: Option<Species>, moment: Moment) {
         let a = &self.actors[idx];
-        let shown = a.rules.t3.disguise.as_ref().map(|d| d.species).or(a.species);
-        let group = species.or(shown).map_or(Group::Humanoid, voice_of);
+        let group = species.map_or_else(|| voice_of_actor(a), voice_of);
         let size = a.shown_body().size_class();
         self.push_cue(idx, idx == 0, size, Sound::Voice(group, moment));
     }

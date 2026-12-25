@@ -2,6 +2,7 @@
 //! the open tile behind it, then a wait. The player's is an ability with a
 //! direction prompt, like a leap.
 
+use super::alien_sounds::Strange;
 use super::status_fx::turns_text;
 use super::*;
 
@@ -35,6 +36,7 @@ impl Game {
         self.actors[idx].rules.last_wall_step = Some(turns);
         let steps = if self.actors[idx].is_player() { "step" } else { "steps" };
         self.message(format!("{} {steps} through the wall.", self.subject(idx)));
+        self.cue_at(idx, Sound::Alien(Strange::WallStep));
     }
 
     /// Why the player can't step through a wall now, whatever the direction.

@@ -3,6 +3,7 @@
 //! Taking it finishes the run as a victory. Turning it down opens the stairs,
 //! and the run goes on without aliens. The texts are Chig's to change.
 
+use super::alien_sounds::Strange;
 use super::*;
 
 pub struct Ending {
@@ -76,6 +77,7 @@ impl Game {
         if let Some(fight) = &mut self.alien_fights.now {
             fight.offer = Some(Offer { tier, answered: false });
         }
+        self.cue_own(Sound::Alien(Strange::Speaks));
     }
 
     fn offer_made(&self) -> Option<Offer> {
@@ -117,6 +119,7 @@ impl Game {
         if let Some(offer) = self.alien_fights.now.as_mut().and_then(|f| f.offer.as_mut()) {
             offer.answered = true;
         }
+        self.cue_own(Sound::Alien(Strange::Applause));
         if accept {
             self.message(ending.accepted.to_string());
             self.cause_of_death = Some(ending.title.to_string());

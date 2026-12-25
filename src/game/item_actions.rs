@@ -21,6 +21,10 @@ impl Game {
         if self.work_on_arena(target) {
             return Ok(Some(TURN));
         }
+        if self.read_camera(target) {
+            // It has had its say, and nothing was refused.
+            return Err(String::new());
+        }
         if !self.can_step(0, target) {
             return Err(self.step_refusal(target));
         }
