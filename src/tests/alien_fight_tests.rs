@@ -385,3 +385,21 @@ fn whoever_cannot_read_them_hears_gibberish() {
     });
     assert!(spoke.into_iter().any(|s| s));
 }
+
+/// Found by the bug hunt: an alien that healed itself fought on without the
+/// limb it had just mended for another turn.
+#[test]
+fn a_knocked_out_alien_limb_works_again_the_turn_it_heals() {
+    let mut g = at(Stop::TheProof, 8);
+    let id = aliens(&g)[0];
+    let i = index(&g, id);
+    let limb = g.actors[i].body.parts.iter().find(|p| p.is_alien() && p.category() == Category::Limb);
+    let limb = limb.expect("a limb").id;
+    let set = |g: &mut Game, hp| g.actors[i].body.part_mut(limb).expect("there").hp = hp;
+    set(&mut g, 0);
+    g.note_limbs(i);
+    assert!(!g.actors[i].body.part(limb).expect("there").works());
+    set(&mut g, 2);
+    g.end_turn_effects(id);
+    assert!(g.actors[i].body.part(limb).expect("there").works());
+}

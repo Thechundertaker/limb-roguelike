@@ -11,14 +11,15 @@ a boss has; the three of Freedom share 3.5 times that. 96 fights a row.
 
 | player | after floor | fight | lost % | stuck % | median turns if won | 9 in 10 under |
 |---|---|---|---|---|---|---|
-| builder | 5 | The proof | 8.3 | 2.1 | 39 | 83 |
-| builder | 5 | Freedom | 25.0 | 3.1 | 53 | 127 |
-| builder | 10 | The proof | 10.4 | 3.1 | 41 | 82 |
-| builder | 10 | Freedom | 11.5 | 2.1 | 57 | 140 |
-| casual | 5 | The proof | 22.9 | 9.4 | 60 | 168 |
-| casual | 5 | Freedom | 36.5 | 2.1 | 76 | 408 |
+| builder | 5 | The proof | 8.3 | 2.1 | 39 | 91 |
+| builder | 5 | Freedom | 26.0 | 1.0 | 53 | 108 |
+| builder | 10 | The proof | 11.5 | 3.1 | 40 | 80 |
+| builder | 10 | Freedom | 10.4 | 3.1 | 57 | 143 |
+| casual | 5 | The proof | 26.0 | 7.3 | 59 | 164 |
+| casual | 5 | Freedom | 35.4 | 2.1 | 80 | 355 |
 
-- **The proof is about as hard as a boss, Freedom harder** (`bosses.md`: the
+- **The proof is about as hard as a boss, Freedom harder on floor 5 and no
+  harder on floor 10** (`bosses.md`: the
   builder loses 13.5% on floor 5 and 10.4% on floor 10, the casual bot 22.9%
   on floor 5).
 - **Freedom's number is steep.** At 3 guardians the saucer was no harder than
