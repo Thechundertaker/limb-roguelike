@@ -28,6 +28,11 @@ don't copy its stats.
 - An alien always knows where the player is and never runs from them, even
   with every limb knocked out: its limbs are never destroyed, so its fight
   could go on for good otherwise.
+- A fed boss wears one alien part a feeding level, and the picks are the only
+  way to get any (Chig). Which ones follows from the seed and the floor, so
+  feeding further adds parts to those of the level below. Its tier 4 mind makes
+  them work whole; a boss that loses every mind drops to its own tier, and
+  they weaken with it.
 - Keep aliens out of `docs/rules.md` and the encyclopedia: they are meant
   to surprise.
 - Placeholder numbers are marked `GUESS` in the code:

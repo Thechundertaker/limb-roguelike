@@ -6,6 +6,10 @@
 //! creature's dissolves (Chig: only fed bosses give any, as a pick).
 
 use super::*;
+use crate::creatures::alien_builder::fit_alien_parts;
+
+/// Sets the dice for a boss's alien parts apart from the run's own.
+const BOSS_PARTS_SEED: u64 = 0xB055_A11E_4D1C_0E37;
 
 /// Chance in percent that a sharp hit severs this part of a body
 /// (`sever_chance`).
@@ -24,6 +28,27 @@ impl Game {
     pub fn sever_chance(&self, att: usize, atk: &Attack, body: &Body, target: PartId) -> f32 {
         let chance = body.part(target).map_or(0.0, |p| sever_chance_on(body, p));
         (chance * strange_strikes::sever_multiplier(&self.actors[att].body, atk.source)).min(100.0)
+    }
+
+    /// Hook in `spawn_kind`: a fed boss wears one alien part a feeding level
+    /// (Chig). The floor and the run decide which, on a random stream of
+    /// their own, so that the rest of the floor is as it would be unfed.
+    pub(super) fn wear_alien_parts(&mut self, body: &mut Body) {
+        if self.fed == 0 {
+            return;
+        }
+        let mut rng = Rng::new((self.seed ^ BOSS_PARTS_SEED).wrapping_add(self.depth as u64 * 0x4000_0007));
+        // `Rng`'s first rolls follow its seed closely (see `theme::on_offer`).
+        for _ in 0..8 {
+            rng.next_u64();
+        }
+        fit_alien_parts(body, self.fed as usize, &mut self.ids, &mut rng);
+        // Read already here: a boss that rises again gets up in the middle
+        // of a turn, and may strike before the next `read_alien_parts`.
+        let readable = self.reads_alien();
+        for p in body.parts.iter_mut().filter(|p| p.is_alien()) {
+            p.read_as = Some(self.alien_text(p.def, readable));
+        }
     }
 
     /// Hook in `cut_inner`: the alien parts among what fell off a creature

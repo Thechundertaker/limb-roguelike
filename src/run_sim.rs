@@ -14,10 +14,12 @@
 mod aliens;
 mod bosses;
 mod building;
+mod feeding;
 mod travel;
 
 use crate::body::{self, Body, Category, LimbPos, PartId};
 use crate::consumables::{Item, PotionKind};
+use crate::game::feeding::feed_price;
 use crate::game::{
     hit_chance, Action, Actor, ConsumableSource, Game, GearSource, RunState, Shot, Source, Species, Thing, Way,
     DIRECTIONS,
@@ -195,6 +197,8 @@ struct Visit {
     limb_down: u64,
     /// Limbs brought back from under 1 HP.
     limbs_saved: u32,
+    /// Score made on the floor.
+    score: f32,
     /// The boss, on a boss floor.
     boss: Option<bosses::BossSeen>,
 }
@@ -273,7 +277,7 @@ impl Bot<'_> {
             mulch: (g.mulch, 0),
             ..Visit::default()
         };
-        let (from_turn, from_kills, depth) = (g.player_turns, g.kills, g.depth);
+        let (from_turn, from_kills, from_score, depth) = (g.player_turns, g.kills, g.score, g.depth);
         self.chase.clear();
         self.skip.clear();
         self.guardian_on = false;
@@ -402,6 +406,7 @@ impl Bot<'_> {
         }
         self.v.turns = g.player_turns - from_turn;
         self.v.kills = g.kills - from_kills;
+        self.v.score = g.score - from_score;
         self.v.mulch.1 = g.mulch;
         if !self.v.died {
             self.v.power.1 = self.judge.power(&g.player().body);
@@ -664,6 +669,9 @@ impl Bot<'_> {
         if !self.hunters(g).is_empty() {
             return None;
         }
+        if let Some(a) = self.pick(g) {
+            return Some(a);
+        }
         let at = g.player().pos;
         // Mulch heals what is left of a fight before anything else.
         let body = &g.player().body;
@@ -783,27 +791,38 @@ fn env(key: &str, default: usize) -> usize {
 /// Play one floor: from a fresh run, or from a save on the stairs above.
 /// Gives the visit and a save on its stairs if it was survived.
 fn play(style: Style, from: Option<&[u8]>, seed: u64, which: u64) -> (Visit, Option<Vec<u8>>, u32) {
-    let either = |g: &mut Game| g.ways_below().expect("a choice")[(seed % 2) as usize];
-    play_down(style, from, seed, which, either)
+    play_fed(style, from, seed, which, 0)
 }
 
-/// The same, but `pick` says which of the two ways down it takes.
+/// The same, feeding a boss floor to `level`: whoever lacks the mulch is lent it.
+fn play_fed(style: Style, from: Option<&[u8]>, seed: u64, which: u64, level: u32) -> (Visit, Option<Vec<u8>>, u32) {
+    let down = |g: &mut Game| match g.ways_below().expect("a choice")[(seed % 2) as usize] {
+        Way::Boss(boss) if level > 0 => {
+            g.mulch = g.mulch.max(feed_price(g.depth + 1, level));
+            Action::DescendFed { boss, level }
+        }
+        way => Action::DescendTo(way),
+    };
+    play_down(style, from, seed, which, down)
+}
+
+/// The same, but `pick` says how it goes down.
 fn play_down(
     style: Style,
     from: Option<&[u8]>,
     seed: u64,
     which: u64,
-    pick: impl Fn(&mut Game) -> Way,
+    pick: impl Fn(&mut Game) -> Action,
 ) -> (Visit, Option<Vec<u8>>, u32) {
     let mut g = match from {
         None => Game::new(seed),
         Some(save) => {
             let mut g = crate::save::decode(save).expect("loads");
             g.reseed(seed);
-            let to = pick(&mut g);
-            if !g.player_act(Action::DescendTo(to)) {
+            let down = pick(&mut g);
+            if !g.player_act(down) {
                 g.player_act(Action::Wait);
-                assert!(g.player_act(Action::DescendTo(to)), "{:?}", g.log.last());
+                assert!(g.player_act(down), "{:?}", g.log.last());
             }
             g
         }

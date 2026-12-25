@@ -6,6 +6,8 @@
 //! With `BOSS_TYPES=all` it plays `RUN_N` fights with each type of creature, with
 //! `BOSS_TYPES=Mundane,Undead` only with those.
 //!
+//! `BOSS_FED=3` feeds the floor to that level first (not with `BOSS_TYPES`).
+//!
 //! `RUN_N=96 cargo test --release sim_bosses -- --ignored --nocapture`
 
 use super::*;
@@ -126,7 +128,7 @@ fn by_type(style: Style, depth: u32, pool: &[Vec<u8>], n: u64, types: &str) {
     for group in Group::COUNTED.into_iter().filter(picked) {
         let visits = par_seeds(0..n, |i| {
             let save = &pool[i as usize % pool.len()];
-            play_down(style, Some(save), i * 104_729 + 7, i, |g| down_to(group, g, depth)).0
+            play_down(style, Some(save), i * 104_729 + 7, i, |g| Action::DescendTo(down_to(group, g, depth))).0
         });
         let fights: Vec<(&Visit, &BossSeen)> = visits.iter().filter_map(|v| Some((v, v.boss.as_ref()?))).collect();
         row(&format!("{group:?}"), &fights);
@@ -147,12 +149,14 @@ fn sim_bosses() {
                 continue;
             }
             let n = env("RUN_N", 96) as u64;
+            let fed = env("BOSS_FED", 0) as u32;
             let pool = got_to(style, which, depth - 1, n);
             if let Ok(types) = std::env::var("BOSS_TYPES") {
                 by_type(style, depth, &pool, n, &types);
                 continue;
             }
-            let visits = par_seeds(0..n, |i| play(style, Some(&pool[i as usize % pool.len()]), i * 104_729 + 7, i).0);
+            let visits =
+                par_seeds(0..n, |i| play_fed(style, Some(&pool[i as usize % pool.len()]), i * 104_729 + 7, i, fed).0);
             let fights: Vec<(&Visit, &BossSeen)> = visits.iter().filter_map(|v| Some((v, v.boss.as_ref()?))).collect();
             header(style, depth);
             row("all", &fights);

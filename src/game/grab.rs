@@ -389,6 +389,8 @@ impl Game {
                 | Action::WallStep { .. }
                 | Action::Descend
                 | Action::DescendTo(_)
+                | Action::DescendFed { .. }
+                | Action::TakePick { .. }
                 | Action::Shoot { .. }
                 | Action::PickUp
                 | Action::Offer { .. }
@@ -408,7 +410,11 @@ impl Game {
                 }
                 Some(Err(held))
             }
-            Action::Leap { .. } | Action::WallStep { .. } | Action::Descend | Action::DescendTo(_) => Some(Err(held)),
+            Action::Leap { .. }
+            | Action::WallStep { .. }
+            | Action::Descend
+            | Action::DescendTo(_)
+            | Action::DescendFed { .. } => Some(Err(held)),
             _ => None,
         }
     }

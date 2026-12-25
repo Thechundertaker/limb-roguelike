@@ -19,7 +19,8 @@ use super::*;
 use crate::body::{Part, Share};
 use crate::creatures::alien_parts::ALIEN_PARTS;
 use crate::game::{
-    boss_floor::Phase,
+    boss_floor::{Phase, BOSS_FLOOR_EVERY},
+    feeding::MAX_FED,
     special_rooms::{SpecialKind, SpecialRoom},
     Operation, Thing,
 };
@@ -113,6 +114,31 @@ fn gate_problem(g: &Game) -> Option<String> {
     }
 }
 
+/// What is wrong with how a floor is fed and with the picks from its boss.
+fn feeding_problem(g: &Game) -> Option<String> {
+    if g.fed > MAX_FED || g.fed > 0 && g.depth < BOSS_FLOOR_EVERY {
+        return Some(format!("floor {} is fed to level {}", g.depth, g.fed));
+    }
+    let boss = g.boss.as_ref()?;
+    let picks = boss.picks.as_ref().map_or(0, |p| p.left + p.taken.len() as u32);
+    let best = boss.picks.as_ref().map(|p| &p.best.body.parts);
+    let alien = best.map_or(0, |parts| parts.iter().filter(|p| p.is_alien()).count() as u32);
+    ((picks, alien) != (g.fed, g.fed))
+        .then(|| format!("{picks} picks, {alien} of them alien, on a floor fed to level {}", g.fed))
+}
+
+/// One of the ways down, and a boss floor fed to any level.
+fn way_down(g: &mut Game, rng: &mut Rng) -> Action {
+    let Some(two) = g.ways_below() else { return Action::Descend };
+    match (two[rng.index(2)], rng.index(MAX_FED as usize + 1) as u32) {
+        (Way::Boss(boss), level) if level > 0 => {
+            g.mulch = g.mulch.max(feed_price(g.depth + 1, level));
+            Action::DescendFed { boss, level }
+        }
+        (way, _) => Action::DescendTo(way),
+    }
+}
+
 /// What is wrong with a game that is under way.
 fn problems(g: &Game) -> Vec<String> {
     let mut bad = Vec::new();
@@ -191,6 +217,7 @@ fn problems(g: &Game) -> Vec<String> {
         bad.push(format!("the pack holds {} of {}", g.carried(), g.capacity()));
     }
     bad.extend(gate_problem(g));
+    bad.extend(feeding_problem(g));
     if g.state == RunState::Playing {
         let own = crate::fov::field_of_view(&g.map, g.player().pos, g.actor_vision(g.player()));
         if own != g.own_view {
@@ -463,9 +490,18 @@ fn hunt_bots() {
                 g.reseed(seed ^ 0x5EED);
                 g.only_theme = Some(theme);
                 g.depth = depth - 1;
-                if !g.player_act(Action::Descend) {
+                // Fed to any level, by the boss's stairs or from before.
+                let level = (seed / 4 % (MAX_FED as u64 + 1)) as u32;
+                let boss = theme == Theme::Colosseum;
+                if boss {
+                    g.mulch = g.mulch.max(feed_price(depth, level));
+                } else if depth > BOSS_FLOOR_EVERY {
+                    g.fed = level;
+                }
+                let down = if boss { Action::DescendFed { boss: 0, level } } else { Action::Descend };
+                if !g.player_act(down) {
                     g.player_act(Action::Wait);
-                    g.player_act(Action::Descend);
+                    g.player_act(down);
                 }
                 assert_eq!(g.depth, depth, "the way down is shut: {:?}", g.log.last());
                 g.log.clear();
@@ -542,6 +578,10 @@ fn hunt_bots() {
 /// Anything a player might press.
 fn anything(g: &Game, rng: &mut Rng) -> Action {
     let me = g.player();
+    if let Some(picks) = g.picks().filter(|_| rng.percent(10)) {
+        let of = &picks.best.body.parts;
+        return Action::TakePick { part: of[rng.index(of.len())].id };
+    }
     let parts: Vec<PartId> = me.body.parts.iter().map(|p| p.id).collect();
     let part = parts[rng.index(parts.len())];
     let other = parts[rng.index(parts.len())];
@@ -772,7 +812,7 @@ fn monkey(theme: Theme, seed: u64, steps: usize) -> (Life, Vec<String>) {
                     g.actors[0].pos = stairs;
                     g.update_fov();
                 }
-                let to = g.ways_below().map_or(Action::Descend, |two| Action::DescendTo(two[rng.index(2)]));
+                let to = way_down(&mut g, &mut rng);
                 what = format!("{to:?}");
                 g.player_act(to);
             } else if step % 400 == 100 && g.boss_lives() && !g.player().swallowed() {

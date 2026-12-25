@@ -153,6 +153,8 @@ pub mod journal;
 pub mod special_rooms;
 pub mod graft_room;
 pub mod boss_floor;
+pub mod boss_picks;
+pub mod feeding;
 pub mod boss_gimmicks;
 pub mod cues;
 mod t3_notice; // creature batch 4: the first tier 3 mind of a run
@@ -424,6 +426,9 @@ pub struct Game {
     /// The boss of a boss floor and its arena's gate.
     #[serde(default)]
     pub boss: Option<boss_floor::BossFight>,
+    /// How far this floor is fed, 0 to `feeding::MAX_FED`.
+    #[serde(default)]
+    pub fed: u32,
     /// The packs that roam a Hunting Grounds floor.
     #[serde(default)]
     pub hunting_packs: Vec<hunting_packs::HuntingPack>,
@@ -560,6 +565,7 @@ impl Game {
             kinds: Vec::new(),
             special: Vec::new(),
             boss: None,
+            fed: 0,
             hunting_packs: Vec::new(),
             followers: Vec::new(),
             left_arrival: false,

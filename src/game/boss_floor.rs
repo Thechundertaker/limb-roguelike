@@ -4,6 +4,7 @@
 //! again, with the stairs, once the boss is dead. Numbers marked GUESS are
 //! proposals Chig has not confirmed.
 
+use super::boss_picks::Picks;
 use super::floors::guardian_budgets;
 use super::*;
 use crate::body::BOSS_MIND;
@@ -86,6 +87,9 @@ pub struct BossFight {
     /// The blow that falls next turn.
     #[serde(default)]
     pub mark: Option<boss_gimmicks::marks::Mark>,
+    /// What a fed boss gives from its body.
+    #[serde(default)]
+    pub picks: Option<Picks>,
 }
 
 pub fn is_boss_floor(depth: u32) -> bool {
@@ -207,8 +211,9 @@ impl Game {
             let full = mutate::intern(&format!("{} {}", a.type_name(), boss.given));
             a.given = Some((boss.given, full));
         }
+        let picks = self.plan_picks(id);
         let gimmick = Default::default();
-        self.boss = Some(BossFight { id, gate, phase: Phase::Waiting, turns: 0, gimmick, mark: None });
+        self.boss = Some(BossFight { id, gate, phase: Phase::Waiting, turns: 0, gimmick, mark: None, picks });
         self.start_gimmick(boss.kind.species);
         self.scatter_rocks();
         let own_stream = Rng::new(self.rng.next_u64());
@@ -228,6 +233,8 @@ impl Game {
             let mind = Part::new(self.ids.next(), &BOSS_MIND, LimbPos::Lower);
             body.add(mind, Some(id));
         }
+        // With its mind on, its alien parts work whole.
+        body.refresh_alien_parts();
     }
 
     /// `fortify_heads` for a boss that rises again in a new body.
@@ -300,7 +307,11 @@ impl Game {
             a.rules.b2.buried = false;
             a.rules.b2.disguise = None;
             let name = a.name();
+            let strange = a.body.parts.iter().any(Part::is_alien);
             self.message(format!("The gate slams shut behind you. It opens again when the {name} is dead."));
+            if strange {
+                self.message("Something grows on it that was never its own.".to_string());
+            }
         }
         self.tell_gimmick();
         self.cue_own(Sound::Place(Place::GateShuts));
@@ -340,6 +351,11 @@ impl Game {
         let was = std::mem::replace(&mut self.mute, false);
         self.message(format!("It leaves something behind: {name}."));
         self.message("The boss is dead: the gate and the stairs are open.".to_string());
+        match self.picks_left() {
+            0 => {}
+            1 => self.message("Take a part of its body, as it was at its best. Enter shows it again.".to_string()),
+            n => self.message(format!("Take {n} parts of its body, as it was at its best. Enter shows it again.")),
+        }
         self.cue_own(Sound::Place(Place::StairsOpen));
         self.mute = was;
     }
@@ -353,9 +369,10 @@ impl Game {
         })
     }
 
-    /// What killing a creature scores.
+    /// What killing a creature scores: more for a boss, and on a fed floor.
     pub(super) fn kill_score(&self, dead: &Actor) -> f32 {
-        dead.points * if self.is_floor_boss(dead.id) { BOSS_SCORE_MULT } else { 1.0 }
+        let boss = if self.is_floor_boss(dead.id) { BOSS_SCORE_MULT } else { 1.0 };
+        dead.points * boss * feeding::fed_score(self.fed)
     }
 
     /// With the gate shut a boss always goes for the player, seen or not

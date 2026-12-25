@@ -490,13 +490,14 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
             let b = a.shown_body();
             // Glyph in its threat colour, then the name and a threat word:
             // several species share a glyph (cat and crab are both 'c').
+            let threat = game.shown_threat(a);
             let tc =
-                if a.allied() { super::super::world::ALLY_COLOR } else { super::super::world::threat_color(a.threat) };
+                if a.allied() { super::super::world::ALLY_COLOR } else { super::super::world::threat_color(threat) };
             out.push(
                 Line::segs(vec![
                     (format!("{} ", a.glyph()), tc),
                     (a.name().to_string(), TEXT_COLOR),
-                    (format!(" ({})", super::super::world::threat_word(a.threat)), tc),
+                    (format!(" ({})", super::super::world::threat_word(threat)), tc),
                 ])
                 .with_right(format!("{} pts", fmt_points(a.shown_points())), TEXT_COLOR),
             );

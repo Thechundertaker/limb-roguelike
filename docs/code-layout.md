@@ -33,9 +33,10 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/body/alien.rs`: alien parts on a body: how much of one works for a
   wearer's intelligence tier (`Share`, `ExtraEffect::at_share`), and why no
   damage destroys one. `src/game/alien_parts.rs`: how one comes off (with the
-  part it hangs from, or on a graft room's table) and that a creature's
-  dissolve. `src/game/alien_language.rs`: the gibberish the player reads
-  below tier 4. Tests in `src/tests/alien_part_tests.rs`.
+  part it hangs from, or on a graft room's table), that a creature's
+  dissolve, and those a fed boss wears. `src/game/alien_language.rs`: the
+  gibberish the player reads below tier 4. Tests in
+  `src/tests/alien_part_tests.rs`.
 - The rules only alien parts have: `src/game/strange_senses.rs` (seeing
   through walls, sensing creatures, going unseen), `src/game/strange_flesh.rs`
   (young shaken loose, a second pulse), `src/game/strange_strikes.rs`
@@ -78,6 +79,11 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game/boss_floor.rs`: boss floors: the two bosses on offer, the boss's
   heads and mind, the arena's gate, and what its death gives. The layout is in
   `src/mapgen/colosseum.rs`, tests in `src/tests/boss_floor_tests.rs`.
+- `src/game/feeding.rs`: feeding a boss floor mulch: its price, and what it
+  does to blows, score, gear and threat colours. The menu is in
+  `src/ui/stairs_menu.rs`, the sims in `src/run_sim/feeding.rs`.
+- `src/game/boss_picks.rs`: the picks from a fed boss's body, and its corpse
+  that waits for them. The screen is `src/ui/boss_picks.rs`.
 - `src/game/boss_gimmicks.rs` and `src/game/boss_gimmicks/`: what each type of
   boss does in its fight, one file per rule (`marks.rs`: blows shown a turn ahead). Its arena is in
   `src/mapgen/arenas.rs`, tests in `src/tests/boss_gimmick_tests.rs`.

@@ -46,6 +46,7 @@ const MAP: &[Group] = &[
             ("Shift+E", "use a potion or organ"),
             ("Tab", "your body: graft, heal, equip"),
             ("Enter", "use an altar or operating table"),
+            ("Enter, boss dead", "take picks from a fed boss"),
         ],
     ),
     (
