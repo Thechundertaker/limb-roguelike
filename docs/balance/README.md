@@ -16,6 +16,8 @@ keeps the history.
 - `themed-floors.md`: the sim player's losses on floors 2, 3 and 5 by theme.
 - `whole-runs.md`: a bot's losses floor by floor over whole runs, with
   healing, gear and growth, and what changes them.
+- `bosses.md`: how often a bot loses to the bosses of floors 5 and 10, and how
+  long the fights take.
 - `special-rooms.md`: the sim player's losses against vault guards and
   nests on floors 1 to 4.
 - `consumables-and-items.md`: what potions, items, affixes and organs are

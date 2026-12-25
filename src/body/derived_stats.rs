@@ -64,15 +64,15 @@ impl Body {
     /// Total intelligence: the sum over every living head, each raised by
     /// its acceptance (more heads = smarter), and whatever other parts add.
     pub fn intelligence(&self) -> f32 {
-        let heads: f32 = self
-            .parts
-            .iter()
-            .filter(|p| p.category() == Category::Head && p.hp > 0)
-            .map(|p| p.accepted(p.def.intel()))
-            .sum();
+        let heads = self.parts.iter().filter(|p| p.category() == Category::Head && p.hp > 0);
         // Not `extra_total!`: which parts work follows from this.
         let added = self.parts.iter().filter(|p| p.hp > 0).flat_map(|p| p.all_extras());
-        heads + added.map(|e| if let ExtraEffect::Intelligence(x) = e { x as f32 } else { 0.0 }).sum::<f32>()
+        let added = added.map(|e| match e {
+            ExtraEffect::Intelligence(x) => x as f32,
+            ExtraEffect::BossMind => BOSS_INTELLIGENCE,
+            _ => 0.0,
+        });
+        heads.map(|p| p.accepted(p.def.intel())).sum::<f32>() + added.sum::<f32>()
     }
 
     /// Intelligence tier 1 to 4 (`intelligence_tier`), recomputed from the

@@ -235,7 +235,8 @@ impl ExtraEffect {
             | E::PassStatus
             | E::WallStep(_)
             | E::Strides
-            | E::HoldsTwo => share.works_whole().then_some(self),
+            | E::HoldsTwo
+            | E::BossMind => share.works_whole().then_some(self),
         }
     }
 }
@@ -313,9 +314,9 @@ impl Part {
     }
 
     /// Whether creatures leave a loose part like this one lying, and
-    /// nothing swaps or rots it off: a seal or an alien part.
+    /// nothing swaps or rots it off: a seal, a boss's mind or an alien part.
     pub fn left_alone(&self) -> bool {
-        self.is_seal() || self.is_alien()
+        self.never_drops() || self.is_alien()
     }
 
     /// Whether the player understands what the part is and does. False for

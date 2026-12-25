@@ -140,6 +140,9 @@ pub enum ExtraEffect {
     /// A guardian creature's seal (floors handoff, section 6): the stairs
     /// stay locked while any is left on the floor. Does nothing else.
     Seal,
+    /// A boss's mind (`game::boss_floor`): while the part lives, its owner
+    /// thinks with `BOSS_INTELLIGENCE` more. Nobody can get one.
+    BossMind,
     // Extras pass (handoff/extras-pass-handoff.md): sections 3-5. Game
     // rules in src/game/extras_pass.rs, points in src/creatures/points.rs.
     /// A charge's first hit (the one that gets `Charge`'s bonus) also puts
@@ -406,6 +409,7 @@ impl ExtraEffect {
                     .to_string()
             }
             ExtraEffect::Seal => "Seals the stairs".to_string(),
+            ExtraEffect::BossMind => format!("+{BOSS_INTELLIGENCE:.0} intelligence, and it rots once it comes off"),
             ExtraEffect::HeadBowl => "a hit on its head spills the water and loses the bowl".to_string(),
             ExtraEffect::ThievingCrop => "snatches gear off the floor and flees with it (on you: one more inventory slot)".to_string(),
             ExtraEffect::ChargeInflict(i) => format!("a charge's first hit: {}", i.describe()),

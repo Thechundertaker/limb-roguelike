@@ -148,11 +148,13 @@ pub mod journal;
 // Vaults, nests and shrines.
 pub mod special_rooms;
 pub mod graft_room;
+pub mod boss_floor;
 pub mod cues;
 mod t3_notice; // creature batch 4: the first tier 3 mind of a run
 #[cfg(test)]
 pub use ai::temperament_weights;
 pub use ai::{Mind, RangedInfo, Temperament};
+pub use boss_floor::Way;
 use cues::{Change, Handling, Moment, Place, Sound};
 pub use floors::Follower;
 pub use hits::{Hit, HitKind};
@@ -414,6 +416,9 @@ pub struct Game {
     /// The floor's vault, nest and shrine (at most two of them).
     #[serde(default)]
     pub special: Vec<special_rooms::SpecialRoom>,
+    /// The boss of a boss floor and its arena's gate.
+    #[serde(default)]
+    pub boss: Option<boss_floor::BossFight>,
     /// The packs that roam a Hunting Grounds floor.
     #[serde(default)]
     pub hunting_packs: Vec<hunting_packs::HuntingPack>,
@@ -549,6 +554,7 @@ impl Game {
             last_seen: None,
             kinds: Vec::new(),
             special: Vec::new(),
+            boss: None,
             hunting_packs: Vec::new(),
             followers: Vec::new(),
             left_arrival: false,

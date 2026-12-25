@@ -373,7 +373,7 @@ impl Game {
             .body
             .parts
             .iter()
-            .filter(|q| !q.is_seal())
+            .filter(|q| !q.never_drops())
             .flat_map(|q| body::BUYABLE_SLOTS.iter().map(move |k| (q.id, *k)))
             .collect();
         // Shuffle (Fisher-Yates).

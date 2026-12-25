@@ -781,7 +781,7 @@ intelligence tier and temperament (guess), and what it carries.
 
 A run is a descent
 through generated floors: explore, break the guardian's seals, take the stairs
-down. Everything marked "guess" is a proposal Chig has not confirmed; its
+down. Every fifth floor holds a boss instead. Everything marked "guess" is a proposal Chig has not confirmed; its
 number is marked `GUESS` in the code. Everything not marked is Chig's
 decision; the fixed numbers are under "Numbers Chig decided" below.
 
@@ -1046,6 +1046,47 @@ Who swims and flies is under "Creature rules". The code is
 `springs.rs`, `pens.rs`, `garrison.rs`, `hive.rs`, `aerie.rs`, `statues.rs` and
 `hunting_packs.rs` (the Haunt's dark is in `actor_vision`).
 
+### Boss floors
+
+Every fifth floor (5, 10, 15 and so on) is a boss floor (Chig, 2026-12-25).
+The code is `src/game/boss_floor.rs` and the layout `src/mapgen/colosseum.rs`.
+
+- **Two bosses to choose from.** The stairs above one show two bosses instead
+  of two floors: each one's name, what it is and its element. They are always
+  of two species, and the same two stay on offer however often you look, also
+  after loading a save.
+- **The floor.** Five rooms: the one you arrive in, a small room, a shrine, a
+  graft room and one big round arena. The small room joins the other four
+  (guess), so you can use the shrine and the graft room before the fight.
+  There are pillars in the arena to hide behind, and the stairs are at its far
+  end (guess). Nobody lives there but the boss and whatever it calls: no loner,
+  no refill creatures. There are rocks, but no gear, potions or organs (guess).
+- **The gate.** Nobody sees past the gate (`+`) to the arena. Step onto it and
+  you are through, with every ally of yours next to you, and it shuts. It opens
+  again when the boss is dead.
+- **Followers wait.** Creatures on their way down after you don't arrive on a
+  boss floor. Their countdown stands still, and they come on the floor below
+  (the countdown is a guess).
+- **The stairs** open when the boss dies, and only then: it carries no seal to
+  cut off. One that rises again has to stay down.
+- **The boss** is made from any creature worth no more than its budget, but no
+  brood young, and mutated with what is left (guess). The budget is
+  `BOSS_BUDGET_MULT` (2) times that of the floor's mutant guardian: 72 points
+  on floor 5, 123 on floor 10. It is always one creature, with a name of its own.
+- **Its heads** each have at least 30 + 10 x the floor in max HP: 80 on floor 5,
+  130 on floor 10. A flat number is Chig's, so that a boss made from a weak
+  creature doesn't die to one blow; these numbers are guesses. A head that has
+  more keeps its own.
+- **Its mind.** On every head sits a boss mind, an extra worth 30 intelligence,
+  so a boss thinks at tier 4 and fights as a tier 3 creature does: called shots, better gear. The
+  mind can be hit, and a boss that loses it is only as clever as its own head
+  (guess). A boss never avoids you, never breaks off to heal and never leaves
+  its arena (guess).
+- **What you get.** Whatever drops from its body, as from any creature, and one
+  unique item. Once you have had all eight, a masterwork item instead (guess).
+  It scores double. A head of a boss that you take is an ordinary one: no
+  extra HP, and the mind rots.
+
 ### Special rooms
 
 Floor 1 has one special room; every later floor has one, or two of
@@ -1167,6 +1208,8 @@ Each floor has one staircase down and none up.
   carry come with you.
 - **Gear left behind** on the floor is destroyed. Mulch piles left lying
   are lost (guess).
+- **Two bosses.** Above every fifth floor the stairs offer two bosses
+  instead: see "Boss floors".
 - **Followers.** A follower is a creature that comes down the stairs after
   you. Every creature of intelligence tier 3 that is still alive when you
   descend becomes one; nothing else follows. Each has a countdown in your
@@ -1442,6 +1485,9 @@ lists them):
 | `ROCKS_PER_ROOM` | 2 | Rocks in every room of each floor, the start and stairs rooms included (Chig OK) |
 | `STAIRS_VISION` | 3 | How far the stairs show what is around them, all floor long (Chig OK) |
 | `ROCK` | 1-3 blunt, range 1-5, durability 20 | The rock's throw stats |
+| `BOSS_FLOOR_EVERY` | 5 | Every floor this divides is a boss floor |
+| `BOSS_BUDGET_MULT` | 2 | A boss is worth this many times the floor's mutant guardian budget |
+| `BOSS_SCORE_MULT` | 2 | Killing a boss scores this many times its points |
 | `BACKFILL_TURNS` | 100 turns | A backfill creature spawns every this many of your turns |
 | `BACKFILL_MAX_PER_ROOM` | 3 | Backfill creatures alive per room at most |
 | `HEAD_HALVING` | 0.5 | Each head past the first halves the chance of rolling another (12 heads is about 1 in 2,000) |

@@ -7,7 +7,7 @@
 //! main loop asks `HintWatch::next` once a frame.
 
 use crate::body::{Category, EVOLVE_MIN_ACCEPTANCE};
-use crate::game::Game;
+use crate::game::{Game, Way};
 use crate::map::Tile;
 use crate::theme::Theme;
 
@@ -50,6 +50,8 @@ hints! {
     Seal, "seal", "That guardian carries a seal. The stairs stay sealed until every seal is gone.";
     Stairs, "stairs", "The > leads down, once unsealed. Stand on it and press > or Enter. There is no way back up.";
     StairsChoice, "stairs_choice", "These stairs lead to two floors. Press > to see both, then pick one. Looking is free.";
+    BossChoice, "boss_choice", "These stairs lead to two bosses. Press > to see both, then pick one. Looking is free.";
+    Gate, "gate", "A boss waits past this gate, which shuts behind you until it is dead. Heal and graft first.";
     CunningMind, "cunning_mind", "Some creatures plan: they retreat, heal and follow you down. V or middle-click to inspect.";
     Follower, "follower", "Something is coming down the stairs after you. Move on, or get ready for a fight.";
     Evolve, "evolve", "A part of yours is 10% accepted. Tab, select it, then P upgrades it for mulch.";
@@ -109,6 +111,11 @@ fn sees_tile(game: &Game, is: impl Fn(Tile) -> bool) -> bool {
     (0..map.height).any(|y| (0..map.width).any(|x| is(map.tile(x, y)) && game.player_sees((x, y))))
 }
 
+/// Whether the player stands on open stairs whose two ways down are such ones.
+fn on_way_down(game: &Game, are: impl Fn(Way) -> bool) -> bool {
+    game.on_stairs() && game.stairs_open() && game.ways_below().is_some_and(|two| are(two[0]))
+}
+
 /// Watches one run for things worth a hint.
 pub struct HintWatch {
     /// Log lines already looked at.
@@ -160,7 +167,9 @@ impl HintWatch {
                 game.actors.iter().any(|a| seen.contains(&a.id) && a.body.parts.iter().any(|p| p.is_seal()))
             }
             Hint::Stairs => game.stairs.is_some_and(|s| game.player_sees(s)),
-            Hint::StairsChoice => game.on_stairs() && game.seals() == 0 && game.floors_below().is_some(),
+            Hint::StairsChoice => on_way_down(game, |way| matches!(way, Way::Floor(_))),
+            Hint::BossChoice => on_way_down(game, |way| matches!(way, Way::Boss(_))),
+            Hint::Gate => sees_tile(game, |t| t == Tile::Gate),
             Hint::CunningMind => game.rules.t3_noticed,
             Hint::Follower => !game.followers.is_empty(),
             Hint::Evolve => parts.iter().any(|p| {

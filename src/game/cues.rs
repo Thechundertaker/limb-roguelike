@@ -117,6 +117,8 @@ pub enum Place {
     Crumble,
     /// The Hive calls the next rooms.
     Alarm,
+    /// A boss's arena shuts behind the player.
+    GateShuts,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

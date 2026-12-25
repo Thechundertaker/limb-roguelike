@@ -131,7 +131,7 @@ fn floor_spawns_are_two_potions_to_one_organ_from_the_floors_own_types() {
 #[test]
 fn spawned_consumables_carry_their_floors_potency() {
     assert_eq!((potency(1), potency(3), potency(4), potency(7)), (1, 1, 2, 3));
-    for depth in [1, 3, 4, 7, 10] {
+    for depth in [1, 3, 4, 7, 11] {
         let mut g = Game::new(depth as u64);
         g.enter_floor(depth);
         assert!(!g.floor_consumables.is_empty());

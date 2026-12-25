@@ -102,7 +102,7 @@ impl Game {
     /// if so.
     pub fn careful_refusal(&self, part: PartId, source: Source) -> Option<String> {
         let Some(new) = self.peek_part(source) else { return Some("it is gone".to_string()) };
-        if new.is_seal() {
+        if new.never_drops() {
             return Some("a seal can't be grafted".to_string());
         }
         let curse = || self.curse_refusal(&Action::Operate(Operation::CarefulGraft { part, source }));

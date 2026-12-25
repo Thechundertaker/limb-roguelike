@@ -638,6 +638,7 @@ impl Game {
             Some(proto) => proto.reissued(&mut self.ids),
             None => species.body(&mut self.ids),
         };
+        self.fortify_if_boss(a.id, &mut body);
         body.halve_hp();
         // A guardian keeps its seal while it lies dead and rises with it
         // (`Game::seals` counts the risers' seals too).

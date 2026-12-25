@@ -138,6 +138,7 @@ impl ExtraEffect {
             E::HeadBowl => PLAIN,
             E::ThievingCrop => PLAIN,
             E::Seal => PLAIN,
+            E::BossMind => PLAIN,
             E::ChargeInflict(_) => status(),
             E::Conspicuous(_) => downside(),
             E::Fragile(_) => downside(),

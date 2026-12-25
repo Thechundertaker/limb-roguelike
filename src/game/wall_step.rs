@@ -25,7 +25,8 @@ impl Game {
         let me = self.actors[idx].pos;
         let to = (me.0 + 2 * dx, me.1 + 2 * dy);
         let wall = self.map.is_solid((me.0 + dx, me.1 + dy));
-        (wall && self.can_stand(idx, to) && !self.occupied(to) && self.may_enter(idx, to)).then_some(to)
+        let room = self.can_stand(idx, to) && !self.occupied(to) && self.may_enter(idx, to);
+        (wall && room && !self.gate_bars(me, to)).then_some(to)
     }
 
     fn step_through(&mut self, idx: usize, to: (i32, i32)) {

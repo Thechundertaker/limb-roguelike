@@ -19,6 +19,9 @@ pub enum Role {
     Backfill,
     /// A vault's guard, a type of its own.
     Guard,
+    /// The boss of a boss floor (`game::boss_floor`). Not called `Boss`:
+    /// that is a guardian in older saves.
+    FloorBoss,
 }
 
 impl Role {

@@ -165,6 +165,7 @@ fn tab_entries(tab: Tab) -> Vec<Entry> {
         Tab::Elements => Element::ALL.into_iter().map(Entry::Element).collect(),
         Tab::Floors => Theme::ALL
             .into_iter()
+            .chain([Theme::Colosseum])
             .map(Entry::Theme)
             .chain(TERRAIN.map(|(t, _)| Entry::Terrain(t)))
             .chain(SpecialKind::ALL.map(Entry::Special))
@@ -325,7 +326,7 @@ fn example_power(k: StatusKind) -> i32 {
 }
 
 /// What the Floors tab says of each kind of terrain (`game::terrain`).
-const TERRAIN: [(Tile, &str); 18] = [
+const TERRAIN: [(Tile, &str); 19] = [
     (
         Tile::Shallow,
         "Anyone can wade through it, 20 slower unless they swim or fly. Stepping into water puts out Burning. It doesn't block sight or shots.",
@@ -370,6 +371,10 @@ const TERRAIN: [(Tile, &str); 18] = [
     (Tile::Bed, "Someone sleeps here. It blocks the way, sight and shots, like a pillar."),
     (Tile::Rack, "It marks a Stronghold's armoury. It blocks the way, sight and shots, like a pillar."),
     (Tile::Bench, "Heavy, and bolted down. It blocks the way, sight and shots, like a pillar."),
+    (
+        Tile::Gate,
+        "The way into a boss's arena. Nobody sees past it. Step onto it and you are through, allies next to you too, and it shuts behind you until the boss is dead.",
+    ),
     (Tile::Glass, "Floor with something broken on it. It does nothing."),
 ];
 
@@ -392,6 +397,7 @@ fn theme_lines(t: Theme) -> Vec<Line> {
     let mut lines =
         vec![vec![chunk(t.name(), HIGHLIGHT), chunk("  floor", DIM_TEXT)], Vec::new(), para(t.arrival()), Vec::new()];
     lines.push(match t.home() {
+        _ if t.set() == Set::Boss => para("Every fifth floor is one of these, and the stairs above offer two bosses to choose from. Any creature can be the boss."),
         Home::Anyone => para("Any creature can live here. Floor 1 is always Halls."),
         Home::Half([a, b], _) => {
             para(&format!("About half of its creatures come from two groups: {}; {}.", a.name(), b.name()))
@@ -412,7 +418,7 @@ fn theme_lines(t: Theme) -> Vec<Line> {
         lines.push(para(&format!("{who} are the likeliest of them.")));
     }
     lines.extend(t.special_rule().map(para));
-    if t.first_floor() > 2 {
+    if t.first_floor() > 2 && t.set() != Set::Boss {
         lines.push(para(&format!(
             "It can turn up from floor {} on{}.",
             t.first_floor(),
@@ -877,7 +883,7 @@ mod tests {
         assert_eq!(total, ALL_PARTS.len());
         assert_eq!(tab_entries(Tab::Statuses).len(), StatusKind::ALL.len());
         assert_eq!(tab_entries(Tab::Elements).len(), Element::ALL.len());
-        assert_eq!(tab_entries(Tab::Floors).len(), Theme::ALL.len() + TERRAIN.len() + SpecialKind::ALL.len());
+        assert_eq!(tab_entries(Tab::Floors).len(), Theme::ALL.len() + 1 + TERRAIN.len() + SpecialKind::ALL.len());
     }
 
     #[test]

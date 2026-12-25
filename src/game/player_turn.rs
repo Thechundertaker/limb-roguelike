@@ -139,7 +139,7 @@ impl Game {
             Action::Operate(operation) => self.operate(operation),
             Action::Wait => Ok(Some(TURN)),
             Action::Descend => self.descend(None).map(|_| Some(TURN)),
-            Action::DescendTo(theme) => self.descend(Some(theme)).map(|_| Some(TURN)),
+            Action::DescendTo(way) => self.descend(Some(way)).map(|_| Some(TURN)),
             Action::Leap { dx, dy } => self.player_leap(dx, dy).map(|_| Some(TURN)),
             Action::WallStep { dx, dy } => self.player_wall_step(dx, dy).map(|_| Some(TURN)),
             Action::CallStar { at } => self.player_calls_star(at).map(|_| Some(TURN)),
@@ -194,8 +194,8 @@ impl Game {
         let part = self.take_source_inner(source)?;
         // A seal can't be grafted (Chig). None should ever lie loose, but
         // if one does it crumbles when handled.
-        if part.is_seal() {
-            return Err("The seal crumbles to dust in your grip.".to_string());
+        if part.never_drops() {
+            return Err(format!("The {} crumbles to dust in your grip.", part.name()));
         }
         Ok(part)
     }
