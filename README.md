@@ -17,7 +17,7 @@ end a fight with is rarely the one you started it with. Written in Rust with
   evolves what you have.
 - Floors only go down. Break the guardian's seals, then pick one of two floors
   at the stairs. Every fifth floor is an arena with a boss in it.
-- Runs are endless, and death is final.
+- A run can be won or go on for ever, and death is final.
 
 ## Playing it
 

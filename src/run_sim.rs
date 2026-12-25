@@ -19,6 +19,7 @@ mod travel;
 
 use crate::body::{self, Body, Category, LimbPos, PartId};
 use crate::consumables::{Item, PotionKind};
+use crate::game::alien_fights::Stop;
 use crate::game::feeding::feed_price;
 use crate::game::{
     hit_chance, Action, Actor, ConsumableSource, Game, GearSource, RunState, Shot, Source, Species, Thing, Way,
@@ -57,6 +58,9 @@ struct Style {
     simple: bool,
     /// Wears and wields what it finds.
     gear: bool,
+    /// Picks and wears every alien part it can, whatever it does for the body:
+    /// it is after the alien fights and the ending.
+    strange: bool,
 }
 
 const CLEARER: Style = Style {
@@ -68,6 +72,7 @@ const CLEARER: Style = Style {
     shy: false,
     simple: false,
     gear: true,
+    strange: false,
 };
 const RESTER: Style = Style { name: "builder, rests to full health", rests: 100_000, ..CLEARER };
 const DIVER: Style = Style { name: "builder, straight to the stairs", clears: false, ..CLEARER };
@@ -76,7 +81,10 @@ const CASUAL: Style = Style { name: "casual (parts by points, spare mulch on lim
 const PLAIN: Style = Style { name: "never changes the body", grows: false, grafts: false, ..CLEARER };
 const BUILDER_BARE: Style = Style { name: "builder without gear", gear: false, ..CLEARER };
 const PLAIN_BARE: Style = Style { name: "never changes the body, no gear", gear: false, ..PLAIN };
-const STYLES: [Style; 8] = [CLEARER, CASUAL, PLAIN, RESTER, DIVER, SHY, BUILDER_BARE, PLAIN_BARE];
+const STRANGE: Style = Style { name: "ending-builder (wears every alien part)", strange: true, ..CLEARER };
+const CASUAL_STRANGE: Style = Style { name: "ending-casual (wears every alien part)", strange: true, ..CASUAL };
+const STYLES: [Style; 10] =
+    [CLEARER, CASUAL, PLAIN, RESTER, DIVER, SHY, BUILDER_BARE, PLAIN_BARE, STRANGE, CASUAL_STRANGE];
 
 /// How strong a body is in a fight, for the bot's choices and the report:
 /// damage a turn times how long it lasts, against average animals. 1 is a
@@ -201,6 +209,12 @@ struct Visit {
     score: f32,
     /// The boss, on a boss floor.
     boss: Option<bosses::BossSeen>,
+    /// The alien fight on the way down to the floor. Someone it ends for
+    /// never saw the floor.
+    stop: Option<Stop>,
+    lost_to_aliens: bool,
+    /// Alien parts worn as the floor ended.
+    alien_parts: usize,
 }
 
 struct Bot<'a> {
@@ -408,6 +422,7 @@ impl Bot<'_> {
         self.v.kills = g.kills - from_kills;
         self.v.score = g.score - from_score;
         self.v.mulch.1 = g.mulch;
+        self.v.alien_parts = g.player().body.parts.iter().filter(|p| p.is_alien()).count();
         if !self.v.died {
             self.v.power.1 = self.judge.power(&g.player().body);
         }
@@ -688,6 +703,9 @@ impl Bot<'_> {
         if let Some(a) = self.consumables(g) {
             return Some(a);
         }
+        if let Some(a) = self.style.strange.then(|| self.wear_alien(g)).flatten() {
+            return Some(a);
+        }
         if self.style.grafts {
             if let Some(a) = self.graft(g) {
                 return Some(a);
@@ -800,20 +818,18 @@ fn play(style: Style, from: Option<&[u8]>, seed: u64, which: u64) -> (Visit, Opt
 
 /// The same, feeding a boss floor to `level`: whoever lacks the mulch is lent it.
 fn play_fed(style: Style, from: Option<&[u8]>, seed: u64, which: u64, level: u32) -> (Visit, Option<Vec<u8>>, u32) {
-    let down = |g: &mut Game| {
-        let choice = |g: &Game| g.ways_below().expect("a choice")[(seed % 2) as usize];
-        match g.next_stop().map_or_else(|| choice(g), Way::Stop) {
-            Way::Boss(boss) if level > 0 => {
-                g.mulch = g.mulch.max(feed_price(g.depth + 1, level));
-                Action::DescendFed { boss, level }
-            }
-            way => Action::DescendTo(way),
+    let down = |g: &mut Game| match g.ways_below().expect("a choice")[(seed % 2) as usize] {
+        Way::Boss(boss) if level > 0 => {
+            g.mulch = g.mulch.max(feed_price(g.depth + 1, level));
+            Action::DescendFed { boss, level }
         }
+        way => Action::DescendTo(way),
     };
     play_down(style, from, seed, which, down)
 }
 
-/// The same, but `pick` says how it goes down.
+/// The same, but `pick` says how it goes down. An alien fight that is due
+/// comes first, as part of the same visit.
 fn play_down(
     style: Style,
     from: Option<&[u8]>,
@@ -823,27 +839,44 @@ fn play_down(
 ) -> (Visit, Option<Vec<u8>>, u32) {
     let mut g = match from {
         None => Game::new(seed),
-        Some(save) => {
-            let mut g = crate::save::decode(save).expect("loads");
-            g.reseed(seed);
-            let down = pick(&mut g);
-            if !g.player_act(down) {
-                g.player_act(Action::Wait);
-                assert!(g.player_act(down), "{:?}", g.log.last());
-            }
-            g
-        }
+        Some(save) => crate::save::decode(save).expect("loads"),
     };
-    g.log.clear();
     let judge = Judge::new();
+    let mut before = Visit::default();
+    if from.is_some() {
+        g.reseed(seed);
+        if let Some(stop) = g.next_stop() {
+            go_down(&mut g, Action::DescendTo(Way::Stop(stop)));
+            before = Bot::new(style, &judge, seed).floor(&mut g);
+            before.stop = Some(stop);
+            before.lost_to_aliens = before.died;
+            if before.died || before.stuck {
+                before.by = "aliens";
+                return (before, None, g.depth);
+            }
+        }
+        let down = pick(&mut g);
+        go_down(&mut g, down);
+    }
+    g.log.clear();
     let mut bot = Bot::new(style, &judge, seed);
     bot.seed = which;
-    let v = bot.floor(&mut g);
+    let mut v = bot.floor(&mut g);
+    v.stop = before.stop;
+    v.score += before.score;
     let save = (!v.died && !v.stuck).then(|| {
         g.log.clear();
         crate::save::encode(&g).expect("saves")
     });
     (v, save, g.depth)
+}
+
+/// Take the stairs, a turn later if something is in the way.
+fn go_down(g: &mut Game, down: Action) {
+    if !g.player_act(down) {
+        g.player_act(Action::Wait);
+        assert!(g.player_act(down), "{:?}", g.log.last());
+    }
 }
 
 fn mean(v: impl Iterator<Item = f64>) -> f64 {
@@ -860,8 +893,8 @@ fn median(v: impl Iterator<Item = f64>) -> f64 {
 /// Floor by floor for one style of play.
 fn run_report(style: Style, floors: u32, n: usize) {
     println!("\n### {}\n", style.name);
-    println!("| floor | played | lost % | stuck | reach it % | killed by: guardian or boss, loner, medium, low, other % | power in | power out | points in | kills | turns | mulch gained | healed | grown | in hand | grafts | evolves | slots | rested | health at guardian | limb down % of turns | limbs saved |");
-    println!("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+    println!("| floor | played | lost % | stuck | reach it % | killed by: guardian or boss, loner, medium, low, aliens, other % | alien fights lost | power in | power out | points in | kills | turns | mulch gained | healed | grown | in hand | grafts | evolves | slots | rested | health at guardian | limb down % of turns | limbs saved |");
+    println!("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
     let mut pool: Vec<Vec<u8>> = Vec::new();
     let mut reach = 100.0;
     for floor in 1..=floors {
@@ -898,6 +931,7 @@ fn run_report(style: Style, floors: u32, n: usize) {
             by(&["loner"]),
             by(&["medium type"]),
             by(&["low type"]),
+            by(&["aliens"]),
             by(&["vault guard", "backfill", "follower or other"]),
         ]
         .join(", ");
@@ -905,8 +939,9 @@ fn run_report(style: Style, floors: u32, n: usize) {
         let m = |f: &dyn Fn(&Visit) -> f64| mean(v.iter().map(f));
         let lost = died / (count - stuck).max(1.0);
         println!(
-            "| {floor} | {count} | {:.1} | {stuck} | {reach:.2} | {killers} | {:.2} | {:.2} | {:.1} | {:.0} | {:.0} | {:.0} | {:.0} | {:.0} | {:.0} | {:.1} | {:.1} | {:.1} | {:.0} | {:.2} | {:.1} | {:.2} |",
+            "| {floor} | {count} | {:.1} | {stuck} | {reach:.2} | {killers} | {} | {:.2} | {:.2} | {:.1} | {:.0} | {:.0} | {:.0} | {:.0} | {:.0} | {:.0} | {:.1} | {:.1} | {:.1} | {:.0} | {:.2} | {:.1} | {:.2} |",
             100.0 * lost,
+            aliens::fights_lost(&v.iter().collect::<Vec<_>>()),
             median(v.iter().map(|x| x.power.0)),
             median(alive().map(|x| x.power.1)),
             m(&|x| x.points as f64),

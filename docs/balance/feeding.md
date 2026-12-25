@@ -4,8 +4,9 @@ The whole-run bot on floors 5 to 10, unfed and fed to each level
 (`src/run_sim/feeding.rs`, 2026-12-25). 96 games a floor. Every row starts from
 the same bodies, those that got to the stairs of floor 4, and feeds floor 5
 and floor 10 to its level. A body that can't pay is lent the mulch.
-Played when arthropod, mundane and undead bosses had their gimmicks and the
-other types had none yet, and before a fed boss wore alien parts.
+Played on 0.7.0, with every boss gimmick and the alien parts in. An alien
+fight that is due counts toward the floor below it. A bug that let a few fed
+bosses drop stars on the player before the gate was fixed after these runs.
 
 `RUN_N=96 cargo test --release sim_feeding -- --ignored --nocapture`
 
@@ -14,60 +15,84 @@ floor as scoring nothing there, so it is a little low.
 
 | player | level | past floor 9 % | past floor 10 % | score of those who got past 10 | mean score, deaths counted | could pay at 5 % | could pay at 10 % |
 |---|---|---|---|---|---|---|---|
-| builder | unfed | 78 | 62 | 2681 | 2120 | - | - |
-| builder | 1 | 55 | 38 | 3273 | 1870 | 100 | 100 |
-| builder | 2 | 35 | 24 | 4159 | 1530 | 100 | 100 |
-| builder | 3 | 25 | 17 | 5413 | 1450 | 100 | 100 |
-| casual | unfed | 79 | 75 | 2714 | 2140 | - | - |
-| casual | 1 | 56 | 47 | 3398 | 1930 | 77 | 95 |
-| casual | 2 | 42 | 33 | 4164 | 1740 | 41 | 68 |
-| casual | 3 | 31 | 26 | 5473 | 1760 | 9 | 49 |
+| builder | unfed | 79 | 65 | 2728 | 2170 | - | - |
+| builder | 1 | 59 | 45 | 3424 | 2050 | 100 | 100 |
+| builder | 2 | 38 | 25 | 4137 | 1620 | 100 | 100 |
+| builder | 3 | 25 | 15 | 5438 | 1420 | 100 | 100 |
+| casual | unfed | 75 | 71 | 2688 | 2020 | - | - |
+| casual | 1 | 51 | 45 | 3425 | 1780 | 77 | 88 |
+| casual | 2 | 37 | 31 | 4061 | 1540 | 41 | 70 |
+| casual | 3 | 21 | 16 | 5539 | 1240 | 9 | 47 |
 
 Lost % on each floor:
 
 | player | level | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|
-| builder | unfed | 13.8 | 2.1 | 3.1 | 3.2 | 2.1 | 20.0 |
-| builder | 1 | 33.3 | 2.1 | 6.2 | 7.4 | 3.1 | 31.2 |
-| builder | 2 | 55.2 | 7.4 | 4.2 | 8.3 | 3.2 | 32.3 |
-| builder | 3 | 63.5 | 15.6 | 8.4 | 5.3 | 5.2 | 33.3 |
-| casual | unfed | 20.2 | 1.1 | 0.0 | 0.0 | 0.0 | 5.2 |
-| casual | 1 | 37.5 | 5.3 | 2.1 | 0.0 | 3.2 | 15.8 |
-| casual | 2 | 51.0 | 10.5 | 3.2 | 0.0 | 2.1 | 20.2 |
-| casual | 3 | 63.2 | 6.2 | 5.4 | 1.1 | 4.3 | 16.7 |
+| builder | unfed | 11.6 | 2.1 | 7.3 | 1.0 | 1.0 | 17.0 |
+| builder | 1 | 32.3 | 6.2 | 1.0 | 4.2 | 2.1 | 24.2 |
+| builder | 2 | 54.2 | 5.2 | 6.2 | 1.0 | 6.2 | 33.7 |
+| builder | 3 | 66.7 | 9.4 | 7.4 | 7.3 | 4.2 | 38.5 |
+| casual | unfed | 23.4 | 1.1 | 0.0 | 0.0 | 1.1 | 5.3 |
+| casual | 1 | 42.7 | 5.2 | 2.1 | 2.2 | 1.1 | 12.8 |
+| casual | 2 | 55.2 | 9.4 | 3.1 | 4.3 | 2.1 | 16.7 |
+| casual | 3 | 70.8 | 13.7 | 8.4 | 2.1 | 6.4 | 24.5 |
 
 Strength leaving each floor, of those who survived (1 = a plain human):
 
 | player | level | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|
-| builder | unfed | 72 | 95 | 117 | 153 | 172 | 181 |
-| builder | 1 | 71 | 91 | 122 | 145 | 167 | 170 |
-| builder | 2 | 78 | 88 | 111 | 136 | 159 | 175 |
-| builder | 3 | 74 | 92 | 120 | 155 | 171 | 196 |
-| casual | unfed | 51 | 71 | 90 | 110 | 133 | 138 |
-| casual | 1 | 54 | 75 | 91 | 113 | 127 | 138 |
-| casual | 2 | 59 | 71 | 96 | 114 | 136 | 147 |
-| casual | 3 | 56 | 80 | 96 | 113 | 133 | 143 |
+| builder | unfed | 72 | 88 | 109 | 145 | 173 | 173 |
+| builder | 1 | 74 | 88 | 113 | 132 | 179 | 190 |
+| builder | 2 | 74 | 97 | 116 | 140 | 179 | 199 |
+| builder | 3 | 74 | 88 | 104 | 143 | 168 | 185 |
+| casual | unfed | 51 | 67 | 86 | 106 | 127 | 129 |
+| casual | 1 | 53 | 72 | 94 | 111 | 140 | 150 |
+| casual | 2 | 59 | 71 | 90 | 108 | 128 | 131 |
+| casual | 3 | 56 | 70 | 85 | 103 | 126 | 132 |
 
-- **Better gear does not snowball.** Bodies on fed floors leave them as strong
-  as on unfed ones: within a tenth on nearly every floor, up or down, for both
-  players, picks included. So gear stays part of the reward.
-- **The boss is where feeding kills.** Level 1 roughly doubles the losses on
-  floor 5, level 3 brings them above 60%. On floor 10 a level costs the builder
-  about 12 points more, whatever the level.
-- **The four floors after it stay mild.** Those who beat a fed boss lose 0 to 16%
-  a floor, most of it on floor 6, and are back near the unfed losses by floor 8.
+- **Better gear does not snowball.** Bodies on fed floors leave them about as
+  strong as on unfed ones, up or down by a sixth at most, for both players,
+  picks included. So gear stays part of the reward.
+- **The boss is where feeding kills.** On floor 5, level 1 takes the losses
+  from 12 to 32% (builder) and from 23 to 43% (casual), level 3 to about 70%.
+  On floor 10 they go from 17 to 39% and from 5 to 25%.
+- **The four floors after it stay mild.** Those who beat a fed boss lose 1 to 14%
+  a floor, most of it on floor 6.
 - **The price holds back the casual player only.** Three in four can pay for
   level 1 on floor 5, two in five for level 2 and one in eleven for level 3. The
-  builder can always pay for all three and still holds over 10,000.
+  builder can always pay for all three and still holds nearly 10,000.
 - **It is a gamble, not a gain.** Whoever gets through scores about twice as much
   at level 3, but so many die on floor 5 that the mean score up to floor 10 is
   lower at every level than unfed.
+- **The alien parts and the later gimmicks changed little.** Played before them,
+  every number of the losses came out within 8 points of these.
 
 How far to trust it: about 10 points either way on a floor's losses, 5 where few
 die. Strength counts damage and endurance, so an affix that only causes a
-status or gives mulch doesn't show in it. The bot doesn't flee, doesn't choose the easier of the two bosses and doesn't
-decide by its strength whether to feed, as a player would.
+status or gives mulch doesn't show in it. The bot doesn't flee, doesn't choose
+the easier of the two bosses and doesn't decide by its strength whether to feed,
+as a player would. It seldom takes an alien part, which works badly on a body
+that isn't clever.
+
+## Playing for the ending
+
+The shortest way to win: feed floors 5 and 10 to level 3, pick all six alien
+parts, wear them, and beat both alien fights. A bot that does nothing else
+differently (`RUN_STYLES=8,9`), 96 games a floor, lost %:
+
+`FEED_LEVELS=3 FEED_TO=11 RUN_STYLES=8,9 RUN_N=96 cargo test --release
+sim_feeding -- --ignored --nocapture`
+
+| player | boss on 5 | The proof | rest of the way to floor 10 | boss on 10 | Freedom | wins, of those who get to floor 5 |
+|---|---|---|---|---|---|---|
+| builder | 66.7 | 13.5 | 33 | 36.5 | 14.6 | about 10 |
+| casual | 70.8 | 32.5 | 35 | 24.0 | 18.3 | about 8 |
+
+- **It can be won, and it is a long shot.** The two fed bosses are the hard part,
+  not the aliens. The casual player is lent most of the mulch here: 9% could pay
+  for floor 5.
+- **There is a slower, safer way.** One level a boss floor gives an alien part
+  every five floors, and the parts wait: only the most worn at once counts.
 
 ## Alien parts on the boss
 

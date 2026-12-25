@@ -8,6 +8,9 @@
 //! - `hunt_monkeys`: a player that hardly ever dies does random things with random
 //!   parts, items and potions. `HUNT_N` games a theme, `HUNT_STEPS` long.
 //!
+//! - `hunt_old_saves`: loads the saves in the folder `HUNT_OLD`, which an older
+//!   build wrote with `HUNT_SAVES`, and plays each on for three floors.
+//!
 //! `HUNT_THEMES=Hive,Aerie` picks themes, `HUNT_SEED=n` starts at another
 //! seed, and `HUNT_SAVES=<folder>` keeps each monkey's last save, to open in
 //! the real window. To catch arithmetic that wraps around, build with
@@ -965,5 +968,42 @@ fn hunt_monkeys() {
     let mut lines: Vec<String> = lines.into_iter().collect();
     lines.sort();
     lines.iter().take(150).for_each(|l| println!("odd line: {l}"));
+    tally.done();
+}
+
+#[test]
+#[ignore]
+fn hunt_old_saves() {
+    let Ok(dir) = std::env::var("HUNT_OLD") else { return println!("HUNT_OLD names no folder") };
+    let mut files: Vec<_> = std::fs::read_dir(dir).expect("a folder").flatten().map(|f| f.path()).collect();
+    files.sort();
+    let judge = Judge::new();
+    let out = par_seeds(0..files.len() as u64, |i| {
+        let played = catch_unwind(AssertUnwindSafe(|| {
+            let mut g = crate::save::decode(&std::fs::read(&files[i as usize]).expect("reads")).expect("loads");
+            watch(&g);
+            let from = g.depth;
+            for floor in 0..3 {
+                let mut bot = Bot::new(CLEARER, &judge, i + floor);
+                bot.watch = Some(watch);
+                let v = bot.floor(&mut g);
+                if v.died || v.stuck {
+                    break;
+                }
+                let down = way_down(&mut g, &mut Rng::new(i + floor));
+                go_down(&mut g, down);
+            }
+            (from, g.depth)
+        }));
+        played.map_err(said)
+    });
+    let mut tally = Tally::default();
+    for (file, played) in files.iter().zip(&out) {
+        if let Err(why) = played {
+            tally.add(why, &file.display().to_string());
+        }
+    }
+    let floors: u32 = out.iter().flatten().map(|(from, to)| to - from).sum();
+    println!("{} saves played on, {floors} floors further", files.len());
     tally.done();
 }

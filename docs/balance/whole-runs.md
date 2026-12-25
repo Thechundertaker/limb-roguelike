@@ -1,65 +1,50 @@
-# Whole runs, floor by floor (measured on v0.5.11)
+# Whole runs, floor by floor
 
 A bot plays real runs through the public game API (`src/run_sim.rs`): it
 explores every room, fights, gathers mulch and gear, heals between fights,
-grafts, evolves, kills the guardian last and takes the stairs. No balance was
-changed for these runs. The last two sections were played on v0.5.8.
+grafts, evolves, kills the guardian last and takes the stairs. The game today is
+0.7.0. The trials below it are older and are compared with their own version.
 
-    RUN_STYLES=1 RUN_FLOORS=8 RUN_N=240 cargo test --release sim_runs -- --ignored --nocapture
+    RUN_STYLES=1 RUN_FLOORS=10 RUN_N=160 cargo test --release sim_runs -- --ignored --nocapture
 
 Each floor is played `RUN_N` times by bodies drawn from those that survived
 the floor above. "Lost %" is the chance to die on a floor for someone who
 reached it. Games that end stuck are left out (0 to 3% of a floor's games, up to
-6% for the player who never changes the body).
+10% for the player who never changes the body).
 
-## The game today (240 games a floor)
+## The game today (0.7.0, 160 games a floor)
 
-Lost % on each floor. Floor 5 was still an ordinary floor then; now it is a
-boss floor, and `bosses.md` has its losses. All of these runs are unfed;
-`feeding.md` has floors 5 to 10 with and without feeding, on the current game:
+Lost % on each floor, all unfed (`feeding.md` has fed floors). Floors 5 and 10
+are boss floors:
 
-| player | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | reach floor 4 | reach floor 8 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| builder: weighs every change to the body | 29.7 | 2.5 | 0.8 | 1.2 | 1.7 | 1.7 | 0.4 | 2.5 | 68 | 65 |
-| casual: picks parts by points, spare mulch on limbs | 40.8 | 30.5 | 18.3 | 8.5 | 3.4 | 0.4 | 1.7 | 0.8 | 34 | 29 |
-| never changes the body, uses gear and healing | 43.7 | 34.3 | 30.9 | 31.0 | 25.1 | 18.8 | 16.0 | 14.3 | 26 | 9.0 |
-| the same on other seeds | 54.6 | 26.3 | 26.9 | 25.0 | 25.8 | 23.8 | 18.9 | 15.0 | 24 | 8.4 |
-
-The same bot on the same seeds in v0.5.8:
-
-| player | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | reach floor 4 | reach floor 8 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| builder | 31.4 | 1.7 | 0.8 | 1.2 | 1.7 | 2.5 | 0.8 | 1.7 | 67 | 63 |
-| casual | 43.8 | 30.1 | 18.6 | 11.8 | 2.9 | 1.7 | 1.3 | 1.3 | 32 | 27 |
-| never changes the body | 47.3 | 31.8 | 26.7 | 25.4 | 33.3 | 29.6 | 18.8 | 25.2 | 26 | 7.5 |
-
-- **Nothing changed for a player who grows**: every difference is inside the
-  noise.
-- The player who never changes the body loses less on floors 5, 6 and 8, on both
-  sets of seeds. That player lives off gear, so the item changes in v0.5.11 may
-  be why, but v0.5.8 was measured on one set only.
+| player | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | reach floor 5 | get past floor 10 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| builder: weighs every change to the body | 40.3 | 2.5 | 0.0 | 2.5 | 10.6 | 3.1 | 1.9 | 0.6 | 2.5 | 19.0 | 57 | 38 |
+| casual: picks parts by points, spare mulch on limbs | 53.8 | 23.8 | 18.8 | 8.8 | 22.2 | 2.5 | 0.0 | 0.6 | 0.6 | 4.4 | 26 | 19 |
+| never changes the body, uses gear and healing | 45.6 | 41.2 | 34.8 | 26.8 | 63.1 | 19.7 | 15.0 | 23.8 | 19.5 | 59.7 | 15 | 1.0 |
 
 Strength going into each floor (1 = a plain human; the bot's own estimate from
 damage and endurance):
 
-| player | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|
-| builder | 0.6 | 9.4 | 25 | 39 | 56 | 73 | 88 | 108 |
-| casual | 0.6 | 3.2 | 11 | 26 | 43 | 61 | 80 | 102 |
-| never changes the body | 0.6 | 1.3 | 2.5 | 4.1 | 7.2 | 11 | 15 | 19 |
+| player | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| builder | 0.5 | 9.7 | 27 | 42 | 60 | 64 | 84 | 105 | 128 | 153 |
+| casual | 0.5 | 3.9 | 9.8 | 22 | 44 | 54 | 71 | 90 | 114 | 132 |
+| never changes the body | 0.5 | 1.2 | 2.5 | 4.2 | 6.2 | 8.8 | 9.8 | 13 | 18 | 20 |
 
-- **Floor 1 is the hardest floor for every player.** Most deaths there are to
-  the loner and the medium types, few to the guardian.
-- **Later floors get easier for anyone who grows.** From floor 5 on both
-  growing players lose under 4% a floor.
-- **The step from floor 3 to 4 does not show.** Losses fall or stay level.
-- **Why:** budgets buy creatures health and numbers, hardly any accuracy or
-  damage. From floor 1 to 8 the mean health of a type goes 26 to 109, while
-  its accuracy goes 5.0 to 5.8 and damage a blow 1.8 to 2.9. The casual body
-  meanwhile goes from 2 blows a bump to 12, and from evasion 4 to 20.
-- **Mulch piles up.** The casual player gains about 1,100 on floor 1 and
-  11,000 on floor 8. Healing costs 90 to 150 a floor. The builder holds
-  51,000 unspent after floor 8.
+- **The boss floors are the new hard spots.** Floor 5 costs the builder 11% and
+  the casual player 22%, where the ordinary floor 5 cost 2 and 3%. The floors
+  between two bosses stay as easy as they were: 0 to 3%.
+- **A boss is a wall for someone who never changes the body**: 63% are lost on
+  floor 5.
+- **Floor 1 is still the hardest for a player who grows.** Most deaths there are
+  to the loner and the medium types, few to the guardian. The casual player
+  lost 54% here and 45, 49 and 47% on three other sets of seeds (400 games each).
+- **Why the floors between stay easy:** budgets buy creatures health and
+  numbers, hardly any accuracy or damage.
+- **Mulch piles up.** The casual player gains about 900 on floor 1 and
+  11,000 on floor 8. Healing costs 80 to 190 on an ordinary floor. The builder
+  holds 43,000 unspent after floor 8.
 
 ## Creatures that hit harder from floor 4 (v0.5.11, 240 games a floor)
 

@@ -95,6 +95,42 @@ impl Bot<'_> {
         best
     }
 
+    /// An alien part onto the body: into an empty slot, else into a new one,
+    /// else in place of an ordinary part, wherever it does least harm.
+    pub(super) fn wear_alien(&self, g: &Game) -> Option<Action> {
+        let body = &g.player().body;
+        let carried = g.inventory.iter().enumerate().map(|(i, p)| (Source::Inventory(i), p));
+        let here = g.items_at(g.player().pos);
+        let lying = here.iter().enumerate().map(|(i, p)| (Source::Floor(i), *p));
+        let (source, part) = carried.chain(lying).find(|(_, p)| p.is_alien())?;
+        let kind = part.category();
+        let best = |options: Vec<(Body, Action)>| {
+            let powers = options.into_iter().map(|(b, action)| (self.judge.power(&b), action));
+            powers.max_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
+        };
+        let mut grafts = Vec::new();
+        for h in body.parts.iter().filter(|h| !h.disabled) {
+            for slot in (0..h.slots.len()).filter(|s| h.slots[*s].is_none() && h.slot_kinds[*s] == kind) {
+                let mut b = body.clone();
+                if b.attach(h.id, slot, part.clone()).is_ok() {
+                    grafts.push((b, Action::Graft { holder: h.id, slot, source }));
+                }
+            }
+        }
+        if !grafts.is_empty() {
+            return best(grafts);
+        }
+        let ordinary = || body.parts.iter().filter(|p| !p.is_alien());
+        let slot = ordinary().filter_map(|p| body.slot_cost(p.id, kind).map(|cost| (cost, p.id))).min();
+        if let Some((_, part)) = slot.filter(|s| s.0 <= g.mulch) {
+            return Some(Action::GrowSlot { part, kind });
+        }
+        let swaps = ordinary()
+            .filter(|p| p.category() == kind)
+            .filter_map(|p| body.preview_swap(p.id, part).map(|b| (b, Action::Replace { part: p.id, source })));
+        best(swaps.collect())
+    }
+
     /// Wear or hold what makes the body stronger.
     pub(super) fn equip(&mut self, g: &Game) -> Option<Action> {
         let me = g.player();

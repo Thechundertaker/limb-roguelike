@@ -12,6 +12,13 @@ use super::*;
 use crate::creatures::alien_builder::fit_alien_parts;
 use crate::game::alien_fights::Stop;
 
+/// How the alien fights on the way to a floor went: "lost of fought".
+pub(super) fn fights_lost(v: &[&Visit]) -> String {
+    let fought = v.iter().filter(|x| x.stop.is_some()).count();
+    let lost = v.iter().filter(|x| x.lost_to_aliens).count();
+    format!("{lost} of {fought}")
+}
+
 /// A fight not over in this many turns counts as stuck.
 const FIGHT_TURNS: u64 = 1500;
 
