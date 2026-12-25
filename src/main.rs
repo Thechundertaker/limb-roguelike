@@ -248,6 +248,8 @@ enum Mode {
     Ranged(RangedScreen),
     /// J: the next direction key picks which way to leap.
     Leap,
+    /// A wall step's key: the next direction key picks the wall.
+    WallStep,
     /// V over a creature in view, or a middle-click on it: its body,
     /// read-only. Takes no game time.
     Inspect(InspectScreen),
@@ -284,7 +286,13 @@ impl Mode {
             Mode::Shrine(screen) => Some(screen.spot()),
             Mode::Table(screen) => Some(screen.spot()),
             Mode::Stairs(menu) => Some(menu.spot()),
-            Mode::Map | Mode::ChooseTarget | Mode::Leap | Mode::Log(_) | Mode::Keys(..) | Mode::Prizes(_) => None,
+            Mode::Map
+            | Mode::ChooseTarget
+            | Mode::Leap
+            | Mode::WallStep
+            | Mode::Log(_)
+            | Mode::Keys(..)
+            | Mode::Prizes(_) => None,
         }
     }
 }
@@ -658,6 +666,16 @@ async fn main() {
                         Mode::Leap
                     }
                 }
+                Mode::WallStep => {
+                    if is_key_pressed(KeyCode::Escape) {
+                        Mode::Map
+                    } else if let Some((dx, dy)) = ui::direction_tapped() {
+                        game.player_act(Action::WallStep { dx, dy });
+                        Mode::Map
+                    } else {
+                        Mode::WallStep
+                    }
+                }
                 Mode::Map => {
                     let stairs = stairs_pressed(typed.stairs, shift, game.on_stairs());
                     map_input(&mut game, &mut walk, hover, &mut ranged, MapKeys { shift, stairs })
@@ -741,7 +759,7 @@ async fn main() {
         }
         // A screen drawn over the map hides the sidebar and log, so their
         // keywords don't show tooltips through it.
-        if !matches!(mode, Mode::Map | Mode::ChooseTarget | Mode::Leap | Mode::Ranged(_)) {
+        if !matches!(mode, Mode::Map | Mode::ChooseTarget | Mode::Leap | Mode::WallStep | Mode::Ranged(_)) {
             ui::keywords::clear();
         }
         match &mode {
@@ -759,6 +777,7 @@ async fn main() {
             Mode::Ranged(screen) => screen.draw(&game, &lay),
             Mode::ChooseTarget => draw_prompt("Attack which way? (direction key, Esc to cancel)"),
             Mode::Leap => draw_prompt("Leap which way? (direction key, Esc to cancel)"),
+            Mode::WallStep => draw_prompt("Step through which wall? (direction key, Esc to cancel)"),
             Mode::Map => {}
         }
         if game.state == RunState::Dead && !matches!(mode, Mode::Run(_) | Mode::Log(_)) {

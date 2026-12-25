@@ -69,6 +69,7 @@ impl Game {
         // Arriving on a new floor is not a step: no run-up carries over.
         if self.depth == depth {
             self.track_motion(0, before);
+            self.strike_leavers(PLAYER_ID, before);
         }
         self.actors[0].energy -= cost;
         // A turn of the player's own: they may be frozen solid again.
@@ -140,6 +141,7 @@ impl Game {
             Action::Descend => self.descend(None).map(|_| Some(TURN)),
             Action::DescendTo(theme) => self.descend(Some(theme)).map(|_| Some(TURN)),
             Action::Leap { dx, dy } => self.player_leap(dx, dy).map(|_| Some(TURN)),
+            Action::WallStep { dx, dy } => self.player_wall_step(dx, dy).map(|_| Some(TURN)),
             Action::CallStar { at } => self.player_calls_star(at).map(|_| Some(TURN)),
             Action::Ability { part, kind } => self.use_ability(part, kind),
             Action::Use { source, part } => self.use_consumable(source, part).map(|_| Some(consume::USE_COST)),

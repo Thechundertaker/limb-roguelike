@@ -288,7 +288,7 @@ impl Game {
         let (dmg, mends) = self.elem_hit_damage(att, element, dmg);
         let a = &self.actors[att];
         let Some(part) = a.body.part(source) else { return };
-        let sever = alien_parts::sever_chance_on(part);
+        let sever = alien_parts::sever_chance_on(&a.body, part);
         let whose = a.owned(part.name());
         let owner =
             if before.def_is_player { format!("your {extra}") } else { format!("the {}'s {extra}", before.def_name) };

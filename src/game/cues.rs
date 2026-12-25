@@ -184,13 +184,12 @@ const CRY_SHARE: f32 = 0.25;
 /// know; a test checks that every attack in the game has one.
 pub fn verb_contact(verb: &str) -> Option<Contact> {
     Some(match verb {
-        "bite" | "nip" | "nibble" | "chew" | "chomp" | "snap" | "peck" | "beak" | "bill" | "frostbite" => {
-            Contact::Teeth
-        }
+        "bite" | "nip" | "nibble" | "chew" | "chomp" | "snap" | "peck" | "beak" | "bill" | "frostbite"
+        | "latch onto" => Contact::Teeth,
         "claw" | "claw at" | "scratch" | "rake" | "slash" | "slice" | "tear" | "maul" | "shred" | "shear" | "snip"
         | "pinch" | "chop" | "hack" | "cleave" | "hew" | "reap" | "scythe" | "swipe" => Contact::Blade,
         "sting" | "stab" | "pierce" | "gore" | "impale" | "jab" | "poke" | "prick" | "spear" | "spike" | "thrust"
-        | "lunge" | "hook" | "pick" => Contact::Point,
+        | "lunge" | "hook" | "pick" | "probe" => Contact::Point,
         "kick" | "punch" | "pound" | "stomp" | "stamp" | "slam" | "bash" | "smash" | "club" | "hammer" | "headbutt"
         | "butt" | "ram" | "barge" | "bump" | "box" | "buffet" | "crush" | "strike" | "hit" | "rap" | "shove"
         | "shovel" | "scoop" | "clang" | "fling" => Contact::Blow,
@@ -281,7 +280,7 @@ impl Game {
     /// Whether what happens to the actor at `idx` may be heard now.
     fn heard(&self, idx: usize) -> bool {
         let a = &self.actors[idx];
-        !self.mute && (a.is_player() || self.player_sees(a.pos) && !self.is_hidden(a))
+        !self.mute && (a.is_player() || self.player_sees(a.pos) && !self.out_of_sight(a))
     }
 
     fn push_cue(&mut self, idx: usize, by_player: bool, size: i32, sound: Sound) {

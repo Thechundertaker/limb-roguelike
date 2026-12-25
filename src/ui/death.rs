@@ -40,7 +40,7 @@ fn gear_note(body: &Body, part: &Part) -> String {
     for a in part.worn() {
         s.push_str(&format!(", wearing {}", a.label()));
     }
-    if let Some(g) = body.grip_of(part.id) {
+    for g in body.grips_of(part.id) {
         let verb = if g.hands.first() == Some(&part.id) { "holding" } else { "helping hold" };
         s.push_str(&format!(", {verb} {}", g.gear.label()));
     }

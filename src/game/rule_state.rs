@@ -44,6 +44,12 @@ pub struct ActorRules {
     pub perched: bool,
     /// Its own turn count when it last called a star down (`starfall`).
     pub last_star: Option<u64>,
+    /// Its own turn count when it last shook a young loose (`strange_flesh`).
+    pub last_hatch: Option<u64>,
+    /// The floor its second pulse was spent on (`strange_flesh`).
+    pub pulse_spent_on: Option<u32>,
+    /// Its own turn count when it last stepped through a wall (`wall_step`).
+    pub last_wall_step: Option<u64>,
 }
 
 /// The game's rule state, for the floor or the run (`game.rules`).

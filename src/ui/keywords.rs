@@ -206,6 +206,7 @@ fn build_glossary() -> Vec<Keyword> {
         kw(&["elemental"], "Elemental damage", ENEMY_COLOR, format!("A breath, spray or glare: neither blunt nor sharp, so it never severs or spills. Its element comes from the part. Any hit that carries an element has a {}% chance to put on that element's bad status (a lightning hit numbs the part it strikes), less against a body that resists it.", crate::game::ELEMENT_STATUS_CHANCE)),
         // Abilities (`AbilityKind`).
         kw(&["leap"], "Leap (ability)", HIGHLIGHT, "Jump up to a few tiles in a straight line (J, or its number key), then wait some turns before leaping again."),
+        kw(&["wall step"], "Wall step (ability)", HIGHLIGHT, "Step straight through a wall one tile thick (its number key, then a direction), then wait some turns before doing it again."),
         kw(&["burst"], "Burst (ability)", HIGHLIGHT, "Every few turns, puts a status on every enemy within a few tiles."),
         kw(&["cocoon"], "Cocoon (ability)", HIGHLIGHT, "Once, when badly hurt: wraps up in a cocoon, helpless for a few turns, then heals half its missing HP."),
         kw(&["grab", "grabs", "grabbed"], "Grab (ability)", HIGHLIGHT, "Its hits grab: the target can't step away until it breaks free. Some grabs also squeeze for damage each turn."),
@@ -466,6 +467,7 @@ mod tests {
             AbilityKind::Knockback,
             AbilityKind::ChargeKnockback,
             AbilityKind::Starfall,
+            AbilityKind::WallStep,
         ];
         for k in kinds {
             assert!(has(k.name()), "ability {}", k.name());
