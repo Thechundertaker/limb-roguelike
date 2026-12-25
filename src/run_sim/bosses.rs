@@ -3,10 +3,13 @@
 //! players and `RUN_N=100` how many bodies a floor. The bodies are kept in
 //! `BOSS_POOL` (a folder) between runs, so empty it after changing the game.
 //!
+//! With `BOSS_TYPES=1` it plays `RUN_N` fights with each type of creature.
+//!
 //! `RUN_N=96 cargo test --release sim_bosses -- --ignored --nocapture`
 
 use super::*;
-use crate::game::boss_floor::{is_boss_floor, Phase};
+use crate::creatures::roster::Group;
+use crate::game::boss_floor::{bosses_on_offer, is_boss_floor, Phase};
 
 /// A boss and how long the fight with it took.
 #[derive(Clone, Debug)]
@@ -61,6 +64,12 @@ pub(super) fn got_to(style: Style, which: usize, depth: u32, n: u64) -> Vec<Vec<
     pool
 }
 
+fn header(style: Style, depth: u32) {
+    println!("\n{}, floor {depth}\n", style.name);
+    println!("| bosses | fights | lost % | stuck % | turns if won: median | 9 in 10 under | longest |");
+    println!("|---|---|---|---|---|---|---|");
+}
+
 fn row(what: &str, fights: &[(&Visit, &BossSeen)]) {
     if fights.is_empty() {
         return;
@@ -81,6 +90,30 @@ fn row(what: &str, fights: &[(&Visit, &BossSeen)]) {
     );
 }
 
+/// The floor under this body's, with a boss of `group` on it: another seed
+/// has other bosses on offer.
+fn down_to(group: Group, g: &mut Game, depth: u32) -> Way {
+    loop {
+        if let Some(i) = bosses_on_offer(g.seed, depth).iter().position(|b| b.kind.species.group() == group) {
+            return Way::Boss(i);
+        }
+        g.seed = g.seed.wrapping_add(1);
+    }
+}
+
+/// `n` fights with each type of creature.
+fn by_type(style: Style, depth: u32, pool: &[Vec<u8>], n: u64) {
+    header(style, depth);
+    for group in Group::COUNTED {
+        let visits = par_seeds(0..n, |i| {
+            let save = &pool[i as usize % pool.len()];
+            play_down(style, Some(save), i * 104_729 + 7, i, |g| Action::DescendTo(down_to(group, g, depth))).0
+        });
+        let fights: Vec<(&Visit, &BossSeen)> = visits.iter().filter_map(|v| Some((v, v.boss.as_ref()?))).collect();
+        row(&format!("{group:?}"), &fights);
+    }
+}
+
 #[test]
 #[ignore]
 fn sim_bosses() {
@@ -93,11 +126,13 @@ fn sim_bosses() {
             }
             let n = env("RUN_N", 96) as u64;
             let pool = got_to(style, which, depth - 1, n);
+            if std::env::var("BOSS_TYPES").is_ok() {
+                by_type(style, depth, &pool, n);
+                continue;
+            }
             let visits = par_seeds(0..n, |i| play(style, Some(&pool[i as usize % pool.len()]), i * 104_729 + 7, i).0);
             let fights: Vec<(&Visit, &BossSeen)> = visits.iter().filter_map(|v| Some((v, v.boss.as_ref()?))).collect();
-            println!("\n{}, floor {depth}\n", style.name);
-            println!("| bosses | fights | lost % | stuck % | turns if won: median | 9 in 10 under | longest |");
-            println!("|---|---|---|---|---|---|---|");
+            header(style, depth);
             row("all", &fights);
             for (what, heads) in
                 [("no head", 0..1), ("one head", 1..2), ("two or three", 2..4), ("four or more", 4..99)]

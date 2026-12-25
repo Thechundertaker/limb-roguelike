@@ -84,8 +84,7 @@ use super::*;
 use crate::body::{Body, BodyRow, Category, LimbPos, Part, PartId, PartStat, SlotOrigin, TreeRow, HUMAN_HAND};
 use crate::consumables::{Consumable, Item, Lore};
 use crate::game::{
-    Action, ConsumableSource, Game, GearSource, Source, Thing, ATTACH_COST, EQUIP_COST, MULCH_PART_COST, SWAP_COST,
-    TURN,
+    Action, ConsumableSource, Game, GearSource, Source, Thing, ATTACH_COST, EQUIP_COST, MULCH_PART_COST, TURN,
 };
 use crate::items::{Gear, GearId, AMMO_FALLOFF_PER_SIZE};
 

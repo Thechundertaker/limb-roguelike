@@ -708,12 +708,7 @@ impl Game {
         if !a.is_player() || a.rules.rl3.risen as i32 >= rise_count(&a.body) {
             return false;
         }
-        let mut after = a.body.clone();
-        match how {
-            Cut::Sever => drop(after.sever(part)),
-            Cut::Destroy => drop(after.destroy(part)),
-        }
-        if after.is_alive() {
+        if !cutting::would_kill(&a.body, part, how) {
             return false;
         }
         if let Some(e) = rise_prevented_by(&a.body, self.rules.rl3.blow) {

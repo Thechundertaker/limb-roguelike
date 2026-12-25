@@ -46,6 +46,7 @@ impl Game {
         let ids = (self.actors[att].id, self.actors[def].id);
         let dealt = self.strike(att, def, &atk, aim, chance);
         self.after_melee(before, &atk, dealt);
+        self.strike_twice(ids.0, ids.1, &atk, aim, chance);
         self.natural_sweep(ids.0, ids.1, &atk); // creature batch 2 (rulesa): sweep
         self.item_sweep(ids.0, ids.1, &atk); // item hits: scythe
     }
@@ -114,6 +115,7 @@ impl Game {
         self.rules.rl3.blow = None;
         if let Some(d) = dealt {
             self.split_creature(ids.1, atk, d); // creature batch 3 oddities: a sharp hit splits an ooze
+            self.hatch_when_struck(ids.1, d);
         }
         self.end_item_strike(prev);
         if dealt.is_some() && atk.damage.1 > 0 {
@@ -197,7 +199,7 @@ impl Game {
         // Nothing carries over anywhere. A hit that armor stops (0 damage)
         // can't sever. GUESS.
         if atk.damage_type == DamageType::Sharp && dmg > 0 {
-            let chance_sever = alien_parts::sever_chance_on(part);
+            let chance_sever = self.sever_chance(att, atk, &self.actors[def].body, target);
             if chance_sever > 0.0 && self.rng.range(1, 10_000) as f32 <= chance_sever * 100.0 {
                 self.message(format!(
                     "{subject} {verb} {}{with} and the sever roll hits ({chance}% to hit, {chance_sever:.1}% to sever): sliced clean off!",
@@ -308,7 +310,8 @@ impl Game {
             + self.actors[def].body.typed_protection(target, atk.damage_type);
         let armor = armor - self.armour_pierced(att, atk, armor);
         let armor = self.armour_after_item_pierce(att, atk, armor); // item hits: ignore protection
-        let bonus = self.item_bonus_damage(att, def, target, atk); // item hits: savage, banes...
+        let from_items = self.item_bonus_damage(att, def, target, atk); // item hits: savage, banes...
+        let bonus = from_items + self.fury_on_hit(att, atk); // boss gimmicks
         let roll = self.rng.range(atk.damage.0, atk.damage.1);
         let roll = self.fed_damage(&self.actors[att], &self.actors[def], roll);
         let dmg = (roll + bonus - armor).max(0);

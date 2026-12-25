@@ -90,6 +90,7 @@ impl Game {
             return false;
         }
         let Some(mut atk) = self.actors[att].body.attacks().into_iter().nth(i) else { return true };
+        let uncharged = atk.damage;
         if let Some(c) = charge {
             atk.damage = (atk.damage.0 + c.bonus, atk.damage.1 + c.bonus);
         }
@@ -103,6 +104,7 @@ impl Game {
         let before = self.melee_before(att, def);
         let dealt = self.strike(att, def, &atk, aim, chance);
         self.after_melee(before, &atk, dealt);
+        self.strike_twice(att_id, def_id, &Attack { damage: uncharged, ..atk.clone() }, aim, chance);
         self.keyed_part_after_bump(att_id, &atk); // player abilities: a keyed one-shot is spent
         self.natural_sweep(att_id, def_id, &atk); // creature batch 2 (rulesa): sweep
         self.item_sweep(att_id, def_id, &atk); // item hits: scythe
@@ -133,6 +135,7 @@ impl Game {
                     self.knock_back(att_id, def_id, n)
                 }
                 ExtraEffect::HealOnHit(n) => self.heal_on_hit(att_id, atk, n),
+                ExtraEffect::PassStatus => self.pass_status(att_id, def_id, atk),
                 _ => {}
             }
         }

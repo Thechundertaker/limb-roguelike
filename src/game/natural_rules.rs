@@ -126,7 +126,11 @@ impl Game {
     /// its young.
     pub(super) fn overlooks(&self, idx: usize, other: usize) -> bool {
         let (a, b) = (&self.actors[idx], &self.actors[other]);
-        if self.is_hidden(b) || b.rules.statue || (b.is_player() && self.player_disguise_fools(idx)) {
+        if self.is_hidden(b)
+            || self.too_far_to_see(idx, other)
+            || b.rules.statue
+            || (b.is_player() && self.player_disguise_fools(idx))
+        {
             return true;
         }
         // The player's own young count as kin too (they ignore the player).
@@ -488,8 +492,7 @@ impl Game {
         let a = &self.actors[idx];
         // The young are the part's own (finding 21): a spider with a
         // grafted "nest mother" broods hatchlings.
-        let (pos, parent, room) = (a.pos, a.id, a.mind.room);
-        let temper = self.temperament_of(a);
+        let pos = a.pos;
         let free: Vec<(i32, i32)> = DIRECTIONS
             .iter()
             .map(|(dx, dy)| (pos.0 + dx, pos.1 + dy))
@@ -500,16 +503,27 @@ impl Game {
             return;
         }
         for p in free {
-            let id = self.add_enemy(species, p);
-            if let Some(y) = self.actors.last_mut().filter(|y| y.id == id) {
-                y.mind.fixed = Some(temper);
-                y.mind.room = room;
-                y.rules.b2.parent = Some(parent);
-            }
+            self.add_young(idx, species, p);
         }
         if self.sees(0, pos) {
             let name = self.actors[idx].name();
             self.say_unmuted(format!("{}s scatter from the {name}!", capitalised(species.name())));
+        }
+    }
+
+    /// Put a young of the actor at `parent` on the tile `pos`: the player's
+    /// is an ally, a creature's shares its temperament and its room.
+    pub(super) fn add_young(&mut self, parent: usize, species: Species, pos: (i32, i32)) {
+        let a = &self.actors[parent];
+        let (parent, room) = (a.id, a.mind.room);
+        let temper = (!a.is_player()).then(|| self.temperament_of(a));
+        let id = self.add_enemy(species, pos);
+        if let Some(y) = self.actors.last_mut().filter(|y| y.id == id) {
+            y.rules.b2.parent = Some(parent);
+            if temper.is_some() {
+                y.mind.fixed = temper;
+                y.mind.room = room;
+            }
         }
     }
 

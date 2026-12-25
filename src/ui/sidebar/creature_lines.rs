@@ -401,6 +401,7 @@ pub(in crate::ui) fn state_texts(game: &Game, a: &Actor) -> Vec<(String, Color)>
         game.celestial_lines(a),
         game.grab_lines(a),
         game.motion_status(a),
+        game.gimmick_lines(a),
     ];
     out.extend(now.into_iter().flatten().map(|s| (s, WARN_COLOR)));
     out.extend(
@@ -534,6 +535,7 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
                 None => {}
             }
             out.extend(warn_lines(game.motion_status(a)));
+            out.extend(warn_lines(game.gimmick_lines(a)));
             out.extend(enemy_gear_lines(&shown));
             let parts: Vec<(String, Color)> = parts_in_order(b)
                 .into_iter()

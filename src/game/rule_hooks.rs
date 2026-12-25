@@ -51,6 +51,9 @@ pub(super) fn rules_status_immune(who: &Actor, kind: StatusKind) -> bool {
     if kind == StatusKind::Frightened && super::tongue_pull::b3t_fear_proof(&who.body) {
         return true; // creature batch 3: fear-proof
     }
+    if kind == StatusKind::Blinded && who.body.blind_proof() {
+        return true;
+    }
     super::grips_and_rising::hollow_never_takes(&who.body, kind) // creature batch 3: hollow
 }
 
@@ -61,6 +64,7 @@ impl Game {
             || self.b3t_shrugs_fear(victim, kind) // creature batch 3: fear-proof
             || self.hollow_shrugs(victim, kind) // creature batch 3: hollow
             || self.undead_shrugs(victim, kind) // creature batch 3, undead: bloodless raised dead
+            || self.shrugs_blindness(victim, kind) // never blinded
     }
 
     /// A creature rule takes the enemy's turn. Leaves `mute` set for the
@@ -84,7 +88,7 @@ impl Game {
     /// A hit that was rolled doesn't land after all.
     pub(super) fn rules_before_hit(&mut self, att: usize, def: usize, atk: &Attack) -> bool {
         // Creature batch 3, undead: a hit may pass through an incorporeal body.
-        self.hit_passes_through(att, def, atk)
+        self.hit_passes_through(att, def, atk) || self.hit_phases_through(att, def, atk)
     }
 
     /// What the rules need to know before a strike at the actor at `def`.
@@ -107,6 +111,7 @@ impl Game {
         self.grab_after_hit(att_id, def_id, atk);
         // creature batch 3: a snatch carries off, a sticky hide holds on.
         self.snatch_after_hit(att_id, def_id, atk);
+        self.pull_closer(att_id, def_id, atk);
     }
 
     /// After a natural shot; `hit` is the id of whoever it hit.
@@ -152,6 +157,7 @@ impl Game {
         self.remember_lost_limbs(idx, notes.b2); // creature batch 2: bone knit, moult
         self.ogre_lost_heads(idx); // tier 3 batch: "The ogre looks confused."
         self.fall_without_halo(idx, &notes.halos);
+        self.fury_grows(idx); // boss gimmicks
     }
 
     /// Whoever this cut would kill gets up instead (the cut is undone).
@@ -163,7 +169,7 @@ impl Game {
         }
         // Creature batch 3: rise again keeps the player up, or lets a
         // creature get up later.
-        self.player_rises_again(idx, part, how)
+        self.player_rises_again(idx, part, how) || self.pulses_again(idx, part, how)
     }
 
     /// A creature has died and is about to be removed from `actors`.

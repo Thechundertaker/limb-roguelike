@@ -27,6 +27,7 @@ mod subtype_tests;
 mod terrain_tests;
 mod stairs_choice_tests; // the two floors on offer at the stairs
 mod boss_floor_tests;
+mod boss_gimmick_tests;
 mod review2_tests;
 mod status5_tests;
 mod extras_pass_tests;
@@ -80,3 +81,5 @@ mod graft_room_tests;
 mod subtype_floors_2_tests;
 mod bug_hunt_fix_tests;
 mod alien_part_tests;
+mod strange_rules_tests;
+mod alien_affix_tests;

@@ -120,14 +120,15 @@ pub(crate) fn gear_slots(body: &Body, id: PartId) -> Vec<GearSlot> {
         pick += usize::from(filled);
     };
     let named = |g: &Gear| (g.label(), item_ui::gear_color(g));
-    if let Some(grip) = body.grip_of(id) {
+    for grip in body.grips_of(id) {
         let main = grip.hands.first() == Some(&id);
         let (label, color) = named(&grip.gear);
         add("hand", Some((if main { label } else { format!("+ {label}") }, color)));
         if main && grip.gear.def.launcher.is_some() {
             add("ammo", grip.gear.loaded.as_deref().map(named));
         }
-    } else if body.is_hand(id) {
+    }
+    if body.is_hand(id) && !body.hand_is_full(id) {
         add("hand", None);
     }
     if part.armour.is_some() || wears(body, id, false) {

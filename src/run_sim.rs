@@ -775,19 +775,30 @@ fn play(style: Style, from: Option<&[u8]>, seed: u64, which: u64) -> (Visit, Opt
 
 /// The same, feeding a boss floor to `level`: whoever lacks the mulch is lent it.
 fn play_fed(style: Style, from: Option<&[u8]>, seed: u64, which: u64, level: u32) -> (Visit, Option<Vec<u8>>, u32) {
+    let down = |g: &mut Game| match g.ways_below().expect("a choice")[(seed % 2) as usize] {
+        Way::Boss(boss) if level > 0 => {
+            g.mulch = g.mulch.max(feed_price(g.depth + 1, level));
+            Action::DescendFed { boss, level }
+        }
+        way => Action::DescendTo(way),
+    };
+    play_down(style, from, seed, which, down)
+}
+
+/// The same, but `pick` says how it goes down.
+fn play_down(
+    style: Style,
+    from: Option<&[u8]>,
+    seed: u64,
+    which: u64,
+    pick: impl Fn(&mut Game) -> Action,
+) -> (Visit, Option<Vec<u8>>, u32) {
     let mut g = match from {
         None => Game::new(seed),
         Some(save) => {
             let mut g = crate::save::decode(save).expect("loads");
             g.reseed(seed);
-            let two = g.ways_below().expect("a choice");
-            let down = match two[(seed % 2) as usize] {
-                Way::Boss(boss) if level > 0 => {
-                    g.mulch = g.mulch.max(feed_price(g.depth + 1, level));
-                    Action::DescendFed { boss, level }
-                }
-                way => Action::DescendTo(way),
-            };
+            let down = pick(&mut g);
             if !g.player_act(down) {
                 g.player_act(Action::Wait);
                 assert!(g.player_act(down), "{:?}", g.log.last());

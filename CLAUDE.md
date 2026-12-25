@@ -252,7 +252,8 @@ needs a name no other part has, and must be in its folder's parts list.
 - Bosses: `BOSS_FLOORS=5 RUN_STYLES=0,1 RUN_N=96 cargo test --release
   sim_bosses -- --ignored --nocapture` plays boss fights with the whole-run
   bot's bodies: how many are lost and how long they last (a few minutes the
-  first time, then seconds; `docs/balance/bosses.md`).
+  first time, then seconds; `BOSS_TYPES=1` gives a row per creature type;
+  `docs/balance/bosses.md`).
 - Feeding: `RUN_N=96 cargo test --release sim_feeding -- --ignored
   --nocapture` plays floors 5 to 10 unfed and fed to each level (about 20
   minutes a player; `FEED_LEVELS`, `RUN_STYLES`; `docs/balance/feeding.md`).
@@ -295,6 +296,7 @@ the review that wrote them; they are listed under what they test.
 | Subtype floors 2: Wolf Den, roaming packs, Giants' Hall, Dragon Hoard | `subtype_floors_2_tests.rs` |
 | The choice between two floors at the stairs | `stairs_choice_tests.rs`, `src/theme.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Boss floors: the two on offer, the arena's gate, the boss's heads and mind, its drops | `boss_floor_tests.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
+| Each type of boss's arena and gimmick | `boss_gimmick_tests.rs` |
 | Feeding a boss floor, the picks from its boss | `src/game/feeding.rs`, `src/game/boss_picks.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Special rooms (vaults, nests, shrines, graft rooms) | `special_room_tests.rs`, `src/ui/special_ui.rs` (`mod tests`) |
 | The graft room's operations: careful graft, guided evolve, reshaping a slot | `graft_room_tests.rs`, `src/ui/graft_table.rs` (`mod tests`) |
@@ -304,6 +306,8 @@ the review that wrote them; they are listed under what they test.
 | Creature rules, batch 3 | `b3_rules_tests.rs` (shared rules), `b3_corrode_tests.rs`, `b3_hex_tests.rs`, `b3_split_tests.rs`, `b3_tongue_tests.rs`, `b3_undead_tests.rs` |
 | Celestials: their rules (halo, choir, mending, starfall, eye for an eye), what they hold | `mod tests` in `src/game/`: `halo.rs`, `choir_and_mending.rs`, `starfall.rs`, `eye_for_an_eye.rs`; `celestials_shared.rs`, `celestials_tier5.rs` |
 | Alien parts: how much works, what takes one off, how it reads | `alien_part_tests.rs`, `src/game/alien_language.rs`, `src/ui/graft_table.rs` (`mod tests`) |
+| The rules only alien parts have (senses, wall step, second pulse, ...) | `strange_rules_tests.rs` |
+| The affixes on alien parts | `alien_affix_tests.rs` |
 | Extras and statuses | `extras_pass_tests.rs`, `extras_review_tests.rs`, `mutation_extras_tests.rs`, `status5_tests.rs` |
 | Lightning's statuses (Numbed, Static charge) | `lightning_tests.rs` |
 | Elements | `el_data_tests.rs`, `el_damage_tests.rs`, `el_status_tests.rs`, `el_mutation_tests.rs`, `el_review_tests.rs`, `el_ui_tests.rs` |

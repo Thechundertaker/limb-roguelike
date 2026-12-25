@@ -36,6 +36,14 @@ declares the files in the folder of its own name (`src/game/`).
   part it hangs from, or on a graft room's table) and that a creature's
   dissolve. `src/game/alien_language.rs`: the gibberish the player reads
   below tier 4. Tests in `src/tests/alien_part_tests.rs`.
+- The rules only alien parts have: `src/game/strange_senses.rs` (seeing
+  through walls, sensing creatures, going unseen), `src/game/strange_flesh.rs`
+  (young shaken loose, a second pulse), `src/game/strange_strikes.rs`
+  (striking whoever steps away, handing a status on, severing more often) and
+  `src/game/wall_step.rs`. Tests in `src/tests/strange_rules_tests.rs`.
+- `src/body/alien_affixes.rs`: the affixes on alien parts, and the copy of a
+  template that has them. `src/game/affix_rules.rs`: the rules only they
+  have. Tests in `src/tests/alien_affix_tests.rs`.
 - `docs/creatures.md`: every species with its glyph, tier, size, mind, type,
   families, elements, speed, evasion, points, parts and extras. Generated,
   never edited by hand: `src/tests/docs_tests.rs` writes it with `cargo test
@@ -70,6 +78,9 @@ declares the files in the folder of its own name (`src/game/`).
   `src/ui/stairs_menu.rs`, the sims in `src/run_sim/feeding.rs`.
 - `src/game/boss_picks.rs`: the picks from a fed boss's body, and its corpse
   that waits for them. The screen is `src/ui/boss_picks.rs`.
+- `src/game/boss_gimmicks.rs` and `src/game/boss_gimmicks/`: what each type of
+  boss does in its fight, one file per rule. Its arena is in
+  `src/mapgen/arenas.rs`, tests in `src/tests/boss_gimmick_tests.rs`.
 - `src/game/graft_room.rs`: the operating table's operations. What they
   do to a body is in `src/body/table_surgery.rs`, the screen in
   `src/ui/graft_table.rs`, tests in `src/tests/graft_room_tests.rs`.

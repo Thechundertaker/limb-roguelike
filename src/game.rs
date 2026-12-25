@@ -132,6 +132,13 @@ mod halo;
 mod choir_and_mending;
 mod starfall;
 mod eye_for_an_eye;
+// The rules of the alien parts.
+mod strange_flesh;
+mod strange_senses;
+mod strange_strikes;
+mod affix_rules;
+pub use affix_rules::swap_cost;
+mod wall_step;
 // Creature batch 3, undead: incorporeal, raise dead, limb thief.
 mod undead_rules;
 mod rule_state;
@@ -146,6 +153,7 @@ pub mod graft_room;
 pub mod boss_floor;
 pub mod boss_picks;
 pub mod feeding;
+pub mod boss_gimmicks;
 pub mod cues;
 mod t3_notice; // creature batch 4: the first tier 3 mind of a run
 #[cfg(test)]
@@ -610,7 +618,7 @@ impl Game {
     /// on and hears of it in the log.
     fn note_hit(&mut self, idx: usize, part: Option<PartId>, kind: HitKind) {
         let a = &self.actors[idx];
-        if self.mute || !(a.is_player() || self.in_view(a.pos) && !self.is_hidden(a)) {
+        if self.mute || !(a.is_player() || self.in_view(a.pos) && !self.out_of_sight(a)) {
             return;
         }
         let part = part.and_then(|id| a.shown_body().part(id)).map_or("", |p| p.name());
@@ -671,7 +679,7 @@ impl Game {
         self.actors
             .iter()
             .filter(|a| !a.is_player() && !a.allied() && !a.swallowed())
-            .filter(|a| self.player_sees(a.pos) && !self.is_hidden(a))
+            .filter(|a| self.player_sees(a.pos) && !self.out_of_sight(a))
             .map(|a| a.id)
             .collect()
     }
@@ -718,6 +726,7 @@ impl Game {
                     self.mute = false;
                     self.settle_terrain();
                     self.reveal_hidden_near(); // creature batch 2: burrowers and mimics
+                    self.strike_leavers(id, before);
                     if self.state != RunState::Playing {
                         break;
                     }

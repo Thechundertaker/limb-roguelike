@@ -177,6 +177,11 @@ pub enum Action {
         dx: i32,
         dy: i32,
     },
+    /// Step through a wall one tile thick (`wall_step`). Costs `TURN`.
+    WallStep {
+        dx: i32,
+        dy: i32,
+    },
     /// Mark an open tile in sight for a falling star (`starfall`). Costs
     /// `TURN`.
     CallStar {

@@ -7,7 +7,6 @@ use super::scale::{draw_text, measure_text, screen_height, screen_width};
 
 use super::*;
 use crate::body::{BodyRow, Category, DamageType, PartId};
-use crate::game::alien_parts::sever_chance_on;
 use crate::game::{blunt_spillover, Action, Actor, AttackPreview, Game};
 
 const PANEL_W: f32 = 860.0;
@@ -324,7 +323,7 @@ impl AttackMenu {
             // What the damage type adds against this part.
             let extra = match attack.damage_type {
                 DamageType::Sharp => {
-                    let s = sever_chance_on(part);
+                    let s = game.sever_chance(0, attack, &target.body, row.id);
                     (s > 0.0).then(|| format!("{s:.1}% sever"))
                 }
                 DamageType::Blunt => target.body.parent(row.id).map(|p| {

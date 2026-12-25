@@ -120,7 +120,7 @@ impl InspectScreen {
     /// None means the screen must close.
     pub fn subject<'g>(&self, game: &'g Game) -> Option<&'g Actor> {
         game.actor(self.actor)
-            .filter(|a| !a.is_player() && a.body.is_alive() && game.in_view(a.pos) && !game.is_hidden(a))
+            .filter(|a| !a.is_player() && a.body.is_alive() && game.in_view(a.pos) && !game.out_of_sight(a))
     }
 
     /// The rows shown with the current folding.

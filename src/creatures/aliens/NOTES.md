@@ -13,6 +13,13 @@ don't copy its stats.
   can't be destroyed, so the two would contradict each other.
 - What a new effect gives a wearer below tier 4 is `ExtraEffect::at_share`
   in `src/body/alien.rs`.
+- Intelligence from a translator is never cut to the wearer's share: the tier
+  would follow from something the tier has scaled.
+- What an antenna or eyestalks sense shows on the map, but can't be aimed at,
+  like what the stairs show.
+- The visor dome's beam is sharp, so it can sever; the ray emitter's is fire.
+- The grafting claw's rule is the limb thief's. No alien is made with one,
+  since aliens never graft (Chig).
 - Keep aliens out of `docs/rules.md` and the encyclopedia: they are meant
   to surprise.
 - Placeholder numbers are marked `GUESS` in the code:

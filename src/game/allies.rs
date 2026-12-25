@@ -141,10 +141,7 @@ impl Game {
     fn spawn_young(&mut self, species: Species) -> usize {
         let tiles = self.brood_tiles();
         for p in &tiles {
-            let id = self.add_enemy(species, *p);
-            if let Some(y) = self.actors.last_mut().filter(|y| y.id == id) {
-                y.rules.b2.parent = Some(PLAYER_ID);
-            }
+            self.add_young(0, species, *p);
         }
         let n = tiles.len();
         if n > 0 {
@@ -327,7 +324,7 @@ impl Game {
             && !a.is_player()
             && !a.allied()
             && !a.swallowed()
-            && !self.is_hidden(a)
+            && !self.out_of_sight(a)
             && distance(a.pos, you) <= ALLY_FIGHT_RANGE
     }
 

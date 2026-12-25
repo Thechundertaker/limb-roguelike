@@ -19,6 +19,8 @@ mod part_copies;
 pub use part_copies::*;
 mod alien;
 pub use alien::*;
+mod alien_affixes;
+pub use alien_affixes::*;
 mod part_prices;
 pub use part_prices::*;
 mod part;

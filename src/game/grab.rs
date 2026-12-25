@@ -386,6 +386,7 @@ impl Game {
                     Some(Ok(Some(TURN)))
                 }
                 Action::Leap { .. }
+                | Action::WallStep { .. }
                 | Action::Descend
                 | Action::DescendTo(_)
                 | Action::DescendFed { .. }
@@ -409,7 +410,11 @@ impl Game {
                 }
                 Some(Err(held))
             }
-            Action::Leap { .. } | Action::Descend | Action::DescendTo(_) | Action::DescendFed { .. } => Some(Err(held)),
+            Action::Leap { .. }
+            | Action::WallStep { .. }
+            | Action::Descend
+            | Action::DescendTo(_)
+            | Action::DescendFed { .. } => Some(Err(held)),
             _ => None,
         }
     }

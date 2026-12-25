@@ -363,7 +363,11 @@ impl Game {
                 }
                 Some(Err(held))
             }
-            Action::Leap { .. } | Action::Descend | Action::DescendTo(_) | Action::DescendFed { .. } => Some(Err(held)),
+            Action::Leap { .. }
+            | Action::WallStep { .. }
+            | Action::Descend
+            | Action::DescendTo(_)
+            | Action::DescendFed { .. } => Some(Err(held)),
             _ => None,
         }
     }
@@ -483,7 +487,9 @@ impl Game {
 
     /// Whether `atk` by `who` reaches the tile `to`, 2 tiles off.
     fn weapon_reaches(&self, who: &Actor, atk: &Attack, to: (i32, i32)) -> bool {
-        let reach = atk.weapon.and_then(|id| who.body.grip_with(id)).map_or(1, |g| g.gear.def.rules.reach);
+        let arm = strange_strikes::on_part_or_limb(&who.body, atk.source, ExtraEffect::LongReach);
+        let weapon = atk.weapon.and_then(|id| who.body.grip_with(id)).map_or(1, |g| g.gear.def.rules.reach);
+        let reach = if arm { weapon.max(2) } else { weapon };
         let Some(mid) = reach_line(who.pos, to) else { return false };
         reach >= 2 && atk.range.is_none() && self.map.is_open(mid.0, mid.1) && self.actor_at(mid).is_none()
     }

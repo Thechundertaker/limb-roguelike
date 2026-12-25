@@ -27,6 +27,16 @@ pub(super) struct Rot {
     pub(super) dropped: usize,
 }
 
+/// Whether a body dies of this cut.
+pub(super) fn would_kill(body: &Body, part: PartId, how: Cut) -> bool {
+    let mut after = body.clone();
+    match how {
+        Cut::Sever => drop(after.sever(part)),
+        Cut::Destroy => drop(after.destroy(part)),
+    }
+    !after.is_alive()
+}
+
 impl Game {
     /// Sever a part (a sharp hit's clean cut): it drops intact along with
     /// everything beyond it.
@@ -148,6 +158,7 @@ impl Game {
         let loose = if alive || rises { loose } else { self.hold_corpse(idx, loose, &intact, organ.is_some()) };
         let Rot { rolled, mulched, amount, dropped } = self.rot_or_drop(pos, loose, &intact, barren, organ.is_some());
         let amount = self.harvested_mulch(idx, alive, amount); // item hits: Harvesting
+        let amount = if alive { amount } else { self.greedy_mulch(killer, amount) };
         self.add_mulch(pos, amount);
         if alive {
             self.rules_after_cut(idx, notes); // creature rules (and moulting armour)

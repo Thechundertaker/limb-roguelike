@@ -3,6 +3,7 @@
 //! tested in `ui/stairs_menu.rs`.
 
 use crate::body::{Body, Category, ExtraEffect, Part, BOSS_INTELLIGENCE, BOSS_MIND};
+use crate::creatures::alien_parts::{BULB_SKULL, PHASE_LEG};
 use crate::game::boss_floor::{boss_budget, boss_head_hp, bosses_on_offer, is_boss_floor, Phase, BOSS_SCORE_MULT};
 use crate::game::floors::ROCKS_PER_ROOM;
 use crate::game::special_rooms::SpecialKind;
@@ -14,25 +15,25 @@ use crate::mapgen::colosseum::{ARENA, ENTRANCE, GRAFT_ROOM, SHRINE, SMALL_ROOM};
 use crate::mapgen::walk_distances;
 use crate::mutate::{self, Role};
 use crate::save::{decode, encode};
-use crate::test_util::{index, logged, par_seeds, spawn, sturdy_player};
+use crate::test_util::{graft, index, logged, par_seeds, spawn, sturdy_player};
 use crate::theme::Theme;
 
 /// On a boss floor, with nothing done yet.
-fn on_boss_floor(seed: u64, depth: u32) -> Game {
+pub(super) fn on_boss_floor(seed: u64, depth: u32) -> Game {
     let mut g = Game::new(seed);
     g.enter_floor(depth);
     g
 }
 
-fn boss_id(g: &Game) -> u32 {
+pub(super) fn boss_id(g: &Game) -> u32 {
     g.boss.as_ref().expect("a boss floor").id
 }
 
-fn phase(g: &Game) -> Phase {
+pub(super) fn phase(g: &Game) -> Phase {
     g.boss.as_ref().expect("a boss floor").phase
 }
 
-fn gate(g: &Game) -> Vec<(i32, i32)> {
+pub(super) fn gate(g: &Game) -> Vec<(i32, i32)> {
     g.boss.as_ref().expect("a boss floor").gate.clone()
 }
 
@@ -42,7 +43,7 @@ fn gate_is(g: &Game, tile: Tile) -> bool {
 }
 
 /// Stand right outside the gate: where, and the step that goes in.
-fn at_the_gate(g: &mut Game) -> (i32, i32) {
+pub(super) fn at_the_gate(g: &mut Game) -> (i32, i32) {
     let outside = |t: &(i32, i32)| g.map.tile(t.0, t.1) == Tile::Floor && !g.rooms[ARENA].contains(*t);
     let (from, step) = gate(g)
         .into_iter()
@@ -57,7 +58,7 @@ fn at_the_gate(g: &mut Game) -> (i32, i32) {
 }
 
 /// Walk in, so that the gate shuts.
-fn walk_in(g: &mut Game) {
+pub(super) fn walk_in(g: &mut Game) {
     let (dx, dy) = at_the_gate(g);
     assert!(g.player_act(Action::Move(dx, dy)), "{:?}", g.log.last());
 }
@@ -300,6 +301,31 @@ fn the_gate_shuts_behind_you_and_the_stairs_stay_shut() {
         assert_eq!(g.log.last().map(String::as_str), Some("The stairs stay shut until the boss is dead."));
         assert_eq!(g.depth, 5);
     });
+}
+
+#[test]
+fn nobody_steps_through_the_arenas_wall_while_the_gate_is_shut() {
+    let mut g = on_boss_floor(4, 5);
+    walk_in(&mut g);
+    graft(&mut g, 0, &PHASE_LEG, None);
+    graft(&mut g, 0, &BULB_SKULL, None);
+    g.sync_abilities();
+    // A floor tile behind one tile of wall.
+    let inside: Vec<_> = g.rooms[ARENA].tiles().into_iter().filter(|t| g.map.tile(t.0, t.1) == Tile::Floor).collect();
+    let (from, d) = inside
+        .iter()
+        .flat_map(|t| DIRECTIONS.iter().map(|d| (*t, *d)))
+        .find(|(t, d)| {
+            g.map.is_solid((t.0 + d.0, t.1 + d.1)) && !g.rooms[ARENA].contains((t.0 + 2 * d.0, t.1 + 2 * d.1))
+        })
+        .expect("a tile by the wall");
+    g.map.set(from.0 + 2 * d.0, from.1 + 2 * d.1, Tile::Floor);
+    g.actors.truncate(1);
+    g.actors[0].pos = from;
+    let out = Action::WallStep { dx: d.0, dy: d.1 };
+    assert!(!g.player_act(out));
+    g.boss.as_mut().unwrap().phase = Phase::Over;
+    assert!(g.player_act(out), "{:?}", g.log.last());
 }
 
 #[test]

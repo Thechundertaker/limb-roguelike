@@ -42,6 +42,8 @@ pub enum AbilityKind {
     ChargeKnockback,
     /// Call a star down on a tile.
     Starfall,
+    /// Step through a thin wall.
+    WallStep,
 }
 
 /// How the player set an ability.
@@ -116,6 +118,7 @@ impl AbilityKind {
             AbilityKind::Knockback => "knockback",
             AbilityKind::ChargeKnockback => "charge knockback",
             AbilityKind::Starfall => "starfall",
+            AbilityKind::WallStep => "wall step",
         }
     }
 
@@ -127,7 +130,7 @@ impl AbilityKind {
     /// Whether Automatic is a mode this rule has (what needs a place to aim
     /// at has none).
     pub fn has_auto(self) -> bool {
-        !matches!(self, AbilityKind::Leap | AbilityKind::Starfall)
+        !matches!(self, AbilityKind::Leap | AbilityKind::Starfall | AbilityKind::WallStep)
     }
 
     /// Whether a new row of this kind starts bound to a free digit rather
@@ -135,7 +138,7 @@ impl AbilityKind {
     /// defaults to Key (O2); the rest that already ran by themselves before
     /// this build start on Automatic.
     pub fn default_keyed(self) -> bool {
-        matches!(self, AbilityKind::Leap | AbilityKind::Ranged | AbilityKind::Starfall)
+        matches!(self, AbilityKind::Leap | AbilityKind::Ranged | AbilityKind::Starfall | AbilityKind::WallStep)
     }
 
     /// The modes this kind cycles through, in order.
@@ -389,6 +392,10 @@ impl Game {
             | AbilityKind::Knockback
             | AbilityKind::ChargeKnockback => self.combat_ability_wait(row),
             AbilityKind::Starfall => u32::try_from(self.star_wait(self.player())).ok().filter(|w| *w > 0),
+            AbilityKind::WallStep => {
+                let wait = self.wall_step_wait(self.player())?;
+                u32::try_from(wait).ok().filter(|w| *w > 0)
+            }
             AbilityKind::Brood | AbilityKind::Stitch => self.ally_wait(row),
             AbilityKind::DigIn | AbilityKind::Disguise | AbilityKind::HungryStitches | AbilityKind::NeckStump => {
                 self.stealth_ability_wait(row)
@@ -426,6 +433,7 @@ impl Game {
             | AbilityKind::Knockback
             | AbilityKind::ChargeKnockback => self.combat_ability_blocked(row),
             AbilityKind::Starfall => self.star_blocked(),
+            AbilityKind::WallStep => self.wall_step_refusal(),
             AbilityKind::Brood | AbilityKind::Stitch => self.ally_blocked(row),
             AbilityKind::DigIn | AbilityKind::Disguise | AbilityKind::HungryStitches | AbilityKind::NeckStump => {
                 self.stealth_ability_blocked(row)
@@ -472,9 +480,11 @@ impl Game {
         }
         match kind {
             // Keyed through the UI (targeting, a direction prompt), which
-            // then sends `Action::Shoot`, `Action::Leap` or
-            // `Action::CallStar`.
-            AbilityKind::Ranged | AbilityKind::Leap | AbilityKind::Starfall => Err(String::new()),
+            // then sends `Action::Shoot`, `Action::Leap`,
+            // `Action::WallStep` or `Action::CallStar`.
+            AbilityKind::Ranged | AbilityKind::Leap | AbilityKind::Starfall | AbilityKind::WallStep => {
+                Err(String::new())
+            }
             AbilityKind::Grab | AbilityKind::Swallow | AbilityKind::OneShot => {
                 // Pressed while that part holds something: let go instead.
                 if let Some(r) = self.let_go_of_held(part, kind) {

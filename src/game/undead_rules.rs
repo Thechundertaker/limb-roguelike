@@ -119,15 +119,20 @@ impl Game {
         if !element_may_pass_through(body, element) || !self.rng.percent(PASS_THROUGH_CHANCE) {
             return false;
         }
+        self.tell_passes_through(att, def, atk, PASS_THROUGH_CHANCE);
+        true
+    }
+
+    /// The line for a hit that passes through its target.
+    pub(super) fn tell_passes_through(&mut self, att: usize, def: usize, atk: &Attack, chance: i32) {
         let subject = self.subject(att);
         let object = self.object(def);
         let verb = if self.actors[att].is_player() { atk.verb.to_string() } else { third_person(atk.verb) };
         let whose = if self.actors[att].is_player() { "your" } else { "its" };
         self.message(format!(
-            "{subject} {verb} at {object} with {whose} {}, but it passes through ({PASS_THROUGH_CHANCE}%).",
+            "{subject} {verb} at {object} with {whose} {}, but it passes through ({chance}%).",
             atk.source_name
         ));
-        true
     }
 
     /// Hook in `cut_inner` just before a dead creature leaves the map: note
