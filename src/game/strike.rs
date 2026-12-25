@@ -149,7 +149,7 @@ impl Game {
             let target = aim.and_then(|id| self.actors[def].body.part(id)).map(|p| whose(p.name()));
             let object = target.unwrap_or_else(|| self.object(def));
             let miss = if player_attacking { "miss" } else { "misses" };
-            self.message(format!("{subject} {verb} at {object}{with} and {miss} ({chance}%)."));
+            self.message(format!("{subject} {} {object}{with} and {miss} ({chance}%).", toward(&verb)));
             self.note_hit(def, None, HitKind::Miss);
             self.cue_blow(att, def, atk, atk.element, cues::Outcome::Miss);
             return None;

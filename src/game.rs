@@ -238,12 +238,22 @@ pub const BLUNT_SPILLOVER: f32 = 0.10;
 /// percent as its chance (design doc: 60% missing gives 6%).
 pub const SEVER_FACTOR: f32 = 0.10;
 
-/// "bites", "scratches": the verb for "the hound ___ your arm".
+/// "bites", "scratches", "claws at": the verb for "the hound ___ your arm".
+/// Only its first word changes.
 fn third_person(verb: &str) -> String {
-    if ["ch", "sh", "s", "x", "z"].iter().any(|end| verb.ends_with(end)) {
-        format!("{verb}es")
+    let (first, rest) = verb.split_at(verb.find(' ').unwrap_or(verb.len()));
+    let ending = if ["ch", "sh", "s", "x", "z"].iter().any(|end| first.ends_with(end)) { "es" } else { "s" };
+    format!("{first}{ending}{rest}")
+}
+
+/// "bites at", "claws at", "latches onto": a blow that is on its way. Some
+/// verbs already end in the word that leads to the target.
+fn toward(verb: &str) -> String {
+    let leads = [" at", " onto"].iter().any(|end| verb.ends_with(end));
+    if leads {
+        verb.to_string()
     } else {
-        format!("{verb}s")
+        format!("{verb} at")
     }
 }
 

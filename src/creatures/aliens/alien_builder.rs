@@ -110,10 +110,12 @@ fn grow_once(core: Category, rng: &mut Rng) -> Body {
         body.add(alien_piece(&body, Category::Structural, &mut ids, rng), Some(root))
     };
     while body.parts.len() < ALIEN_PARTS_WORN.1 {
-        let open = free_slots(&body);
+        // It may have more slots for extras than there are different extras.
+        let extras = ALIEN_PARTS.iter().any(|d| fits_alien(&body, Category::Extra, d));
+        let open: Vec<_> = free_slots(&body).into_iter().filter(|s| extras || s.1 != Category::Extra).collect();
         let (holder, kind) = if open.is_empty() {
             let more = [Category::Limb, Category::Limb, Category::Head, Category::Extra];
-            (torso, more[rng.index(more.len())])
+            (torso, more[rng.index(more.len() - usize::from(!extras))])
         } else {
             open[rng.index(open.len())]
         };
@@ -131,14 +133,16 @@ fn free_slots(body: &Body) -> Vec<(PartId, Category)> {
     body.parts.iter().flat_map(free).collect()
 }
 
-/// A part of this kind for an alien's own body: never a grafting claw, as
-/// aliens don't graft (Chig), and no extra it already has, as they don't add
-/// up.
+/// A part of this kind for an alien's own body.
 fn alien_piece(body: &Body, kind: Category, ids: &mut IdGen, rng: &mut Rng) -> Part {
-    let fits = |d: &PartDef| {
-        d.category == kind && !std::ptr::eq(d, &GRAFTING_CLAW) && !(kind == Category::Extra && has(body, d))
-    };
-    piece(ids, rng, true, fits)
+    piece(ids, rng, true, |d| fits_alien(body, kind, d))
+}
+
+/// Whether a template is one for a part of this kind on an alien's own body:
+/// never a grafting claw, as aliens don't graft (Chig), and no extra it
+/// already has, as they don't add up.
+fn fits_alien(body: &Body, kind: Category, def: &PartDef) -> bool {
+    def.category == kind && !std::ptr::eq(def, &GRAFTING_CLAW) && !(kind == Category::Extra && has(body, def))
 }
 
 /// Whether the body wears a part made from this template of `ALIEN_PARTS`.

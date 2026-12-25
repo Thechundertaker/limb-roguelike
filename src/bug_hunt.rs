@@ -93,7 +93,11 @@ fn body_problem(b: &Body) -> Option<String> {
 fn gate_problem(g: &Game) -> Option<String> {
     let boss = g.boss.as_ref()?;
     let there = g.actor(boss.id).is_some() || g.rules.rl3.risers.iter().any(|r| r.actor.id == boss.id);
-    let inside = g.rooms[crate::mapgen::colosseum::ARENA].contains(g.player().pos);
+    let arena = &g.rooms[crate::mapgen::colosseum::ARENA];
+    let inside = arena.contains(g.player().pos);
+    if let Some(at) = g.actor(boss.id).map(|a| a.pos).filter(|at| !arena.contains(*at)) {
+        return Some(format!("the boss is out of its arena at {at:?} while {:?}", boss.phase));
+    }
     let tile = match boss.phase {
         Phase::Waiting => Tile::Gate,
         Phase::Fighting => Tile::Door,

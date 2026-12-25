@@ -295,3 +295,10 @@ fn slow_every_alien_fights() {
         }
     });
 }
+
+/// An alien can grow more slots for extras than there are extras. That once
+/// crashed the game on the way to the fight.
+#[test]
+fn the_aliens_of_any_run_can_be_built() {
+    par_seeds(0..2_000, |seed| assert_eq!(aliens_of_run(seed).len(), 5, "seed {seed}"));
+}
