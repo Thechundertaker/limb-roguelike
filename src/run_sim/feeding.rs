@@ -19,7 +19,9 @@ impl Bot<'_> {
         let me = &g.player().body;
         let worth = |p: &body::Part| {
             let use_of_it = self.best_graft(me, p, Source::Inventory(0)).map_or(0.0, |b| b.0);
-            (use_of_it, body::unelemented(p.def).full_mulch_value())
+            // An alien part can't be mulched.
+            let mulch = if p.is_alien() { 0 } else { body::unelemented(p.def).full_mulch_value() };
+            (use_of_it, mulch)
         };
         let left = picks.best.body.parts.iter().filter(|p| !picks.taken.contains(&p.id));
         let best = left.map(|p| (worth(p), p.id)).max_by(|a, b| {

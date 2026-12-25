@@ -55,7 +55,7 @@ impl Game {
         }
     }
 
-    fn alien_text(&self, def: &'static PartDef, readable: bool) -> &'static AlienText {
+    pub(super) fn alien_text(&self, def: &'static PartDef, readable: bool) -> &'static AlienText {
         let whole = body::whole_part(def);
         let read = |text: &str| crate::mutate::intern(&self.in_alien_script(text));
         // Leaked: the player's mind rarely crosses tier 4, and a pointer
@@ -88,12 +88,13 @@ impl Game {
     }
 
     /// Every part the player could be shown: worn, carried, lying about,
-    /// remembered.
+    /// remembered, on a boss they can pick from.
     fn each_part(&mut self, see: &mut dyn FnMut(&mut Part)) {
         let worn = self.actors.iter_mut().flat_map(|a| a.body.parts.iter_mut());
         let lying = self.floor.iter_mut().map(|(_, p)| p);
         let seen = self.last_seen.iter_mut().flat_map(|m| m.parts_mut());
-        worn.chain(lying).chain(self.inventory.iter_mut()).chain(seen).for_each(see);
+        let picks = self.boss.iter_mut().flat_map(|b| &mut b.picks).flat_map(|p| p.best.body.parts.iter_mut());
+        worn.chain(lying).chain(self.inventory.iter_mut()).chain(seen).chain(picks).for_each(see);
     }
 }
 

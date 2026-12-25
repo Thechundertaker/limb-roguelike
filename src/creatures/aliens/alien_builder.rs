@@ -135,12 +135,22 @@ fn free_slots(body: &Body) -> Vec<(PartId, Category)> {
 /// aliens don't graft (Chig), and no extra it already has, as they don't add
 /// up.
 fn alien_piece(body: &Body, kind: Category, ids: &mut IdGen, rng: &mut Rng) -> Part {
-    let has = |def: &PartDef| body.parts.iter().any(|p| std::ptr::eq(without_affixes(p.def), def));
-    let fits =
-        |d: &&PartDef| d.category == kind && !std::ptr::eq(*d, &GRAFTING_CLAW) && !(kind == Category::Extra && has(d));
-    let pool: Vec<&'static PartDef> = ALIEN_PARTS.iter().copied().filter(fits).collect();
+    let fits = |d: &PartDef| {
+        d.category == kind && !std::ptr::eq(d, &GRAFTING_CLAW) && !(kind == Category::Extra && has(body, d))
+    };
+    piece(ids, rng, true, fits)
+}
+
+/// Whether the body wears a part made from this template of `ALIEN_PARTS`.
+fn has(body: &Body, def: &PartDef) -> bool {
+    body.parts.iter().any(|p| std::ptr::eq(without_affixes(p.def), def))
+}
+
+/// A part from one of the templates that fit, with affixes of its own.
+fn piece(ids: &mut IdGen, rng: &mut Rng, on_alien: bool, fits: impl Fn(&PartDef) -> bool) -> Part {
+    let pool: Vec<&'static PartDef> = ALIEN_PARTS.iter().copied().filter(|d| fits(d)).collect();
     let def = pool[rng.index(pool.len())];
-    Part::new(ids.next(), affixed(def, roll_affixes(def, true, rng)), def.natural)
+    Part::new(ids.next(), affixed(def, roll_affixes(def, on_alien, rng)), def.natural)
 }
 
 /// Whether a body has something to strike with, two legs, a way to get at
@@ -167,18 +177,14 @@ fn is_machine(def: &PartDef) -> bool {
 
 /// Fit `n` alien parts onto a boss's body, each into a free slot of its kind
 /// or a new one, and return their ids. Each is a head 1 time in 100, else any
-/// other kind alike (Chig).
-// Bosses wearing alien parts are a build of their own.
-#[cfg_attr(not(test), allow(dead_code))]
+/// other kind alike (Chig). Never the same extra twice, as they don't add up.
 pub fn fit_alien_parts(body: &mut Body, n: usize, ids: &mut IdGen, rng: &mut Rng) -> Vec<PartId> {
     const OTHERS: [Category; 4] = [Category::Structural, Category::Limb, Category::Appendage, Category::Extra];
     let mut fitted = Vec::new();
     for _ in 0..n {
         let kind = if rng.percent(HEAD_CHANCE) { Category::Head } else { OTHERS[rng.index(OTHERS.len())] };
         let Some(holder) = holder_for(body, kind, rng) else { break };
-        let pool: Vec<&'static PartDef> = ALIEN_PARTS.iter().copied().filter(|d| d.category == kind).collect();
-        let def = pool[rng.index(pool.len())];
-        let part = Part::new(ids.next(), affixed(def, roll_affixes(def, false, rng)), def.natural);
+        let part = piece(ids, rng, false, |d| d.category == kind && !(kind == Category::Extra && has(body, d)));
         fitted.push(body.add(part, Some(holder)));
     }
     fitted
