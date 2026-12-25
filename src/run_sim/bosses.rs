@@ -3,7 +3,8 @@
 //! players and `RUN_N=100` how many bodies a floor. The bodies are kept in
 //! `BOSS_POOL` (a folder) between runs, so empty it after changing the game.
 //!
-//! With `BOSS_TYPES=1` it plays `RUN_N` fights with each type of creature.
+//! With `BOSS_TYPES=all` it plays `RUN_N` fights with each type of creature, with
+//! `BOSS_TYPES=Mundane,Undead` only with those.
 //!
 //! `RUN_N=96 cargo test --release sim_bosses -- --ignored --nocapture`
 
@@ -64,6 +65,23 @@ pub(super) fn got_to(style: Style, which: usize, depth: u32, n: u64) -> Vec<Vec<
     pool
 }
 
+/// The longest fights (`BOSS_SHOW` of them).
+fn show_longest(visits: &[Visit]) {
+    let mut longest: Vec<(usize, &Visit)> = visits.iter().enumerate().collect();
+    longest.sort_by_key(|(_, v)| std::cmp::Reverse(v.boss.as_ref().map(|b| b.turns)));
+    for (i, v) in longest.into_iter().take(env("BOSS_SHOW", 5)) {
+        let Some(b) = &v.boss else { continue };
+        let end = if v.died {
+            "lost"
+        } else if v.stuck {
+            "stuck"
+        } else {
+            "won"
+        };
+        println!("    game {i}, {} turns, {end}: {} ({} heads, {:.0} points)", b.turns, b.name, b.heads, b.points);
+    }
+}
+
 fn header(style: Style, depth: u32) {
     println!("\n{}, floor {depth}\n", style.name);
     println!("| bosses | fights | lost % | stuck % | turns if won: median | 9 in 10 under | longest |");
@@ -101,16 +119,20 @@ fn down_to(group: Group, g: &mut Game, depth: u32) -> Way {
     }
 }
 
-/// `n` fights with each type of creature.
-fn by_type(style: Style, depth: u32, pool: &[Vec<u8>], n: u64) {
+/// `n` fights with each of these types of creature, or with `all`.
+fn by_type(style: Style, depth: u32, pool: &[Vec<u8>], n: u64, types: &str) {
     header(style, depth);
-    for group in Group::COUNTED {
+    let picked = |g: &Group| types == "all" || types.split(',').any(|t| t == format!("{g:?}"));
+    for group in Group::COUNTED.into_iter().filter(picked) {
         let visits = par_seeds(0..n, |i| {
             let save = &pool[i as usize % pool.len()];
             play_down(style, Some(save), i * 104_729 + 7, i, |g| Action::DescendTo(down_to(group, g, depth))).0
         });
         let fights: Vec<(&Visit, &BossSeen)> = visits.iter().filter_map(|v| Some((v, v.boss.as_ref()?))).collect();
         row(&format!("{group:?}"), &fights);
+        if std::env::var("BOSS_SHOW").is_ok() {
+            show_longest(&visits);
+        }
     }
 }
 
@@ -126,8 +148,8 @@ fn sim_bosses() {
             }
             let n = env("RUN_N", 96) as u64;
             let pool = got_to(style, which, depth - 1, n);
-            if std::env::var("BOSS_TYPES").is_ok() {
-                by_type(style, depth, &pool, n);
+            if let Ok(types) = std::env::var("BOSS_TYPES") {
+                by_type(style, depth, &pool, n, &types);
                 continue;
             }
             let visits = par_seeds(0..n, |i| play(style, Some(&pool[i as usize % pool.len()]), i * 104_729 + 7, i).0);
@@ -141,22 +163,7 @@ fn sim_bosses() {
                 row(what, &some);
             }
             // `RUN_TRACE=<number> RUN_FLOORS=<floor>` plays one of these out loud.
-            let mut longest: Vec<(usize, &Visit)> = visits.iter().enumerate().collect();
-            longest.sort_by_key(|(_, v)| std::cmp::Reverse(v.boss.as_ref().map(|b| b.turns)));
-            for (i, v) in longest.into_iter().take(env("BOSS_SHOW", 5)) {
-                let Some(b) = &v.boss else { continue };
-                let end = if v.died {
-                    "lost"
-                } else if v.stuck {
-                    "stuck"
-                } else {
-                    "won"
-                };
-                println!(
-                    "    game {i}, {} turns, {end}: {} ({} heads, {:.0} points)",
-                    b.turns, b.name, b.heads, b.points
-                );
-            }
+            show_longest(&visits);
         }
     }
 }

@@ -25,6 +25,16 @@ const HOLLOW: (i32, i32) = (2, 4);
 const HOLLOW_OUT: i32 = 24;
 /// Columns from one pillar of a temple's rows to the next. GUESS.
 const COLUMN_STEP: i32 = 4;
+/// Springs in a mythic beast's grove, how far out they lie, and where trees
+/// stand by each. GUESS.
+const SPRINGS: usize = 3;
+const SPRING_RING: f32 = 0.55;
+const TREES_BY_SPRING: [(i32, i32); 6] = [(-2, -2), (2, -2), (-2, 2), (2, 2), (-4, 0), (4, 0)];
+/// Weapon racks in a gladiator arena, and how far out they stand. GUESS.
+pub const RACKS: usize = 4;
+const RACK_RING: f32 = 0.7;
+/// How far out an oddity's plates lie. GUESS.
+const PLATE_RING: f32 = 0.35;
 /// Tiles round the gate and round the stairs that nothing is put on.
 const CLEAR_OF_GATE: i32 = 2;
 const CLEAR_OF_STAIRS: i32 = 1;
@@ -45,6 +55,12 @@ pub enum Arena {
     HoardHall,
     /// Celestials: two rows of pillars and no roof.
     OpenTemple,
+    /// Mythic beasts: three springs, each among trees.
+    Grove,
+    /// Humanoids: weapon racks all round.
+    Gladiators,
+    /// Oddities: six plates in the floor, and pillars.
+    PlateFloor,
 }
 
 impl Arena {
@@ -57,7 +73,10 @@ impl Arena {
             Group::Dinosaur => Arena::BoneRing,
             Group::Serpent => Arena::HoardHall,
             Group::Celestial => Arena::OpenTemple,
-            Group::MythicBeast | Group::Humanoid | Group::Oddity | Group::Young => Arena::Plain,
+            Group::MythicBeast => Arena::Grove,
+            Group::Humanoid => Arena::Gladiators,
+            Group::Oddity => Arena::PlateFloor,
+            Group::Young => Arena::Plain,
         }
     }
 }
@@ -101,6 +120,12 @@ pub(super) fn dress(
             ring.raise_pillars();
         }
         Arena::OpenTemple => ring.raise_colonnades(),
+        Arena::Grove => ring.open_springs(),
+        Arena::Gladiators => ring.circle(RACKS, RACK_RING, Tile::Rack),
+        Arena::PlateFloor => {
+            ring.raise_pillars();
+            ring.lay_plates();
+        }
     }
 }
 
@@ -129,13 +154,8 @@ impl Ring<'_> {
     /// `n` single things in a circle, `share` of the way out to the wall,
     /// each on the nearest tile that takes it.
     fn circle(&mut self, n: usize, share: f32, tile: Tile) {
-        let r = *self.room;
-        let (rx, ry) = (r.w as f32 / 2.0, r.h as f32 / 2.0);
-        for i in 0..n {
-            // Half a step round, so that none stands between the gate and the middle.
-            let turn = std::f32::consts::TAU * (i as f32 + 0.5) / n as f32;
-            let x = (r.x as f32 + rx + turn.cos() * rx * share).floor() as i32;
-            let y = (r.y as f32 + ry + turn.sin() * ry * share).floor() as i32;
+        // Half a step round, so that none stands between the gate and the middle.
+        for (x, y) in self.round(n, share, 0.5) {
             let mut near: Vec<(i32, i32)> = (-2..=2).flat_map(|dy| (-2..=2).map(move |dx| (x + dx, y + dy))).collect();
             near.sort_by_key(|t| ((t.0 - x).pow(2) + (t.1 - y).pow(2), t.1, t.0));
             for t in near {
@@ -193,6 +213,35 @@ impl Ring<'_> {
             for x in terrain::evenly_along(r.w, 1, COLUMN_STEP) {
                 self.put_solid((r.x + x, y), Tile::Wall);
             }
+        }
+    }
+
+    /// `n` tiles in a circle, `share` of the way out to the wall and `turned`
+    /// of a step round.
+    fn round(&self, n: usize, share: f32, turned: f32) -> Vec<(i32, i32)> {
+        let r = *self.room;
+        let (rx, ry) = (r.w as f32 / 2.0, r.h as f32 / 2.0);
+        let at = |i: usize| {
+            let turn = std::f32::consts::TAU * (i as f32 + turned) / n as f32;
+            let x = (r.x as f32 + rx + turn.cos() * rx * share).floor() as i32;
+            let y = (r.y as f32 + ry + turn.sin() * ry * share).floor() as i32;
+            (x, y)
+        };
+        (0..n).map(at).collect()
+    }
+
+    fn open_springs(&mut self) {
+        for t in self.round(SPRINGS, SPRING_RING, 0.25) {
+            self.map.set(t.0, t.1, Tile::Spring);
+            for (dx, dy) in TREES_BY_SPRING {
+                self.put_solid((t.0 + dx, t.1 + dy), Tile::Tree);
+            }
+        }
+    }
+
+    fn lay_plates(&mut self) {
+        for t in self.round(crate::element::ELEMENT_COUNT, PLATE_RING, 0.5) {
+            self.map.set(t.0, t.1, Tile::Plate);
         }
     }
 

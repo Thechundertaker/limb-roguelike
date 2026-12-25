@@ -106,6 +106,8 @@ const BENCH_COLOR: Color = Color::new(0.72, 0.55, 0.35, 1.0);
 const GLASS_COLOR: Color = Color::new(0.4, 0.6, 0.6, 1.0);
 const EGG_COLOR: Color = Color::new(0.95, 0.9, 0.7, 1.0);
 const PILLAR_COLOR: Color = Color::new(0.78, 0.74, 0.66, 1.0);
+const STOCKED_RACK_COLOR: Color = Color::new(1.0, 0.85, 0.45, 1.0);
+const PLATE_COLOR: Color = Color::new(0.75, 0.75, 0.8, 1.0);
 const EMBERS_COLOR: Color = Color::new(1.0, 0.55, 0.15, 1.0);
 /// Behind a vault's prize: a stand that sets it apart from floor loot.
 const PRIZE_BG: Color = Color::new(0.34, 0.27, 0.05, 1.0);
@@ -139,7 +141,9 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Bench
         | Tile::Glass
         | Tile::Egg
-        | Tile::Pillar => None,
+        | Tile::Pillar
+        | Tile::StockedRack
+        | Tile::Plate => None,
         Tile::Gate => Some(Color::new(0.36, 0.1, 0.04, 1.0)),
     }
 }
@@ -191,6 +195,8 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Glass => (GLASS_COLOR, DIM),
         Tile::Egg => (EGG_COLOR, DIM),
         Tile::Pillar => (PILLAR_COLOR, DIM),
+        Tile::StockedRack => (STOCKED_RACK_COLOR, DIM),
+        Tile::Plate => (PLATE_COLOR, DIM),
     };
     match sight {
         Sight::InView => Some(base),
@@ -298,6 +304,7 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
             draw_hp_bar(actor, lay, x, y);
         }
     }
+    draw_plates(game, lay);
     draw_star_marks(game, lay);
     draw_blow_marks(game, lay);
 }
@@ -318,6 +325,19 @@ fn draw_star_marks(game: &Game, lay: &Layout) {
         if lay.tile_visible(at) {
             let alpha = if turns <= 1 { 0.45 } else { 0.2 };
             lay.fill_cell(at, Color::new(STAR_COLOR.r, STAR_COLOR.g, STAR_COLOR.b, alpha));
+        }
+    }
+}
+
+/// The plates of an oddity boss's arena in their elements' colours, the lit
+/// one brightest.
+fn draw_plates(game: &Game, lay: &Layout) {
+    for p in game.plates_seen().into_iter().filter(|p| lay.tile_visible(p.at)) {
+        let c = element_color(p.element);
+        let alpha = if p.lit.is_some() { 0.6 } else { 0.2 };
+        lay.fill_cell(p.at, Color::new(c.r, c.g, c.b, alpha));
+        if p.lit.is_some() {
+            lay.outline_cell(p.at, 2.0, c);
         }
     }
 }
@@ -529,6 +549,8 @@ mod tests {
             Tile::Glass,
             Tile::Egg,
             Tile::Pillar,
+            Tile::StockedRack,
+            Tile::Plate,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();

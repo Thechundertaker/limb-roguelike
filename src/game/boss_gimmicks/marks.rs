@@ -6,13 +6,14 @@
 //! is always a tile within a step that is safe (`way_out`), or the boss waits.
 //! A blow spares the boss and whoever fights for it. All numbers are GUESS.
 //!
-//! Hooks: `gimmick_tick`, `rules_ai_act` (`gathers_for_blow`).
+//! Hooks: `gimmick_tick`, `rules_ai_act` (`boss_goes_its_way`).
 
 use super::*;
 use crate::status::{Status, StatusKind};
 
 /// Turns of the fight from one mark to the next.
-pub const CHARGE_EVERY: u32 = 7;
+/// (Charges need time between them for the boss to come back and fight.)
+pub const CHARGE_EVERY: u32 = 10;
 pub const BREATH_EVERY: u32 = 7;
 pub const STARS_EVERY: u32 = 5;
 /// What a charge does to whoever it hits, besides the damage.
@@ -135,7 +136,7 @@ impl Game {
     }
 
     /// The boss at `idx` readies a charge or its breath and does nothing else.
-    pub(in crate::game) fn gathers_for_blow(&self, idx: usize) -> bool {
+    pub(super) fn gathers_for_blow(&self, idx: usize) -> bool {
         self.boss
             .as_ref()
             .is_some_and(|b| b.id == self.actors[idx].id && b.mark.as_ref().is_some_and(|m| m.blow.is_bodily()))
@@ -208,6 +209,7 @@ impl Game {
     fn boss_is_kept_from_blow(&self, idx: usize) -> bool {
         let a = &self.actors[idx];
         a.swallowed()
+            || self.is_hidden(a) // dug in
             || a.reactive.cocoon > 0
             || !a.rules.grab.held.is_empty()
             || a.status.list.iter().any(|s| s.kind.loses_turns())

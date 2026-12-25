@@ -252,7 +252,7 @@ needs a name no other part has, and must be in its folder's parts list.
 - Bosses: `BOSS_FLOORS=5 RUN_STYLES=0,1 RUN_N=96 cargo test --release
   sim_bosses -- --ignored --nocapture` plays boss fights with the whole-run
   bot's bodies: how many are lost and how long they last (a few minutes the
-  first time, then seconds; `BOSS_TYPES=1` gives a row per creature type;
+  first time, then seconds; `BOSS_TYPES=all` gives a row per creature type;
   `docs/balance/bosses.md`).
 - Feeding: `RUN_N=96 cargo test --release sim_feeding -- --ignored
   --nocapture` plays floors 5 to 10 unfed and fed to each level (about 20

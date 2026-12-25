@@ -89,6 +89,10 @@ pub enum Tile {
     /// A pillar that a dinosaur boss's charge breaks (`game::boss_gimmicks`).
     /// Pillars elsewhere are walls.
     Pillar,
+    /// A weapon rack with something on it, in a humanoid boss's arena.
+    StockedRack,
+    /// A plate with an element, in an oddity boss's arena: floor.
+    Plate,
 }
 
 /// What a body can cross besides plain ground (`Body::moves`).
@@ -153,6 +157,8 @@ impl Tile {
             Tile::Glass => '"',
             Tile::Egg => '0',
             Tile::Pillar => '#',
+            Tile::StockedRack => '\u{b6}',
+            Tile::Plate => '_',
         }
     }
 
@@ -185,6 +191,8 @@ impl Tile {
             Tile::Glass => "Broken glass",
             Tile::Egg => "Egg",
             Tile::Pillar => "Stone pillar",
+            Tile::StockedRack => "Stocked weapon rack",
+            Tile::Plate => "Glowing plate",
         }
     }
 
@@ -218,8 +226,10 @@ impl Tile {
             | Tile::Rack
             | Tile::Bench
             | Tile::Egg
-            | Tile::Pillar => false,
+            | Tile::Pillar
+            | Tile::StockedRack => false,
             Tile::Floor
+            | Tile::Plate
             | Tile::Stairs
             | Tile::Shallow
             | Tile::Altar
@@ -253,8 +263,10 @@ impl Tile {
             | Tile::Rack
             | Tile::Bench
             | Tile::Egg
-            | Tile::Pillar => true,
+            | Tile::Pillar
+            | Tile::StockedRack => true,
             Tile::Floor
+            | Tile::Plate
             | Tile::Stairs
             | Tile::Shallow
             | Tile::Deep

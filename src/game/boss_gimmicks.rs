@@ -9,6 +9,9 @@
 
 pub mod fury;
 pub mod marks;
+pub mod plates;
+pub mod racks;
+pub mod springs;
 pub mod summons;
 
 use self::marks::Blow;
@@ -36,6 +39,14 @@ pub enum Gimmick {
     /// Dinosaurs, dragons and serpents, celestials: a `blow` marked one turn
     /// ahead, the next at turn `ready` of the fight at the earliest (`marks`).
     Marks { blow: marks::Blow, ready: u32 },
+    /// Mythic beasts: it heals at the arena's springs (`springs`).
+    Springs,
+    /// Humanoids: it changes weapon at the arena's racks, from turn `ready`
+    /// of the fight on (`racks`).
+    Racks { racks: Vec<racks::Rack>, ready: u32 },
+    /// Oddities: it turns to the elements of the plates one after another,
+    /// `next` first (`plates`).
+    Plates { plates: Vec<((i32, i32), Element)>, next: usize },
 }
 
 impl Gimmick {
@@ -56,6 +67,15 @@ impl Gimmick {
             Gimmick::Marks { blow: Blow::Stars, .. } => {
                 Some("Stars hang low over the temple. Keep off the tiles that light up.")
             }
+            Gimmick::Springs => {
+                Some("Springs well up between the trees. Hurt, it will go and bathe. Step into a spring to drain it.")
+            }
+            Gimmick::Racks { .. } => {
+                Some("Weapons hang round the arena, for it and for you. Walk into a rack to clear it.")
+            }
+            Gimmick::Plates { .. } => {
+                Some("Six plates glow in the floor. It will take on the element of the one that is lit.")
+            }
             Gimmick::Fury { .. } => Some("Bars all round. Every part it loses will make it faster and wilder."),
         }
     }
@@ -64,8 +84,12 @@ impl Gimmick {
 impl Game {
     /// Set up the gimmick of the boss that was just put on the floor.
     pub(super) fn start_gimmick(&mut self, species: Species) {
+        let Some(id) = self.boss.as_ref().map(|b| b.id) else { return };
         let gimmick = match Arena::of(species.group()) {
             Arena::Plain => Gimmick::None,
+            Arena::Grove => Gimmick::Springs,
+            Arena::Gladiators => self.stock_racks(id),
+            Arena::PlateFloor => self.lay_plates(id),
             Arena::NestPit => Gimmick::Nest { hatchling: self.roll_summoned(species) },
             Arena::Graveyard => Gimmick::Graveyard { dead: self.roll_summoned(species), left: summons::GRAVEYARD_DEAD },
             Arena::FightingPit => Gimmick::Fury { lost: 0 },
@@ -98,6 +122,7 @@ impl Game {
         match boss.gimmick {
             Gimmick::Nest { hatchling } if turn.is_multiple_of(summons::HATCH_EVERY) => self.hatch_egg(hatchling),
             Gimmick::Graveyard { dead, left: 1.. } if turn.is_multiple_of(summons::DEAD_EVERY) => self.call_dead(dead),
+            Gimmick::Plates { .. } if turn.is_multiple_of(plates::TURN_EVERY) => self.change_element(),
             Gimmick::Marks { blow, ready } => self.blow_tick(blow, ready),
             _ => {}
         }
@@ -108,9 +133,26 @@ impl Game {
     pub(super) fn work_on_arena(&mut self, at: (i32, i32)) -> bool {
         match self.map.tile(at.0, at.1) {
             Tile::Egg => self.smash_egg(at),
+            Tile::StockedRack => self.take_off_rack(at),
             _ => return false,
         }
         true
+    }
+
+    /// The boss at `idx` does something of its gimmick's with its turn: true
+    /// if it did.
+    pub(super) fn boss_goes_its_way(&mut self, idx: usize) -> bool {
+        let a = &self.actors[idx];
+        // (Dug in, it lies in wait.)
+        if !self.is_floor_boss(a.id) || self.is_hidden(a) {
+            return false;
+        }
+        match self.gimmick() {
+            Some(Gimmick::Marks { .. }) => self.gathers_for_blow(idx),
+            Some(Gimmick::Springs) => self.go_bathe(idx),
+            Some(Gimmick::Racks { .. }) => self.change_weapon(idx),
+            _ => false,
+        }
     }
 
     /// Something solid of the arena's is gone: its tile is floor now.
@@ -124,5 +166,14 @@ impl Game {
     /// What the gimmick does to this creature now, for whoever looks at it.
     pub fn gimmick_lines(&self, a: &Actor) -> Vec<String> {
         self.fury_line(a).into_iter().collect()
+    }
+}
+
+/// For tests outside `game`.
+#[cfg(test)]
+impl Game {
+    /// What the boss's gimmick has it do with a turn, if anything.
+    pub fn test_boss_gimmick_turn(&mut self, idx: usize) -> bool {
+        self.boss_goes_its_way(idx)
     }
 }
