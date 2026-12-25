@@ -54,6 +54,8 @@ declares the files in the folder of its own name (`src/game/`).
   where the stairs lead then. `src/mapgen/alien_places.rs`: the two places.
   `src/game/alien_speech.rs`: the cameras and what aliens say. Tests in
   `src/tests/alien_fight_tests.rs`.
+- `src/game/alien_sounds.rs`: which sounds aliens and their parts make. Tests in
+  `src/tests/alien_sound_tests.rs`.
 - `src/game/endings.rs`: the aliens' offer after Freedom and the four endings
   (all their texts); `src/ui/ending.rs`: its screen. Tests in
   `src/tests/ending_tests.rs`.

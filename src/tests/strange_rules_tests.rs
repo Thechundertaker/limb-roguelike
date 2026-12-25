@@ -4,6 +4,8 @@
 
 use crate::body::*;
 use crate::creatures::alien_parts::*;
+use crate::game::alien_sounds::Strange;
+use crate::game::cues::Sound;
 use crate::game::{AbilityKind, AbilityMode, Action, Cut, Game, RunState, Species, PLAYER_ID};
 use crate::items::{Gear, SHORT_SWORD};
 use crate::map::Tile;
@@ -301,6 +303,7 @@ fn a_phase_leg_steps_through_a_thin_wall_then_waits() {
     assert!(!g.player_act(Action::WallStep { dx: 0, dy: 1 }), "too thick");
     assert_eq!(g.player().pos, ME);
     assert!(g.player_act(Action::WallStep { dx: 1, dy: 0 }), "{:?}", g.log.last());
+    assert!(g.cues.iter().any(|c| c.sound == Sound::Alien(Strange::WallStep)));
     assert_eq!(g.player().pos, past);
     assert!(!g.player_act(Action::WallStep { dx: -1, dy: 0 }), "it has to wait");
     for _ in 0..10 {

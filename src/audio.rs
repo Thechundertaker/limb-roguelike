@@ -24,6 +24,7 @@ use background::Background;
 
 use crate::creatures::roster::Group;
 use crate::element::Element;
+use crate::game::alien_sounds::Strange;
 use crate::game::cues::{
     Change, Contact, Cue, Ground, Handling, Loss, Moment, Outcome, Place, Release, Sound, Warning,
 };
@@ -131,6 +132,19 @@ clips! {
     CelestialCall: "voice-celestial-notice-1" "voice-celestial-notice-2" "voice-celestial-notice-3";
     CelestialHurt: "voice-celestial-hurt-1" "voice-celestial-hurt-2" "voice-celestial-hurt-3" "voice-celestial-hurt-4";
     CelestialDie: "voice-celestial-die-1" "voice-celestial-die-2" "voice-celestial-die-3";
+    AlienCall: "voice-alien-notice-1" "voice-alien-notice-2" "voice-alien-notice-3";
+    AlienHurt: "voice-alien-hurt-1" "voice-alien-hurt-2" "voice-alien-hurt-3" "voice-alien-hurt-4";
+    AlienDie: "voice-alien-die-1" "voice-alien-die-2" "voice-alien-die-3";
+    AlienSpeech: "alien-speak-1" "alien-speak-2" "alien-speak-3" "alien-speak-4";
+    AlienCore: "alien-core-1" "alien-core-2";
+    AlienDissolve: "alien-dissolve-1" "alien-dissolve-2";
+    AlienRay: "alien-ray-1" "alien-ray-2" "alien-ray-3";
+    AlienReactor: "alien-reactor-1";
+    AlienPhase: "alien-phase-1" "alien-phase-2";
+    AlienWatched: "alien-watched-1";
+    AlienCamera: "alien-camera-1" "alien-camera-2";
+    AlienHatch: "alien-hatch-1";
+    AlienGlass: "alien-glass-1";
     MenuMove: "menu-move";
     MenuChoose: "menu-choose";
     MenuRefused: "menu-refused";
@@ -191,6 +205,38 @@ fn voice_clip(group: Group, moment: Moment) -> Clip {
     }
 }
 
+fn alien_voice_clip(moment: Moment) -> Clip {
+    match moment {
+        Moment::Call => Clip::AlienCall,
+        Moment::Hurt => Clip::AlienHurt,
+        Moment::Die => Clip::AlienDie,
+    }
+}
+
+/// The aliens' other sounds, each with its volume in decibels, all GUESSes.
+fn alien_clip(sound: Strange) -> (Clip, f32) {
+    match sound {
+        Strange::Speaks => (Clip::AlienSpeech, -3.0),
+        Strange::Shudders => (Clip::AlienCore, 0.0),
+        Strange::Dissolves => (Clip::AlienDissolve, -3.0),
+        Strange::Ray => (Clip::AlienRay, 0.0),
+        Strange::Reactor => (Clip::AlienReactor, -2.0),
+        Strange::WallStep => (Clip::AlienPhase, 0.0),
+        Strange::Watched => (Clip::AlienWatched, 0.0),
+        Strange::Camera => (Clip::AlienCamera, 0.0),
+        Strange::Hatch => (Clip::AlienHatch, 0.0),
+        Strange::Applause => (Clip::AlienGlass, 0.0),
+    }
+}
+
+/// How much under the blow that caused it a cry is. GUESS.
+fn voice_volume(moment: Moment) -> f32 {
+    match moment {
+        Moment::Call | Moment::Hurt => -4.0,
+        Moment::Die => -2.0,
+    }
+}
+
 /// The clips heard at once for a sound, each with its volume in decibels.
 /// The volumes are GUESSes, all of them.
 fn layers(sound: Sound) -> Vec<(Clip, f32)> {
@@ -236,14 +282,9 @@ fn layers(sound: Sound) -> Vec<(Clip, f32)> {
             Warning::Disabled => (Clip::WarnLimb, 0.0),
             Warning::Status => (Clip::WarnStatus, 0.0),
         }],
-        // A little under the blow that caused it.
-        Sound::Voice(group, moment) => vec![(
-            voice_clip(group, moment),
-            match moment {
-                Moment::Call | Moment::Hurt => -4.0,
-                Moment::Die => -2.0,
-            },
-        )],
+        Sound::Voice(group, moment) => vec![(voice_clip(group, moment), voice_volume(moment))],
+        Sound::AlienVoice(moment) => vec![(alien_voice_clip(moment), voice_volume(moment))],
+        Sound::Alien(s) => vec![alien_clip(s)],
         Sound::Handling(h) => vec![match h {
             Handling::Handle => (Clip::Handle, 0.0),
             Handling::EquipMetal => (Clip::EquipMetal, 0.0),
@@ -290,7 +331,7 @@ fn layers(sound: Sound) -> Vec<(Clip, f32)> {
 fn rate(sound: Sound, size: i32) -> Option<f64> {
     match sound {
         Sound::Refused | Sound::Warning(_) => None,
-        Sound::Voice(..) => Some(voice_rate(size)),
+        Sound::Voice(..) | Sound::AlienVoice(_) | Sound::Alien(Strange::Speaks) => Some(voice_rate(size)),
         _ => Some(size_rate(size)),
     }
 }
@@ -330,7 +371,9 @@ fn rank(cue: &Cue) -> u32 {
         Sound::Step(_) => 5,
         _ if cue.on_player => 1,
         _ if cue.by_player => 2,
-        Sound::Lost(_) | Sound::Blow { loss: Some(_), .. } | Sound::Voice(_, Moment::Call | Moment::Die) => 3,
+        Sound::Alien(Strange::Shudders | Strange::Dissolves) => 2,
+        Sound::Lost(_) | Sound::Blow { loss: Some(_), .. } => 3,
+        Sound::Voice(_, Moment::Call | Moment::Die) | Sound::AlienVoice(Moment::Call | Moment::Die) => 3,
         _ => 4,
     }
 }
@@ -662,7 +705,13 @@ mod tests {
             for file in clip.takes() {
                 let data = decode(file).unwrap_or_else(|| panic!("{clip:?} doesn't decode"));
                 let secs = data.frames.len() as f32 / data.sample_rate as f32;
-                assert!((0.02..=2.6).contains(&secs), "{clip:?}: {secs} s");
+                // The long ones come at most a few times a run.
+                let most = match clip {
+                    Clip::AlienWatched | Clip::AlienGlass => 4.5,
+                    Clip::AlienReactor => 3.0,
+                    _ => 2.6,
+                };
+                assert!((0.02..=most).contains(&secs), "{clip:?}: {secs} s");
                 let peak = data.frames.iter().map(|f| f.left.abs().max(f.right.abs())).fold(0.0, f32::max);
                 // Decoding may overshoot full volume by a hair.
                 assert!((0.02..=1.1).contains(&peak), "{clip:?}: peak {peak}");

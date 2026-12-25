@@ -3,6 +3,7 @@
 //! fight. A remark is always true, so whoever can read it learns something:
 //! which part is about to be struck, or that a blow found a core.
 
+use super::alien_sounds::Strange;
 use super::*;
 
 /// What the cameras of The proof say, one each (Chig approved the lines).
@@ -35,6 +36,18 @@ impl Game {
         Some(format!("\"{}\"", self.in_alien_script(CAMERA_LINES[which % CAMERA_LINES.len()])))
     }
 
+    /// The player walks into a camera and reads it, which is free. False if
+    /// there is none at `pos`.
+    pub(super) fn read_camera(&mut self, pos: (i32, i32)) -> bool {
+        if self.map.tile(pos.0, pos.1) != Tile::Camera {
+            return false;
+        }
+        let line = self.step_refusal(pos);
+        self.message(line);
+        self.cue_own(Sound::Alien(Strange::Camera));
+        true
+    }
+
     /// Let an alien remark on something, unless it spoke a moment ago. Does
     /// nothing for anyone who is no alien.
     pub(super) fn alien_remarks(&mut self, idx: usize, on: Remark) {
@@ -56,5 +69,6 @@ impl Game {
         let line = self.in_alien_script(&line);
         self.actors[idx].rules.alien.spoke = Some(self.player_turns);
         self.message(format!("The {} says: \"{line}\"", self.actors[idx].name()));
+        self.cue_speech(idx);
     }
 }

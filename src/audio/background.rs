@@ -43,6 +43,8 @@ loops! {
     Caves: "floor-caves";
     Insects: "floor-insects";
     Machines: "floor-machines";
+    Chamber: "floor-chamber";
+    Saucer: "floor-saucer";
 }
 
 /// Which loop a floor has. GUESS: which themes share one.
@@ -62,8 +64,9 @@ fn floor_loop(theme: Theme) -> Loop {
         Theme::Rifts | Theme::Aerie => Loop::Depth,
         Theme::Caves | Theme::WolfDen => Loop::Caves,
         Theme::Undergrowth | Theme::Hive => Loop::Insects,
-        // The two alien stops have loops of their own made, not yet in the game.
-        Theme::Workshop | Theme::Laboratory | Theme::TheProof | Theme::Freedom => Loop::Machines,
+        Theme::Workshop | Theme::Laboratory => Loop::Machines,
+        Theme::TheProof => Loop::Chamber,
+        Theme::Freedom => Loop::Saucer,
     }
 }
 
@@ -153,7 +156,8 @@ mod tests {
     #[test]
     fn every_loop_has_a_floor() {
         for l in Loop::ALL {
-            assert!(Theme::ALL.iter().any(|t| floor_loop(*t) == *l), "{l:?}");
+            let mut themes = Theme::ALL.iter().chain(&Theme::NEVER_ROLLED);
+            assert!(themes.any(|t| floor_loop(*t) == *l), "{l:?}");
         }
     }
 }

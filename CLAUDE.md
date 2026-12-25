@@ -327,7 +327,7 @@ the review that wrote them; they are listed under what they test.
 | Run screen (journal), one letter per floor, seal mark | `run_info_tests.rs`, `src/ui/run_info.rs` (`mod tests`) |
 | Body screen's slot pictures | `src/ui/slot_view.rs` (`mod tests`) |
 | Customise UI, text size, message log, hits on the map, `?` screens, sidebar, attack menu | `mod tests` in `src/ui/`: `prefs.rs`, `customise.rs`, `scale.rs`, `message_log.rs`, `hits.rs`, `keys_screen.rs`, `sidebar.rs`, `attack_menu.rs` |
-| Sound: the cues of a turn, the clips, the Sound screen | `sound_tests.rs`, `src/audio.rs`, `src/audio/background.rs`, `src/ui/sound_screen.rs` (`mod tests`) |
+| Sound: the cues of a turn, the clips, the Sound screen | `sound_tests.rs`, `alien_sound_tests.rs` (the aliens' voice and their other sounds), `src/audio.rs`, `src/audio/background.rs`, `src/ui/sound_screen.rs` (`mod tests`) |
 | UI | `inspect_tests.rs`, `consumable_ui_tests.rs`, `el_ui_tests.rs`, `pcr_ui_tests.rs` |
 | Fixes from the bug hunt | `bug_hunt_fix_tests.rs` |
 | Generated docs | `docs_tests.rs` (`dump_creature_docs`, ignored) |

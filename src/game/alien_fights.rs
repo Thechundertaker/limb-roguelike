@@ -5,6 +5,7 @@
 //! stairs until all of them are dead. Numbers marked GUESS are proposals
 //! Chig has not confirmed.
 
+use super::alien_sounds::Strange;
 use super::alien_speech::Remark;
 use super::endings::Offer;
 use super::floors::guardian_budgets;
@@ -124,6 +125,7 @@ impl Game {
         self.alien_fights.most_parts = worn;
         if Stop::ALL.iter().any(|s| (before + 1..=worn).contains(&(s.parts_needed() - 1))) {
             self.message("Something far away turns to look at you.".to_string());
+            self.cue_own(Sound::Alien(Strange::Watched));
         }
     }
 

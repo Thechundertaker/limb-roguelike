@@ -2141,9 +2141,15 @@ body, parts being accepted, your own steps by what you walk on (every second
 one while you hold the key), and what happens to the floor: seals, stairs,
 springs, altars, vaults and the Hive's alarm.
 
+Aliens have a voice of their own, and you hear them talk. Their rays, the
+reactor chest's burst, a step through a wall, a shuddering core and a body
+that dissolves have sounds too, and so do the aliens' two places: the door
+as you arrive, the cameras you read, their offer and what follows your
+answer (GUESS, which of these are heard).
+
 Every floor has a quiet background that repeats, chosen by the floor's theme
 alone, so it tells you nothing the map doesn't. The 25 themes share nine of
-them (GUESS). It fades over at the stairs, plays on under the main menu, and
+them (GUESS), and the aliens' two places have one each. It fades over at the stairs, plays on under the main menu, and
 stops when you die. The game is silent while you are in another window.
 
 Of a busy turn at most six sounds are heard, those that concern you first.

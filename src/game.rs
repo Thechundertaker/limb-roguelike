@@ -139,6 +139,7 @@ mod strange_strikes;
 mod alien_fighters;
 pub mod alien_fights;
 pub mod endings;
+pub mod alien_sounds;
 mod alien_speech;
 pub use alien_fighters::AlienState;
 mod affix_rules;

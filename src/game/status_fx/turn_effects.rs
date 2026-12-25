@@ -1,5 +1,6 @@
 //! What statuses do as turns pass.
 
+use super::super::alien_sounds::Strange;
 use super::*;
 
 impl Game {
@@ -365,6 +366,7 @@ impl Game {
             let was = self.mute;
             self.mute = was || (self.unseen(idx) && !reached.iter().any(|(_, near)| near.contains(&PLAYER_ID)));
             self.message(format!("{who} {}!", burst_noise(source_name)));
+            self.cue_alien_part(idx, part, Strange::Reactor);
             let source = self.actors[idx].name();
             for (i, near) in reached {
                 for id in near {

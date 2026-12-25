@@ -2,6 +2,7 @@
 //! one gets there, what it carries, and its core. It has no species. Its name
 //! is in its own language, so below tier 4 the player reads gibberish.
 
+use super::alien_sounds::Strange;
 use super::alien_speech::Remark;
 use super::*;
 use crate::creatures::alien_builder::aliens_of_run;
@@ -100,6 +101,7 @@ impl Game {
         let body = &self.actors[idx].body;
         if body.is_alive() && [Some(hit), spilled].into_iter().flatten().any(|id| body.is_core(id)) {
             self.message(format!("The whole body of {} shudders.", self.object(idx)));
+            self.cue_at(idx, Sound::Alien(Strange::Shudders));
             self.alien_remarks(idx, Remark::CoreHurt);
         }
     }
