@@ -152,6 +152,12 @@ impl Game {
             Action::Operate(Operation::CarefulGraft { part, source }) => {
                 self.swap_curse_refusal(body.preview_careful_swap(part, self.peek_part(source)?)?)
             }
+            Action::Operate(Operation::TakeOff { part }) => {
+                let mut after = body.clone();
+                after.take_off_alien(part).ok()?;
+                after.check_grips();
+                shed_curse(body, &after).map(stuck)
+            }
             Action::UpgradePart { part } => {
                 let options = body.part(part)?.def.upgrade_options();
                 options.into_iter().find_map(|to| self.evolve_curse_refusal(part, to))
@@ -209,7 +215,11 @@ impl Game {
     /// refused for the last head, or a part everything hangs from).
     pub fn can_cut_off(&self, part: PartId) -> Result<(), String> {
         let body = &self.player().body;
-        let name = body.part(part).ok_or("That part is gone.")?.name();
+        let p = body.part(part).ok_or("That part is gone.")?;
+        let name = p.name();
+        if p.is_alien() {
+            return Err(format!("You can't cut off your {name}: {}.", body::ALIEN_HOLDS));
+        }
         let mut trial = body.clone();
         trial.destroy(part);
         if !trial.is_alive() {

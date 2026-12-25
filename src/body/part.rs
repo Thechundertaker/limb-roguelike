@@ -81,6 +81,10 @@ pub struct Part {
     /// is the boss's, not the head's: a loose part has none (Chig).
     #[serde(default)]
     pub fortified: i32,
+    /// An alien part's name and effects as the player reads them
+    /// (`Game::read_alien_parts`). Worked out again on loading.
+    #[serde(skip)]
+    pub read_as: Option<&'static AlienText>,
 }
 
 /// What organs have done to one part (consumables, handoff section 7).
@@ -237,6 +241,7 @@ impl Part {
             disabled: false,
             numbed: false,
             fortified: 0,
+            read_as: None,
         }
         .with_template_steps()
     }
@@ -299,12 +304,16 @@ impl Part {
     /// element (`unelemented`): mulch, heal and upgrade costs aren't
     /// raised by it (balance fixes 2026-12-19).
     pub fn effectiveness(&self) -> f32 {
-        BASE_EFFECTIVENESS * self.organ.value_def.unwrap_or_else(|| unelemented(self.def)).point_value()
+        BASE_EFFECTIVENESS * whole_part(self.organ.value_def.unwrap_or_else(|| unelemented(self.def))).point_value()
     }
 
     /// Mulch this part gives when mulched: effectiveness x (hp / max hp),
-    /// to 2dp, rounded to a whole number. 0 at 0 HP or less.
+    /// to 2dp, rounded to a whole number. 0 at 0 HP or less, and for an
+    /// alien part, which can't be mulched.
     pub fn mulch_value(&self) -> u32 {
+        if self.is_alien() {
+            return 0;
+        }
         let hp = self.hp.clamp(0, self.max_hp());
         mulch_round(self.effectiveness() * hp as f32 / self.max_hp() as f32)
     }
@@ -313,6 +322,9 @@ impl Part {
     /// spare part (from the inventory or the floor): always its full
     /// effectiveness, whatever its HP (playtest notes 2026-12-11).
     pub fn spare_mulch_value(&self) -> u32 {
+        if self.is_alien() {
+            return 0;
+        }
         mulch_round(self.effectiveness())
     }
 
@@ -366,15 +378,23 @@ impl Part {
     }
 
     /// A part keeps its own name wherever it goes: an arm in a lower slot
-    /// is still an arm, just working as a leg.
+    /// is still an arm, just working as a leg. An alien part's reads as the
+    /// player's mind allows, so what looks a part up by name uses
+    /// `def.name`.
     pub fn name(&self) -> &'static str {
-        self.def.name
+        if !self.is_alien() {
+            return self.def.name;
+        }
+        self.read_as.map_or("strange part", |t| t.name)
     }
 
     /// Short list of what the part is good for, shown in the UI.
     pub fn tags(&self) -> Vec<&'static str> {
         let d = self.def;
         let mut tags = Vec::new();
+        if !self.is_readable() {
+            return tags;
+        }
         if d.category == Category::Head {
             tags.push("sensing");
         }
@@ -514,6 +534,8 @@ impl Part {
         p.disabled = false;
         p.numbed = false;
         p.fortified = 0;
+        // Nobody wears it, so nothing holds it back.
+        p.def = whole_part(p.def);
         // Its acceptance HP bonus goes with the acceptance.
         p.hp = p.hp.min(p.max_hp());
         p

@@ -110,6 +110,7 @@ folder, and parallel agents can each own a folder without clashing.
 | `serpents/` | `Serpent` (dragons and serpents) |
 | `undead/` | `Undead` |
 | `celestials/` | `Celestial` |
+| `aliens/` | none: the alien parts, kept out of `ALL_PARTS` |
 | `shared/` | used by several groups, plus the `Young` |
 
 A folder holds one file per batch of creatures (`undead_b3.rs`).
@@ -181,6 +182,8 @@ Creature data holds no rules.
 
 ### Easy to miss
 
+- `Part::name()` is what the player reads: gibberish for an alien part below
+  tier 4. Code that looks a part up by name uses `part.def.name`.
 - Code that destroys parts tests `Body::is_spent`, not `hp <= 0`, and calls
   `Game::note_limbs(idx)` after changing the player's part HP: the player's
   limbs are only disabled below 1 HP and hold on until -2x their max HP.
@@ -296,6 +299,7 @@ the review that wrote them; they are listed under what they test.
 | Creature rules, batch 2 | `b2_special_tests.rs`, `b2_strike_tests.rs` (grab, swallow, sweep), `b2_gaps_tests.rs`, `review4_tests.rs` |
 | Creature rules, batch 3 | `b3_rules_tests.rs` (shared rules), `b3_corrode_tests.rs`, `b3_hex_tests.rs`, `b3_split_tests.rs`, `b3_tongue_tests.rs`, `b3_undead_tests.rs` |
 | Celestials: their rules (halo, choir, mending, starfall, eye for an eye), what they hold | `mod tests` in `src/game/`: `halo.rs`, `choir_and_mending.rs`, `starfall.rs`, `eye_for_an_eye.rs`; `celestials_shared.rs`, `celestials_tier5.rs` |
+| Alien parts: how much works, what takes one off, how it reads | `alien_part_tests.rs`, `src/game/alien_language.rs`, `src/ui/graft_table.rs` (`mod tests`) |
 | Extras and statuses | `extras_pass_tests.rs`, `extras_review_tests.rs`, `mutation_extras_tests.rs`, `status5_tests.rs` |
 | Lightning's statuses (Numbed, Static charge) | `lightning_tests.rs` |
 | Elements | `el_data_tests.rs`, `el_damage_tests.rs`, `el_status_tests.rs`, `el_mutation_tests.rs`, `el_review_tests.rs`, `el_ui_tests.rs` |

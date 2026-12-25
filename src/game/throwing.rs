@@ -23,7 +23,7 @@ impl Game {
         };
         Attack {
             source: hand,
-            source_name: part.def.name,
+            source_name: part.name(),
             verb: THROW_VERB,
             damage,
             size: part.def.size,
@@ -246,9 +246,12 @@ impl Game {
         match p {
             Projectile::Part(mut part) => {
                 part.hp -= taken;
+                if part.is_alien() {
+                    part.hp = part.hp.max(0);
+                }
                 // (A limb lost while disabled flies under 1 HP: only the
                 // impact breaks it.)
-                if taken > 0 && part.hp <= 0 {
+                if taken > 0 && part.hp <= 0 && !part.is_alien() {
                     self.message(format!("The {} is destroyed by the impact.", part.name()));
                 } else {
                     self.floor.push((land, part));

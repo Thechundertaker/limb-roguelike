@@ -191,13 +191,13 @@ impl Game {
         let body = &self.actors[def].body;
         let part = body.part(target).unwrap();
         let part_name = part.name();
-        let (hp_before, max_hp) = (part.hp, part.max_hp());
+        let max_hp = part.max_hp();
 
         // Sharp: a hit that gets through may cut a hurt part clean off.
         // Nothing carries over anywhere. A hit that armor stops (0 damage)
         // can't sever. GUESS.
         if atk.damage_type == DamageType::Sharp && dmg > 0 {
-            let chance_sever = sever_chance(hp_before, max_hp);
+            let chance_sever = alien_parts::sever_chance_on(part);
             if chance_sever > 0.0 && self.rng.range(1, 10_000) as f32 <= chance_sever * 100.0 {
                 self.message(format!(
                     "{subject} {verb} {}{with} and the sever roll hits ({chance}% to hit, {chance_sever:.1}% to sever): sliced clean off!",

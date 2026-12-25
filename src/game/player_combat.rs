@@ -125,10 +125,7 @@ impl Game {
                 let r = &mut self.actors[0].reactive;
                 r.cocoon = turns;
                 r.cocoon_spun = true;
-                self.message(format!(
-                    "You spin a cocoon ({}): helpless for {turns} turns, then you heal.",
-                    row.part_name
-                ));
+                self.message(format!("You spin a cocoon ({}): helpless for {turns} turns, then you heal.", row.label));
                 Ok(Some(TURN))
             }
             _ => Err(format!("You can't {} now.", row.kind.name())),
@@ -218,8 +215,10 @@ impl Game {
     /// Hook in `bump_strike`: a keyed one-shot that just joined a bump is
     /// spent, hit or miss (the part may already have torn off).
     pub(super) fn keyed_part_after_bump(&mut self, actor: u32, atk: &Attack) {
+        // Armed parts go by their template's name, not by how it reads.
+        let part = self.player().body.part(atk.source).map_or(atk.source_name, |p| p.def.name);
         if actor == PLAYER_ID && atk.weapon.is_none() {
-            self.abilities.armed.retain(|(name, kind)| !(*kind == AbilityKind::OneShot && *name == atk.source_name));
+            self.abilities.armed.retain(|(name, kind)| !(*kind == AbilityKind::OneShot && *name == part));
         }
     }
 

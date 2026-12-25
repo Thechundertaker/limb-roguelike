@@ -79,3 +79,4 @@ mod special_room_tests;
 mod graft_room_tests;
 mod subtype_floors_2_tests;
 mod bug_hunt_fix_tests;
+mod alien_part_tests;

@@ -189,7 +189,7 @@ impl Game {
         // OneShot only through an organ or gear stays on: tearing it off
         // would leave an empty, living body (giant bee crash).
         match self.actors[a].body.part(atk.source) {
-            Some(p) if !p.keeps_alive() => {}
+            Some(p) if !p.keeps_alive() && !p.is_alien() => {}
             _ => return,
         }
         let fell = self.actors[a].body.destroy(atk.source);

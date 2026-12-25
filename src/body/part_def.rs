@@ -65,6 +65,10 @@ pub struct PartDef {
     /// inflicts stay neutral (a dragon's head resists fire, its bite is a
     /// plain bite). Handoff section 3 [guess, two fields].
     pub affinity_only: bool,
+    /// An alien part, and how much of it this template gives: all of it on
+    /// the template itself, less on the copies its wearers carry
+    /// (`body::alien`). None for everything else.
+    pub alien: Option<Share>,
 }
 
 /// Intelligence of an ordinary animal head. GUESS.
@@ -77,14 +81,19 @@ pub const DRAGON_INTELLIGENCE: f32 = 12.0;
 pub const INTELLIGENCE_TIER_2: f32 = 4.0;
 /// Total intelligence at which a creature is tier 3. GUESS.
 pub const INTELLIGENCE_TIER_3: f32 = 12.0;
+/// Total intelligence at which a creature is tier 4 (Chig). It thinks as at
+/// tier 3; what changes is alien parts (`body::alien`).
+pub const INTELLIGENCE_TIER_4: f32 = 30.0;
 /// Each point of intelligence adds this share to the acceptance every
 /// non-head part gains (a human head: +8%). GUESS.
 pub const INTELLIGENCE_ACCEPTANCE: f32 = 0.02;
 
-/// The intelligence tier (1 to 3) for a total intelligence: 0-3 is tier
-/// 1, 4-11 tier 2, 12 and up tier 3. GUESS.
+/// The intelligence tier (1 to 4) for a total intelligence: 0-3 is tier
+/// 1, 4-11 tier 2, 12-29 tier 3, 30 and up tier 4. GUESS.
 pub fn intelligence_tier(total: f32) -> u32 {
-    if total >= INTELLIGENCE_TIER_3 {
+    if total >= INTELLIGENCE_TIER_4 {
+        4
+    } else if total >= INTELLIGENCE_TIER_3 {
         3
     } else if total >= INTELLIGENCE_TIER_2 {
         2
@@ -295,6 +304,7 @@ pub(crate) const BLANK: PartDef = PartDef {
     point_bonus: 0.0,
     element: None,
     affinity_only: false,
+    alien: None,
 };
 
 // ---- Slot lists ----
@@ -341,7 +351,7 @@ pub static SEAL: PartDef =
     PartDef { name: "seal", category: Category::Extra, max_hp: 6, size: 2, extra: &[ExtraEffect::Seal], ..BLANK };
 
 /// Intelligence a boss's mind adds (Chig: a boss thinks at tier 4, which
-/// starts at 30; until that tier exists it counts as tier 3).
+/// starts at 30).
 pub const BOSS_INTELLIGENCE: f32 = 30.0;
 /// The mind on every head of a boss (Chig). Like `SEAL` it is in no list a
 /// part is grown, rolled or grafted from, and it is gone once it comes off.

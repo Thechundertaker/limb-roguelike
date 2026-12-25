@@ -26,6 +26,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::body::{self, PartCopy, PartDef, ALL_PARTS};
+use crate::creatures::alien_parts::ALIEN_PARTS;
 use crate::game::{AbilityKind, Game, RunState, Species, Temperament, PLAYER_ID};
 use crate::items::{self, GearDef};
 use crate::mutate::intern;
@@ -59,10 +60,12 @@ pub mod by_name {
     }
 }
 
-/// Every part template by name: the catalogue, the seal and the
-/// boss's mind.
-static PARTS: LazyLock<HashMap<&'static str, &'static PartDef>> =
-    LazyLock::new(|| ALL_PARTS.iter().copied().chain([&body::SEAL, &body::BOSS_MIND]).map(|d| (d.name, d)).collect());
+/// Every part template by name: the catalogue, the guardian seal, the
+/// boss's mind and the alien parts.
+static PARTS: LazyLock<HashMap<&'static str, &'static PartDef>> = LazyLock::new(|| {
+    let others = [&body::SEAL, &body::BOSS_MIND].into_iter().chain(ALIEN_PARTS.iter().copied());
+    ALL_PARTS.iter().copied().chain(others).map(|d| (d.name, d)).collect()
+});
 
 /// Every gear base by name: the rolled ones, ammo and the rock.
 static GEAR: LazyLock<HashMap<&'static str, &'static GearDef>> =
@@ -281,6 +284,7 @@ pub fn decode(bytes: &[u8]) -> Result<Game, String> {
     let mut game: Game = rmp_serde::from_slice(run).map_err(|e| e.to_string())?;
     sound(&game)?;
     game.lore.catch_up();
+    game.read_alien_parts();
     Ok(game)
 }
 

@@ -405,7 +405,7 @@ impl Game {
             .parts
             .iter()
             .filter(|q| {
-                matches!(q.category(), Category::Limb | Category::Appendage | Category::Extra) && !q.never_drops()
+                matches!(q.category(), Category::Limb | Category::Appendage | Category::Extra) && !q.left_alone()
             })
             .max_by_key(|q| (q.max_hp() - q.hp, q.max_hp()))
             .map(|q| q.id);

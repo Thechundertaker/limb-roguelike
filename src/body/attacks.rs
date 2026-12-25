@@ -58,7 +58,7 @@ impl Body {
             };
             let (verb, damage, size, kind, source_name, extra_acc) = match (weapon, &p.def.attack) {
                 (Some((g, m, _)), _) => (m.verb, m.damage, m.size, m.kind, g.def.name, m.accuracy),
-                (None, Some(atk)) => (atk.verb, atk.damage, atk.size, atk.damage_type(), p.def.name, 0),
+                (None, Some(atk)) => (atk.verb, atk.damage, atk.size, atk.damage_type(), p.name(), 0),
                 (None, None) => continue,
             };
             let mut acc = base_acc + extra_acc as f32;
@@ -134,7 +134,7 @@ impl Body {
             let Some(r) = &p.def.ranged else { continue };
             out.push(Attack {
                 source: p.id,
-                source_name: p.def.name,
+                source_name: p.name(),
                 verb: r.verb,
                 damage: r.damage,
                 size: r.size,

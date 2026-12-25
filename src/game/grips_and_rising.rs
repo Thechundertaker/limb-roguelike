@@ -418,7 +418,7 @@ impl Game {
                     }
                 };
                 (
-                    p.def.name,
+                    p.name(),
                     damage,
                     kind,
                     p.def.size,

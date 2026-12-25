@@ -114,6 +114,8 @@ impl Body {
                 filled.push(head);
             }
         }
+        // A head that thinks better may bring alien parts closer to whole.
+        self.refresh_alien_parts();
         filled
     }
 
@@ -281,6 +283,9 @@ impl Body {
         if to.category != p.category() {
             return Err("an upgrade keeps the part's category");
         }
+        if p.is_alien() {
+            return Err("it can't be evolved");
+        }
         let share = p.hp.min(p.max_hp()) as f32 / p.max_hp().max(1) as f32;
         let (disabled, numbed) = (p.disabled, p.numbed);
         let mut trial = self.clone();
@@ -323,6 +328,7 @@ impl Body {
         }
         trial.drop_regrown_slots();
         trial.sync_memory();
+        trial.refresh_alien_parts();
         *self = trial;
         Ok(loose)
     }
@@ -382,6 +388,7 @@ impl Body {
         if let Some(p) = self.part_mut(id) {
             p.hp = p.max_hp();
         }
+        self.refresh_alien_parts();
     }
 
     /// Add a part, filling the holder's first empty slot of the part's
@@ -392,7 +399,13 @@ impl Body {
             self.link(h, &part, SlotOrigin::Layout);
         }
         let id = part.id;
+        // Bodies are built a part at a time, by the thousand: only look for
+        // alien parts when this one can matter to them.
+        let matters = part.is_alien() || part.category() == Category::Head;
         self.parts.push(part);
+        if matters {
+            self.refresh_alien_parts();
+        }
         id
     }
 
@@ -418,6 +431,7 @@ impl Body {
         self.link(holder, &part, SlotOrigin::Regrown);
         let id = part.id;
         self.parts.push(part);
+        self.refresh_alien_parts();
         id
     }
 

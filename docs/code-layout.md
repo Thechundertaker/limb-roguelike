@@ -28,6 +28,14 @@ declares the files in the folder of its own name (`src/game/`).
   the folder. Each group folder (and `shared/`) has a `NOTES.md` with the
   design decisions and deviations of its creatures. See CLAUDE.md for which
   files a task needs.
+  `aliens/` is no counted group: it holds the alien parts, which are in
+  neither `Species` nor `ALL_PARTS`.
+- `src/body/alien.rs`: alien parts on a body: how much of one works for a
+  wearer's intelligence tier (`Share`, `ExtraEffect::at_share`), and why no
+  damage destroys one. `src/game/alien_parts.rs`: how one comes off (with the
+  part it hangs from, or on a graft room's table) and that a creature's
+  dissolve. `src/game/alien_language.rs`: the gibberish the player reads
+  below tier 4. Tests in `src/tests/alien_part_tests.rs`.
 - `docs/creatures.md`: every species with its glyph, tier, size, mind, type,
   families, elements, speed, evasion, points, parts and extras. Generated,
   never edited by hand: `src/tests/docs_tests.rs` writes it with `cargo test
@@ -57,7 +65,7 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game/boss_floor.rs`: boss floors: the two bosses on offer, the boss's
   heads and mind, the arena's gate, and what its death gives. The layout is in
   `src/mapgen/colosseum.rs`, tests in `src/tests/boss_floor_tests.rs`.
-- `src/game/graft_room.rs`: the operating table's three operations. What they
+- `src/game/graft_room.rs`: the operating table's operations. What they
   do to a body is in `src/body/table_surgery.rs`, the screen in
   `src/ui/graft_table.rs`, tests in `src/tests/graft_room_tests.rs`.
 - `src/game/journal.rs`: the creature types seen, the kills on each floor and

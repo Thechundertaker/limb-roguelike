@@ -1,5 +1,6 @@
 //! The graft room's operating table (graft room design, 2026-12-24): one of
-//! three operations, once. What is decided is Chig's; numbers marked GUESS
+//! three operations, once, or a fourth for whoever wears an alien part
+//! (`alien_parts`). What is decided is Chig's; numbers marked GUESS
 //! are not. Where the room goes is `special_rooms`, what happens to the body
 //! `body::table_surgery`, the screen `ui::graft_table`.
 
@@ -33,6 +34,7 @@ impl Game {
             Operation::CarefulGraft { part, source } => self.careful_graft(part, source)?,
             Operation::GuidedEvolve { part, into } => self.guided_evolve(part, into)?,
             Operation::Reshape { holder, slot, kind } => self.reshape(holder, slot, kind)?,
+            Operation::TakeOff { part } => self.take_off_alien(part)?,
         }
         let room = self.room_at(self.player().pos);
         if let Some(s) = self.special.iter_mut().find(|s| Some(s.room) == room) {
