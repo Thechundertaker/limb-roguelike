@@ -44,6 +44,11 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/body/alien_affixes.rs`: the affixes on alien parts, and the copy of a
   template that has them. `src/game/affix_rules.rs`: the rules only they
   have. Tests in `src/tests/alien_affix_tests.rs`.
+- The run's aliens: `src/creatures/aliens/alien_builder.rs` builds the five of
+  them from the seed, and fits alien parts onto a boss.
+  `src/body/alien_core.rs`: the part one lives by. `src/game/alien_fighters.rs`:
+  how one gets onto a floor, its gear and its name. Tests in
+  `src/tests/alien_fighter_tests.rs`; `src/run_sim/aliens.rs` simulates them.
 - `docs/creatures.md`: every species with its glyph, tier, size, mind, type,
   families, elements, speed, evasion, points, parts and extras. Generated,
   never edited by hand: `src/tests/docs_tests.rs` writes it with `cargo test

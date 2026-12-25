@@ -361,7 +361,7 @@ impl Body {
     /// Whether an alien part at 0 HP is the body's end: it was the last
     /// thing keeping it alive.
     pub(super) fn dies_with(&self, p: &Part) -> bool {
-        p.hp < 1 && p.category() == Category::Head && !self.is_alive()
+        p.hp < 1 && (p.category() == Category::Head || self.is_core(p.id)) && !self.is_alive()
     }
 
     /// Take an alien part off, for the graft room's table: its slot stays,

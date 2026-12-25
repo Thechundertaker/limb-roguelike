@@ -254,6 +254,9 @@ needs a name no other part has, and must be in its folder's parts list.
   bot's bodies: how many are lost and how long they last (a few minutes the
   first time, then seconds; `BOSS_TYPES=1` gives a row per creature type;
   `docs/balance/bosses.md`).
+- Aliens: `RUN_STYLES=0 ALIEN_FLOORS=5 cargo test --release sim_aliens --
+  --ignored --nocapture` plays both alien fights with the whole-run bot's
+  bodies (seconds once `BOSS_POOL` holds that floor; `docs/balance/aliens.md`).
 - Bug hunt: `src/bug_hunt.rs` plays every floor theme with bots, with
   random actions and by checking what can be reached, and looks for crashes,
   stuck games and broken state (`cargo test --release hunt_ -- --ignored
@@ -304,6 +307,7 @@ the review that wrote them; they are listed under what they test.
 | Alien parts: how much works, what takes one off, how it reads | `alien_part_tests.rs`, `src/game/alien_language.rs`, `src/ui/graft_table.rs` (`mod tests`) |
 | The rules only alien parts have (senses, wall step, second pulse, ...) | `strange_rules_tests.rs` |
 | The affixes on alien parts | `alien_affix_tests.rs` |
+| The run's aliens (how they are built, their core), alien parts on bosses | `alien_fighter_tests.rs` |
 | Extras and statuses | `extras_pass_tests.rs`, `extras_review_tests.rs`, `mutation_extras_tests.rs`, `status5_tests.rs` |
 | Lightning's statuses (Numbed, Static charge) | `lightning_tests.rs` |
 | Elements | `el_data_tests.rs`, `el_damage_tests.rs`, `el_status_tests.rs`, `el_mutation_tests.rs`, `el_review_tests.rs`, `el_ui_tests.rs` |

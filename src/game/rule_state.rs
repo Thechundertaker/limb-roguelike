@@ -12,7 +12,7 @@
 use super::starfall::Star;
 use super::terrain::TerrainState;
 use super::undead_rules::{Corpse, UndeadState};
-use super::{D2State, D3State, GrabState, NatureState, NatureWorld, RiseState, RiseWorld, T3State};
+use super::{AlienState, D2State, D3State, GrabState, NatureState, NatureWorld, RiseState, RiseWorld, T3State};
 
 /// One creature's rule state (`actor.rules`).
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -50,6 +50,8 @@ pub struct ActorRules {
     pub pulse_spent_on: Option<u32>,
     /// Its own turn count when it last stepped through a wall (`wall_step`).
     pub last_wall_step: Option<u64>,
+    /// An alien, or something an alien shed (`alien_fighters`).
+    pub alien: AlienState,
 }
 
 /// The game's rule state, for the floor or the run (`game.rules`).

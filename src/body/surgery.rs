@@ -39,7 +39,7 @@ impl Body {
             }
             groups.push(members);
         }
-        let heads = |g: &Vec<PartId>| g.iter().filter(|id| self.part(**id).is_some_and(Part::keeps_alive)).count();
+        let heads = |g: &Vec<PartId>| g.iter().filter(|id| self.part(**id).is_some_and(|p| self.lives_by(p))).count();
         // A group with a real head wins over one held only by a hollow
         // part (batch 3): otherwise a lone grafted hollow extra, cut loose
         // from its head (an upgrade to a head with no extra slot), tied
