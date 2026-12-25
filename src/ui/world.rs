@@ -105,6 +105,7 @@ const RACK_COLOR: Color = Color::new(0.7, 0.62, 0.45, 1.0);
 const BENCH_COLOR: Color = Color::new(0.72, 0.55, 0.35, 1.0);
 const GLASS_COLOR: Color = Color::new(0.4, 0.6, 0.6, 1.0);
 const EGG_COLOR: Color = Color::new(0.95, 0.9, 0.7, 1.0);
+const PILLAR_COLOR: Color = Color::new(0.78, 0.74, 0.66, 1.0);
 const EMBERS_COLOR: Color = Color::new(1.0, 0.55, 0.15, 1.0);
 /// Behind a vault's prize: a stand that sets it apart from floor loot.
 const PRIZE_BG: Color = Color::new(0.34, 0.27, 0.05, 1.0);
@@ -137,7 +138,8 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Rack
         | Tile::Bench
         | Tile::Glass
-        | Tile::Egg => None,
+        | Tile::Egg
+        | Tile::Pillar => None,
         Tile::Gate => Some(Color::new(0.36, 0.1, 0.04, 1.0)),
     }
 }
@@ -188,6 +190,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Bench => (BENCH_COLOR, DIM),
         Tile::Glass => (GLASS_COLOR, DIM),
         Tile::Egg => (EGG_COLOR, DIM),
+        Tile::Pillar => (PILLAR_COLOR, DIM),
     };
     match sight {
         Sight::InView => Some(base),
@@ -296,6 +299,7 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
         }
     }
     draw_star_marks(game, lay);
+    draw_blow_marks(game, lay);
 }
 
 /// A tile a star is about to land on: a box in the star's colour over
@@ -317,6 +321,18 @@ fn draw_star_marks(game: &Game, lay: &Layout) {
         }
     }
 }
+
+/// The tiles a boss's charge, breath or stars hit next turn.
+fn draw_blow_marks(game: &Game, lay: &Layout) {
+    let Some((_, tiles)) = game.blow_marks() else { return };
+    for at in tiles.into_iter().filter(|t| lay.tile_visible(*t)) {
+        lay.fill_cell(at, Color::new(BLOW_COLOR.r, BLOW_COLOR.g, BLOW_COLOR.b, 0.4));
+        lay.outline_cell(at, 1.0, BLOW_COLOR);
+    }
+}
+
+/// A boss's marks. GUESS.
+const BLOW_COLOR: Color = Color::new(1.0, 0.35, 0.15, 1.0);
 
 /// A falling star's mark. GUESS.
 const STAR_COLOR: Color = Color::new(1.0, 0.45, 0.75, 1.0);
@@ -512,6 +528,7 @@ mod tests {
             Tile::Bench,
             Tile::Glass,
             Tile::Egg,
+            Tile::Pillar,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();

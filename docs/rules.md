@@ -1105,6 +1105,24 @@ the list has a ring of pillars and no gimmick yet.
   more after its first death, at half HP, unless a rule of its own already
   raised it.
 
+- **Dinosaurs: a ring of pillars and giant bones.** Every 7 turns it charges
+  in a straight line at where you stand, from any distance. The charge hits one
+  part hard and knocks you back 2 tiles. Step aside and it runs on: it smashes
+  the first pillar or bone in its way and stops there, or runs into the wall
+  and is stunned for 2 turns.
+- **Dragons and serpents: a hoard hall.** Four chasms or four deep pools, and
+  pillars. Every 7 turns, if it sees you, it breathes a cone 7 tiles long that
+  hits three of your parts. Pillars stop it.
+- **Celestials: an open temple.** Two rows of pillars and no roof. Every 5
+  turns stars fall in one of four patterns over the whole arena.
+
+A charge, a breath and falling stars are marked one turn ahead: the tiles
+light up, and a tile that is safe is never more than a step away (the boss
+waits until there is one). They do more damage on deeper floors, less the
+part's armour, and are of the boss's element. A dinosaur or dragon stands
+still while it gets ready, and stunning or pushing it then stops the blow. No
+boss flies or swims, so you can always get at it.
+
 The boss and its helpers never fight each other, not even after a stray blow.
 
 ### Special rooms
