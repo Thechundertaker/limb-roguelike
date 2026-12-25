@@ -213,7 +213,7 @@ impl Game {
             .filter(|(k, _)| {
                 !stored_only || self.abilities.settings.iter().any(|s| s.part == part.def.name && s.kind == *k)
             })
-            .map(|(k, _)| format!("{} {}", k.name(), self.ability_mode_of(part.def.name, k).tag()))
+            .map(|(k, _)| format!("{} {}", part.as_read(k.name()), self.ability_mode_of(part.def.name, k).tag()))
             .collect();
         (!tags.is_empty()).then(|| format!("Abilities: {}", tags.join(", ")))
     }

@@ -127,11 +127,10 @@ impl Game {
     pub(super) fn tell_passes_through(&mut self, att: usize, def: usize, atk: &Attack, chance: i32) {
         let subject = self.subject(att);
         let object = self.object(def);
-        let verb = if self.actors[att].is_player() { atk.verb.to_string() } else { third_person(atk.verb) };
+        let (_, aimed) = self.attack_verbs(att, atk);
         let whose = if self.actors[att].is_player() { "your" } else { "its" };
         self.message(format!(
-            "{subject} {} {object} with {whose} {}, but it passes through ({chance}%).",
-            toward(&verb),
+            "{subject} {aimed} {object} with {whose} {}, but it passes through ({chance}%).",
             atk.source_name
         ));
     }

@@ -5,10 +5,10 @@
 use crate::body::*;
 use crate::creatures::alien_parts::*;
 use crate::game::special_rooms::{SpecialKind, SpecialRoom};
-use crate::game::{Action, Cut, Game, Operation, Source, Species, PLAYER_ID};
+use crate::game::{AbilityKind, AbilityMode, Action, Cut, Game, Operation, Source, Species, PLAYER_ID};
 use crate::map::{Room, Tile};
 use crate::save;
-use crate::test_util::{bare_arena, find, graft, human_game, logged, spawn, torso};
+use crate::test_util::{bare_arena, find, graft, human_game, logged, spawn, sturdy, torso};
 
 const ME: (i32, i32) = (3, 4);
 
@@ -323,6 +323,69 @@ fn names_and_effects_are_gibberish_below_tier_4() {
     hurt(&mut g, 0, skull, 1000);
     g.read_alien_parts();
     assert_ne!(worn(&g, vents).name(), SPORE_VENTS.name, "lost with the mind");
+}
+
+#[test]
+fn a_worn_part_reads_plainer_the_more_it_is_accepted() {
+    let (mut g, whip) = wearing(arena(), &WHIP_TENTACLE);
+    let loose = Part::grown(g.ids().next(), &WHIP_TENTACLE);
+    g.inventory.push(loose);
+    let mut plain = Vec::new();
+    for accepted in [0.0, 0.3, 0.6, 1.0] {
+        g.actors[0].body.part_mut(whip).expect("worn").acceptance = accepted;
+        g.read_alien_parts();
+        let shown = worn(&g, whip).name().chars().zip(WHIP_TENTACLE.name.chars()).filter(|(a, b)| a == b).count();
+        plain.push(shown);
+        assert_eq!(worn(&g, whip).is_readable(), accepted == 1.0);
+    }
+    assert!(plain.is_sorted_by(|a, b| a < b), "{plain:?}");
+    assert_eq!(worn(&g, whip).name(), WHIP_TENTACLE.name);
+    assert_ne!(g.inventory[0].name(), WHIP_TENTACLE.name, "one in the pack is still strange");
+}
+
+#[test]
+fn an_unread_parts_attack_gives_nothing_away() {
+    let (mut g, whip) = wearing(arena(), &WHIP_TENTACLE);
+    let ape = sturdy(&mut g, Species::Ape, (ME.0 + 1, ME.1));
+    let strike = |g: &mut Game| {
+        let attacks = g.player().body.attacks();
+        let at = attacks.iter().position(|a| a.source == whip).expect("it strikes");
+        g.log.clear();
+        g.test_bump(0, ape, at, true);
+        let shown = g.player().body.attack_text(&attacks[at], "lash 1-3");
+        (shown, g.log.concat())
+    };
+    let (shown, log) = strike(&mut g);
+    assert!(!shown.contains("lash") && !shown.contains(['1', '3']), "{shown}");
+    assert!(log.starts_with("You ") && !log.contains("lash"), "{log}");
+    let hand = g.player().body.attacks().into_iter().find(|a| a.source != whip).expect("a hand");
+    assert_eq!(g.player().body.attack_text(&hand, hand.verb), hand.verb, "an ordinary part's is plain");
+
+    graft(&mut g, 0, &BULB_SKULL, None);
+    g.read_alien_parts();
+    let (shown, log) = strike(&mut g);
+    assert!(shown == "lash 1-3" && log.contains("You lash"), "{log}");
+}
+
+#[test]
+fn an_unread_parts_abilities_give_nothing_away() {
+    let mut g = arena();
+    // Below tier 3 the whip can't grab at all.
+    let head = g.actors[0].body.parts.iter_mut().find(|p| p.category() == Category::Head).expect("a head");
+    head.def = Box::leak(Box::new(PartDef { intelligence: 15.0, ..HUMAN_HEAD.clone() }));
+    let whip = graft(&mut g, 0, &WHIP_TENTACLE, None);
+    g.actors[0].body.refresh_disabled();
+    g.read_alien_parts();
+    let texts = |g: &Game| [g.abilities_line(), g.part_ability_text(worn(g, whip), false).expect("it grabs")];
+    assert!(texts(&g).iter().all(|t| !t.contains("grab")), "{:?}", texts(&g));
+    g.set_ability_mode(WHIP_TENTACLE.name, AbilityKind::Grab, AbilityMode::Key(1));
+    g.player_act(Action::Ability { part: WHIP_TENTACLE.name, kind: AbilityKind::Grab });
+    let line = g.log.last().expect("a line");
+    assert!(line.contains("is ready to") && !line.contains("whip") && !line.contains("grab"), "{line}");
+
+    graft(&mut g, 0, &BULB_SKULL, None);
+    g.read_alien_parts();
+    assert!(texts(&g).iter().all(|t| t.contains("grab")), "{:?}", texts(&g));
 }
 
 #[test]

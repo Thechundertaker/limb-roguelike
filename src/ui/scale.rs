@@ -10,6 +10,8 @@
 
 use std::cell::Cell;
 
+use crate::alien_script::at_moment;
+
 use macroquad::prelude::{set_camera, set_default_camera, vec2, Camera2D, Color, Font, TextDimensions, TextParams};
 
 /// The smallest logical window a bigger text size may leave a screen, so
@@ -87,13 +89,28 @@ fn glyphs(size: u16, scale: f32) -> (u16, f32) {
     (real as u16, size as f32 / real)
 }
 
+/// How often a letter of the aliens' that won't hold still changes, in
+/// times a second. GUESS.
+const SHIFTS: f64 = 8.0;
+
+/// Seeds the symbols of the shifting letters drawn at a place right now.
+/// Apart from `Game::rng`: drawing must never change a run.
+fn moment(x: f32, y: f32) -> u64 {
+    let tick = (macroquad::prelude::get_time() * SHIFTS) as u64;
+    let place = (u64::from(x.to_bits()) << 32) | u64::from(y.to_bits());
+    tick.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ place.wrapping_mul(0xD6E8_FEB8_6659_FD93)
+}
+
 pub fn measure_text(text: impl AsRef<str>, font: Option<&Font>, size: u16, font_scale: f32) -> TextDimensions {
     let (size, back) = glyphs(size, current());
+    // Always the same symbols, so that nothing laid out by it moves about.
+    let text = at_moment(text.as_ref(), 0);
     macroquad::prelude::measure_text(text, font, size, font_scale * back)
 }
 
 pub fn draw_text(text: impl AsRef<str>, x: f32, y: f32, size: f32, color: Color) -> TextDimensions {
     let (font_size, font_scale) = glyphs(size as u16, current());
+    let text = at_moment(text.as_ref(), moment(x, y));
     macroquad::prelude::draw_text_ex(text, x, y, TextParams { font_size, font_scale, color, ..Default::default() })
 }
 

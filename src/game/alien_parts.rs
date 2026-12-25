@@ -46,9 +46,9 @@ impl Game {
         fit_alien_parts(body, self.fed as usize, &mut self.ids, &mut rng);
         // Read already here: a boss that rises again gets up in the middle
         // of a turn, and may strike before the next `read_alien_parts`.
-        let readable = self.reads_alien();
+        let reading = self.alien_reading();
         for p in body.parts.iter_mut().filter(|p| p.is_alien()) {
-            p.read_as = Some(self.alien_text(p.def, readable));
+            p.read_as = Some(alien_language::alien_text(p.def, reading));
         }
     }
 

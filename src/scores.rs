@@ -2,6 +2,7 @@
 //! save (`save::Store`). Plain text, one run a line, so it can be read
 //! outside the game; lines that make no sense are skipped.
 
+use crate::alien_script::SHIFTING;
 use crate::game::{fmt_points, Game, RunState};
 use crate::save::{Store, VERSION};
 
@@ -37,7 +38,8 @@ impl Score {
             turns: game.player_turns,
             date: date(secs),
             version: VERSION.to_string(),
-            cause: game.cause_of_death.clone().unwrap_or_else(|| "You died.".to_string()),
+            // The list is read outside the game too, where nothing shifts.
+            cause: game.cause_of_death.as_deref().unwrap_or("You died.").replace(SHIFTING, "?"),
             won: game.state == RunState::Won,
         }
     }
@@ -121,6 +123,13 @@ mod tests {
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].line(), good);
         assert!(!list[0].won);
+    }
+
+    #[test]
+    fn a_cause_keeps_no_shifting_letters() {
+        let mut g = crate::test_util::human_game(3);
+        g.cause_of_death = Some(format!("Killed by the {SHIFTING}{SHIFTING}x"));
+        assert_eq!(Score::of(&g).cause, "Killed by the ??x");
     }
 
     #[test]

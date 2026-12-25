@@ -205,6 +205,7 @@ fn shot_stats(game: &Game, o: &ShotOption) -> (String, String) {
     let a = &o.attack;
     let el = crate::game::attack_element_of(&game.player().body, a);
     let dmg = format!("{}-{} {}", a.damage.0, a.damage.1, super::element_ui::attack_kind_text(a.damage_type, el));
+    let dmg = game.player().body.attack_text(a, &dmg);
     let range = match a.range {
         Some(r) => format!("range {}-{}  -{}%/tile", r.min, r.max, fmt_falloff(r.falloff)),
         None => "range ?".to_string(),

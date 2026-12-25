@@ -67,7 +67,7 @@ pub(super) fn wise(g: &mut Game) {
     let on = g.player().body.parts.iter().find(trunk).map(|p| p.id);
     graft(g, 0, &BULB_SKULL, on);
     g.read_alien_parts();
-    assert!(g.reads_alien());
+    assert!(reads_alien(g));
 }
 
 /// Kill every alien, and let the turn that notices pass.
@@ -79,6 +79,10 @@ pub(super) fn win(g: &mut Game) {
 }
 
 // ---- What brings them on ----
+
+fn reads_alien(g: &Game) -> bool {
+    g.player().body.intelligence_tier() >= 4
+}
 
 #[test]
 fn the_second_and_the_fifth_part_turn_a_head_far_away() {
@@ -329,7 +333,7 @@ fn only_a_tier_four_mind_understands_the_cameras() {
     win(&mut g);
     let (camera, (dx, dy)) = by_a_camera(&mut g);
     let line = "\"Subject 4,116. Still standing. Adjust the odds.\"";
-    assert!(!g.reads_alien() && !g.crossing_note(camera).expect("a line").contains("Subject"));
+    assert!(!reads_alien(&g) && !g.crossing_note(camera).expect("a line").contains("Subject"));
     wise(&mut g);
     assert_eq!(g.crossing_note(camera).as_deref(), Some(line));
     let turns = g.player_turns;
@@ -377,7 +381,7 @@ fn whoever_cannot_read_them_hears_gibberish() {
     let spoke = par_seeds(0..12, |seed| {
         let mut g = at(Stop::TheProof, seed);
         for _ in 0..30 {
-            if g.reads_alien() {
+            if reads_alien(&g) {
                 return false;
             }
             g.player_act(Action::Wait);

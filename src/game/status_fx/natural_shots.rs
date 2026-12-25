@@ -126,7 +126,7 @@ impl Game {
             let player = self.actors[att].is_player();
             let subject = self.subject(att);
             let object = self.object(victim);
-            let verb = if player { attack.verb.to_string() } else { third_person(attack.verb) };
+            let (_, aimed) = self.attack_verbs(att, &attack);
             let how = match (hit, player) {
                 (true, true) => "hit",
                 (true, false) => "hits",
@@ -135,8 +135,7 @@ impl Game {
             };
             let its = if player { "your" } else { "its" };
             self.message(format!(
-                "{subject} {} {object} with {its} {} and {how} ({chance}%).",
-                toward(&verb),
+                "{subject} {aimed} {object} with {its} {} and {how} ({chance}%).",
                 attack.source_name
             ));
             self.cue_shot(att, &attack);

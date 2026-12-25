@@ -1,36 +1,14 @@
-//! The aliens' language. Below tier 4 the player reads the names and
-//! effects of alien parts as gibberish (Chig): every letter becomes a
-//! symbol, by an alphabet the run's seed picks, so a word looks the same
-//! all run and different in the next one.
+//! The aliens' language in play: what the player makes of alien names,
+//! effects, attacks and speech, by their mind and by how far a part they
+//! wear is accepted (Chig). How the text looks is `alien_script`.
 //!
 //! `Game::read_alien_parts` puts the text on the parts themselves
 //! (`Part::read_as`), so every line and screen that asks a part for its
 //! name gets it as the player reads it.
 
 use super::*;
+use crate::alien_script::{Reading, Weight};
 use crate::body::{AlienText, PartDef};
-
-/// What letters and digits turn into: ASCII, which the game's font has, and
-/// no vowels, so no article in the log reads wrong.
-const SYMBOLS: &[u8] = b"<>^~|=*:;/\\_#$&@!?xzqkvjwy";
-/// Sets the alphabet's dice apart from the run's own.
-const ALPHABET_SEED: u64 = 0xA11E_17A9;
-
-/// `text` in the alien script of the run with this seed. Spaces and
-/// punctuation stay; digits turn too, so an effect's numbers can't be read.
-fn gibberish(seed: u64, text: &str) -> String {
-    let mut symbols = SYMBOLS.to_vec();
-    let mut rng = Rng::new(seed ^ ALPHABET_SEED);
-    for i in (1..symbols.len()).rev() {
-        symbols.swap(i, rng.index(i + 1));
-    }
-    let turned = |c: char| match c.to_ascii_lowercase() {
-        l @ 'a'..='z' => symbols[(l as u8 - b'a') as usize] as char,
-        d @ '0'..='9' => symbols[(d as u8 - b'0') as usize] as char,
-        _ => c,
-    };
-    text.chars().map(turned).collect()
-}
 
 /// An alien template's effects in plain words.
 fn effects_of(def: &PartDef) -> String {
@@ -40,83 +18,80 @@ fn effects_of(def: &PartDef) -> String {
     attack.into_iter().chain(shot).chain(effects).collect::<Vec<_>>().join(", ")
 }
 
+/// What a part made from this template reads as. An affix tells what the part
+/// does, so it weighs more than the rest of the name.
+pub(super) fn alien_text(def: &'static PartDef, reading: Reading) -> &'static AlienText {
+    let whole = body::whole_part(def);
+    let plain = body::without_affixes(def).name;
+    let affix = whole.name.strip_suffix(plain).unwrap_or_default();
+    let name = reading.read(affix, Weight::Heavy) + &reading.read(plain, Weight::Light);
+    let effects = reading.read(&effects_of(whole), Weight::Heavy);
+    let intern = crate::mutate::intern;
+    // Leaked: a part's reading changes a few dozen times a run at most, and
+    // a pointer keeps every other part small.
+    Box::leak(Box::new(AlienText { name: intern(&name), effects: intern(&effects), reading }))
+}
+
 impl Game {
-    /// Whether the player can read the aliens' language: with a tier 4 mind.
-    pub fn reads_alien(&self) -> bool {
-        self.player().body.intelligence_tier() >= 4
+    /// How the player reads what isn't a part they wear.
+    pub(super) fn alien_reading(&self) -> Reading {
+        Reading::new(self.seed, self.player().body.intelligence_tier())
     }
 
-    /// `text` as the player reads it when an alien wrote it.
+    /// What an alien says or writes, as the player reads it.
     pub fn in_alien_script(&self, text: &str) -> String {
-        if self.reads_alien() {
-            text.to_string()
-        } else {
-            gibberish(self.seed, text)
-        }
+        self.alien_reading().read(text, Weight::Heavy)
     }
 
-    pub(super) fn alien_text(&self, def: &'static PartDef, readable: bool) -> &'static AlienText {
-        let whole = body::whole_part(def);
-        let read = |text: &str| crate::mutate::intern(&self.in_alien_script(text));
-        // Leaked: the player's mind rarely crosses tier 4, and a pointer
-        // keeps every other part small.
-        Box::leak(Box::new(AlienText { name: read(whole.name), effects: read(&effects_of(whole)), readable }))
+    /// The verb of a blow or shot in the log ("claws"), and the one that
+    /// leads to its target ("claws at"). An alien part's are as unreadable
+    /// as the part.
+    pub(super) fn attack_verbs(&self, att: usize, atk: &Attack) -> (String, String) {
+        let by = &self.actors[att];
+        let verb = if by.is_player() { atk.verb.to_string() } else { third_person(atk.verb) };
+        let shown = by.body.attack_text(atk, &verb);
+        let at = toward(&verb).strip_prefix(&verb).map_or(String::new(), str::to_string);
+        let aimed = format!("{shown}{at}");
+        (shown, aimed)
+    }
+
+    /// What a row's ability is called, as unreadable as the part it is of.
+    pub fn ability_name(&self, row: &AbilityRow) -> String {
+        let name = row.kind.name();
+        self.player().body.part(row.part).map_or_else(|| name.to_string(), |p| p.as_read(name))
     }
 
     /// Give every alien part in the run its name and effects as the player
-    /// reads them now. Called wherever the player's mind or the parts
-    /// around them may have changed.
+    /// reads them now. Called wherever the player's mind, how far a part is
+    /// accepted or the parts around them may have changed.
     pub(crate) fn read_alien_parts(&mut self) {
         self.read_alien_names();
-        let readable = self.reads_alien();
-        // Most runs hold none, so look before taking anything apart.
-        let unread = |p: &Part| p.is_alien() && p.read_as.is_none_or(|t| t.readable != readable);
-        let mut defs: Vec<&'static PartDef> = Vec::new();
-        self.each_part(&mut |p| {
-            if unread(p) && !defs.iter().any(|d| std::ptr::eq(*d, p.def)) {
-                defs.push(p.def);
+        let reading = self.alien_reading();
+        let mut texts: Vec<(&'static PartDef, &'static AlienText)> = Vec::new();
+        self.each_part(&mut |p, worn| {
+            if !p.is_alien() {
+                return;
             }
+            let reading = if worn { reading.accepted(p.acceptance) } else { reading };
+            if p.read_as.is_some_and(|t| t.reading == reading) {
+                return;
+            }
+            let made = texts.iter().find(|(def, t)| std::ptr::eq(*def, p.def) && t.reading == reading);
+            let text = made.map_or_else(|| alien_text(p.def, reading), |(_, t)| *t);
+            texts.push((p.def, text));
+            p.read_as = Some(text);
         });
-        for def in defs {
-            let text = self.alien_text(def, readable);
-            self.each_part(&mut |p| {
-                if std::ptr::eq(p.def, def) {
-                    p.read_as = Some(text);
-                }
-            });
-        }
     }
 
-    /// Every part the player could be shown: worn, carried, lying about,
-    /// remembered, on a boss they can pick from.
-    fn each_part(&mut self, see: &mut dyn FnMut(&mut Part)) {
-        let worn = self.actors.iter_mut().flat_map(|a| a.body.parts.iter_mut());
+    /// Every part the player could be shown, and whether they wear it: worn,
+    /// carried, lying about, remembered, on a boss they can pick from.
+    fn each_part(&mut self, see: &mut dyn FnMut(&mut Part, bool)) {
+        for (i, a) in self.actors.iter_mut().enumerate() {
+            a.body.parts.iter_mut().for_each(|p| see(p, i == 0));
+        }
         let lying = self.floor.iter_mut().map(|(_, p)| p);
         let seen = self.last_seen.iter_mut().flat_map(|m| m.parts_mut());
         let picks = self.boss.iter_mut().flat_map(|b| &mut b.picks).flat_map(|p| p.best.body.parts.iter_mut());
-        worn.chain(lying).chain(self.inventory.iter_mut()).chain(seen).chain(picks).for_each(see);
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_word_reads_the_same_all_run_and_differs_between_runs() {
-        assert_eq!(gibberish(5, "bulb skull"), gibberish(5, "Bulb SKULL"));
-        assert_ne!(gibberish(5, "bulb skull"), gibberish(6, "bulb skull"));
-        let text = gibberish(5, "bulb, 12 skulls");
-        assert!(text.is_ascii());
-        assert_eq!((&text[4..6], &text[8..9]), (", ", " "), "words keep their lengths");
-        assert!(!text.contains(|c: char| c.is_ascii_digit()), "{text}");
-    }
-
-    #[test]
-    fn every_letter_has_a_symbol_of_its_own() {
-        let mut turned: Vec<char> = gibberish(9, "abcdefghijklmnopqrstuvwxyz").chars().collect();
-        turned.sort();
-        turned.dedup();
-        assert_eq!(turned.len(), 26);
+        lying.chain(self.inventory.iter_mut()).chain(seen).chain(picks).for_each(|p| see(p, false));
     }
 }

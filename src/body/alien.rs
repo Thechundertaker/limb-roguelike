@@ -14,6 +14,7 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
 use super::*;
+use crate::alien_script::{Reading, Weight};
 
 /// Intelligence of every alien head: enough for tier 4 by itself (Chig).
 pub const ALIEN_INTELLIGENCE: f32 = INTELLIGENCE_TIER_4;
@@ -310,8 +311,7 @@ pub struct AlienText {
     pub name: &'static str,
     /// What its effects read as; only shown while they can't be read.
     pub effects: &'static str,
-    /// It is in plain words.
-    pub readable: bool,
+    pub reading: Reading,
 }
 
 impl Part {
@@ -328,11 +328,20 @@ impl Part {
     /// Whether the player understands what the part is and does. False for
     /// an alien part nobody has shown them yet (`Part::read_as`).
     pub fn is_readable(&self) -> bool {
-        !self.is_alien() || self.read_as.is_some_and(|t| t.readable)
+        !self.is_alien() || self.read_as.is_some_and(|t| t.reading.is_plain())
+    }
+
+    /// Something the game says of the part, as the player reads it.
+    pub fn as_read(&self, text: &str) -> String {
+        if self.is_readable() {
+            return text.to_string();
+        }
+        let reading = self.read_as.map_or(Reading::new(0, 1), |t| t.reading);
+        reading.read(text, Weight::Heavy)
     }
 
     /// The info-panel stats of a part the player can't read: what they can
-    /// still see (Chig: its kind, size and HP), and its effects in gibberish.
+    /// still see (Chig: its kind, size and HP), and its effects as they read.
     pub(super) fn unread_stats(&self) -> Vec<PartStat> {
         let stat = |label, value: String| PartStat::new(label, value.clone(), value);
         let mut stats = vec![stat("Size", self.def.size.to_string()), stat("Max HP", self.max_hp().to_string())];
@@ -342,6 +351,17 @@ impl Part {
 }
 
 impl Body {
+    /// Something the game says of one of the body's attacks (its verb, its
+    /// damage), as the player reads it. An alien part gives away no more
+    /// here than where its effects are shown; what a hand holds is plain.
+    pub fn attack_text(&self, atk: &Attack, text: &str) -> String {
+        let own = |p: &&Part| {
+            let verbs = [p.def.attack.as_ref().map(|a| a.verb), p.def.ranged.as_ref().map(|r| r.verb)];
+            atk.weapon.is_none() && verbs.contains(&Some(atk.verb))
+        };
+        self.part(atk.source).filter(own).map_or_else(|| text.to_string(), |p| p.as_read(text))
+    }
+
     /// Set every alien part to the share its wearer's mind gives it. Called
     /// by everything that can change the body's heads.
     pub(crate) fn refresh_alien_parts(&mut self) {

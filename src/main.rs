@@ -4,6 +4,7 @@
 // Release builds on Windows open no console window beside the game.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+mod alien_script;
 mod audio;
 mod body;
 mod element;

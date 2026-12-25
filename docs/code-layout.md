@@ -34,8 +34,9 @@ declares the files in the folder of its own name (`src/game/`).
   wearer's intelligence tier (`Share`, `ExtraEffect::at_share`), and why no
   damage destroys one. `src/game/alien_parts.rs`: how one comes off (with the
   part it hangs from, or on a graft room's table), that a creature's
-  dissolve, and those a fed boss wears. `src/game/alien_language.rs`: the
-  gibberish the player reads below tier 4. Tests in
+  dissolve, and those a fed boss wears. `src/game/alien_language.rs`: what
+  the player makes of alien text, `src/alien_script.rs`: how that looks at
+  each tier and acceptance. Tests in
   `src/tests/alien_part_tests.rs`.
 - The rules only alien parts have: `src/game/strange_senses.rs` (seeing
   through walls, sensing creatures, going unseen), `src/game/strange_flesh.rs`
