@@ -113,6 +113,23 @@ pub fn convert_whole_body(body: &mut Body, e: Element) -> Vec<(PartId, &'static 
     out
 }
 
+/// Turn a living body to `e`: every part keeps its HP and what grows on it.
+/// Left as they are: alien parts, boss minds, seals, parts that put on a
+/// status of another element (a fire gland's Burning) and heads whose bite
+/// gets its element from something on them.
+pub fn turn_body(body: &mut Body, e: Element) {
+    let turns = |p: &Part| {
+        let other_status = inflicted_kinds(p.def).any(|k| k.element().is_some_and(|x| x != e));
+        let lent_bite = p.category() == Category::Head
+            && body.children(p.id).into_iter().filter_map(|c| body.part(c)).any(|c| lends_element_to_bite(c.def));
+        !p.is_alien() && !p.is_seal() && !p.has_extra(ExtraEffect::BossMind) && !other_status && !lent_bite
+    };
+    let ids: Vec<PartId> = body.parts.iter().filter(|p| turns(p)).map(|p| p.id).collect();
+    for p in body.parts.iter_mut().filter(|p| ids.contains(&p.id)) {
+        p.def = body::elemented(p.def, e);
+    }
+}
+
 /// A random-element species' body as generated (`picks_random_element`):
 /// the type's body `proto` (with `history`) converted to its element, the
 /// one mutation already chose or else a fresh roll (Lightning
@@ -141,7 +158,7 @@ pub fn settle_element(kind: &mut Kind, rng: &mut Rng) {
     }
 }
 
-/// `random_element_kind` with the element given, for any species (tests).
+/// `random_element_kind` with the element given, for any species.
 pub fn kind_of_element(species: Species, proto: &Body, history: &History, e: Element) -> (Body, &'static str, f32) {
     let mut body = proto.clone();
     let mut h = history.clone();

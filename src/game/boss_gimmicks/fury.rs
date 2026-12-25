@@ -6,10 +6,10 @@
 use super::*;
 
 /// Speed and damage on every hit for each part lost. GUESS.
-pub const FURY_SPEED: i32 = 8;
+pub const FURY_SPEED: i32 = 4;
 pub const FURY_DAMAGE: i32 = 1;
 /// Parts past this many add nothing. GUESS.
-pub const FURY_MOST: u32 = 8;
+pub const FURY_MOST: u32 = 4;
 
 impl Game {
     /// The boss at `idx` lost a part (with whatever hung on it) and lives.

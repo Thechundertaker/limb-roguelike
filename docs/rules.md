@@ -1080,8 +1080,8 @@ The code is `src/game/boss_floor.rs` and the layout `src/mapgen/colosseum.rs`.
 - **Its mind.** On every head sits a boss mind, an extra worth 30 intelligence,
   so a boss thinks at tier 4 and fights as a tier 3 creature does: called shots, better gear. The
   mind can be hit, and a boss that loses it is only as clever as its own head
-  (guess). A boss never avoids you, never breaks off to heal and never leaves
-  its arena (guess).
+  (guess). A boss never avoids you, never breaks off to heal (but for a mythic
+  beast's springs) and never leaves its arena (guess).
 - **What you get.** Whatever drops from its body, as from any creature, and one
   unique item. Once you have had all eight, a masterwork item instead (guess).
   It scores double. A head of a boss that you take is an ordinary one: no
@@ -1089,23 +1089,22 @@ The code is `src/game/boss_floor.rs` and the layout `src/mapgen/colosseum.rs`.
 
 Each type of creature has an arena and a gimmick of its own (Chig). The code is
 `src/mapgen/arenas.rs` and `src/game/boss_gimmicks/`; every number is a guess.
-The log says what to look out for when the gate shuts. A type that isn't in
-the list has a ring of pillars and no gimmick yet.
+The log says what to look out for when the gate shuts.
 
 - **Arthropods: a nest pit.** Eight eggs ring the pit. Every 8 turns of the
   fight one hatches into a plain arthropod, the same kind all fight, worth at
   most half of the floor's low budget. Walk into an egg to smash it, which
   takes a turn. Nothing hatches once the boss is dead.
 - **Mundane animals: a fighting pit.** Bars all round and no pillars. Each time
-  the boss loses a part it gets 8 faster and deals 1 more damage a hit, up to
-  eight times.
+  the boss loses a part it gets 4 faster and deals 1 more damage a hit, up to
+  four times.
 - **Undead: a sunken graveyard.** Rows of tombs with shallow water between
   them. Every 10 turns one of the arena's six dead climbs out by a tomb: a
   plain undead under the same limit as a hatchling. The boss itself rises once
   more after its first death, at half HP, unless a rule of its own already
   raised it.
 
-- **Dinosaurs: a ring of pillars and giant bones.** Every 7 turns it charges
+- **Dinosaurs: a ring of pillars and giant bones.** Every 10 turns it charges
   in a straight line at where you stand, from any distance. The charge hits one
   part hard and knocks you back 2 tiles. Step aside and it runs on: it smashes
   the first pillar or bone in its way and stops there, or runs into the wall
@@ -1115,6 +1114,20 @@ the list has a ring of pillars and no gimmick yet.
   hits three of your parts. Pillars stop it.
 - **Celestials: an open temple.** Two rows of pillars and no roof. Every 5
   turns stars fall in one of four patterns over the whole arena.
+
+- **Mythic beasts: a grove.** Three springs, each among trees. Under 75% of its
+  HP the boss breaks off and bathes in the nearest one, which mends its most
+  hurt parts, as any spring does, and runs dry. Step into a spring to drain it
+  first, hurt or not.
+- **Humanoids: a gladiator arena.** Four racks, two with a weapon and two with a
+  launcher and its ammo, made on that floor. From 4 tiles off the boss goes for
+  a launcher, from 2 tiles or nearer for a weapon, if a rack is close enough
+  and its hands do better with it. What it lets go of goes on the rack. Walk
+  into a rack to take what it holds, which takes a turn.
+- **Oddities: a floor with six glowing plates**, one for each element, and
+  pillars. Every 6 turns the boss turns to the element of the lit plate, and
+  the next one lights up. It keeps its wounds. Parts that give a status of
+  another element stay as they are.
 
 A charge, a breath and falling stars are marked one turn ahead: the tiles
 light up, and a tile that is safe is never more than a step away (the boss
