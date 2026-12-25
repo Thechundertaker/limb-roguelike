@@ -18,6 +18,7 @@ use crate::rng::Rng;
 use crate::theme::Theme;
 
 pub mod aerie;
+pub mod arenas;
 pub mod battlefield;
 pub mod caves;
 pub mod colosseum;
@@ -383,12 +384,19 @@ fn apart(a: &Room, b: &Room) -> bool {
 /// The map of a canvas full of rooms, cropped to them plus a 1-tile rock
 /// border; the rooms are moved to where they are on it.
 fn dig_rooms(rooms: &mut [Room]) -> Map {
-    let (x0, y0) = (rooms.iter().map(|r| r.x).min().unwrap_or(1) - 1, rooms.iter().map(|r| r.y).min().unwrap_or(1) - 1);
+    dig_rooms_within(rooms, 1)
+}
+
+/// The same with `rim` tiles of rock around it all.
+fn dig_rooms_within(rooms: &mut [Room], rim: i32) -> Map {
+    let left = rooms.iter().map(|r| r.x).min().unwrap_or(rim);
+    let top = rooms.iter().map(|r| r.y).min().unwrap_or(rim);
+    let (x0, y0) = (left - rim, top - rim);
     for r in rooms.iter_mut() {
         *r = r.moved(-x0, -y0);
     }
-    let width = rooms.iter().map(|r| r.x + r.w).max().unwrap_or(1) + 1;
-    let height = rooms.iter().map(|r| r.y + r.h).max().unwrap_or(1) + 1;
+    let width = rooms.iter().map(|r| r.x + r.w).max().unwrap_or(1) + rim;
+    let height = rooms.iter().map(|r| r.y + r.h).max().unwrap_or(1) + rim;
     let mut map = Map::solid(width, height);
     for (x, y) in rooms.iter().flat_map(Room::tiles) {
         map.set(x, y, Tile::Floor);

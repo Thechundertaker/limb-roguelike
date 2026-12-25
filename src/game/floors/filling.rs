@@ -341,8 +341,12 @@ impl Game {
         a.role = Some(kind.role);
         a.changes = kind.changes.clone();
         // (Creature batch 3: a creature that rises again keeps it too, and so
-        // does everyone on a Battlefield.)
-        if proto.ash_heart().is_some() || super::super::grips_and_rising::rise_count(proto) > 0 || second_lives {
+        // does everyone on a Battlefield, and a boss.)
+        if proto.ash_heart().is_some()
+            || super::super::grips_and_rising::rise_count(proto) > 0
+            || second_lives
+            || kind.role == Role::FloorBoss
+        {
             a.proto = Some(std::sync::Arc::new(proto.clone()));
         }
         a.mind.room = room;

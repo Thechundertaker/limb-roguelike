@@ -157,6 +157,7 @@ impl Game {
         self.remember_lost_limbs(idx, notes.b2); // creature batch 2: bone knit, moult
         self.ogre_lost_heads(idx); // tier 3 batch: "The ogre looks confused."
         self.fall_without_halo(idx, &notes.halos);
+        self.fury_grows(idx); // boss gimmicks
     }
 
     /// Whoever this cut would kill gets up instead (the cut is undone).

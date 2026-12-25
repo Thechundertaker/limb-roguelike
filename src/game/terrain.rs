@@ -337,6 +337,7 @@ impl Game {
             | Tile::Rack
             | Tile::Bench
             | Tile::Glass => return None,
+            Tile::Egg => "Walk into it to smash it before it hatches.".to_string(),
             Tile::Bars => "Nobody gets through, but sight and shots do.".to_string(),
             Tile::Tar if moves.flies => "You fly over it, no slower.".to_string(),
             Tile::Tar => format!("You wade, {TAR_SPEED} slower."),

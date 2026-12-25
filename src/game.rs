@@ -151,6 +151,7 @@ pub mod journal;
 pub mod special_rooms;
 pub mod graft_room;
 pub mod boss_floor;
+pub mod boss_gimmicks;
 pub mod cues;
 mod t3_notice; // creature batch 4: the first tier 3 mind of a run
 #[cfg(test)]

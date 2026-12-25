@@ -153,7 +153,7 @@ impl Game {
 
     /// Replace the map with a newly generated floor and fill it. The
     /// player keeps their body, pack and mulch.
-    fn enter_floor_as(&mut self, depth: u32, way: Way) {
+    pub(crate) fn enter_floor_as(&mut self, depth: u32, way: Way) {
         // Everything about the floor rolls on the floor's own stream.
         let mut rng = self.floor_rng(depth, way);
         std::mem::swap(&mut self.rng, &mut rng);
@@ -163,7 +163,10 @@ impl Game {
         };
         self.theme = theme;
         self.themes_taken.push((depth, theme));
-        let layout = mapgen::generate(self.theme, &mut self.rng);
+        let layout = match way {
+            Way::Floor(_) => mapgen::generate(self.theme, &mut self.rng),
+            Way::Boss(which) => self.dig_boss_floor(depth, which),
+        };
         self.depth = depth;
         self.map = layout.map;
         self.rooms = layout.rooms;
@@ -438,6 +441,7 @@ impl Game {
         self.floor_turns += 1;
         self.boss_gate_step();
         self.check_boss_dead(None);
+        self.gimmick_tick();
         // Followers' countdowns start once the player has been in a room
         // other than the one they arrived in (Chig: "1 room away").
         if !self.left_arrival {

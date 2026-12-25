@@ -1058,8 +1058,8 @@ The code is `src/game/boss_floor.rs` and the layout `src/mapgen/colosseum.rs`.
 - **The floor.** Five rooms: the one you arrive in, a small room, a shrine, a
   graft room and one big round arena. The small room joins the other four
   (guess), so you can use the shrine and the graft room before the fight.
-  There are pillars in the arena to hide behind, and the stairs are at its far
-  end (guess). Nobody lives there but the boss and whatever it calls: no loner,
+  What the arena looks like depends on the boss (below), and the stairs are at
+  its far end (guess). Nobody lives there but the boss and whatever it calls: no loner,
   no refill creatures. There are rocks, but no gear, potions or organs (guess).
 - **The gate.** Nobody sees past the gate (`+`) to the arena. Step onto it and
   you are through, with every ally of yours next to you, and it shuts. It opens
@@ -1086,6 +1086,26 @@ The code is `src/game/boss_floor.rs` and the layout `src/mapgen/colosseum.rs`.
   unique item. Once you have had all eight, a masterwork item instead (guess).
   It scores double. A head of a boss that you take is an ordinary one: no
   extra HP, and the mind rots.
+
+Each type of creature has an arena and a gimmick of its own (Chig). The code is
+`src/mapgen/arenas.rs` and `src/game/boss_gimmicks/`; every number is a guess.
+The log says what to look out for when the gate shuts. A type that isn't in
+the list has a ring of pillars and no gimmick yet.
+
+- **Arthropods: a nest pit.** Eight eggs ring the pit. Every 8 turns of the
+  fight one hatches into a plain arthropod, the same kind all fight, worth at
+  most half of the floor's low budget. Walk into an egg to smash it, which
+  takes a turn. Nothing hatches once the boss is dead.
+- **Mundane animals: a fighting pit.** Bars all round and no pillars. Each time
+  the boss loses a part it gets 8 faster and deals 1 more damage a hit, up to
+  eight times.
+- **Undead: a sunken graveyard.** Rows of tombs with shallow water between
+  them. Every 10 turns one of the arena's six dead climbs out by a tomb: a
+  plain undead under the same limit as a hatchling. The boss itself rises once
+  more after its first death, at half HP, unless a rule of its own already
+  raised it.
+
+The boss and its helpers never fight each other, not even after a stray blow.
 
 ### Special rooms
 

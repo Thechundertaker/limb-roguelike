@@ -18,7 +18,7 @@ mod travel;
 use crate::body::{self, Body, Category, LimbPos, PartId};
 use crate::consumables::{Item, PotionKind};
 use crate::game::{
-    hit_chance, Action, Actor, ConsumableSource, Game, GearSource, RunState, Shot, Source, Species, Thing,
+    hit_chance, Action, Actor, ConsumableSource, Game, GearSource, RunState, Shot, Source, Species, Thing, Way,
 };
 use crate::map::{distance, Tile};
 use crate::mutate::Role;
@@ -762,13 +762,24 @@ fn env(key: &str, default: usize) -> usize {
 /// Play one floor: from a fresh run, or from a save on the stairs above.
 /// Gives the visit and a save on its stairs if it was survived.
 fn play(style: Style, from: Option<&[u8]>, seed: u64, which: u64) -> (Visit, Option<Vec<u8>>, u32) {
+    let either = |g: &mut Game| g.ways_below().expect("a choice")[(seed % 2) as usize];
+    play_down(style, from, seed, which, either)
+}
+
+/// The same, but `pick` says which of the two ways down it takes.
+fn play_down(
+    style: Style,
+    from: Option<&[u8]>,
+    seed: u64,
+    which: u64,
+    pick: impl Fn(&mut Game) -> Way,
+) -> (Visit, Option<Vec<u8>>, u32) {
     let mut g = match from {
         None => Game::new(seed),
         Some(save) => {
             let mut g = crate::save::decode(save).expect("loads");
             g.reseed(seed);
-            let two = g.ways_below().expect("a choice");
-            let to = two[(seed % 2) as usize];
+            let to = pick(&mut g);
             if !g.player_act(Action::DescendTo(to)) {
                 g.player_act(Action::Wait);
                 assert!(g.player_act(Action::DescendTo(to)), "{:?}", g.log.last());

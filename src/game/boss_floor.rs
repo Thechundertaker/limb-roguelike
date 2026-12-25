@@ -8,6 +8,7 @@ use super::floors::guardian_budgets;
 use super::*;
 use crate::body::BOSS_MIND;
 use crate::element::Element;
+use crate::mapgen;
 use crate::mapgen::colosseum::{ARENA, GRAFT_ROOM, SHRINE};
 use crate::mutate::{self, Kind, Role};
 use crate::names::{self, Name};
@@ -77,6 +78,11 @@ pub struct BossFight {
     pub id: u32,
     pub gate: Vec<(i32, i32)>,
     pub phase: Phase,
+    /// Turns since the gate shut.
+    #[serde(default)]
+    pub turns: u32,
+    #[serde(default)]
+    pub gimmick: boss_gimmicks::Gimmick,
 }
 
 pub fn is_boss_floor(depth: u32) -> bool {
@@ -172,6 +178,12 @@ impl Game {
 
     // ---- Making the floor ----
 
+    /// The rooms of boss floor `depth`, with the arena its boss calls for.
+    pub(super) fn dig_boss_floor(&mut self, depth: u32, which: usize) -> mapgen::Layout {
+        let species = bosses_on_offer(self.seed, depth)[which.min(1)].kind.species;
+        mapgen::colosseum::generate(mapgen::arenas::Arena::of(species.group()), &mut self.rng)
+    }
+
     /// Put the boss, the shrine and the graft room on a boss floor, and
     /// nothing else but rocks (Chig: no other creatures; GUESS: no loot).
     pub(super) fn fill_boss_floor(&mut self, which: usize) {
@@ -192,7 +204,8 @@ impl Game {
             let full = mutate::intern(&format!("{} {}", a.type_name(), boss.given));
             a.given = Some((boss.given, full));
         }
-        self.boss = Some(BossFight { id, gate, phase: Phase::Waiting });
+        self.boss = Some(BossFight { id, gate, phase: Phase::Waiting, turns: 0, gimmick: Default::default() });
+        self.start_gimmick(boss.kind.species);
         self.scatter_rocks();
         let own_stream = Rng::new(self.rng.next_u64());
         self.fill_special_rooms(own_stream);
@@ -280,6 +293,7 @@ impl Game {
             let name = a.name();
             self.message(format!("The gate slams shut behind you. It opens again when the {name} is dead."));
         }
+        self.tell_gimmick();
         self.cue_own(Sound::Place(Place::GateShuts));
         self.gather_mulch();
     }

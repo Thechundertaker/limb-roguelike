@@ -310,7 +310,8 @@ impl Game {
             + self.actors[def].body.typed_protection(target, atk.damage_type);
         let armor = armor - self.armour_pierced(att, atk, armor);
         let armor = self.armour_after_item_pierce(att, atk, armor); // item hits: ignore protection
-        let bonus = self.item_bonus_damage(att, def, target, atk); // item hits: savage, banes...
+        let from_items = self.item_bonus_damage(att, def, target, atk); // item hits: savage, banes...
+        let bonus = from_items + self.fury_on_hit(att, atk); // boss gimmicks
         let dmg = (self.rng.range(atk.damage.0, atk.damage.1) + bonus - armor).max(0);
         // weakened, exposed
         let dmg = self.damage_after_statuses(att, def, atk, dmg);

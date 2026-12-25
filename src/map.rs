@@ -83,6 +83,9 @@ pub enum Tile {
     Bench,
     /// Broken glass (Laboratory): floor, but for its looks.
     Glass,
+    /// An egg in an arthropod boss's arena: solid until it hatches or the
+    /// player smashes it (`game::boss_gimmicks`).
+    Egg,
 }
 
 /// What a body can cross besides plain ground (`Body::moves`).
@@ -145,6 +148,7 @@ impl Tile {
             Tile::Rack => '\u{b6}',
             Tile::Bench => '\u{f7}',
             Tile::Glass => '"',
+            Tile::Egg => '0',
         }
     }
 
@@ -175,6 +179,7 @@ impl Tile {
             Tile::Rack => "Weapon rack",
             Tile::Bench => "Workbench",
             Tile::Glass => "Broken glass",
+            Tile::Egg => "Egg",
         }
     }
 
@@ -206,7 +211,8 @@ impl Tile {
             | Tile::Bone
             | Tile::Bed
             | Tile::Rack
-            | Tile::Bench => false,
+            | Tile::Bench
+            | Tile::Egg => false,
             Tile::Floor
             | Tile::Stairs
             | Tile::Shallow
@@ -239,7 +245,8 @@ impl Tile {
             | Tile::Bone
             | Tile::Bed
             | Tile::Rack
-            | Tile::Bench => true,
+            | Tile::Bench
+            | Tile::Egg => true,
             Tile::Floor
             | Tile::Stairs
             | Tile::Shallow
@@ -325,6 +332,13 @@ impl Room {
         }
     }
 
+    /// Make a tile of the room's box its floor (a pillar that is gone).
+    pub fn add(&mut self, pos: (i32, i32)) {
+        if self.in_box(pos) && pos.0 - self.x < 32 && pos.1 - self.y < ROOM_SIDE_LIMIT as i32 {
+            self.rows[(pos.1 - self.y) as usize] |= 1 << (pos.0 - self.x);
+        }
+    }
+
     /// The same room moved by `(dx, dy)`.
     pub fn moved(mut self, dx: i32, dy: i32) -> Room {
         self.x += dx;
@@ -343,7 +357,6 @@ impl Room {
     }
 
     /// Whether a tile is inside the room's bounding box.
-    #[cfg_attr(not(test), allow(dead_code))]
     pub fn in_box(&self, pos: (i32, i32)) -> bool {
         pos.0 >= self.x && pos.0 < self.x + self.w && pos.1 >= self.y && pos.1 < self.y + self.h
     }
