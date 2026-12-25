@@ -40,7 +40,7 @@ impl Visit {
 }
 
 /// Saves of `style` on the stairs of floor `depth`.
-fn got_to(style: Style, which: usize, depth: u32, n: u64) -> Vec<Vec<u8>> {
+pub(super) fn got_to(style: Style, which: usize, depth: u32, n: u64) -> Vec<Vec<u8>> {
     let dir = std::path::PathBuf::from(std::env::var("BOSS_POOL").unwrap_or("/tmp/boss_pool".into()));
     let dir = dir.join(which.to_string());
     std::fs::create_dir_all(&dir).expect("a folder");

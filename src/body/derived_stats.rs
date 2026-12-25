@@ -58,7 +58,7 @@ impl Body {
             .iter()
             .filter(|p| p.category() == Category::Head && p.works())
             .map(|p| p.accepted(p.def.accuracy))
-            .fold(0.0, f32::max)
+            .fold(self.core_accuracy(), f32::max)
     }
 
     /// Total intelligence: the sum over every living head, each raised by
@@ -72,7 +72,7 @@ impl Body {
             ExtraEffect::BossMind => BOSS_INTELLIGENCE,
             _ => 0.0,
         });
-        heads.map(|p| p.accepted(p.def.intel())).sum::<f32>() + added.sum::<f32>()
+        heads.map(|p| p.accepted(p.def.intel())).sum::<f32>() + added.sum::<f32>() + self.core_intelligence()
     }
 
     /// Intelligence tier 1 to 4 (`intelligence_tier`), recomputed from the
@@ -99,6 +99,7 @@ impl Body {
             // A numbed head sees only what is next to it.
             .map(|(p, v)| if p.numbed { v.min(1) } else { p.accepted(v as f32).round() as i32 })
             .max()
+            .max(self.core_vision())
             // Extras pass: negative vision (a cyclops eye) never leaves a
             // seeing body blind.
             .map_or(0, |v| (v + self.extra_vision() + self.gear_vision()).max(1))

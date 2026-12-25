@@ -11,6 +11,7 @@
 //! for someone who reached it, and the product of the survivals is the
 //! chance of getting that deep in one run.
 
+mod aliens;
 mod bosses;
 mod building;
 mod travel;
@@ -683,11 +684,11 @@ impl Bot<'_> {
         if let Some(a) = self.style.gear.then(|| self.equip(g)).flatten() {
             return Some(a);
         }
-        if let Some(i) = (0..g.items_at(at).len()).next() {
+        if let Some(i) = g.items_at(at).iter().position(|p| !p.left_alone()) {
             return Some(Action::MulchPart { source: Source::Floor(i) });
         }
-        if !g.inventory.is_empty() {
-            return Some(Action::MulchPart { source: Source::Inventory(0) });
+        if let Some(i) = g.inventory.iter().position(|p| !p.left_alone()) {
+            return Some(Action::MulchPart { source: Source::Inventory(i) });
         }
         // Rocks and gear to throw, potions that did not get used.
         if !self.skip.contains_key(&at) && g.player().body.can_carry() && g.carried() < g.capacity() {

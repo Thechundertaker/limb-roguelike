@@ -348,8 +348,9 @@ impl Game {
         // (Asked of the body directly: `best_attack` gives none exactly
         // when the body has no attack, and working out every attack's
         // chance to hit just to learn that was a tenth of a turn's cost.)
-        if self.actors[idx].body.attacks().is_empty() {
-            // Nothing left to attack with: back away.
+        if self.actors[idx].body.attacks().is_empty() && !self.actors[idx].rules.alien.is_alien() {
+            // Nothing left to attack with: back away. (An alien's limbs are
+            // never destroyed, so it could run from the player for good.)
             self.flee_step(idx, &[target]);
             return;
         }

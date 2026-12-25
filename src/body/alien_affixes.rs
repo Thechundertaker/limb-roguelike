@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
 use super::*;
+use crate::rng::Rng;
 
 /// The most affixes one part has.
 pub const MOST_AFFIXES: usize = 3;
@@ -35,6 +36,11 @@ pub enum AlienAffix {
 pub type AlienAffixes = [Option<AlienAffix>; MOST_AFFIXES];
 
 impl AlienAffix {
+    pub const ALL: [AlienAffix; 12] = {
+        use AlienAffix::*;
+        [Swift, Dense, Keen, Cruel, Hungry, Mending, Echoing, Phasing, Magnetic, Lucid, Greedy, Restless]
+    };
+
     fn word(self) -> &'static str {
         match self {
             AlienAffix::Swift => "swift",
@@ -79,6 +85,36 @@ impl AlienAffix {
             AlienAffix::Echoing | AlienAffix::Phasing => 1.5,
         }
     }
+
+    /// Whether it does anything on this part.
+    pub fn fits(self, def: &PartDef) -> bool {
+        match self {
+            AlienAffix::Cruel | AlienAffix::Hungry => def.attack.is_some() || def.ranged.is_some(),
+            AlienAffix::Echoing => def.attack.is_some(),
+            // A target next to the attacker can't come any closer.
+            AlienAffix::Magnetic => def.ranged.is_some() || def.extra.contains(&ExtraEffect::LongReach),
+            _ => true,
+        }
+    }
+
+    /// Whether it is of use to an alien, which takes no mulch and grafts
+    /// nothing (Chig).
+    fn for_aliens(self) -> bool {
+        !matches!(self, AlienAffix::Greedy | AlienAffix::Restless)
+    }
+}
+
+/// Roll 1 to 3 different affixes that do something on `def`, for a part an
+/// alien wears itself (`on_alien`) or one that others will.
+pub fn roll_affixes(def: &PartDef, on_alien: bool, rng: &mut Rng) -> AlienAffixes {
+    let mut left: Vec<AlienAffix> =
+        AlienAffix::ALL.into_iter().filter(|a| a.fits(def) && (!on_alien || a.for_aliens())).collect();
+    let count = 1 + rng.index(MOST_AFFIXES);
+    let mut rolled = AlienAffixes::default();
+    for slot in rolled.iter_mut().take(count.min(left.len())) {
+        *slot = Some(left.swap_remove(rng.index(left.len())));
+    }
+    rolled
 }
 
 /// The copies `affixed` has made, looked up by address.
@@ -127,6 +163,12 @@ fn affixed_whole(def: &'static PartDef, affixes: AlienAffixes) -> &'static PartD
     copies.made.insert(key, copy);
     copies.origin.insert(address(copy), (plain, affixes));
     copy
+}
+
+/// The alien template of a part with or without affixes, at whatever share.
+pub fn without_affixes(def: &'static PartDef) -> &'static PartDef {
+    let whole = whole_part(def);
+    affixes_of(whole).map_or(whole, |(plain, _)| plain)
 }
 
 /// The template a copy with affixes was made from and its affixes, or None
