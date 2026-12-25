@@ -43,6 +43,12 @@ fn on<T: Clone>(list: &[(Pos, T)], tiles: impl Fn(Pos) -> bool) -> Vec<(Pos, T)>
     list.iter().filter(|(p, _)| tiles(*p)).cloned().collect()
 }
 
+impl LastSeen {
+    pub(super) fn parts_mut(&mut self) -> impl Iterator<Item = &mut Part> {
+        self.parts.iter_mut().map(|(_, p)| p)
+    }
+}
+
 impl Game {
     /// Remember what lies on every tile in view. A save from before this
     /// was kept starts from what is on the explored tiles now. The arena

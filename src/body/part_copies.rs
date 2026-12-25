@@ -16,6 +16,10 @@ pub(super) static SIZE_COPIES: std::sync::Mutex<SizeCopies> = std::sync::Mutex::
 /// (`part_index` is None), which only matters for parts the player grows
 /// or upgrades INTO; upgrading FROM it works as for the original.
 pub fn resized(def: &'static PartDef, size: i32) -> &'static PartDef {
+    keeping_share(def, |def| resized_whole(def, size))
+}
+
+fn resized_whole(def: &'static PartDef, size: i32) -> &'static PartDef {
     let mut copies = SIZE_COPIES.lock().unwrap_or_else(|e| e.into_inner());
     // A copy is resized from its original, so copies never chain.
     let original = copies
@@ -62,6 +66,10 @@ pub(super) static ELEMENT_COPIES: std::sync::LazyLock<std::sync::Mutex<ElementCo
 /// first came from, so copies never chain, and asking for that part's own
 /// element gives it back. Works on a `resized` copy too (the size stays).
 pub fn elemented(def: &'static PartDef, e: Element) -> &'static PartDef {
+    keeping_share(def, |def| elemented_whole(def, e))
+}
+
+fn elemented_whole(def: &'static PartDef, e: Element) -> &'static PartDef {
     let mut copies = ELEMENT_COPIES.lock().unwrap_or_else(|e| e.into_inner());
     let original = copies.origin.get(&(def as *const PartDef as usize)).copied().unwrap_or(def);
     if original.element == Some(e) {
@@ -96,6 +104,10 @@ pub(super) static ORGAN_COPIES: std::sync::Mutex<OrganCopies> = std::sync::Mutex
 /// and size gives the template back. Unlike `elemented`, the element may
 /// be None (an organ flipping a part to neutral).
 pub fn organ_variant(def: &'static PartDef, element: Option<Element>, size: i32) -> &'static PartDef {
+    keeping_share(def, |def| organ_variant_whole(def, element, size))
+}
+
+fn organ_variant_whole(def: &'static PartDef, element: Option<Element>, size: i32) -> &'static PartDef {
     let mut made = ORGAN_COPIES.lock().unwrap_or_else(|e| e.into_inner());
     // A copy goes back to its template, so copies never chain.
     let base = made.iter().find(|v| std::ptr::eq(v.3, def)).map_or(def, |v| v.0);
@@ -119,6 +131,8 @@ pub enum PartCopy {
     Element(Element),
     /// `organ_variant` with this element and size.
     Organ(Option<Element>, i32),
+    /// `at_share` for a wearer whose mind gives it this much.
+    Alien(Share),
 }
 
 impl PartCopy {
@@ -128,6 +142,7 @@ impl PartCopy {
             PartCopy::Size(size) => resized(def, size),
             PartCopy::Element(e) => elemented(def, e),
             PartCopy::Organ(element, size) => organ_variant(def, element, size),
+            PartCopy::Alien(share) => at_share(def, share),
         }
     }
 }
@@ -137,6 +152,9 @@ impl PartCopy {
 /// an element), so a save (`crate::save`) follows this back to a template
 /// it can name.
 pub fn copied_from(def: &'static PartDef) -> Option<(&'static PartDef, PartCopy)> {
+    if let Some(share) = def.alien.filter(|s| *s != Share::Full) {
+        return Some((whole_part(def), PartCopy::Alien(share)));
+    }
     let sizes = SIZE_COPIES.lock().unwrap_or_else(|e| e.into_inner());
     if let Some((o, _)) = sizes.iter().find(|(_, made)| made.iter().any(|c| std::ptr::eq(*c, def))) {
         return Some((o, PartCopy::Size(def.size)));

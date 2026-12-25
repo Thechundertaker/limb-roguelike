@@ -249,7 +249,9 @@ impl crate::body::Body {
         let mut a = Affinity::default();
         for p in self.parts.iter().filter(|p| p.hp > 0 && !p.disabled) {
             if let Some(e) = p.def.element {
-                a.add(e, p.def.size as f32);
+                // An alien part's element works as far as the rest of it.
+                let share = p.def.alien.map_or(1.0, |s| s.fraction());
+                a.add(e, p.def.size as f32 * share);
             }
         }
         // Item generation: worn armour and held shields add their elements.

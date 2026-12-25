@@ -225,7 +225,7 @@ impl Game {
         for id in theft.parts {
             let Some(i) = self.floor.iter().position(|(p, part)| *p == theft.pos && part.id == id) else { continue };
             let kind = self.floor[i].1.category();
-            if matches!(kind, Category::Head | Category::Structural) || self.floor[i].1.is_seal() {
+            if matches!(kind, Category::Head | Category::Structural) || self.floor[i].1.left_alone() {
                 continue;
             }
             let Some((holder, slot)) = free_place_for(&self.actors[t].body, kind) else { continue };

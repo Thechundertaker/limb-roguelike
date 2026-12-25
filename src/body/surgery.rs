@@ -66,6 +66,7 @@ impl Body {
         let mut out = vec![part.loose()];
         out.extend(self.prune());
         self.drop_regrown_slots();
+        self.refresh_alien_parts();
         out
     }
 
@@ -78,6 +79,7 @@ impl Body {
         }
         let out = self.prune();
         self.drop_regrown_slots();
+        self.refresh_alien_parts();
         out
     }
 
@@ -110,6 +112,7 @@ impl Body {
         h.slots[slot] = Some(part.id);
         self.parts.push(part);
         self.sync_memory();
+        self.refresh_alien_parts();
         Ok(())
     }
 
@@ -134,6 +137,9 @@ impl Body {
     pub(super) fn replace(&mut self, old: PartId, new: Part, careful: bool) -> Result<Vec<Part>, &'static str> {
         if self.part(new.id).is_some() {
             return Err("that part is already on you");
+        }
+        if self.part(old).is_some_and(Part::is_alien) {
+            return Err(ALIEN_HOLDS);
         }
         let mut new = new.emptied();
         self.revive_grafted(&mut new);
@@ -197,6 +203,7 @@ impl Body {
                             return Err("that would leave you without a head");
                         }
                         trial.sync_memory();
+                        trial.refresh_alien_parts();
                         *self = trial;
                         return Ok(loose);
                     }
@@ -227,6 +234,7 @@ impl Body {
         }
         trial.drop_regrown_slots();
         trial.sync_memory();
+        trial.refresh_alien_parts();
         *self = trial;
         Ok(loose)
     }
@@ -271,6 +279,7 @@ impl Body {
         if let Some(p) = self.part_mut(id) {
             p.hp -= amount;
         }
+        self.refresh_alien_parts();
         self.is_spent(id)
     }
 }

@@ -288,7 +288,7 @@ impl Game {
         let (dmg, mends) = self.elem_hit_damage(att, element, dmg);
         let a = &self.actors[att];
         let Some(part) = a.body.part(source) else { return };
-        let (hp, max) = (part.hp, part.max_hp());
+        let sever = alien_parts::sever_chance_on(part);
         let whose = a.owned(part.name());
         let owner =
             if before.def_is_player { format!("your {extra}") } else { format!("the {}'s {extra}", before.def_name) };
@@ -299,15 +299,12 @@ impl Game {
             return;
         }
         let elem_word = element.map_or(String::new(), |e| format!(" {}", e.name()));
-        if sharp && dmg > 0 {
-            let chance = sever_chance(hp, max);
-            if chance > 0.0 && self.rng.range(1, 10_000) as f32 <= chance * 100.0 {
-                self.message(format!(
-                    "{whose} is sliced clean off by {owner} ({dmg}{elem_word} damage, {chance:.1}% to sever)!"
-                ));
-                self.cut(att, source, killer, Cut::Sever);
-                return;
-            }
+        if sharp && dmg > 0 && sever > 0.0 && self.rng.range(1, 10_000) as f32 <= sever * 100.0 {
+            self.message(format!(
+                "{whose} is sliced clean off by {owner} ({dmg}{elem_word} damage, {sever:.1}% to sever)!"
+            ));
+            self.cut(att, source, killer, Cut::Sever);
+            return;
         }
         self.message(format!("{whose} takes {dmg}{elem_word} from {owner}."));
         if dmg == 0 {

@@ -294,7 +294,7 @@ impl Game {
     pub(super) fn new_name(&self, id: u32, which: u32) -> Option<(crate::names::Name, crate::names::Voice)> {
         let taken: Vec<&str> = self.actors.iter().filter_map(|a| a.given.map(|g| g.0)).collect();
         let a = self.actors.iter().find(|a| a.id == id)?;
-        let voice = crate::names::voice(a.species?, a.body.intelligence_tier() == 3);
+        let voice = crate::names::voice(a.species?, a.body.intelligence_tier() >= 3);
         let name = crate::names::unique(voice, self.seed, self.depth * 2 + which, &taken);
         Some((crate::mutate::intern(&name), voice))
     }
@@ -343,7 +343,7 @@ impl Game {
         let a = self.actors.last_mut().expect("just added");
         a.mind.fixed = fixed_temperament(kind.role);
         a.mind.bound = kind.role == Role::Backfill;
-        let smart = a.body.intelligence_tier() == 3;
+        let smart = a.body.intelligence_tier() >= 3;
         // Consumables: `CARRIER_CHANCE` of intelligence tier 3 creatures
         // carry one random potion at the floor's potency. Not in the
         // arena (the balance sim spawns there), like room consumables.

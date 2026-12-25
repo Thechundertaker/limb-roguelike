@@ -50,11 +50,11 @@ impl Body {
     }
 
     /// The best head's accuracy, raised by that head's acceptance (a numbed
-    /// head gives none).
+    /// or disabled head gives none).
     pub fn head_accuracy(&self) -> f32 {
         self.parts
             .iter()
-            .filter(|p| p.category() == Category::Head && !p.numbed)
+            .filter(|p| p.category() == Category::Head && p.works())
             .map(|p| p.accepted(p.def.accuracy))
             .fold(0.0, f32::max)
     }
@@ -69,7 +69,7 @@ impl Body {
             .sum()
     }
 
-    /// Intelligence tier 1 to 3 (`intelligence_tier`), recomputed from the
+    /// Intelligence tier 1 to 4 (`intelligence_tier`), recomputed from the
     /// heads the body has right now.
     pub fn intelligence_tier(&self) -> u32 {
         intelligence_tier(self.intelligence())
@@ -80,6 +80,7 @@ impl Body {
     pub fn vision(&self) -> i32 {
         self.parts
             .iter()
+            .filter(|p| !p.disabled)
             // Creature batch 3: a living hollow part sees like a head (its
             // own vision, else `HOLLOW_VISION`).
             .filter_map(|p| match p.category() {
@@ -134,10 +135,11 @@ impl Body {
     pub fn regenerate(&mut self, amount: i32) {
         for _ in 0..amount {
             let Some(p) = self.parts.iter_mut().filter(|p| p.hp < p.max_hp()).max_by_key(|p| p.max_hp() - p.hp) else {
-                return;
+                break;
             };
             p.hp += 1;
         }
+        self.refresh_alien_parts();
     }
 
     /// A structural part's own redirect chance in percent, raised by its
@@ -153,7 +155,7 @@ impl Body {
     pub fn redirect_part(&self) -> Option<(PartId, i32)> {
         self.parts
             .iter()
-            .filter(|p| p.category() == Category::Structural && p.def.redirect > 0)
+            .filter(|p| p.category() == Category::Structural && p.def.redirect > 0 && !p.disabled)
             .map(|p| (p.id, self.torso_redirect(p)))
             .max_by_key(|(_, r)| *r)
     }
@@ -168,7 +170,7 @@ impl Body {
     pub fn redirect_for(&self, target: PartId) -> Option<(PartId, i32)> {
         let is_head = self.part(target).is_some_and(|p| p.category() == Category::Head);
         if is_head {
-            let redirects = |p: &Part| p.category() == Category::Structural && p.def.redirect > 0;
+            let redirects = |p: &Part| p.category() == Category::Structural && p.def.redirect > 0 && !p.disabled;
             let own = self
                 .parent(target)
                 .filter(|p| redirects(p))

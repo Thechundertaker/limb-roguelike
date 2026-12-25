@@ -43,6 +43,10 @@ impl Game {
     /// into mulch (one pile on the tile); the rest drop intact (Chig,
     /// 2026-12-11).
     pub(super) fn cut(&mut self, idx: usize, part: PartId, killer: &str, how: Cut) {
+        // Nothing cuts an alien part off (`alien_parts`).
+        if how == Cut::Sever && self.actors[idx].body.part(part).is_some_and(Part::is_alien) {
+            return;
+        }
         let sealed = self.seals();
         let weak = self.weak_spot_hit(idx, part); // creature batch 3 oddities: weak spot
         self.cut_inner(idx, part, killer, how);
@@ -113,6 +117,7 @@ impl Game {
             self.message("Your last head is gone. You die.".to_string());
             return;
         }
+        let loose = self.dissolve_alien_parts(idx, loose);
         // A severing blow that kills (an animal's head is its root, so
         // everything hangs beyond it) drops only the cut part intact; the
         // rest is a corpse and rolls like any other.
@@ -261,7 +266,8 @@ impl Game {
                 }
                 continue;
             }
-            if intact.contains(&p.id) {
+            // Nothing rots an alien part (the player's: a creature's dissolved).
+            if intact.contains(&p.id) || p.is_alien() {
                 rot.dropped += 1;
                 self.floor.push((pos, p));
                 continue;

@@ -189,8 +189,10 @@ impl Game {
     /// player.
     fn stitch_parts_near(&self) -> bool {
         let me = self.actors[0].pos;
-        let near =
-            |c: Category| self.floor.iter().any(|(p, part)| part.category() == c && distance(*p, me) <= STITCH_RANGE);
+        let near = |c: Category| {
+            let fits = |p: &Part| p.category() == c && !p.is_alien();
+            self.floor.iter().any(|(p, part)| fits(part) && distance(*p, me) <= STITCH_RANGE)
+        };
         near(Category::Head) && near(Category::Structural)
     }
 

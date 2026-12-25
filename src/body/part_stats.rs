@@ -77,6 +77,9 @@ pub(super) fn stat_pct(x: f32) -> String {
 /// A part's info-panel stats, in `body` if it is attached to one (so its
 /// appendages, its limb and its position count) or alone if loose.
 pub(super) fn part_stats_in(part: &Part, body: Option<&Body>) -> Vec<PartStat> {
+    if !part.is_readable() {
+        return part.unread_stats();
+    }
     let d = part.def;
     let mut out = vec![
         PartStat::new("Size", d.size.to_string(), d.size.to_string()),

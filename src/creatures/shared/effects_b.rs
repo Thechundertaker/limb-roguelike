@@ -98,7 +98,9 @@ impl Body {
     /// The extra on `part` that would take a hit meant for it (a lizard's
     /// detachable tail), if any.
     pub fn decoy_on(&self, part: PartId) -> Option<PartId> {
-        self.effects_on(part).into_iter().find(|(_, e)| *e == ExtraEffect::Decoy).map(|(id, _)| id)
+        // (An alien part never lets go, whatever an organ gave it.)
+        let sheds = |id: PartId| !self.part(id).is_some_and(Part::is_alien);
+        self.effects_on(part).into_iter().find(|(id, e)| *e == ExtraEffect::Decoy && sheds(*id)).map(|(id, _)| id)
     }
 
     /// Whether `part` is a head that can pull itself in (a retracting neck

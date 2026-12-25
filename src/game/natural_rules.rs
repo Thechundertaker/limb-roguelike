@@ -393,7 +393,7 @@ impl Game {
         // Limbs, appendages and extras: never heads or torsos.
         let slot_for = |p: &Part| -> Option<(PartId, usize)> {
             let kind = p.category();
-            if matches!(kind, Category::Head | Category::Structural) || p.is_seal() {
+            if matches!(kind, Category::Head | Category::Structural) || p.left_alone() {
                 return None;
             }
             place_for_part(body, None, kind)
@@ -519,9 +519,11 @@ impl Game {
     /// cut (the part and its branch), with its kind and where it sits.
     pub(super) fn parts_about_to_fall(&self, idx: usize, part: PartId) -> B2CutInfo {
         let body = &self.actors[idx].body;
+        // No alien part grows or crawls back.
         body.branch(part)
             .into_iter()
-            .filter_map(|id| body.part(id).map(|p| (id, p.def, p.pos, body.holder_of(id))))
+            .filter_map(|id| body.part(id).filter(|p| !p.is_alien()))
+            .map(|p| (p.id, p.def, p.pos, body.holder_of(p.id)))
             .collect()
     }
 

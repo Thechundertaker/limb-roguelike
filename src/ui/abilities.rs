@@ -105,6 +105,9 @@ fn key_text(mode: AbilityMode) -> String {
 
 /// The ability's name on the screen: a natural shot names its verb.
 pub fn row_name(game: &Game, row: &AbilityRow) -> String {
+    if game.player().body.part(row.part).is_some_and(|p| !p.is_readable()) {
+        return game.in_alien_script(row.kind.name());
+    }
     let verb = game.player().body.part(row.part).and_then(|p| p.def.ranged.as_ref()).map(|r| r.verb);
     match verb {
         Some(v) if row.kind == crate::game::AbilityKind::Ranged => format!("{} ({v})", row.kind.name()),
@@ -200,7 +203,7 @@ impl AbilitiesScreen {
                 let r = rows[i];
                 game.cycle_ability_mode(r.part_name, r.kind, back);
                 let now = game.ability_mode_of(r.part_name, r.kind);
-                self.note = Some(format!("{} ({}): {}.", r.kind.name(), r.part_name, mode_text(now)));
+                self.note = Some(format!("{} ({}): {}.", row_name(game, &r), r.label, mode_text(now)));
             }
             AbilityEvent::Bind(i, d) => {
                 let r = rows[i];
@@ -209,11 +212,11 @@ impl AbilitiesScreen {
                     .find(|o| o.mode == AbilityMode::Key(d) && !(o.part_name == r.part_name && o.kind == r.kind));
                 self.note = Some(if game.set_ability_mode(r.part_name, r.kind, AbilityMode::Key(d)) {
                     match old {
-                        Some(o) => format!("{d} now uses {}. {} lost its key.", r.kind.name(), o.kind.name()),
-                        None => format!("{d} now uses {}.", r.kind.name()),
+                        Some(o) => format!("{d} now uses {}. {} lost its key.", row_name(game, &r), row_name(game, o)),
+                        None => format!("{d} now uses {}.", row_name(game, &r)),
                     }
                 } else {
-                    format!("{} can only be Off or Auto.", r.kind.name())
+                    format!("{} can only be Off or Auto.", row_name(game, &r))
                 });
             }
         }
@@ -265,7 +268,7 @@ impl AbilitiesScreen {
                 top,
                 name_color,
             );
-            text(&clip_text(r.part_name, COL_MODE - COL_PART - 10.0, TEXT_SIZE), g.x + COL_PART, top, name_color);
+            text(&clip_text(r.label, COL_MODE - COL_PART - 10.0, TEXT_SIZE), g.x + COL_PART, top, name_color);
             text(&mode_text(r.mode), g.x + COL_MODE, top, mode_color);
             let status_color = if ready { GOOD_COLOR } else { DIM_TEXT };
             text(&clip_text(&status, W - COL_STATUS - PAD, TEXT_SIZE), g.x + COL_STATUS, top, status_color);

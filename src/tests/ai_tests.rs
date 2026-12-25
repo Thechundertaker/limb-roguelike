@@ -103,7 +103,7 @@ fn the_dragon_is_the_only_natural_tier_3() {
     for s in Species::ALL {
         // The dragon and the tier 3 minds are born at tier 3: exactly the
         // natural tier 3 species (`[species.natural_tier3]` in snapshots.txt).
-        assert_eq!(fresh(s).intelligence_tier() == 3, crate::mutate::natural_tier3(s), "{s:?}");
+        assert_eq!(fresh(s).intelligence_tier() >= 3, crate::mutate::natural_tier3(s), "{s:?}");
     }
     assert_eq!(fresh(Species::Dragon).intelligence(), 12.0);
 }
@@ -120,8 +120,9 @@ fn every_other_species_with_one_plain_head_is_tier_1() {
 }
 
 #[test]
-fn tier_bounds_are_4_and_12() {
-    for (total, tier) in [(0.0, 1), (1.0, 1), (3.0, 1), (3.9, 1), (4.0, 2), (11.0, 2), (11.9, 2), (12.0, 3), (40.0, 3)]
+fn tier_bounds_are_4_12_and_30() {
+    for (total, tier) in
+        [(0.0, 1), (1.0, 1), (3.0, 1), (3.9, 1), (4.0, 2), (11.0, 2), (11.9, 2), (12.0, 3), (29.9, 3), (30.0, 4)]
     {
         assert_eq!(body::intelligence_tier(total), tier, "{total}");
     }

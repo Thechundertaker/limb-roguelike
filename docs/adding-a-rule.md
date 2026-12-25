@@ -21,6 +21,9 @@ play it in a test.
      (pricing the catalogue panics with a pointer if one is missing).
    - `keyword`: the tooltip phrase; add its `kw(...)` line in
      `build_glossary` (`src/ui/keywords.rs`). A test fails if it is missing.
+   `ExtraEffect::at_share` (`src/body/alien.rs`) has no catch-all either: add
+   the arm there that says what an alien part keeps of it when only part of it
+   works.
 3. **Game logic**: a new file `src/game/<rule>.rs` and its `mod` line in
    `src/game.rs`.
 4. **State** (`src/game/rule_state.rs`): one field in `ActorRules`

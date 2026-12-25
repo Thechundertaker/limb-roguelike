@@ -150,7 +150,7 @@ pub struct RangedInfo {
 }
 
 impl Game {
-    /// An actor's intelligence tier, 1 to 3, from the heads it has now.
+    /// An actor's intelligence tier, 1 to 4, from the heads it has now.
     pub fn tier_of(&self, a: &Actor) -> u32 {
         a.body.intelligence_tier()
     }

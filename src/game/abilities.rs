@@ -78,7 +78,10 @@ pub struct Abilities {
 #[derive(Clone, Copy, Debug)]
 pub struct AbilityRow {
     pub part: PartId,
+    /// Its template's name: what the settings go by.
     pub part_name: &'static str,
+    /// Its name as the player reads it (`Part::name`).
+    pub label: &'static str,
     pub kind: AbilityKind,
     pub mode: AbilityMode,
     /// The extra effect behind it (None for a natural ranged attack).
@@ -250,7 +253,7 @@ impl Game {
                     continue;
                 }
                 let mode = self.ability_mode_of(p.def.name, kind);
-                rows.push(AbilityRow { part: p.id, part_name: p.def.name, kind, mode, effect });
+                rows.push(AbilityRow { part: p.id, part_name: p.def.name, label: p.name(), kind, mode, effect });
             }
         }
         rows

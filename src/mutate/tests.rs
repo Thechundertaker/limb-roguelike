@@ -160,7 +160,7 @@ fn only_the_loner_reaches_intelligence_tier_3() {
                 let k = make_kind(role, budget, &mut rng);
                 assert!(k.proto.intelligence_tier() < 3, "{} ({role:?}) is tier 3", k.name);
             }
-            smart_loners += (make_kind(Role::Loner, budget, &mut rng).proto.intelligence_tier() == 3) as u32;
+            smart_loners += (make_kind(Role::Loner, budget, &mut rng).proto.intelligence_tier() >= 3) as u32;
         }
     }
     // The reroll is doing real work: mutation does reach tier 3.

@@ -225,6 +225,8 @@ pub enum Operation {
     GuidedEvolve { part: PartId, into: &'static str },
     /// Turn an empty slot into one of type `kind` for good. Free.
     Reshape { holder: PartId, slot: usize, kind: Category },
+    /// Take an alien part off whole; nothing else can (`alien_parts`). Free.
+    TakeOff { part: PartId },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]

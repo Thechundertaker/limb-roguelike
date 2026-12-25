@@ -720,7 +720,7 @@ fn sim_organs() {
 #[test]
 #[ignore]
 fn sim_carriers() {
-    let smart: Vec<Species> = Species::ALL.into_iter().filter(|s| intel_tier(*s) == 3).collect();
+    let smart: Vec<Species> = Species::ALL.into_iter().filter(|s| intel_tier(*s) >= 3).collect();
     let all = PotionKind::all();
     let kinds: Vec<(u32, Kind)> = smart.iter().map(|s| (1, Kind::plain(*s, Role::Loner))).collect();
     let pool = Pool { kinds, seeds: pt_env("SIM_SEEDS", 60) };

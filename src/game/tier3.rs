@@ -303,7 +303,9 @@ impl Game {
     fn take_loose_heads(&mut self, idx: usize) -> bool {
         let Some((holder, slot)) = Self::open_head_slot(&self.actors[idx].body) else { return false };
         let me = self.actors[idx].pos;
-        if let Some(i) = self.floor.iter().position(|(p, part)| *p == me && part.category() == Category::Head) {
+        if let Some(i) =
+            self.floor.iter().position(|(p, part)| *p == me && part.category() == Category::Head && !part.is_alien())
+        {
             let (_, part) = self.floor.remove(i);
             let part_name = part.name();
             let body = &self.actors[idx].body;
@@ -330,6 +332,7 @@ impl Game {
             .iter()
             .filter(|(p, part)| {
                 part.category() == Category::Head
+                    && !part.is_alien()
                     && !self.occupied(*p)
                     && (Some(*p) == remembered || self.sees(idx, *p))
             })
@@ -344,13 +347,18 @@ impl Game {
     fn stitch_spot(&self, idx: usize) -> Option<(i32, i32)> {
         let me = self.actors[idx].pos;
         let torso_near = |spot: (i32, i32)| {
-            self.floor.iter().any(|(q, p)| p.category() == Category::Structural && distance(*q, spot) <= STITCH_RANGE)
+            self.floor.iter().any(|(q, p)| {
+                p.category() == Category::Structural && !p.is_alien() && distance(*q, spot) <= STITCH_RANGE
+            })
         };
         let goal = self.actors[idx].rules.t3.errand_goal;
         self.floor
             .iter()
             .filter(|(p, part)| {
-                part.category() == Category::Head && (Some(*p) == goal || self.sees(idx, *p)) && torso_near(*p)
+                part.category() == Category::Head
+                    && !part.is_alien()
+                    && (Some(*p) == goal || self.sees(idx, *p))
+                    && torso_near(*p)
             })
             .map(|(p, _)| *p)
             .min_by_key(|p| (Some(*p) != goal, distance(me, *p)))
@@ -390,8 +398,9 @@ impl Game {
     /// slots. Each keeps its HP and acceptance. Returns the horror's id.
     pub fn make_horror(&mut self, idx: usize, spot: (i32, i32)) -> Option<u32> {
         let tile = self.tile_for_horror(spot)?;
-        let near: Vec<usize> =
-            (0..self.floor.len()).filter(|i| distance(self.floor[*i].0, spot) <= STITCH_RANGE).collect();
+        let near: Vec<usize> = (0..self.floor.len())
+            .filter(|i| distance(self.floor[*i].0, spot) <= STITCH_RANGE && !self.floor[*i].1.is_alien())
+            .collect();
         let best = |kind: Category, key: &dyn Fn(&Part) -> f32| {
             near.iter()
                 .copied()
