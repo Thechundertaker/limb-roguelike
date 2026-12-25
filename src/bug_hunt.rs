@@ -61,7 +61,10 @@ fn body_problem(b: &Body) -> Option<String> {
             return Some(format!("{}: acceptance {}", p.name(), p.acceptance));
         }
         if let Some(share) = p.def.alien {
-            if share != Share::of_tier(b.intelligence_tier()) || p.hp < 0 || (p.hp == 0) != p.disabled {
+            // A limb can also be out with the ordinary one it hangs from.
+            let trunk = matches!(p.category(), Category::Head | Category::Structural);
+            let fits = if p.hp > 0 { !(trunk && p.disabled) } else { p.hp == 0 && p.disabled };
+            if share != Share::of_tier(b.intelligence_tier()) || !fits {
                 return Some(format!("{}: {share:?} at {} HP, disabled: {}", p.def.name, p.hp, p.disabled));
             }
         }
@@ -695,12 +698,14 @@ fn monkey(theme: Theme, seed: u64, steps: usize) -> (Life, Vec<String>) {
                 .parts
                 .iter_mut()
                 .chain(loose)
-                .filter(|p| matches!(p.category(), Category::Head | Category::Extra))
+                // Alien ones can't be destroyed: let them be knocked out.
+                .filter(|p| matches!(p.category(), Category::Head | Category::Extra) && !p.is_alien())
             {
                 p.organ.hp = p.organ.hp.max(100_000);
                 p.hp = p.max_hp();
             }
         }
+        g.actors[0].body.refresh_disabled();
         g.update_fov();
     };
     let mut bad = Vec::new();

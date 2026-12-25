@@ -8,7 +8,7 @@ use crate::game::special_rooms::{SpecialKind, SpecialRoom};
 use crate::game::{Action, Cut, Game, Operation, Source, Species, PLAYER_ID};
 use crate::map::{Room, Tile};
 use crate::save;
-use crate::test_util::{bare_arena, find, graft, human_game, spawn, torso};
+use crate::test_util::{bare_arena, find, graft, human_game, logged, spawn, torso};
 
 const ME: (i32, i32) = (3, 4);
 
@@ -169,6 +169,8 @@ fn you_die_when_no_head_works() {
     g.test_cut(PLAYER_ID, own, "a rat", Cut::Destroy);
     assert!(g.player().body.is_alive());
     assert!(hurt(&mut g, 0, skull, 1000), "the last head is the end of the body");
+    g.test_cut(PLAYER_ID, skull, "a rat", Cut::Destroy);
+    assert!(logged(&g, "goes dark") && logged(&g, "You die."));
 }
 
 // ---- Nothing but the table takes one off ----

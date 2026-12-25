@@ -72,6 +72,7 @@ impl Game {
         let name = self.actors[idx].name();
         let Some(part_name) = self.actors[idx].body.part(part).map(|p| p.name()) else { return };
         let what = self.actors[idx].owned(part_name);
+        let alien = self.actors[idx].body.part(part).is_some_and(Part::is_alien);
         // creature rules: heads, bone knit, moult
         let notes = self.rules_before_cut(idx, part, killer);
         // Creature rules: an ash heart or rise again saves the player.
@@ -86,7 +87,12 @@ impl Game {
         let best_extra = crate::consumables::strongest_extra(&self.actors[idx].body.parts);
         let best_element = self.actors[idx].body.base_net_affinity().strongest();
         let Fallen { intact, loose, crumbled, also_destroyed, seal_cut } = self.take_off(idx, part, how);
-        let line = cut_line(&what, part, how, &intact, &loose, also_destroyed);
+        // Nothing destroys an alien part, even the head a body dies with.
+        let line = if alien {
+            format!("{what} goes dark")
+        } else {
+            cut_line(&what, part, how, &intact, &loose, also_destroyed)
+        };
         self.message(format!("{line}!"));
         self.cue_loss(idx, how);
         if seal_cut || (crumbled && self.actors[idx].body.is_alive()) {
