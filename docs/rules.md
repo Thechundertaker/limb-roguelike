@@ -1194,7 +1194,7 @@ the places are in `src/mapgen/alien_places.rs`.
   skipped. The proof always comes first, and a numbered floor always lies
   between the two (guess).
 - **Five aliens a run.** Two wait in The proof and the other three in Freedom,
-  all at once. They are worth 2 and 3 times the budget of the floor's mutant
+  all at once. They are worth 2 and 3.5 times the budget of the floor's mutant
   guardian, shared among them (guess). There are never any others.
 - **The places.** The proof is a bare white room with four pillars and five
   cameras. Freedom is the round hall of a saucer, with machines to hide behind

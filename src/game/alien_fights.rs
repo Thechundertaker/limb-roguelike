@@ -54,7 +54,7 @@ impl Stop {
     fn budget_mult(self) -> f32 {
         match self {
             Stop::TheProof => 2.0,
-            Stop::Freedom => 3.0,
+            Stop::Freedom => 3.5,
         }
     }
 }

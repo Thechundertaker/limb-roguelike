@@ -1,33 +1,34 @@
 # The alien fights
 
 How the whole-run bot does against the run's aliens (`src/run_sim/aliens.rs`,
-2026-12-25), before their arenas exist: one bare room with four pillars, a
-body that got to that floor, healed, with the mulch it had, and random alien
-parts fitted. Two aliens share twice the budget of the floor's mutant
-guardian, as much as a boss has; three share three times that. 96 fights a
-row.
+2026-12-25) in The proof and Freedom: a body that got to that floor, healed,
+with the mulch it had, and random alien parts fitted (3 and 6). The two aliens
+of The proof share twice the budget of the floor's mutant guardian, as much as
+a boss has; the three of Freedom share 3.5 times that. 96 fights a row.
 
 `RUN_STYLES=0,1 ALIEN_FLOORS=5,10 RUN_N=96 cargo test --release sim_aliens --
 --ignored --nocapture`
 
 | player | after floor | fight | lost % | stuck % | median turns if won | 9 in 10 under |
 |---|---|---|---|---|---|---|
-| builder | 5 | two aliens, 3 parts worn | 14.6 | 0 | 35 | 72 |
-| builder | 5 | three aliens, 6 parts worn | 20.8 | 3.1 | 44 | 91 |
-| builder | 10 | two aliens, 3 parts worn | 10.4 | 1.0 | 39 | 89 |
-| builder | 10 | three aliens, 6 parts worn | 22.9 | 5.2 | 45 | 106 |
-| casual | 5 | two aliens, 3 parts worn | 20.8 | 3.1 | 61 | 162 |
-| casual | 5 | three aliens, 6 parts worn | 29.2 | 4.2 | 76 | 232 |
+| builder | 5 | The proof | 8.3 | 2.1 | 39 | 83 |
+| builder | 5 | Freedom | 25.0 | 3.1 | 53 | 127 |
+| builder | 10 | The proof | 10.4 | 3.1 | 41 | 82 |
+| builder | 10 | Freedom | 11.5 | 2.1 | 57 | 140 |
+| casual | 5 | The proof | 22.9 | 9.4 | 60 | 168 |
+| casual | 5 | Freedom | 36.5 | 2.1 | 76 | 408 |
 
-- **The first fight is about as hard as a boss, the second harder** (`bosses.md`:
-  the builder loses 13.5% on floor 5 and 10.4% on floor 10, the casual bot
-  22.9% on floor 5). So the budgets of
-  2 and 3 guardians stand.
+- **The proof is about as hard as a boss, Freedom harder** (`bosses.md`: the
+  builder loses 13.5% on floor 5 and 10.4% on floor 10, the casual bot 22.9%
+  on floor 5).
+- **Freedom's number is steep.** At 3 guardians the saucer was no harder than
+  The proof (the builder lost 7.3% on floor 5, the casual bot 28.1%), since its
+  aliens arrive one after another. At 4 it was a wall (37.5% and 49.0%).
 - **They take longer than a boss** (a median of 22 and 24 turns for the
-  builder, 30 for the casual bot): an
-  alien's limbs are only knocked out, and mostly the core ends it.
-- **The stuck fights are the bot's.** Two were traced: an armoured player and
+  builder, 30 for the casual bot): an alien's limbs are only knocked out, and
+  mostly the core ends it.
+- **The stuck fights are the bot's.** Three were traced: an armoured player and
   an armoured alien that hardly hurt each other, until the bot gives up on it
-  and waits.
+  and only waits and heals. A player can go on hitting.
 - The bot doesn't know what a core is, so it never aims at one. A player who
   watches for the shudder should do better.
