@@ -237,6 +237,8 @@ impl Game {
             let mind = Part::new(self.ids.next(), &BOSS_MIND, LimbPos::Lower);
             body.add(mind, Some(id));
         }
+        // With its mind on, its alien parts work whole.
+        body.refresh_alien_parts();
     }
 
     /// `fortify_heads` for a boss that rises again in a new body.
@@ -304,7 +306,11 @@ impl Game {
             a.rules.b2.buried = false;
             a.rules.b2.disguise = None;
             let name = a.name();
+            let strange = a.body.parts.iter().any(Part::is_alien);
             self.message(format!("The gate slams shut behind you. It opens again when the {name} is dead."));
+            if strange {
+                self.message("Something grows on it that was never its own.".to_string());
+            }
         }
         self.tell_gimmick();
         self.cue_own(Sound::Place(Place::GateShuts));

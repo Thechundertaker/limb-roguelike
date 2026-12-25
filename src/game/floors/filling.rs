@@ -325,7 +325,11 @@ impl Game {
         if kind.role == Role::Guardian {
             self.add_seal(&mut body);
         }
+        let mut boss_proto = None;
         if kind.role == Role::FloorBoss {
+            self.wear_alien_parts(&mut body);
+            // What it rises again as, alien parts and all.
+            boss_proto = Some(body.clone());
             self.fortify_heads(&mut body);
         }
         let id = self.add_creature(kind.species, body, pos);
@@ -345,9 +349,9 @@ impl Game {
         if proto.ash_heart().is_some()
             || super::super::grips_and_rising::rise_count(proto) > 0
             || second_lives
-            || kind.role == Role::FloorBoss
+            || boss_proto.is_some()
         {
-            a.proto = Some(std::sync::Arc::new(proto.clone()));
+            a.proto = Some(std::sync::Arc::new(boss_proto.unwrap_or_else(|| proto.clone())));
         }
         a.mind.room = room;
         self.start_dug_in(id); // creature batch 2: burrowers start dug in (GUESS)

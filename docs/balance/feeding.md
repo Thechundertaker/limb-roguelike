@@ -5,7 +5,7 @@ The whole-run bot on floors 5 to 10, unfed and fed to each level
 the same bodies, those that got to the stairs of floor 4, and feeds floor 5
 and floor 10 to its level. A body that can't pay is lent the mulch.
 Played when arthropod, mundane and undead bosses had their gimmicks and the
-other types had none yet.
+other types had none yet, and before a fed boss wore alien parts.
 
 `RUN_N=96 cargo test --release sim_feeding -- --ignored --nocapture`
 
@@ -68,3 +68,22 @@ How far to trust it: about 10 points either way on a floor's losses, 5 where few
 die. Strength counts damage and endurance, so an affix that only causes a
 status or gives mulch doesn't show in it. The bot doesn't flee, doesn't choose the easier of the two bosses and doesn't
 decide by its strength whether to feed, as a player would.
+
+## Alien parts on the boss
+
+The fight on floor 5 alone, with every boss gimmick in, for the same bodies
+with and without the boss's alien parts (`BOSS_FED=1 RUN_STYLES=0,1 RUN_N=288
+cargo test --release sim_bosses -- --ignored --nocapture`, 2026-12-25).
+288 fights a number, so each is good to about 5 or 6 points.
+
+| player | level | lost % without them | lost % with them | median turns, without and with |
+|---|---|---|---|---|
+| builder | 1 | 29.9 | 31.6 | 26, 27 |
+| casual | 1 | 36.5 | 42.0 | 34, 33 |
+| builder | 3 | 55.6 | 68.8 | 24, 24 |
+| casual | 3 | 60.8 | 72.2 | 33, 35 |
+
+- **One part changes little, three make a hard fight harder**: about 12 points
+  more fights lost at level 3.
+- **The fights don't get longer**, and none got stuck on a part that can't be
+  destroyed.

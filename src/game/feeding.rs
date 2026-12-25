@@ -350,7 +350,8 @@ mod tests {
                 assert_eq!(gear.len(), base.len(), "seed {seed}");
                 better = 0;
                 for (a, b) in base.iter().zip(&gear) {
-                    assert_eq!((a.id, a.def.name, a.roll.material), (b.id, b.def.name, b.roll.material));
+                    // Not their ids: the boss's alien parts take some.
+                    assert_eq!((a.def.name, a.roll.material), (b.def.name, b.roll.material));
                     assert!(b.roll.affixes.starts_with(&a.roll.affixes), "seed {seed}: {} to {}", a.name(), b.name());
                     let step = b.roll.affixes.len() - a.roll.affixes.len();
                     // Weapons a species is born with (floor 0) stay plain.

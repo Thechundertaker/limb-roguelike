@@ -138,7 +138,10 @@ fn feeding_problem(g: &Game) -> Option<String> {
     }
     let boss = g.boss.as_ref()?;
     let picks = boss.picks.as_ref().map_or(0, |p| p.left + p.taken.len() as u32);
-    (picks != g.fed).then(|| format!("{picks} picks on a floor fed to level {}", g.fed))
+    let best = boss.picks.as_ref().map(|p| &p.best.body.parts);
+    let alien = best.map_or(0, |parts| parts.iter().filter(|p| p.is_alien()).count() as u32);
+    ((picks, alien) != (g.fed, g.fed))
+        .then(|| format!("{picks} picks, {alien} of them alien, on a floor fed to level {}", g.fed))
 }
 
 /// One of the ways down, and a boss floor fed to any level.
