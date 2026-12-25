@@ -44,6 +44,9 @@ pub(super) fn go_down(game: &mut Game) -> Mode {
     if let Some(two) = game.look_down() {
         return Mode::Stairs(StairsMenu::new(two, game));
     }
+    if let Some(stop) = game.next_stop().filter(|_| game.can_go_down()) {
+        return Mode::Stairs(StairsMenu::to_stop(stop, game));
+    }
     // Off the stairs or with seals left, the rules say why not. With
     // nothing to choose (the tutorial, `--theme=`) it goes down.
     game.player_act(Action::Descend);

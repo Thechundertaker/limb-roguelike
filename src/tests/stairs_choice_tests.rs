@@ -22,6 +22,7 @@ fn theme_of(way: Way) -> Theme {
     match way {
         Way::Floor(theme) => theme,
         Way::Boss(_) => Theme::Colosseum,
+        Way::Stop(stop) => stop.theme(),
     }
 }
 

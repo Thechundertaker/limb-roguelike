@@ -564,7 +564,7 @@ async fn main() {
             mode = Mode::Map;
             ranged = RangedMemory::default();
         }
-        let before = (game.depth, game.state);
+        let before = (place(&game), game.state);
         let spot_before = mode.spot();
         let picks_before = game.picks_left();
         let map_view = matches!(mode, Mode::Map) && game.state == RunState::Playing;
@@ -761,7 +761,7 @@ async fn main() {
             screen.draw_map(&game, &lay);
         }
         hits.take(&mut game);
-        if game.depth != before.0 {
+        if place(&game) != before.0 {
             // They happened on the floor above.
             hits.clear();
         }
@@ -805,6 +805,14 @@ async fn main() {
     }
 }
 
+/// Where a run is: its floor number and what the floor looks like, since the
+/// aliens' places share the number of the floor above them.
+type Place = (u32, Theme);
+
+fn place(game: &Game) -> Place {
+    (game.depth, game.theme)
+}
+
 /// Put the contextual hint that is due, if any, in the log, and remember
 /// that it was shown (at once: each shows only once ever).
 fn show_hint(game: &mut Game, hints: &mut HintWatch, settings: &mut Settings) {
@@ -820,16 +828,16 @@ fn show_hint(game: &mut Game, hints: &mut HintWatch, settings: &mut Settings) {
 }
 
 /// Keep the files on disk in step with what this frame did to the run
-/// (`before`: its floor and state at the start): a new floor autosaves,
+/// (`before`: its place and state at the start): a new floor autosaves,
 /// and a death deletes the save and goes on the high scores.
-fn keep_files(store: &Store, game: &mut Game, before: (u32, RunState)) {
+fn keep_files(store: &Store, game: &mut Game, before: (Place, RunState)) {
     if game.state == RunState::Dead {
         if before.1 == RunState::Playing {
             store.delete();
             // A list that can't be written is not worth a crash.
             let _ = store.add_score(&Score::of(game));
         }
-    } else if game.depth != before.0 {
+    } else if place(game) != before.0 {
         if let Err(why) = store.save(game) {
             game.message(format!("The run couldn't be saved ({why})."));
         }
@@ -865,24 +873,34 @@ fn draw_prompt(text: &str) {
 #[cfg(test)]
 mod main_tests {
     use super::*;
+    use crate::game::alien_fights::Stop;
+    use crate::game::Way;
     use crate::test_util::temp_store;
 
     #[test]
     fn stairs_autosave_and_death_deletes_the_save_and_scores_the_run() {
         let (store, _dir) = temp_store("keep-files");
         let mut game = Game::new(5);
-        keep_files(&store, &mut game, (1, RunState::Playing));
+        let first = place(&game);
+        keep_files(&store, &mut game, (first, RunState::Playing));
         assert!(store.saved().is_none(), "nothing happened, nothing saved");
         game.enter_floor(2);
-        keep_files(&store, &mut game, (1, RunState::Playing));
+        keep_files(&store, &mut game, (first, RunState::Playing));
         assert_eq!(store.saved().unwrap().header.unwrap().floor, 2);
+        // The aliens' places have no number of their own.
+        store.delete();
+        let second = place(&game);
+        game.enter_floor_as(2, Way::Stop(Stop::TheProof));
+        keep_files(&store, &mut game, (second, RunState::Playing));
+        assert!(store.saved().is_some());
+        let last = place(&game);
         game.state = RunState::Dead;
         game.score = 7.5;
         game.cause_of_death = Some("Lost your last head to a rat".to_string());
-        keep_files(&store, &mut game, (2, RunState::Playing));
+        keep_files(&store, &mut game, (last, RunState::Playing));
         assert!(store.saved().is_none(), "death is final");
         // Later frames on the death screen don't score it again.
-        keep_files(&store, &mut game, (2, RunState::Dead));
+        keep_files(&store, &mut game, (last, RunState::Dead));
         let scores = store.scores();
         assert_eq!(scores.len(), 1);
         assert_eq!(

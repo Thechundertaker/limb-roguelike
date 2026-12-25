@@ -34,7 +34,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 fn themes() -> Vec<Theme> {
     match std::env::var("HUNT_THEMES") {
         Ok(names) => names.split(',').map(|n| Theme::parse(n).unwrap_or_else(|| panic!("no theme {n}"))).collect(),
-        Err(_) => Theme::ALL.into_iter().chain([Theme::Colosseum]).collect(),
+        Err(_) => Theme::ALL.into_iter().chain(Theme::NEVER_ROLLED).collect(),
     }
 }
 
@@ -110,6 +110,23 @@ fn gate_problem(g: &Game) -> Option<String> {
         Phase::Fighting if !inside => Some("the player got out of the arena".into()),
         Phase::Waiting | Phase::Fighting if !there => Some("the boss is gone and the stairs are shut".into()),
         Phase::Over if there => Some("the boss lives and the stairs are open".into()),
+        _ => None,
+    }
+}
+
+/// What is wrong with a fight with the aliens and the stairs there.
+fn alien_problem(g: &Game) -> Option<String> {
+    let there = g.actors.iter().any(|a| a.rules.alien.is_alien());
+    let Some(fight) = &g.alien_fights.now else {
+        return there.then(|| "an alien on a numbered floor".into());
+    };
+    if g.state != RunState::Playing {
+        return None;
+    }
+    match (fight.over, g.stairs) {
+        (true, None) => Some("the aliens are dead and there are no stairs".into()),
+        (false, Some(_)) => Some("stairs before the aliens are dead".into()),
+        (over, _) if over == there => Some(format!("a fight that is over: {over}, with aliens alive: {there}")),
         _ => None,
     }
 }
@@ -214,6 +231,7 @@ fn problems(g: &Game) -> Vec<String> {
         bad.push(format!("the pack holds {} of {}", g.carried(), g.capacity()));
     }
     bad.extend(gate_problem(g));
+    bad.extend(alien_problem(g));
     bad.extend(feeding_problem(g));
     if g.state == RunState::Playing {
         let own = crate::fov::field_of_view(&g.map, g.player().pos, g.actor_vision(g.player()));
@@ -261,14 +279,19 @@ fn floor_problems(g: &Game) -> Vec<String> {
     let walk = walk_distances(&g.map, start);
     let wary = walk_distances_by(&g.map, Moves::ON_FOOT.wary(), start);
     let at = |d: &[Option<i32>], p| g.map.index(p).and_then(|i| d[i]);
-    let stairs = g.stairs.expect("stairs");
+    let fight = g.alien_fights.now.is_some();
+    // Where aliens wait there are none yet.
+    let Some(stairs) = g.stairs.or(fight.then(|| g.rooms[0].center())) else {
+        bad.push("no stairs".into());
+        return bad;
+    };
     if at(&walk, stairs).is_none() {
         bad.push("the stairs can't be reached".into());
     }
     if at(&wary, stairs).is_none() {
         bad.push("the stairs can only be reached over embers".into());
     }
-    if g.map.tile(stairs.0, stairs.1) != Tile::Stairs {
+    if !fight && g.map.tile(stairs.0, stairs.1) != Tile::Stairs {
         bad.push("no stairs where they should be".into());
     }
     if g.stairs_open() {
@@ -292,7 +315,7 @@ fn floor_problems(g: &Game) -> Vec<String> {
         }
     }
     for a in g.actors.iter().skip(1) {
-        if g.room_at(a.pos) == g.arrival_room {
+        if !fight && g.room_at(a.pos) == g.arrival_room {
             bad.push(format!("{} starts in the arrival room", a.name()));
         }
         if !g.map.holds(a.pos, a.body.moves()) {
@@ -665,7 +688,7 @@ fn anything(g: &Game, rng: &mut Rng) -> Action {
             goals.extend(g.stairs);
             goals.extend(g.special.iter().map(|s| g.rooms[s.room].center()));
             goals.extend(g.floor_gear.iter().take(3).map(|x| x.0));
-            let to = goals[(g.player_turns / 25) as usize % goals.len()];
+            let to = goals.get((g.player_turns / 25) as usize % goals.len().max(1)).copied().unwrap_or(me.pos);
             match g.path_by(me.body.moves(), me.pos, to).and_then(|p| p.first().copied()) {
                 Some(s) if rng.percent(80) => Action::Move(s.0 - me.pos.0, s.1 - me.pos.1),
                 _ => Action::Move(d.0, d.1),
@@ -801,10 +824,15 @@ fn monkey(theme: Theme, seed: u64, steps: usize) -> (Life, Vec<String>) {
             }
             safe(&mut g);
             if step % 400 == 399 {
-                let keepers = g.actors.iter().filter(|a| a.body.has_seal() || g.is_floor_boss(a.id));
+                let keeps = |a: &&Actor| a.body.has_seal() || g.is_floor_boss(a.id) || a.rules.alien.is_alien();
+                let keepers = g.actors.iter().filter(keeps);
                 let keepers: Vec<u32> = keepers.filter(|a| !a.is_player()).map(|a| a.id).collect();
                 keepers.into_iter().for_each(|id| g.test_kill(id, "you"));
-                let stairs = g.stairs.expect("stairs");
+                if g.aliens_live() {
+                    // The turn that ends the fight.
+                    g.player_act(Action::Wait);
+                }
+                let Some(stairs) = g.stairs else { return };
                 if g.stairs_open() && g.actor_at(stairs).is_none() && !g.player().swallowed() {
                     g.actors[0].pos = stairs;
                     g.update_fov();

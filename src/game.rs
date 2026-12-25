@@ -137,6 +137,8 @@ mod strange_flesh;
 mod strange_senses;
 mod strange_strikes;
 mod alien_fighters;
+pub mod alien_fights;
+mod alien_speech;
 pub use alien_fighters::AlienState;
 mod affix_rules;
 pub use affix_rules::swap_cost;
@@ -426,6 +428,9 @@ pub struct Game {
     /// The boss of a boss floor and its arena's gate.
     #[serde(default)]
     pub boss: Option<boss_floor::BossFight>,
+    /// How far the run is with the aliens, and the fight under way.
+    #[serde(default)]
+    pub alien_fights: alien_fights::AlienFights,
     /// How far this floor is fed, 0 to `feeding::MAX_FED`.
     #[serde(default)]
     pub fed: u32,
@@ -565,6 +570,7 @@ impl Game {
             kinds: Vec::new(),
             special: Vec::new(),
             boss: None,
+            alien_fights: Default::default(),
             fed: 0,
             hunting_packs: Vec::new(),
             followers: Vec::new(),

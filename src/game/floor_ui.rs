@@ -2,6 +2,7 @@
 //! the player knows (the field of view and the explored tiles) rather
 //! than from the real state, so the UI cannot show what is hidden.
 
+use super::alien_fights::Stop;
 use super::*;
 
 /// What the player knows about the floor's stairs.
@@ -15,9 +16,10 @@ pub enum StairsState {
 }
 
 /// The log line for stepping onto the stairs. `ways`: what they lead to, if
-/// there is something to pick from.
-fn stairs_hint(state: StairsState, ways: Option<[Way; 2]>) -> String {
+/// there is something to pick from. `stop`: the stop they lead to instead.
+fn stairs_hint(state: StairsState, ways: Option<[Way; 2]>, stop: Option<Stop>) -> String {
     match (state, ways) {
+        (StairsState::Open, _) if stop.is_some() => "Stairs down, and only one way. Press > to look.".to_string(),
         (StairsState::Open, Some([Way::Boss(_), _])) => {
             "Stairs down. Press > to choose between two bosses.".to_string()
         }
@@ -32,7 +34,7 @@ fn stairs_hint(state: StairsState, ways: Option<[Way; 2]>) -> String {
 impl Game {
     /// What to tell the player who steps onto the stairs.
     pub(super) fn stairs_line(&self) -> String {
-        stairs_hint(self.stairs_lock(), self.ways_below())
+        stairs_hint(self.stairs_lock(), self.ways_below(), self.next_stop())
     }
 
     /// What keeps the floor's stairs shut, if anything.
@@ -142,14 +144,19 @@ mod tests {
 
     #[test]
     fn stairs_hint_counts_seals() {
-        assert_eq!(stairs_hint(StairsState::Open, None), "Stairs down. Press > to descend.");
+        assert_eq!(stairs_hint(StairsState::Open, None, None), "Stairs down. Press > to descend.");
         let floors = Some([Way::Floor(Theme::Halls), Way::Floor(Theme::Caves)]);
         let bosses = Some([Way::Boss(0), Way::Boss(1)]);
-        assert_eq!(stairs_hint(StairsState::Open, floors), "Stairs down. Press > to choose between two floors.");
-        assert_eq!(stairs_hint(StairsState::Open, bosses), "Stairs down. Press > to choose between two bosses.");
-        assert_eq!(stairs_hint(StairsState::Boss, floors), "Stairs down, shut until the boss is dead.");
-        assert_eq!(stairs_hint(StairsState::Sealed(1), floors), "Stairs down, sealed: 1 seal left on this floor.");
-        assert_eq!(stairs_hint(StairsState::Sealed(3), None), "Stairs down, sealed: 3 seals left on this floor.");
+        assert_eq!(stairs_hint(StairsState::Open, floors, None), "Stairs down. Press > to choose between two floors.");
+        assert_eq!(stairs_hint(StairsState::Open, bosses, None), "Stairs down. Press > to choose between two bosses.");
+        assert_eq!(stairs_hint(StairsState::Boss, floors, None), "Stairs down, shut until the boss is dead.");
+        assert_eq!(
+            stairs_hint(StairsState::Sealed(1), floors, None),
+            "Stairs down, sealed: 1 seal left on this floor."
+        );
+        assert_eq!(stairs_hint(StairsState::Sealed(3), None, None), "Stairs down, sealed: 3 seals left on this floor.");
+        let stop = Some(Stop::TheProof);
+        assert_eq!(stairs_hint(StairsState::Open, None, stop), "Stairs down, and only one way. Press > to look.");
     }
 
     #[test]

@@ -18,6 +18,7 @@ use crate::rng::Rng;
 use crate::theme::Theme;
 
 pub mod aerie;
+pub mod alien_places;
 pub mod arenas;
 pub mod battlefield;
 pub mod caves;
@@ -173,6 +174,8 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::Foundry => foundry::build,
         Theme::Caves => caves::build,
         Theme::Colosseum => colosseum::build,
+        Theme::TheProof => alien_places::build_chamber,
+        Theme::Freedom => alien_places::build_saucer,
         Theme::Ruins => ruins::build,
         Theme::Temple => temple::build,
         Theme::Undergrowth => undergrowth::build,

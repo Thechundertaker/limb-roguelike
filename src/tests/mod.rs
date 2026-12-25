@@ -84,3 +84,4 @@ mod alien_part_tests;
 mod strange_rules_tests;
 mod alien_affix_tests;
 mod alien_fighter_tests;
+mod alien_fight_tests;

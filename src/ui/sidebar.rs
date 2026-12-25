@@ -36,6 +36,7 @@ const INDENT: f32 = 10.0;
 fn floor_title(game: &Game) -> String {
     match game.arena {
         true => format!("Floor {}", game.depth),
+        false if game.alien_fights.now.is_some() => format!("Past floor {}: {}", game.depth, game.theme.name()),
         false => format!("Floor {}: {}", game.depth, game.theme.name()),
     }
 }
@@ -407,7 +408,8 @@ fn floor_notes(game: &Game, width: f32) -> Vec<Line> {
         (Home::Only(_) | Home::Kin(..), false) => vec![Line::new(game.theme.dwellers(), DIM_TEXT)],
         _ => Vec::new(),
     };
-    if game.fed > 0 {
+    // Aliens don't mind it, so it says nothing about a fight with them.
+    if game.fed > 0 && game.alien_fights.now.is_none() {
         let text = format!("Fed to level {}: {}", game.fed, fed_text(game.fed));
         out.extend(wrapped_lines(&text, width, ENEMY_COLOR, 2));
     }

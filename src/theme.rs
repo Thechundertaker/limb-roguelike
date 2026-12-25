@@ -22,6 +22,10 @@ macro_rules! themes {
             /// A boss floor (`game::boss_floor`): four rooms and an arena.
             /// Never rolled, so not in `ALL`.
             Colosseum,
+            /// The two stops where the player fights aliens
+            /// (`game::alien_fights`). Never rolled either.
+            TheProof,
+            Freedom,
         }
 
         impl Theme {
@@ -29,12 +33,21 @@ macro_rules! themes {
             pub const ALL: [Theme; [$($name),*].len()] = [$(Theme::$theme),*];
 
             pub fn name(self) -> &'static str {
-                match self { $(Theme::$theme => $name,)* Theme::Colosseum => "Colosseum" }
+                match self {
+                    $(Theme::$theme => $name,)*
+                    Theme::Colosseum => "Colosseum",
+                    Theme::TheProof => "The proof",
+                    Theme::Freedom => "Freedom",
+                }
             }
 
             /// Which part of the roll at the stairs it belongs to.
             pub fn set(self) -> Set {
-                match self { $(Theme::$theme => Set::$set,)* Theme::Colosseum => Set::Boss }
+                match self {
+                    $(Theme::$theme => Set::$set,)*
+                    Theme::Colosseum => Set::Boss,
+                    Theme::TheProof | Theme::Freedom => Set::Stop,
+                }
             }
         }
     };
@@ -151,6 +164,8 @@ pub enum Set {
     Subtype,
     /// Every fifth floor, whatever the roll (Chig).
     Boss,
+    /// A stop between two floors, for whoever wears enough alien parts (Chig).
+    Stop,
 }
 
 impl Set {
@@ -237,11 +252,14 @@ impl Home {
 }
 
 impl Theme {
+    /// The themes that aren't in `ALL`.
+    pub const NEVER_ROLLED: [Theme; 3] = [Theme::Colosseum, Theme::TheProof, Theme::Freedom];
+
     /// The theme with this name, whatever its case, spaces and hyphens (the
     /// `--theme=` flag).
     pub fn parse(name: &str) -> Option<Theme> {
         let plain = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).collect::<String>().to_lowercase();
-        Theme::ALL.into_iter().chain([Theme::Colosseum]).find(|t| plain(t.name()) == plain(name))
+        Theme::ALL.into_iter().chain(Theme::NEVER_ROLLED).find(|t| plain(t.name()) == plain(name))
     }
 
     /// The first floor it can be. Floor 2 has mixed floors only, and dragons
@@ -252,7 +270,8 @@ impl Theme {
             (Theme::GiantsHall, _) => 8,
             (_, Set::Mixed) => 2,
             (_, Set::Single | Set::Subtype) => 3,
-            (_, Set::Boss) => crate::game::boss_floor::BOSS_FLOOR_EVERY,
+            // The first boss is the first who can give alien parts.
+            (_, Set::Boss | Set::Stop) => crate::game::boss_floor::BOSS_FLOOR_EVERY,
         }
     }
 
@@ -290,6 +309,10 @@ impl Theme {
             Theme::GiantsHall => "Everything here is built for something far bigger than you. This is a giants' hall.",
             Theme::Colosseum => "Colosseum: a shrine, a graft room, and a gate that shuts behind you.",
             Theme::DragonHoard => "Embers glow, and gold glints by the stairs. This is a dragon's hoard.",
+            Theme::TheProof => "The proof: a bare white room with no way out. Something in the walls is watching.",
+            Theme::Freedom => {
+                "Freedom: this is no dungeon. The hall hums, and shapes crowd behind the glass all round it."
+            }
         }
     }
 
@@ -323,6 +346,8 @@ impl Theme {
             Theme::GiantsHall => "A few huge rooms, one giant in each.",
             Theme::DragonHoard => "Caves with embers, gear by the stairs.",
             Theme::Colosseum => "A round arena with one boss in it.",
+            Theme::TheProof => "White light comes up from below.",
+            Theme::Freedom => "The steps are metal, and they hum.",
         }
     }
 
@@ -357,6 +382,8 @@ impl Theme {
             Theme::GiantsHall => "Giants, trolls and cyclopes live here.",
             Theme::DragonHoard => "Dragons and drakes live here.",
             Theme::Colosseum => "One boss, and whatever it calls.",
+            Theme::TheProof => "Something down there knows you.",
+            Theme::Freedom => "They are waiting for you.",
         }
     }
 
@@ -375,7 +402,7 @@ impl Theme {
     /// is happy with these pairs), and floors of its own.
     pub fn home(self) -> Home {
         match self {
-            Theme::Halls | Theme::Colosseum => Home::Anyone,
+            Theme::Halls | Theme::Colosseum | Theme::TheProof | Theme::Freedom => Home::Anyone,
             Theme::Flooded => Home::Half([Group::Serpent, Group::Mundane], Some(AtHome::Swimmers)),
             Theme::Rifts => Home::Half([Group::MythicBeast, Group::Dinosaur], Some(AtHome::Fliers)),
             Theme::Crypts => Home::Half([Group::Undead, Group::Celestial], None),
@@ -556,7 +583,7 @@ mod tests {
                 Set::Mixed => matches!(t.home(), Home::Anyone | Home::Half(..)),
                 Set::Single => matches!(t.home(), Home::Only(_)),
                 Set::Subtype => matches!(t.home(), Home::Kin(..)),
-                Set::Boss => false,
+                Set::Boss | Set::Stop => false,
             };
             assert!(fits, "{}", t.name());
         }
@@ -564,7 +591,7 @@ mod tests {
 
     #[test]
     fn themes_are_found_by_name() {
-        for t in Theme::ALL {
+        for t in Theme::ALL.into_iter().chain(Theme::NEVER_ROLLED) {
             assert_eq!(Theme::parse(&t.name().to_lowercase()), Some(t));
             assert_eq!(Theme::parse(&t.name().replace(' ', "-")), Some(t));
         }

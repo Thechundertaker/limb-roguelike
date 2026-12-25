@@ -1,6 +1,7 @@
 //! The choice at the stairs (`>` or Enter on open stairs): the two floors
 //! they lead to, with what each is like and who lives there, or above a boss
-//! floor the two bosses, with what each is and its element. A digit, a
+//! floor the two bosses, with what each is and its element. Where the aliens
+//! wait below (`game::alien_fights`) there is only that one way. A digit, a
 //! click, or Up / Down and Enter picks one; Esc stays, at no cost. A boss
 //! leads to a second page: how far to feed its floor (`game::feeding`), and
 //! Esc there goes back to the bosses. What is not shown: special rooms, loot
@@ -12,6 +13,7 @@ use super::scale::{draw_text, measure_text, mouse_position, screen_height, scree
 
 use super::slot_menu::{step, MenuEvent, MenuInput};
 use super::*;
+use crate::game::alien_fights::Stop;
 use crate::game::boss_floor::Boss;
 use crate::game::capitalised;
 use crate::game::feeding::{fed_score, fed_text, fed_until, feed_price, MAX_FED};
@@ -56,6 +58,12 @@ impl Row {
     fn floor(theme: Theme) -> Row {
         let lines = [(theme.looks().to_string(), TEXT_COLOR), (theme.dwellers().to_string(), DIM_TEXT)];
         Row { next: Next::Go(Way::Floor(theme)), name: theme.name().to_string(), lines }
+    }
+
+    fn stop(stop: Stop) -> Row {
+        let theme = stop.theme();
+        let lines = [(theme.looks().to_string(), TEXT_COLOR), (theme.dwellers().to_string(), ENEMY_COLOR)];
+        Row { next: Next::Go(Way::Stop(stop)), name: theme.name().to_string(), lines }
     }
 
     fn boss(which: usize, boss: &Boss) -> Row {
@@ -118,9 +126,18 @@ impl StairsMenu {
             (Way::Floor(theme), _) => Some(Row::floor(theme)),
             (Way::Boss(which), Some(two)) => two.get(which).map(|b| Row::boss(which, b)),
             (Way::Boss(_), None) => None,
+            (Way::Stop(stop), _) => Some(Row::stop(stop)),
         };
         let title = if bosses.is_some() { "A boss waits below" } else { "The stairs split" };
-        let rows = ways.into_iter().filter_map(row).collect();
+        StairsMenu::with(title, ways.into_iter().filter_map(row).collect(), game)
+    }
+
+    /// The menu where the stairs lead to the aliens only.
+    pub fn to_stop(stop: Stop, game: &Game) -> StairsMenu {
+        StairsMenu::with("There is only one way down", vec![Row::stop(stop)], game)
+    }
+
+    fn with(title: &'static str, rows: Vec<Row>, game: &Game) -> StairsMenu {
         StairsMenu {
             title,
             rows,
@@ -215,7 +232,9 @@ impl StairsMenu {
             let title = format!("Feed the dark? It lasts for floors {} to {}", self.depth, fed_until(self.depth));
             (title, format!("you have {} mulch", self.mulch), FEED_COL_TEXT)
         } else {
-            (self.title.to_string(), format!("floor {}", self.depth), COL_TEXT)
+            let stop = matches!(self.rows[..], [Row { next: Next::Go(Way::Stop(_)), .. }]);
+            let note = if stop { "no floor of its own".to_string() } else { format!("floor {}", self.depth) };
+            (self.title.to_string(), note, COL_TEXT)
         };
         draw_text(&title, tx, y + PAD + 18.0, 24.0, HIGHLIGHT);
         let width = measure_text(&note, None, TEXT_SIZE as u16, 1.0).width;
@@ -247,6 +266,7 @@ impl StairsMenu {
             (false, [Row { next: Next::AskToFeed(_), .. }, ..]) => {
                 "1-2 / click: pick one   Up/Down + Enter   Esc: stay here"
             }
+            (false, [_]) => "1 / click / Enter: go down   Esc: stay here",
             _ => "1-2 / click: go down   Up/Down + Enter   Esc: stay here",
         };
         draw_text(help, tx, y + h - PAD, 17.0, DIM_TEXT);
@@ -284,6 +304,14 @@ mod tests {
         assert_eq!(goes(MenuInput { click: Some(1), ..Default::default() }), Some(two[1]));
         assert_eq!(goes(MenuInput { down: true, confirm: true, ..Default::default() }), Some(two[1]));
         assert_eq!(StairsMenu::new(two, &g).handle(ESC), ScreenResult::Close);
+    }
+
+    #[test]
+    fn a_stop_is_the_only_way_on_its_menu() {
+        let menu = || StairsMenu::to_stop(Stop::TheProof, &Game::new(1));
+        assert_eq!(picked(&mut menu(), digit(1)), Some(Way::Stop(Stop::TheProof)));
+        assert_eq!(picked(&mut menu(), digit(2)), None);
+        assert_eq!(menu().handle(ESC), ScreenResult::Close);
     }
 
     /// The menu above the first boss floor, with `mulch` to spend.

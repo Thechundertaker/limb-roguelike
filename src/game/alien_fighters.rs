@@ -2,9 +2,7 @@
 //! one gets there, what it carries, and its core. It has no species. Its name
 //! is in its own language, so below tier 4 the player reads gibberish.
 
-// The two alien fights that call this are a build of their own.
-#![cfg_attr(not(test), allow(dead_code))]
-
+use super::alien_speech::Remark;
 use super::*;
 use crate::creatures::alien_builder::aliens_of_run;
 use crate::names::Name;
@@ -27,6 +25,8 @@ pub struct AlienState {
     /// An alien's name as itself would write it.
     #[serde(with = "crate::save::by_name")]
     pub own_name: Option<Name>,
+    /// The player's turn it last said something on (`alien_speech`).
+    pub spoke: Option<u64>,
 }
 
 impl AlienState {
@@ -53,7 +53,7 @@ impl Game {
         a.look = Some((ALIEN_GLYPH, bold(a)));
         a.mind.fixed = Some(Temperament::Aggressive);
         a.unfed = true; // aliens ignore feeding (Chig)
-        a.rules.alien = AlienState { sides_with_aliens: true, own_name: Some(alien.name) };
+        a.rules.alien = AlienState { sides_with_aliens: true, own_name: Some(alien.name), spoke: None };
         self.read_alien_parts();
         Some(id)
     }
@@ -100,6 +100,7 @@ impl Game {
         let body = &self.actors[idx].body;
         if body.is_alive() && [Some(hit), spilled].into_iter().flatten().any(|id| body.is_core(id)) {
             self.message(format!("The whole body of {} shudders.", self.object(idx)));
+            self.alien_remarks(idx, Remark::CoreHurt);
         }
     }
 }

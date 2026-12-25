@@ -312,6 +312,7 @@ the review that wrote them; they are listed under what they test.
 | The rules only alien parts have (senses, wall step, second pulse, ...) | `strange_rules_tests.rs` |
 | The affixes on alien parts | `alien_affix_tests.rs` |
 | The run's aliens (how they are built, their core), alien parts on bosses | `alien_fighter_tests.rs` |
+| The two alien fights: what brings them on, the stairs, the fight, cameras and speech | `alien_fight_tests.rs`, `src/mapgen/alien_places.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Extras and statuses | `extras_pass_tests.rs`, `extras_review_tests.rs`, `mutation_extras_tests.rs`, `status5_tests.rs` |
 | Lightning's statuses (Numbed, Static charge) | `lightning_tests.rs` |
 | Elements | `el_data_tests.rs`, `el_damage_tests.rs`, `el_status_tests.rs`, `el_mutation_tests.rs`, `el_review_tests.rs`, `el_ui_tests.rs` |
