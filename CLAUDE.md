@@ -254,6 +254,9 @@ needs a name no other part has, and must be in its folder's parts list.
   bot's bodies: how many are lost and how long they last (a few minutes the
   first time, then seconds; `BOSS_TYPES=all` gives a row per creature type;
   `docs/balance/bosses.md`).
+- Feeding: `RUN_N=96 cargo test --release sim_feeding -- --ignored
+  --nocapture` plays floors 5 to 10 unfed and fed to each level (about 20
+  minutes a player; `FEED_LEVELS`, `RUN_STYLES`; `docs/balance/feeding.md`).
 - Aliens: `RUN_STYLES=0 ALIEN_FLOORS=5 cargo test --release sim_aliens --
   --ignored --nocapture` plays both alien fights with the whole-run bot's
   bodies (seconds once `BOSS_POOL` holds that floor; `docs/balance/aliens.md`).
@@ -297,6 +300,7 @@ the review that wrote them; they are listed under what they test.
 | The choice between two floors at the stairs | `stairs_choice_tests.rs`, `src/theme.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Boss floors: the two on offer, the arena's gate, the boss's heads and mind, its drops | `boss_floor_tests.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Each type of boss's arena and gimmick | `boss_gimmick_tests.rs` |
+| Feeding a boss floor, the picks from its boss | `src/game/feeding.rs`, `src/game/boss_picks.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Special rooms (vaults, nests, shrines, graft rooms) | `special_room_tests.rs`, `src/ui/special_ui.rs` (`mod tests`) |
 | The graft room's operations: careful graft, guided evolve, reshaping a slot | `graft_room_tests.rs`, `src/ui/graft_table.rs` (`mod tests`) |
 | Enemy AI, temperaments, intelligence tiers | `ai_tests.rs`, `t3_ai_tests.rs`, `src/game/ai_act/tests.rs` |

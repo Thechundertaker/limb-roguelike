@@ -422,7 +422,7 @@ impl Theme {
             Theme::WolfDen => Some("Its packs are bigger than elsewhere, of weaker animals."),
             Theme::HuntingGrounds => Some("Its creatures don't keep to rooms. They cross the floor in packs, wait for their stragglers, and attack what they see, other packs too. The guardian stays at the stairs, and nothing walks into the room you arrive in for the first 20 turns."),
             Theme::GiantsHall => Some("There is one giant to a room, never a group, and each is as strong as a room's whole group would be. The guardian is always a single one."),
-            Theme::Colosseum => Some("Nothing lives there but the boss and what it calls. Its heads are tougher than others of their kind, and it thinks. The gate to its arena shuts behind you and the allies next to you, and the gate and the stairs open when it dies. It scores double and leaves a unique item, or a masterwork once you have found them all. Whatever follows you down waits for the next floor."),
+            Theme::Colosseum => Some("Nothing lives there but the boss and what it calls. Its heads are tougher than others of their kind, and it thinks. The gate to its arena shuts behind you and the allies next to you, and the gate and the stairs open when it dies. It scores double and leaves a unique item, or a masterwork once you have found them all. Feed the floor mulch at the stairs and its creatures hit harder until the next boss floor, for more score, better gear and picks from the boss's body. Whatever follows you down waits for the next floor."),
             Theme::DragonHoard => Some("The guardian is always one dragon, and three pieces of gear lie in its room."),
             _ => None,
         }

@@ -119,7 +119,7 @@ Game words such as tags ("slithering", "walking"), statuses ("bleeding"), elemen
 | B | Open the abilities screen. |
 | I | Open the run screen: the potions and organs you know, the creatures you have seen and the run's numbers (see Run screen). Works on the death screen too. |
 | `>` (Shift + period) | Go down the stairs: pick one of the two floors or bosses they lead to (see Stairs). You must be standing on them, and they must be open; otherwise the message log says why not. |
-| Enter or numpad Enter | On the stairs: go down, like `>`. On a shrine's altar: open the altar screen (see Altar). On a graft room's operating table: open its screen (see Operating table). Anywhere else it does nothing. |
+| Enter or numpad Enter | On the stairs: go down, like `>`. On a shrine's altar: open the altar screen (see Altar). On a graft room's operating table: open its screen (see Operating table). Elsewhere, with picks left from a boss: open them (see Picks from a boss). Otherwise it does nothing. |
 | Tab | Open the body screen. |
 | V while the mouse is over a creature you can see | Open the enemy close-up for that creature. |
 | L | Read older messages (see Messages). |
@@ -362,13 +362,23 @@ The close-up also closes by itself if the creature dies or leaves your view. If 
 
 ## Stairs
 
-Opened with `>` or Enter on open stairs. It shows the two floors you can go to: what each looks like and who lives there. Looking takes no game time, and the same two are there when you look again. Above every fifth floor it shows two bosses instead: the name, kind and element of each. The tutorial's stairs, and runs with `--theme=`, have nothing to choose.
+Opened with `>` or Enter on open stairs. It shows the two floors you can go to: what each looks like and who lives there. Looking takes no game time, and the same two are there when you look again. Above every fifth floor it shows two bosses instead: the name, kind and element of each. Picking one asks how far to feed its floor: not at all, or one of three levels, each with its price in mulch and what it does. A level you can't pay for is dimmed and says how much you lack. The tutorial's stairs, and runs with `--theme=`, have nothing to choose.
 
 | Key / mouse | What it does |
 |---|---|
-| 1 or 2, or click a row | Go down that way (1 turn). |
-| Up / Down or W / X, then Enter | Pick a row and go down. |
-| Esc | Stay here. |
+| 1 or 2 (1 to 4 when feeding), or click a row | Go down that way (1 turn). A boss first asks how far to feed its floor. |
+| Up / Down or W / X, then Enter | The same with the highlighted row. |
+| Esc | Stay here. From the page about feeding: back to the bosses. |
+
+## Picks from a boss
+
+Opens by itself when the boss of a floor you fed dies, and with Enter anywhere on that floor while you have picks left. It shows the boss's body as it was at its best, as in the enemy close-up. The stairs open it too if picks are left, because they are lost once you go down. Picking takes no game time.
+
+| Key / mouse | What it does |
+|---|---|
+| Up / Down or W / X, Space, Left / Right, or click | Select a part, or fold and unfold it. |
+| Enter or numpad Enter | Take the selected part. It goes into your pack, or on your tile if the pack is full. |
+| Esc | Close the screen: the picks wait. From the stairs: go on down without them. |
 
 ## Vault prizes
 

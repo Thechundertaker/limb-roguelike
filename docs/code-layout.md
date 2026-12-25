@@ -78,6 +78,11 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game/boss_floor.rs`: boss floors: the two bosses on offer, the boss's
   heads and mind, the arena's gate, and what its death gives. The layout is in
   `src/mapgen/colosseum.rs`, tests in `src/tests/boss_floor_tests.rs`.
+- `src/game/feeding.rs`: feeding a boss floor mulch: its price, and what it
+  does to blows, score, gear and threat colours. The menu is in
+  `src/ui/stairs_menu.rs`, the sims in `src/run_sim/feeding.rs`.
+- `src/game/boss_picks.rs`: the picks from a fed boss's body, and its corpse
+  that waits for them. The screen is `src/ui/boss_picks.rs`.
 - `src/game/boss_gimmicks.rs` and `src/game/boss_gimmicks/`: what each type of
   boss does in its fight, one file per rule (`marks.rs`: blows shown a turn ahead). Its arena is in
   `src/mapgen/arenas.rs`, tests in `src/tests/boss_gimmick_tests.rs`.

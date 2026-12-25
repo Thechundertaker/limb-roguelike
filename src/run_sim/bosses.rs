@@ -126,7 +126,7 @@ fn by_type(style: Style, depth: u32, pool: &[Vec<u8>], n: u64, types: &str) {
     for group in Group::COUNTED.into_iter().filter(picked) {
         let visits = par_seeds(0..n, |i| {
             let save = &pool[i as usize % pool.len()];
-            play_down(style, Some(save), i * 104_729 + 7, i, |g| down_to(group, g, depth)).0
+            play_down(style, Some(save), i * 104_729 + 7, i, |g| Action::DescendTo(down_to(group, g, depth))).0
         });
         let fights: Vec<(&Visit, &BossSeen)> = visits.iter().filter_map(|v| Some((v, v.boss.as_ref()?))).collect();
         row(&format!("{group:?}"), &fights);

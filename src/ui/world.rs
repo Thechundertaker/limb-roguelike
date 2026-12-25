@@ -275,7 +275,7 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
         } else if actor.allied() {
             ALLY_COLOR
         } else {
-            threat_color(actor.threat)
+            threat_color(game.shown_threat(actor))
         };
         // Player stealth: a dug-in player is drawn dimmed.
         let color = if actor.is_player() && game.player_drawn_dimmed() {

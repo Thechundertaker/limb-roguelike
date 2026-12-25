@@ -52,6 +52,7 @@ impl Game {
         a.points += tougher;
         a.look = Some((ALIEN_GLYPH, bold(a)));
         a.mind.fixed = Some(Temperament::Aggressive);
+        a.unfed = true; // aliens ignore feeding (Chig)
         a.rules.alien = AlienState { sides_with_aliens: true, own_name: Some(alien.name) };
         self.read_alien_parts();
         Some(id)

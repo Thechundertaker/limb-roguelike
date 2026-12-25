@@ -18,6 +18,7 @@ use super::prefs::Section;
 use super::*;
 use crate::body::{Body, BodyRow, Category};
 use crate::consumables::Consumable;
+use crate::game::feeding::fed_text;
 use crate::game::floor_ui::StairsState;
 use crate::game::special_rooms::Prize;
 use crate::game::statues::WAKE_REACH;
@@ -339,7 +340,10 @@ fn in_view_lines(game: &Game) -> Vec<Line> {
         .map(|a| {
             let (color, word) = match a.allied() {
                 true => (super::world::ALLY_COLOR, "ally"),
-                false => (super::world::threat_color(a.threat), super::world::threat_word(a.threat)),
+                false => {
+                    let threat = game.shown_threat(a);
+                    (super::world::threat_color(threat), super::world::threat_word(threat))
+                }
             };
             let away = match distance(me, a.pos) {
                 1 => "next to you".to_string(),
@@ -397,17 +401,27 @@ fn of_body(section: Section) -> bool {
     matches!(section, Section::Stats | Section::Elements | Section::Statuses | Section::Carrying | Section::Abilities)
 }
 
+/// Who lives on the floor, when it is a certain kind, and how far it is fed.
+fn floor_notes(game: &Game, width: f32) -> Vec<Line> {
+    let mut out = match (game.theme.home(), game.arena || game.tutorial.is_some()) {
+        (Home::Only(_) | Home::Kin(..), false) => vec![Line::new(game.theme.dwellers(), DIM_TEXT)],
+        _ => Vec::new(),
+    };
+    if game.fed > 0 {
+        let text = format!("Fed to level {}: {}", game.fed, fed_text(game.fed));
+        out.extend(wrapped_lines(&text, width, ENEMY_COLOR, 2));
+    }
+    out
+}
+
 /// The lines of a section that takes the room it needs. The four lists
 /// that share what is left, and the keys line, give None.
 fn fixed_lines(game: &Game, section: Section, width: f32) -> Option<Vec<Line>> {
     let p = game.player();
     let body = &p.body;
     Some(match section {
-        // The floor's name is its heading; only the note under it is here.
-        Section::Floor => match (game.theme.home(), game.arena || game.tutorial.is_some()) {
-            (Home::Only(_) | Home::Kin(..), false) => vec![Line::new(game.theme.dwellers(), DIM_TEXT)],
-            _ => Vec::new(),
-        },
+        // The floor's name is its heading; only the notes under it are here.
+        Section::Floor => floor_notes(game, width),
         Section::Score => vec![Line::segs(vec![
             (format!("Score {}  ", fmt_points(game.score)), TEXT_COLOR),
             (format!("Mulch {}  ", game.mulch), MULCH_COLOR),

@@ -57,6 +57,7 @@ use theme::Theme;
 use ui::abilities::AbilitiesScreen;
 use ui::attack_menu::AttackMenu;
 use ui::body_screen::BodyScreen;
+use ui::boss_picks::PicksScreen;
 use ui::graft_table::TableScreen;
 use ui::hits::Hits;
 use ui::inspect::InspectScreen;
@@ -114,6 +115,7 @@ impl UiState {
             | Mode::Shrine(_)
             | Mode::Table(_)
             | Mode::Prizes(_)
+            | Mode::Picks(_)
             | Mode::Keys(..)
             | Mode::Run(_) => Room::Body,
             _ => Room::Map,
@@ -121,7 +123,7 @@ impl UiState {
         begin_frame(&self.settings, room);
         // What the player hides of their own body still shows for a
         // creature they look at.
-        if matches!(mode, Mode::Inspect(_) | Mode::Run(_)) {
+        if matches!(mode, Mode::Inspect(_) | Mode::Run(_) | Mode::Picks(_)) {
             ui::prefs::set(self.settings.ui.with_body_shown());
         }
     }
@@ -270,6 +272,8 @@ enum Mode {
     Prizes(PrizeScreen),
     /// `>` or Enter on open stairs: pick one of two floors.
     Stairs(StairsMenu),
+    /// A fed boss died: take parts of its body.
+    Picks(PicksScreen),
 }
 
 impl Mode {
@@ -286,6 +290,7 @@ impl Mode {
             Mode::Shrine(screen) => Some(screen.spot()),
             Mode::Table(screen) => Some(screen.spot()),
             Mode::Stairs(menu) => Some(menu.spot()),
+            Mode::Picks(screen) => Some(screen.spot()),
             Mode::Map
             | Mode::ChooseTarget
             | Mode::Leap
@@ -561,6 +566,7 @@ async fn main() {
         }
         let before = (game.depth, game.state);
         let spot_before = mode.spot();
+        let picks_before = game.picks_left();
         let map_view = matches!(mode, Mode::Map) && game.state == RunState::Playing;
         let border_busy = ui_state.update(&game, map_view);
         let hover = if border_busy { None } else { mouse_tile(&game, &ui_state.layout(&game)) };
@@ -634,6 +640,10 @@ async fn main() {
                     let result = menu.update();
                     after_screen(&mut game, result, Mode::Stairs(menu), false)
                 }
+                Mode::Picks(mut screen) => match screen.update(&game) {
+                    ScreenResult::Close if screen.leaving && game.picks_left() > 0 => go_down(&mut game),
+                    result => after_screen(&mut game, result, Mode::Picks(screen), true),
+                },
                 Mode::ChooseTarget => {
                     if is_key_pressed(KeyCode::Escape) {
                         Mode::Map
@@ -702,6 +712,11 @@ async fn main() {
                 _ if is_key_pressed(KeyCode::L) => Mode::Log(LogScreen::new(&game)),
                 _ => Mode::Map,
             };
+        }
+
+        // The boss just died: its body opens by itself.
+        if picks_before == 0 && matches!(mode, Mode::Map) && game.state == RunState::Playing {
+            mode = PicksScreen::open(&game, false).map_or(mode, Mode::Picks);
         }
 
         if let (Some(was), Some(now)) = (spot_before, mode.spot()) {
@@ -773,6 +788,7 @@ async fn main() {
             Mode::Table(screen) => screen.draw(&game),
             Mode::Prizes(screen) => screen.draw(&game),
             Mode::Stairs(menu) => menu.draw(),
+            Mode::Picks(screen) => screen.draw(&game),
             Mode::Attack(menu) => menu.draw(&game),
             Mode::Ranged(screen) => screen.draw(&game, &lay),
             Mode::ChooseTarget => draw_prompt("Attack which way? (direction key, Esc to cancel)"),

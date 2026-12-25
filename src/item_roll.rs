@@ -291,36 +291,73 @@ pub fn roll_item(rng: &mut Rng, def: &'static GearDef, ctx: &RollCtx) -> Roll {
         roll.element = element;
     }
     let quality = (weighted(rng, &quality_weights(ctx.floor)) + ctx.better).min(WORKED_QUALITY.len() - 1);
-    let mut pool: Vec<Affix> = Affix::pool().into_iter().filter(|a| a.fits(def)).collect();
-    pool.extend(
-        CreatureFamily::ALL.into_iter().filter(|f| ctx.families.contains(f)).map(Affix::Bane).filter(|a| a.fits(def)),
-    );
-    let downsides: Vec<Downside> = Downside::pool().into_iter().filter(|d| d.fits(def)).collect();
+    let choices = Choices::new(def, extras, &ctx.families);
     for _ in 0..quality {
-        let borrowed = ctx.make == Make::Creature && !extras.is_empty() && rng.percent(BORROWED_CHANCE);
-        let affix = if borrowed {
-            let i = extras[rng.index(extras.len())];
-            Affix::Borrowed(i)
-        } else {
-            let open: Vec<Affix> =
-                pool.iter().copied().filter(|a| !roll.affixes.iter().any(|r| r.affix == *a)).collect();
-            if open.is_empty() {
-                break;
-            }
-            open[rng.index(open.len())]
-        };
-        if roll.affixes.iter().any(|r| r.affix == affix) {
-            continue;
+        if !choices.add_affix(rng, &mut roll) {
+            break;
         }
-        let downside =
-            (ctx.make == Make::Creature && !downsides.is_empty()).then(|| downsides[rng.index(downsides.len())]);
-        roll.affixes.push(AffixRoll { affix, downside });
     }
     if ctx.make == Make::Creature {
         roll.cursed = rng.percent(CURSE_CHANCE[roll.quality()]);
     }
     roll.known = roll.affixes.is_empty() && !roll.cursed;
     roll
+}
+
+/// One quality step more for a rolled item, if it has one to go. Never a
+/// Heavy one: whoever holds it may not have the hands for it.
+pub fn one_step_better(rng: &mut Rng, def: &'static GearDef, roll: &mut Roll) {
+    if !def.rolled {
+        return;
+    }
+    let extras = roll.source.filter(|_| roll.make == Make::Creature).map_or(Vec::new(), |s| species_traits(s).1);
+    let mut choices = Choices::new(def, extras, &present_families());
+    choices.downsides.retain(|d| *d != Downside::Heavy);
+    let want = (roll.quality() + 1).min(WORKED_QUALITY.len() - 1);
+    // A borrowed extra it has already is rolled again.
+    while roll.quality() < want && choices.add_affix(rng, roll) {}
+    roll.known = roll.affixes.is_empty() && !roll.cursed;
+}
+
+/// What an item can roll.
+struct Choices {
+    pool: Vec<Affix>,
+    downsides: Vec<Downside>,
+    /// Extras of the species a creature item is made from.
+    extras: Vec<u16>,
+}
+
+impl Choices {
+    fn new(def: &'static GearDef, extras: Vec<u16>, families: &[CreatureFamily]) -> Choices {
+        let banes = CreatureFamily::ALL.into_iter().filter(|f| families.contains(f)).map(Affix::Bane);
+        Choices {
+            pool: Affix::pool().into_iter().chain(banes).filter(|a| a.fits(def)).collect(),
+            downsides: Downside::pool().into_iter().filter(|d| d.fits(def)).collect(),
+            extras,
+        }
+    }
+
+    /// Roll one affix more, unless it borrows an extra the item has already.
+    /// False when nothing is left to roll.
+    fn add_affix(&self, rng: &mut Rng, roll: &mut Roll) -> bool {
+        let creature = roll.make == Make::Creature;
+        let affix = if creature && !self.extras.is_empty() && rng.percent(BORROWED_CHANCE) {
+            Affix::Borrowed(self.extras[rng.index(self.extras.len())])
+        } else {
+            let open: Vec<Affix> =
+                self.pool.iter().copied().filter(|a| !roll.affixes.iter().any(|r| r.affix == *a)).collect();
+            if open.is_empty() {
+                return false;
+            }
+            open[rng.index(open.len())]
+        };
+        if !roll.affixes.iter().any(|r| r.affix == affix) {
+            let downside =
+                (creature && !self.downsides.is_empty()).then(|| self.downsides[rng.index(self.downsides.len())]);
+            roll.affixes.push(AffixRoll { affix, downside });
+        }
+        true
+    }
 }
 
 /// A random base for a room or a creature, flat over `ALL_GEAR`.

@@ -129,7 +129,6 @@ impl InspectScreen {
     }
 
     /// The selected row's part; None on an empty slot.
-    #[cfg(test)]
     pub fn selected_part(&self, body: &Body) -> Option<PartId> {
         let rows = self.rows(body);
         rows.get(self.selected.min(rows.len().saturating_sub(1)))?.row.part_id()
@@ -204,10 +203,11 @@ impl InspectScreen {
         draw_line(RIGHT_X - 10.0, 14.0, RIGHT_X - 10.0, stats_top() - 6.0, 1.0, PANEL_BORDER);
 
         // ---- Right: what it is, then the selected part ----
-        let tc = threat_color(a.threat);
+        let threat = game.shown_threat(a);
+        let tc = threat_color(threat);
         let x = text_at(&format!("{} ", a.glyph()), RIGHT_X, 30.0, tc);
         let x = text_at(a.name(), x, 30.0, HIGHLIGHT);
-        text_at(&format!(" ({})", threat_word(a.threat)), x, 30.0, tc);
+        text_at(&format!(" ({})", threat_word(threat)), x, 30.0, tc);
         let pts = format!("{} pts", fmt_points(a.shown_points()));
         text_at(&pts, RIGHT_X + right_w() - text_width(&pts), 30.0, TEXT_COLOR);
 

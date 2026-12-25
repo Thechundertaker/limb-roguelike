@@ -403,7 +403,11 @@ impl Game {
                 }
                 Some(Err(pinned))
             }
-            Action::Leap { .. } | Action::WallStep { .. } | Action::Descend | Action::DescendTo(_) => Some(Err(pinned)),
+            Action::Leap { .. }
+            | Action::WallStep { .. }
+            | Action::Descend
+            | Action::DescendTo(_)
+            | Action::DescendFed { .. } => Some(Err(pinned)),
             _ => None,
         }
     }

@@ -25,6 +25,7 @@ impl Game {
         // creature batch 2: +2 on the first strike out of a burrow.
         let accuracy = attack.accuracy - self.accuracy_penalty(attacker) + self.burst_accuracy_bonus(attacker);
         let accuracy = accuracy + self.item_accuracy_bonus(attacker, attack, defender); // item hits: flail vs shield
+        let accuracy = accuracy + self.fed_accuracy(attacker, defender);
         hit_chance(accuracy, evasion, size, attack.size)
     }
 
