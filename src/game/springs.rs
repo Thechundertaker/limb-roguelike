@@ -2,7 +2,8 @@
 //! floor. A spring heals the first hurt one to step in, the player or a
 //! creature, like a mending potion of the floor's strength, and is plain
 //! shallow water from then on (Chig). Creatures don't seek one out.
-//! GUESS: someone with nothing to heal leaves it as it is.
+//! GUESS: someone with nothing to heal leaves it as it is, except that the
+//! player drains the springs of a boss's arena (`boss_gimmicks::springs`).
 
 use super::*;
 
@@ -12,7 +13,15 @@ impl Game {
     pub(super) fn spring_heals(&mut self, idx: usize) {
         let a = &self.actors[idx];
         let (x, y) = a.pos;
-        if self.map.tile(x, y) != Tile::Spring || !a.body.parts.iter().any(|p| p.hp < p.max_hp()) {
+        if self.map.tile(x, y) != Tile::Spring {
+            return;
+        }
+        if !a.body.parts.iter().any(|p| p.hp < p.max_hp()) {
+            if self.drains_springs(idx) {
+                self.map.set(x, y, Tile::Shallow);
+                self.message("You stir up the spring until it runs dry.".to_string());
+                self.cue_at(idx, Sound::Place(Place::Spring));
+            }
             return;
         }
         self.map.set(x, y, Tile::Shallow);
