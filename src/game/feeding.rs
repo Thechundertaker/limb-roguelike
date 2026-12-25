@@ -317,7 +317,11 @@ mod tests {
             let worn = a.body.parts.iter().filter_map(|p| p.armour.clone());
             a.body.grips.iter().map(|x| x.gear.clone()).chain(worn).chain(a.mind.pack.clone()).collect::<Vec<_>>()
         });
-        let mut all: Vec<Gear> = g.floor_gear.iter().map(|x| x.1.clone()).chain(held).collect();
+        let racks = match g.boss.as_ref().map(|b| &b.gimmick) {
+            Some(boss_gimmicks::Gimmick::Racks { racks, .. }) => racks.iter().flat_map(|r| r.holds.clone()).collect(),
+            _ => Vec::new(),
+        };
+        let mut all: Vec<Gear> = g.floor_gear.iter().map(|x| x.1.clone()).chain(held).chain(racks).collect();
         all.sort_by_key(|x| x.id);
         all
     }

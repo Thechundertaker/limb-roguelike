@@ -53,7 +53,7 @@ impl Game {
         let mut racks = Vec::new();
         for (i, at) in self.map.tiles_of(Tile::Rack).into_iter().enumerate() {
             let (weapon, suits) = self.roll_for_rack(boss, i % 2 == 1);
-            let mut holds = vec![weapon];
+            let mut holds = vec![self.feed_gear(weapon)];
             if let Some(def) = holds[0].launcher().and_then(|l| ammo_base(l.ammo)) {
                 let mut ammo = Gear::new(self.ids.next(), def);
                 ammo.count = self.rng.range(ai::ENEMY_AMMO.0, ai::ENEMY_AMMO.1) as u32;
