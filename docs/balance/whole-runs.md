@@ -15,7 +15,8 @@ reached it. Games that end stuck are left out (0 to 3% of a floor's games, up to
 ## The game today (240 games a floor)
 
 Lost % on each floor. Floor 5 was still an ordinary floor then; now it is a
-boss floor, and `bosses.md` has its losses:
+boss floor, and `bosses.md` has its losses. All of these runs are unfed;
+`feeding.md` has floors 5 to 10 with and without feeding, on the current game:
 
 | player | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | reach floor 4 | reach floor 8 |
 |---|---|---|---|---|---|---|---|---|---|---|
