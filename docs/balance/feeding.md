@@ -65,5 +65,6 @@ Strength leaving each floor, of those who survived (1 = a plain human):
   lower at every level than unfed.
 
 How far to trust it: about 10 points either way on a floor's losses, 5 where few
-die. The bot doesn't flee, doesn't choose the easier of the two bosses and doesn't
+die. Strength counts damage and endurance, so an affix that only causes a
+status or gives mulch doesn't show in it. The bot doesn't flee, doesn't choose the easier of the two bosses and doesn't
 decide by its strength whether to feed, as a player would.
