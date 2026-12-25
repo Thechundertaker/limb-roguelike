@@ -18,16 +18,16 @@ a boss has; the three of Freedom share 3.5 times that. 96 fights a row.
 | casual | 5 | The proof | 26.0 | 7.3 | 59 | 164 |
 | casual | 5 | Freedom | 35.4 | 2.1 | 80 | 355 |
 
-- **The proof is about as hard as a boss, Freedom harder on floor 5 and no
-  harder on floor 10** (`bosses.md`: the
-  builder loses 13.5% on floor 5 and 10.4% on floor 10, the casual bot 22.9%
-  on floor 5).
+- **The proof is about as hard as a boss, Freedom harder on floor 5**
+  (`bosses.md`: over all nine types the builder loses 15.3% on floor 5 and
+  17.3% on floor 10, the casual bot 19.8% on floor 5). On floor 10 the builder
+  loses as few of either; a share is only good to about 8 points.
 - **Freedom's number is steep.** At 3 guardians the saucer was no harder than
   The proof (the builder lost 7.3% on floor 5, the casual bot 28.1%), since its
   aliens arrive one after another. At 4 it was a wall (37.5% and 49.0%).
-- **They take longer than a boss** (a median of 22 and 24 turns for the
-  builder, 30 for the casual bot): an alien's limbs are only knocked out, and
-  mostly the core ends it.
+- **They take longer than a boss** (a median of 19 to 36 turns for the
+  builder by type, 26 to 42 for the casual bot on floor 5): an alien's limbs
+  are only knocked out, and mostly the core ends it.
 - **The stuck fights are the bot's.** Three were traced: an armoured player and
   an armoured alien that hardly hurt each other, until the bot gives up on it
   and only waits and heals. A player can go on hitting.

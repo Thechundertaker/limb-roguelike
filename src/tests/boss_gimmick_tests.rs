@@ -1,7 +1,7 @@
 //! Each type's arena (`mapgen::arenas`) and gimmick (`game::boss_gimmicks`).
 
 use super::boss_floor_tests::{at_the_gate, boss_id, gate, phase, walk_in};
-use crate::creatures::roster::Group;
+use crate::creatures::{effects_d1::MOLE_DIGGING_CLAW, roster::Group};
 use crate::game::boss_floor::{bosses_on_offer, Phase};
 use crate::game::boss_gimmicks::{fury, plates, racks, springs, summons, Gimmick};
 use crate::game::floors::budgets;
@@ -12,7 +12,7 @@ use crate::mapgen::walk_distances;
 use crate::mutate::{species_points, Role};
 use crate::save::{decode, encode};
 use crate::status::StatusKind;
-use crate::test_util::{find_seed, give, index, logged, par_seeds, sturdy_player};
+use crate::test_util::{find_seed, give, graft, index, logged, par_seeds, sturdy_player};
 
 /// On the boss floor at `depth` of the first seed from `from` on that offers
 /// a boss of this type.
@@ -31,9 +31,6 @@ fn fighting(group: Group, from: u64) -> Game {
     let mut g = facing(group, from, 5);
     walk_in(&mut g);
     assert_eq!(phase(&g), Phase::Fighting);
-    // A burrower would lie in wait.
-    let boss = index(&g, boss_id(&g));
-    g.actors[boss].rules.b2.buried = false;
     g
 }
 
@@ -470,6 +467,23 @@ fn a_boss_that_is_stunned_or_pushed_loses_its_charge_and_its_breath() {
             assert_eq!(hp(&g), before, "{group:?}");
             assert!(logged(&g, "comes to nothing"));
         }
+    }
+}
+
+#[test]
+fn a_boss_that_can_burrow_does_not_dig_in_during_its_fight() {
+    for shut in [false, true] {
+        let mut g = if shut { fighting(Group::Dinosaur, 0) } else { facing(Group::Dinosaur, 0, 5) };
+        let boss = index(&g, boss_id(&g));
+        g.actors[boss].rules.b2.buried = false;
+        graft(&mut g, boss, &MOLE_DIGGING_CLAW, None);
+        // Walled in, nobody sees it.
+        let at = g.actors[boss].pos;
+        for d in DIRECTIONS {
+            g.map.set(at.0 + d.0, at.1 + d.1, Tile::Wall);
+        }
+        g.test_b2_enemy_act(boss);
+        assert_eq!(g.actors[boss].rules.b2.buried, !shut);
     }
 }
 
