@@ -101,8 +101,10 @@ impl Game {
             return;
         }
         let Some(t) = a.mind.target.and_then(|id| self.index_of(id)) else { return };
-        if self.can_target(idx, t) {
-            self.mark_star(idx, self.actors[t].pos);
+        // Someone it only senses through a wall can't be aimed at.
+        let at = self.actors[t].pos;
+        if self.sees(idx, at) && self.can_target(idx, t) {
+            self.mark_star(idx, at);
         }
     }
 
@@ -218,6 +220,7 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::map::Tile;
     use crate::save::{decode, encode};
     use crate::status::StatusKind;
     use crate::test_util::*;
@@ -283,6 +286,23 @@ mod tests {
         assert!(g.player_act(Action::Move(-1, 0)));
         assert!(logged(&g, "A star falls!"));
         assert_eq!(total_hp(&g, 0), before);
+    }
+
+    /// A fed boss with an antenna once bombed the player from its arena
+    /// before they came through the gate.
+    #[test]
+    fn a_creature_that_only_senses_its_target_calls_no_star() {
+        let (mut g, w) = wolf_caller();
+        graft(&mut g, w, extra_with(ExtraEffect::SensesAll), None);
+        for y in 0..g.map.height {
+            g.map.set(MID.0 + 2, y, Tile::Wall);
+        }
+        assert!(g.can_target(w, 0) && !g.sees(w, MID));
+        g.call_star(w);
+        assert!(g.rules.stars.is_empty());
+        g.map.set(MID.0 + 2, MID.1, Tile::Floor);
+        g.call_star(w);
+        assert_eq!(g.rules.stars.len(), 1);
     }
 
     #[test]

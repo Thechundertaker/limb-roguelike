@@ -558,7 +558,7 @@ lightning 69
 total 648
 
 [fingerprint.arena]
-0xCF48206722CE7B65
+0xD3F8048F9533497A
 
 [fingerprint.floors]
 0xE2B7200E94E2F742
