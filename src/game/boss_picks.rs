@@ -45,6 +45,8 @@ fn at_its_best(boss: &Actor) -> Box<Actor> {
     for p in &mut best.body.parts {
         p.fortified = 0;
         p.hp = p.max_hp();
+        // As in the pack: nothing holds an alien part back until it is worn.
+        p.def = body::whole_part(p.def);
     }
     best.potion = None;
     best.mind = Mind::default();
@@ -103,8 +105,10 @@ impl Game {
         if picks.taken.contains(&part) {
             return Err("You have taken that one already.".to_string());
         }
-        let def = picks.best.body.part(part).ok_or("The boss had no such part.")?.def;
-        let fresh = Part::grown(self.ids.next(), def);
+        let picked = picks.best.body.part(part).ok_or("The boss had no such part.")?;
+        let (def, read_as) = (picked.def, picked.read_as);
+        let mut fresh = Part::grown(self.ids.next(), def);
+        fresh.read_as = read_as;
         let place = if self.carried() < self.capacity() { "" } else { " Your pack is full: it lies at your feet." };
         self.message(format!("You take the {}, as good as new.{place}", fresh.name()));
         self.cue_own(Sound::Handling(Handling::Handle));
@@ -167,6 +171,102 @@ mod tests {
 
     fn best_parts(g: &Game) -> Vec<PartId> {
         g.picks().expect("picks").best.body.parts.iter().map(|p| p.id).collect()
+    }
+
+    fn alien_parts(body: &Body) -> Vec<PartId> {
+        body.parts.iter().filter(|p| p.is_alien()).map(|p| p.id).collect()
+    }
+
+    /// Chig: one alien part a level, which its tier 4 mind makes work whole.
+    #[test]
+    fn a_fed_boss_wears_an_alien_part_a_level() {
+        par_seeds(0..60, |seed| {
+            let level = seed as u32 % 4;
+            let mut g = fed_floor(seed, level);
+            let boss = g.actor(boss_id(&g)).expect("there");
+            let worn = alien_parts(&boss.body);
+            assert_eq!(worn.len(), level as usize, "seed {seed}");
+            let part = |id: &PartId| boss.body.part(*id).expect("there");
+            assert_eq!(boss.body.intelligence_tier(), 4, "seed {seed}");
+            assert!(worn.iter().all(|id| part(id).def.alien == Some(body::Share::Full)), "seed {seed}");
+            assert!(worn.iter().all(|id| part(id).read_as.is_some()), "seed {seed}");
+            let extras: Vec<_> = worn.iter().filter(|id| part(id).category() == Category::Extra).collect();
+            let plain = |id: &PartId| body::without_affixes(part(id).def).name;
+            for (i, a) in extras.iter().enumerate() {
+                assert!(extras[..i].iter().all(|b| plain(a) != plain(b)), "seed {seed}: twice the same extra");
+            }
+            // The gate says so.
+            let arena = g.rooms[crate::mapgen::colosseum::ARENA];
+            g.actors[0].pos = arena.center();
+            g.boss_gate_step();
+            assert_eq!(logged(&g, "Something grows on it that was never its own."), level > 0);
+        });
+    }
+
+    /// The rest of the floor is the one the player would have met unfed.
+    #[test]
+    fn the_alien_parts_change_nothing_else_on_the_boss() {
+        for seed in 0..10 {
+            let own = |level| {
+                let g = fed_floor(seed, level);
+                let body = &g.actor(boss_id(&g)).expect("there").body;
+                body.parts.iter().filter(|p| !p.left_alone()).map(|p| p.def.name).collect::<Vec<_>>()
+            };
+            assert_eq!(own(0), own(3), "seed {seed}");
+        }
+    }
+
+    #[test]
+    fn an_alien_part_dissolves_but_can_still_be_picked() {
+        for seed in 0..10 {
+            let mut g = fed_floor(seed, 2);
+            let id = boss_id(&g);
+            g.test_kill(id, "you");
+            assert!(g.floor.iter().all(|x| !x.1.is_alien()), "it leaves none by itself");
+            let best = &g.picks().expect("picks").best.body;
+            let part = alien_parts(best)[0];
+            let (def, name) = (best.part(part).expect("there").def, best.part(part).expect("there").name());
+            assert_eq!(def.alien, Some(body::Share::Full), "shown whole");
+            assert_ne!(name, "strange part");
+            assert_ne!(name, def.name, "the player can't read it");
+            assert!(g.player_act(Action::TakePick { part }));
+            let got = g.inventory.last().expect("in the pack");
+            assert!(std::ptr::eq(got.def, def), "affixes and all");
+            assert_eq!((got.name(), got.hp), (name, got.max_hp()));
+            assert!(logged(&g, &format!("You take the {name}, as good as new.")));
+        }
+    }
+
+    #[test]
+    fn the_picks_can_be_read_once_the_player_can_read() {
+        let mut g = decode(&encode(&boss_dead(4, 3)).expect("saves")).expect("loads");
+        let names = |g: &Game| {
+            let best = &g.picks().expect("picks").best.body;
+            best.parts.iter().filter(|p| p.is_alien()).map(|p| (p.name(), p.def.name)).collect::<Vec<_>>()
+        };
+        assert!(names(&g).iter().all(|(read, real)| read != real && *read != "strange part"));
+        graft(&mut g, 0, &crate::creatures::alien_parts::BULB_SKULL, None);
+        g.read_alien_parts();
+        assert!(names(&g).len() == 3 && names(&g).iter().all(|(read, real)| read == real));
+    }
+
+    /// Any boss may die twice: an undead one always does.
+    #[test]
+    fn a_boss_that_rises_again_still_wears_its_alien_parts() {
+        let undead = |g: &Game| {
+            let species = g.actor(boss_id(g)).and_then(|a| a.species);
+            species.is_some_and(|s| s.group() == crate::creatures::roster::Group::Undead)
+        };
+        let mut g = find_seed(0..200, |seed| Some(fed_floor(seed, 3)).filter(undead));
+        let id = boss_id(&g);
+        let head = |g: &Game| g.actor(id).and_then(|a| a.body.parts.iter().find(|p| p.keeps_alive()).map(|p| p.id));
+        while let Some(part) = head(&g) {
+            g.test_cut(id, part, "you", Cut::Destroy);
+        }
+        let riser = g.rules.rl3.risers.iter().find(|r| r.actor.id == id).expect("it rises again");
+        let worn: Vec<&Part> = riser.actor.body.parts.iter().filter(|p| p.is_alien()).collect();
+        assert!(worn.len() == 3 && worn.iter().all(|p| p.name() != "strange part"));
+        assert!(worn.iter().all(|p| p.def.alien == Some(body::Share::Full)));
     }
 
     #[test]

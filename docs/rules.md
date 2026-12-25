@@ -1168,6 +1168,10 @@ When you have picked a boss at the stairs, you may feed its floor mulch
   your pack, or at your feet if the pack is full. Each part can be picked once
   (guess), and a pick takes no time (guess). Its mind is not on offer, and a
   picked head is an ordinary one.
+- **Something strange.** A fed boss also wears one part a level that was never
+  its own (Chig). The log says so when the gate shuts. The part dissolves when it
+  comes off the boss, but is among the picks. The rest of the boss is what it
+  would be unfed.
 - **The corpse waits** until your last pick, and then rots or drops as any
   other, without the parts you picked (guess). You can close the screen and come
   back to it on that floor. Picks you leave behind when you take the stairs are
