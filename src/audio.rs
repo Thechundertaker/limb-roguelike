@@ -278,7 +278,7 @@ fn layers(sound: Sound) -> Vec<(Clip, f32)> {
             Place::Descend => (Clip::Descend, 0.0),
             Place::Spring => (Clip::Spring, 0.0),
             Place::Shrine => (Clip::Shrine, 0.0),
-            Place::Crumble => (Clip::Crumble, 0.0),
+            Place::Crumble | Place::GateShuts => (Clip::Crumble, 0.0),
             Place::Alarm => (Clip::Alarm, 0.0),
         }],
         Sound::Refused => vec![(Clip::MenuRefused, 0.0)],

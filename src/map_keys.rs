@@ -49,7 +49,7 @@ pub(super) fn map_key_command(
 ) -> Option<Mode> {
     if keys.stairs {
         if let Some(two) = game.look_down() {
-            return Some(Mode::Stairs(StairsMenu::new(two, game.depth + 1)));
+            return Some(Mode::Stairs(StairsMenu::new(two, game)));
         }
         // Off the stairs or with seals left, the rules say why not. With
         // nothing to choose (the tutorial, `--theme=`) it goes down.

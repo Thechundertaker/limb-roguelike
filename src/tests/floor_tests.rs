@@ -1204,7 +1204,7 @@ fn slow_every_floor_has_its_types_one_encounter_per_room_a_lone_loner_and_a_seal
     for seed in 0..40 {
         let mut g = Game::new(seed);
         check_floor(&g, &format!("seed {seed} floor 1"));
-        for depth in 2..=6 {
+        for depth in [2, 3, 4, 6, 7] {
             g.enter_floor(depth);
             check_floor(&g, &format!("seed {seed} floor {depth}"));
         }
@@ -1762,14 +1762,15 @@ fn slow_fuzz_runs_down_five_floors_without_breaking_anything() {
             if tough {
                 toughen(&mut g);
             }
-            // Every so often the seal carriers drop dead and the player
+            // Every so often the seal carriers, or the boss, drop dead and the player
             // finds the stairs.
             if step % 90 == 89 {
-                let carriers: Vec<u32> = g.actors.iter().filter(|a| a.body.has_seal()).map(|a| a.id).collect();
+                let carriers: Vec<u32> =
+                    g.actors.iter().filter(|a| a.body.has_seal() || g.is_floor_boss(a.id)).map(|a| a.id).collect();
                 for id in carriers {
                     g.test_kill(id, if rng.percent(50) { "you" } else { "rat" });
                 }
-                assert_eq!(g.seals(), 0, "{what}");
+                assert!(g.stairs_open(), "{what}");
                 let stairs = g.stairs.unwrap();
                 // (A swallowed or netted player can't take the stairs.)
                 let free = g.player_swallower().is_none() && g.net_turns_left(PLAYER_ID) == 0;
@@ -1829,7 +1830,7 @@ fn deep_floors_generate_without_trouble() {
         for depth in [7, 10, 15, 25, 40] {
             g.enter_floor(depth);
             check_state(&g, &format!("seed {seed} floor {depth}"));
-            assert!(g.seals() >= 1);
+            assert!(!g.stairs_open());
             assert_eq!(g.depth, depth);
         }
     }

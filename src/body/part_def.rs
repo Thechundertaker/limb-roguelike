@@ -350,6 +350,21 @@ pub use crate::creatures::mundane_first::*;
 pub static SEAL: PartDef =
     PartDef { name: "seal", category: Category::Extra, max_hp: 6, size: 2, extra: &[ExtraEffect::Seal], ..BLANK };
 
+/// Intelligence a boss's mind adds (Chig: a boss thinks at tier 4, which
+/// starts at 30).
+pub const BOSS_INTELLIGENCE: f32 = 30.0;
+/// The mind on every head of a boss (Chig). Like `SEAL` it is in no list a
+/// part is grown, rolled or grafted from, and it is gone once it comes off.
+/// HP and size GUESS.
+pub static BOSS_MIND: PartDef = PartDef {
+    name: "boss mind",
+    category: Category::Extra,
+    max_hp: 20,
+    size: 1,
+    extra: &[ExtraEffect::BossMind],
+    ..BLANK
+};
+
 /// Speed a body has with no lower limbs at all: it drags itself. GUESS.
 pub const CRAWL_SPEED: f32 = 50.0;
 /// Each lower limb past the second counts this much of the one before it

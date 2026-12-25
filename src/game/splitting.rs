@@ -66,8 +66,15 @@ impl Game {
             let at = s.part.and_then(|id| self.actors[d].body.parts.iter().position(|p| p.id == id));
             s.part = at.map(|i| copy.body.parts[i].id);
         }
-        // A guardian seal stays with the original.
-        let seals: Vec<PartId> = copy.body.parts.iter().filter(|p| p.is_seal()).map(|p| p.id).collect();
+        // A seal stays with the original, and so does all that makes a boss.
+        if self.is_floor_boss(copy.id) {
+            copy.role = None;
+            for p in &mut copy.body.parts {
+                p.fortified = 0;
+                p.hp = p.hp.min(p.max_hp());
+            }
+        }
+        let seals: Vec<PartId> = copy.body.parts.iter().filter(|p| p.never_drops()).map(|p| p.id).collect();
         for s in seals {
             copy.body.destroy(s);
         }

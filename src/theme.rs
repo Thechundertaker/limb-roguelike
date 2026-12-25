@@ -17,18 +17,24 @@ macro_rules! themes {
         /// What a floor looks like and who lives there.
         #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
         #[derive(serde::Serialize, serde::Deserialize)]
-        pub enum Theme { $($(#[$doc])* $theme),* }
+        pub enum Theme {
+            $($(#[$doc])* $theme,)*
+            /// A boss floor (`game::boss_floor`): four rooms and an arena.
+            /// Never rolled, so not in `ALL`.
+            Colosseum,
+        }
 
         impl Theme {
+            /// Every theme the stairs can roll.
             pub const ALL: [Theme; [$($name),*].len()] = [$(Theme::$theme),*];
 
             pub fn name(self) -> &'static str {
-                match self { $(Theme::$theme => $name),* }
+                match self { $(Theme::$theme => $name,)* Theme::Colosseum => "Colosseum" }
             }
 
             /// Which part of the roll at the stairs it belongs to.
             pub fn set(self) -> Set {
-                match self { $(Theme::$theme => Set::$set),* }
+                match self { $(Theme::$theme => Set::$set,)* Theme::Colosseum => Set::Boss }
             }
         }
     };
@@ -143,6 +149,8 @@ pub enum Set {
     /// One narrow kind of creature lives there. At most once a run, never
     /// two running (Chig).
     Subtype,
+    /// Every fifth floor, whatever the roll (Chig).
+    Boss,
 }
 
 impl Set {
@@ -233,7 +241,7 @@ impl Theme {
     /// `--theme=` flag).
     pub fn parse(name: &str) -> Option<Theme> {
         let plain = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).collect::<String>().to_lowercase();
-        Theme::ALL.into_iter().find(|t| plain(t.name()) == plain(name))
+        Theme::ALL.into_iter().chain([Theme::Colosseum]).find(|t| plain(t.name()) == plain(name))
     }
 
     /// The first floor it can be. Floor 2 has mixed floors only, and dragons
@@ -244,6 +252,7 @@ impl Theme {
             (Theme::GiantsHall, _) => 8,
             (_, Set::Mixed) => 2,
             (_, Set::Single | Set::Subtype) => 3,
+            (_, Set::Boss) => crate::game::boss_floor::BOSS_FLOOR_EVERY,
         }
     }
 
@@ -279,6 +288,7 @@ impl Theme {
                 "Tracks everywhere, and tall plants. These are hunting grounds: packs roam the whole floor."
             }
             Theme::GiantsHall => "Everything here is built for something far bigger than you. This is a giants' hall.",
+            Theme::Colosseum => "Colosseum: a shrine, a graft room, and a gate that shuts behind you.",
             Theme::DragonHoard => "Embers glow, and gold glints by the stairs. This is a dragon's hoard.",
         }
     }
@@ -312,6 +322,7 @@ impl Theme {
             Theme::HuntingGrounds => "Wide rooms, tall plants, roaming packs.",
             Theme::GiantsHall => "A few huge rooms, one giant in each.",
             Theme::DragonHoard => "Caves with embers, gear by the stairs.",
+            Theme::Colosseum => "A round arena with one boss in it.",
         }
     }
 
@@ -345,6 +356,7 @@ impl Theme {
             Theme::HuntingGrounds => "Raptors and big meat-eaters live here.",
             Theme::GiantsHall => "Giants, trolls and cyclopes live here.",
             Theme::DragonHoard => "Dragons and drakes live here.",
+            Theme::Colosseum => "One boss, and whatever it calls.",
         }
     }
 
@@ -363,7 +375,7 @@ impl Theme {
     /// is happy with these pairs), and floors of its own.
     pub fn home(self) -> Home {
         match self {
-            Theme::Halls => Home::Anyone,
+            Theme::Halls | Theme::Colosseum => Home::Anyone,
             Theme::Flooded => Home::Half([Group::Serpent, Group::Mundane], Some(AtHome::Swimmers)),
             Theme::Rifts => Home::Half([Group::MythicBeast, Group::Dinosaur], Some(AtHome::Fliers)),
             Theme::Crypts => Home::Half([Group::Undead, Group::Celestial], None),
@@ -410,6 +422,7 @@ impl Theme {
             Theme::WolfDen => Some("Its packs are bigger than elsewhere, of weaker animals."),
             Theme::HuntingGrounds => Some("Its creatures don't keep to rooms. They cross the floor in packs, wait for their stragglers, and attack what they see, other packs too. The guardian stays at the stairs, and nothing walks into the room you arrive in for the first 20 turns."),
             Theme::GiantsHall => Some("There is one giant to a room, never a group, and each is as strong as a room's whole group would be. The guardian is always a single one."),
+            Theme::Colosseum => Some("Nothing lives there but the boss and what it calls. Its heads are tougher than others of their kind, and it thinks. The gate to its arena shuts behind you and the allies next to you, and the gate and the stairs open when it dies. It scores double and leaves a unique item, or a masterwork once you have found them all. Whatever follows you down waits for the next floor."),
             Theme::DragonHoard => Some("The guardian is always one dragon, and three pieces of gear lie in its room."),
             _ => None,
         }
@@ -543,6 +556,7 @@ mod tests {
                 Set::Mixed => matches!(t.home(), Home::Anyone | Home::Half(..)),
                 Set::Single => matches!(t.home(), Home::Only(_)),
                 Set::Subtype => matches!(t.home(), Home::Kin(..)),
+                Set::Boss => false,
             };
             assert!(fits, "{}", t.name());
         }

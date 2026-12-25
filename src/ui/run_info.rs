@@ -133,6 +133,7 @@ fn creatures(game: &Game) -> Vec<&Sighting> {
 fn role_word(role: Option<Role>) -> Option<&'static str> {
     match role {
         Some(Role::Guardian) => Some("Guardian"),
+        Some(Role::FloorBoss) => Some("Boss"),
         Some(Role::Loner) => Some("Loner"),
         Some(Role::Guard) => Some("Vault guard"),
         _ => None,

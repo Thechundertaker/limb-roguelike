@@ -133,6 +133,14 @@ pub fn random_element_kind(
     Some(kind_of_element(species, proto, history, e))
 }
 
+/// Roll the element of a type that picks one now rather than at each spawn
+/// (`random_element_kind` keeps it), so it can be told beforehand.
+pub fn settle_element(kind: &mut Kind, rng: &mut Rng) {
+    if picks_random_element(kind.species) && kind.history.element.is_none() {
+        kind.history.element = Some(roll_element(rng));
+    }
+}
+
 /// `random_element_kind` with the element given, for any species (tests).
 pub fn kind_of_element(species: Species, proto: &Body, history: &History, e: Element) -> (Body, &'static str, f32) {
     let mut body = proto.clone();

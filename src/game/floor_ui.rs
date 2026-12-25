@@ -9,21 +9,41 @@ use super::*;
 pub enum StairsState {
     /// Locked: this many guardian seals are left on the floor.
     Sealed(usize),
+    /// Shut until the boss is dead.
+    Boss,
     Open,
 }
 
-/// The log line for stepping onto the stairs. `choice`: they lead to two
-/// floors to pick from.
-pub fn stairs_hint(seals: usize, choice: bool) -> String {
-    match seals {
-        0 if choice => "Stairs down. Press > to choose between two floors.".to_string(),
-        0 => "Stairs down. Press > to descend.".to_string(),
-        1 => "Stairs down, sealed: 1 seal left on this floor.".to_string(),
-        n => format!("Stairs down, sealed: {n} seals left on this floor."),
+/// The log line for stepping onto the stairs. `ways`: what they lead to, if
+/// there is something to pick from.
+fn stairs_hint(state: StairsState, ways: Option<[Way; 2]>) -> String {
+    match (state, ways) {
+        (StairsState::Open, Some([Way::Boss(_), _])) => {
+            "Stairs down. Press > to choose between two bosses.".to_string()
+        }
+        (StairsState::Open, Some(_)) => "Stairs down. Press > to choose between two floors.".to_string(),
+        (StairsState::Open, None) => "Stairs down. Press > to descend.".to_string(),
+        (StairsState::Boss, _) => "Stairs down, shut until the boss is dead.".to_string(),
+        (StairsState::Sealed(1), _) => "Stairs down, sealed: 1 seal left on this floor.".to_string(),
+        (StairsState::Sealed(n), _) => format!("Stairs down, sealed: {n} seals left on this floor."),
     }
 }
 
 impl Game {
+    /// What to tell the player who steps onto the stairs.
+    pub(super) fn stairs_line(&self) -> String {
+        stairs_hint(self.stairs_lock(), self.ways_below())
+    }
+
+    /// What keeps the floor's stairs shut, if anything.
+    fn stairs_lock(&self) -> StairsState {
+        match self.seals() {
+            _ if self.boss_lives() => StairsState::Boss,
+            0 => StairsState::Open,
+            n => StairsState::Sealed(n),
+        }
+    }
+
     /// The stairs' state, once the player has seen them. On a generated
     /// floor that is from the first turn, since the stairs show
     /// themselves (`floors::STAIRS_VISION`); None only where there are no
@@ -31,10 +51,7 @@ impl Game {
     pub fn stairs_state(&self) -> Option<StairsState> {
         let stairs = self.stairs.filter(|s| self.has_explored(*s))?;
         debug_assert_eq!(self.map.tile(stairs.0, stairs.1), Tile::Stairs);
-        Some(match self.seals() {
-            0 => StairsState::Open,
-            n => StairsState::Sealed(n),
-        })
+        Some(self.stairs_lock())
     }
 
     /// The creature on a tile, if that tile is shown as in view (by the
@@ -125,10 +142,14 @@ mod tests {
 
     #[test]
     fn stairs_hint_counts_seals() {
-        assert_eq!(stairs_hint(0, false), "Stairs down. Press > to descend.");
-        assert_eq!(stairs_hint(0, true), "Stairs down. Press > to choose between two floors.");
-        assert_eq!(stairs_hint(1, true), "Stairs down, sealed: 1 seal left on this floor.");
-        assert_eq!(stairs_hint(3, false), "Stairs down, sealed: 3 seals left on this floor.");
+        assert_eq!(stairs_hint(StairsState::Open, None), "Stairs down. Press > to descend.");
+        let floors = Some([Way::Floor(Theme::Halls), Way::Floor(Theme::Caves)]);
+        let bosses = Some([Way::Boss(0), Way::Boss(1)]);
+        assert_eq!(stairs_hint(StairsState::Open, floors), "Stairs down. Press > to choose between two floors.");
+        assert_eq!(stairs_hint(StairsState::Open, bosses), "Stairs down. Press > to choose between two bosses.");
+        assert_eq!(stairs_hint(StairsState::Boss, floors), "Stairs down, shut until the boss is dead.");
+        assert_eq!(stairs_hint(StairsState::Sealed(1), floors), "Stairs down, sealed: 1 seal left on this floor.");
+        assert_eq!(stairs_hint(StairsState::Sealed(3), None), "Stairs down, sealed: 3 seals left on this floor.");
     }
 
     #[test]

@@ -39,7 +39,7 @@ impl Game {
         }
         if self.map.tile(target.0, target.1) == Tile::Stairs {
             // Say how to use the stairs, or why they won't open.
-            self.message(floor_ui::stairs_hint(self.seals(), self.floors_below().is_some()));
+            self.message(self.stairs_line());
         }
         self.special_step();
         Ok(Some(TURN))

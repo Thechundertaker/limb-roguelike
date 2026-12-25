@@ -13,7 +13,8 @@ use crate::consumables::Consumable;
 use crate::fov;
 use crate::mapgen;
 use crate::mutate;
-use crate::theme::{on_offer, Home, Kin};
+use crate::theme::{Home, Kin};
+use boss_floor::ways_on_offer;
 
 /// Low, medium and loner budgets, in points, on floors 1 to 3. Found with
 /// the sim player in `src/sim.rs` (results in
@@ -111,25 +112,21 @@ pub struct Follower {
 impl Game {
     /// The floor's own random stream, so a seed and the same choices at the
     /// stairs give the same floors whatever else the player did on the way.
-    fn floor_rng(&self, depth: u32, theme: Theme) -> Rng {
+    fn floor_rng(&self, depth: u32, way: Way) -> Rng {
         let seed = self.seed.wrapping_mul(0x9E37_79B9_7F4A_7C15).wrapping_add(depth as u64 * 0x1000_0001);
-        Rng::new(seed.wrapping_add(theme.salt(depth)))
+        let salt = match way {
+            Way::Floor(theme) => theme.salt(depth),
+            Way::Boss(which) => Theme::Colosseum.salt(depth).wrapping_add(which as u64),
+        };
+        Rng::new(seed.wrapping_add(salt))
     }
 
-    /// The two floors these stairs lead to, whether or not they are open.
-    /// None where there is nothing to choose: under `--theme=`, in the
-    /// arena and in the tutorial.
-    pub fn floors_below(&self) -> Option<[Theme; 2]> {
-        let choice = self.only_theme.is_none() && !self.arena && self.tutorial.is_none();
-        choice.then(|| on_offer(self.seed, self.depth + 1, self.theme, &self.themes_taken))
-    }
-
-    /// The two floors to pick from, if the player could go down right now.
+    /// The two ways to pick from, if the player could go down right now.
     /// None if there is no choice, or if `Action::Descend` would be refused
     /// or only pass a turn: do that then, and the log says why.
-    pub fn look_down(&mut self) -> Option<[Theme; 2]> {
-        let two = self.floors_below()?;
-        let stuck = !self.on_stairs() || self.seals() > 0 || self.player_will_lose_turn();
+    pub fn look_down(&mut self) -> Option<[Way; 2]> {
+        let two = self.ways_below()?;
+        let stuck = !self.on_stairs() || !self.stairs_open() || self.player_will_lose_turn();
         let go = Action::Descend;
         let held = stuck
             || self.grab_refuses_player(&go).is_some()
@@ -138,25 +135,32 @@ impl Game {
         (!held).then_some(two)
     }
 
-    /// `enter_floor_as` with the first floor on offer (floor 1: Halls), or
+    /// Whether nothing on this floor keeps its stairs shut.
+    pub fn stairs_open(&self) -> bool {
+        self.seals() == 0 && !self.boss_lives()
+    }
+
+    /// `enter_floor_as` with the first way on offer (floor 1: Halls), or
     /// the theme `--theme=` gives every floor.
     pub(crate) fn enter_floor(&mut self, depth: u32) {
-        let theme = self.only_theme.unwrap_or_else(|| {
-            if depth <= 1 {
-                Theme::Halls
-            } else {
-                on_offer(self.seed, depth, self.theme, &self.themes_taken)[0]
-            }
-        });
-        self.enter_floor_as(depth, theme);
+        let way = match self.only_theme {
+            Some(theme) => Way::to(theme),
+            None if depth <= 1 => Way::Floor(Theme::Halls),
+            None => ways_on_offer(self.seed, depth, self.theme, &self.themes_taken)[0],
+        };
+        self.enter_floor_as(depth, way);
     }
 
     /// Replace the map with a newly generated floor and fill it. The
     /// player keeps their body, pack and mulch.
-    fn enter_floor_as(&mut self, depth: u32, theme: Theme) {
+    fn enter_floor_as(&mut self, depth: u32, way: Way) {
         // Everything about the floor rolls on the floor's own stream.
-        let mut rng = self.floor_rng(depth, theme);
+        let mut rng = self.floor_rng(depth, way);
         std::mem::swap(&mut self.rng, &mut rng);
+        let theme = match way {
+            Way::Floor(theme) => theme,
+            Way::Boss(_) => Theme::Colosseum,
+        };
         self.theme = theme;
         self.themes_taken.push((depth, theme));
         let layout = mapgen::generate(self.theme, &mut self.rng);
@@ -179,14 +183,12 @@ impl Game {
         self.left_arrival = false;
         self.floor_turns = 0;
         self.hunting_packs.clear();
+        self.boss = None;
         self.floor_effectiveness = self.player().body.total_effectiveness();
-        self.kinds = roll_kinds(self.theme, depth, &mut self.rng);
-        let special = self.plan_special_rooms(&layout.doors, layout.armoury);
-        self.populate(&layout.doors);
-        if let Some(r) = layout.armoury {
-            self.stock_armoury(r);
+        match way {
+            Way::Floor(_) => self.fill_floor(&layout.doors, layout.armoury),
+            Way::Boss(which) => self.fill_boss_floor(which),
         }
-        self.fill_special_rooms(special);
         // A creature placed over a chasm may let go of a weapon it can't hold.
         self.sweep_gaps();
         std::mem::swap(&mut self.rng, &mut rng);
@@ -196,6 +198,17 @@ impl Game {
         self.last_seen = Some(Default::default());
         self.update_fov();
         self.note_sightings();
+    }
+
+    /// Everything that lives and lies on a new floor.
+    fn fill_floor(&mut self, doors: &[mapgen::Door], armoury: Option<usize>) {
+        self.kinds = roll_kinds(self.theme, self.depth, &mut self.rng);
+        let special = self.plan_special_rooms(doors, armoury);
+        self.populate(doors);
+        if let Some(r) = armoury {
+            self.stock_armoury(r);
+        }
+        self.fill_special_rooms(special);
     }
 
     /// Whether the player stands on the stairs.
@@ -298,9 +311,9 @@ impl Game {
 
     // ---- Stairs ----
 
-    /// Take the stairs down (the caller charges the turn), to the floor
-    /// that looks like `to`, or the first on offer.
-    pub(super) fn descend(&mut self, to: Option<Theme>) -> Result<(), String> {
+    /// Take the stairs down (the caller charges the turn), the way `to`, or
+    /// the first on offer.
+    pub(super) fn descend(&mut self, to: Option<Way>) -> Result<(), String> {
         if !self.on_stairs() {
             return Err("There are no stairs here.".to_string());
         }
@@ -311,15 +324,18 @@ impl Game {
                 if seals == 1 { " is" } else { "s are" }
             ));
         }
+        if self.boss_lives() {
+            return Err("The stairs stay shut until the boss is dead.".to_string());
+        }
         if let Some(t) = &mut self.tutorial {
             // Its last step: there is no floor below.
             t.complete = true;
             return Ok(());
         }
-        let theme = match (self.floors_below(), to) {
+        let way = match (self.ways_below(), to) {
             (Some(two), Some(to)) if !two.contains(&to) => return Err("These stairs don't lead there.".to_string()),
             (Some(two), to) => to.unwrap_or(two[0]),
-            (None, _) => self.only_theme.unwrap_or_default(),
+            (None, _) => Way::to(self.only_theme.unwrap_or_default()),
         };
         // Every loose part left on the floor, seen or not, rots into
         // half its full mulch value for the player. Gear is destroyed.
@@ -381,7 +397,7 @@ impl Game {
         // take the stairs held, but a stale grip must not cross floors).
         self.actors[0].rules.grab = Default::default();
         let depth = self.depth + 1;
-        self.enter_floor_as(depth, theme);
+        self.enter_floor_as(depth, way);
         self.message(format!("You take the stairs down to floor {depth}."));
         self.cue_own(Sound::Place(Place::Descend));
         self.message(self.theme.arrival().to_string());
@@ -418,13 +434,16 @@ impl Game {
             return;
         }
         self.floor_turns += 1;
+        self.boss_gate_step();
+        self.check_boss_dead(None);
         // Followers' countdowns start once the player has been in a room
         // other than the one they arrived in (Chig: "1 room away").
         if !self.left_arrival {
             let room = self.room_at(self.player().pos);
             self.left_arrival = room.is_some() && room != self.arrival_room;
         }
-        if self.left_arrival && !self.followers.is_empty() {
+        // Followers wait out a boss floor, for the one below it (Chig).
+        if self.left_arrival && !self.followers.is_empty() && self.boss.is_none() {
             for f in &mut self.followers {
                 f.turns = f.turns.saturating_sub(1);
             }

@@ -105,9 +105,15 @@ impl Game {
                 self.floor_gear.push((pos, g));
             }
         }
-        // Rocks: `ROCKS_PER_ROOM` in every room, each on a floor tile of
-        // its own (never the stairs, never the tile the player arrives
-        // on), away from the room's gear.
+        self.scatter_rocks();
+        self.place_consumables();
+        self.place_islet_find();
+    }
+
+    /// Rocks: `ROCKS_PER_ROOM` in every room, each on a floor tile of its own
+    /// (never the stairs, never the tile the player arrives on), away from
+    /// the room's gear.
+    pub(in crate::game) fn scatter_rocks(&mut self) {
         for r in 0..self.rooms.len() {
             let mut tiles: Vec<(i32, i32)> = self
                 .floor_tiles(r)
@@ -119,8 +125,6 @@ impl Game {
                 self.floor_gear.push((pos, rock));
             }
         }
-        self.place_consumables();
-        self.place_islet_find();
     }
 
     /// One extra find on the floor's islet, if it has one, over water or a
@@ -309,7 +313,7 @@ impl Game {
 
     /// Spawn one copy of a type. The loner is always aggressive (Chig);
     /// guardian creatures carry a seal and guard the stairs room (GUESS);
-    /// backfill creatures never leave their room (Chig).
+    /// backfill creatures and a boss never leave their room (Chig).
     pub fn spawn_kind(&mut self, kind: &Kind, pos: (i32, i32), room: Option<usize>) -> u32 {
         // Creature batch 3: a golem, elemental or jotun picks its element.
         let picked = crate::mutate::random_element_kind(kind.species, &kind.proto, &kind.history, &mut self.rng);
@@ -320,6 +324,9 @@ impl Game {
         };
         if kind.role == Role::Guardian {
             self.add_seal(&mut body);
+        }
+        if kind.role == Role::FloorBoss {
+            self.fortify_heads(&mut body);
         }
         let id = self.add_creature(kind.species, body, pos);
         let second_lives = self.has_second_lives();
@@ -342,7 +349,7 @@ impl Game {
         self.start_dug_in(id); // creature batch 2: burrowers start dug in (GUESS)
         let a = self.actors.last_mut().expect("just added");
         a.mind.fixed = fixed_temperament(kind.role);
-        a.mind.bound = kind.role == Role::Backfill;
+        a.mind.bound = matches!(kind.role, Role::Backfill | Role::FloorBoss);
         let smart = a.body.intelligence_tier() >= 3;
         // Consumables: `CARRIER_CHANCE` of intelligence tier 3 creatures
         // carry one random potion at the floor's potency. Not in the

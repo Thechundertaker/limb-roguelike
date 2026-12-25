@@ -64,6 +64,11 @@ impl Game {
         if self.depth < item_roll::UNIQUE_FLOOR || !self.rng.percent(item_roll::UNIQUE_CHANCE) {
             return None;
         }
+        self.take_unique()
+    }
+
+    /// One of the uniques the run hasn't had yet.
+    pub(super) fn take_unique(&mut self) -> Option<Gear> {
         let open: Vec<usize> = (0..item_roll::UNIQUES.len())
             .filter(|i| !self.uniques_found.contains(&item_roll::UNIQUES[*i].name))
             .collect();

@@ -2,7 +2,7 @@
 //! 2026-12-22). What is on offer is rolled in `theme.rs` and tested there;
 //! the menu in `ui/stairs_menu.rs`.
 
-use crate::game::{Action, Game, Species, PLAYER_ID};
+use crate::game::{Action, Game, Species, Way, PLAYER_ID};
 use crate::map::Tile;
 use crate::save::{decode, encode};
 use crate::status::StatusKind;
@@ -15,6 +15,14 @@ fn on_open_stairs(g: &mut Game) {
     g.rules.rl3.risers.clear();
     g.actors[0].pos = g.stairs.expect("stairs");
     g.update_fov();
+}
+
+/// The theme a way down leads to.
+fn theme_of(way: Way) -> Theme {
+    match way {
+        Way::Floor(theme) => theme,
+        Way::Boss(_) => Theme::Colosseum,
+    }
 }
 
 /// A new run standing on floor 1's open stairs.
@@ -42,8 +50,8 @@ fn either_floor_can_be_taken_and_they_are_not_the_same() {
         let went = two.map(|t| {
             let mut g = ready(seed);
             assert!(g.player_act(Action::DescendTo(t)));
-            assert_eq!((g.depth, g.theme, g.player_turns), (2, t, turns + 1), "it takes one turn");
-            assert_eq!(g.themes_taken, [(1, Theme::Halls), (2, t)]);
+            assert_eq!((g.depth, g.theme, g.player_turns), (2, theme_of(t), turns + 1), "it takes one turn");
+            assert_eq!(g.themes_taken, [(1, Theme::Halls), (2, theme_of(t))]);
             floor(&g)
         });
         assert_ne!(went[0], went[1]);
@@ -85,8 +93,8 @@ fn the_same_choices_give_the_same_run() {
                 }
                 on_open_stairs(&mut g);
                 g.item_hits.netted.clear();
-                let two = g.floors_below().unwrap();
-                assert!(two[0] != two[1] && !two.contains(&g.theme));
+                let two = g.ways_below().unwrap();
+                assert!(two[0] != two[1] && !two.contains(&Way::Floor(g.theme)));
                 assert!(g.player_act(Action::DescendTo(two[picks >> d & 1])));
                 floors.push((g.theme, g.stairs, g.kinds.iter().map(|k| k.name).collect::<Vec<_>>()));
             }
@@ -109,7 +117,7 @@ fn looking_costs_nothing_and_shows_the_same_two_after_a_save() {
     assert!(g.player_act(Action::DescendTo(two[1])));
     assert_eq!(floor(&back), floor(&g));
     let again = decode(&encode(&g).unwrap()).unwrap();
-    assert_eq!((again.themes_taken.clone(), again.floors_below()), (g.themes_taken.clone(), g.floors_below()));
+    assert_eq!((again.themes_taken.clone(), again.ways_below()), (g.themes_taken.clone(), g.ways_below()));
 }
 
 #[test]
@@ -117,7 +125,8 @@ fn a_floor_that_is_not_on_offer_is_refused() {
     let mut g = ready(4);
     let two = g.look_down().unwrap();
     let turns = g.player_turns;
-    for t in Theme::ALL.into_iter().filter(|t| !two.contains(t)) {
+    let others = Theme::ALL.into_iter().map(Way::Floor).filter(|t| !two.contains(t));
+    for t in others.chain([Way::Boss(0), Way::Boss(1)]) {
         assert!(!g.player_act(Action::DescendTo(t)));
         assert_eq!((g.depth, g.player_turns), (1, turns));
     }
@@ -132,7 +141,7 @@ fn nothing_is_shown_when_the_stairs_cannot_be_taken() {
     g.actors[0].pos = stairs;
     assert!(g.seals() > 0);
     assert_eq!(g.look_down(), None, "sealed");
-    let two = g.floors_below().unwrap();
+    let two = g.ways_below().unwrap();
     assert!(!g.player_act(Action::DescendTo(two[0])));
     assert!(g.log.last().unwrap().starts_with("The stairs are sealed"));
 
@@ -158,7 +167,7 @@ fn a_forced_theme_and_the_tutorial_have_no_choice() {
     assert_eq!((g.depth, g.theme), (2, Theme::Rifts));
 
     let mut g = Game::new_tutorial();
-    assert_eq!(g.floors_below(), None);
+    assert_eq!(g.ways_below(), None);
     let (x, y) = g.player().pos;
     g.actors.truncate(1);
     g.map.set(x, y, Tile::Stairs);
@@ -180,7 +189,7 @@ fn followers_and_rot_work_with_either_floor() {
         assert!(g.player_act(Action::DescendTo(two[i])));
         assert_eq!(g.followers.len(), 1);
         assert!(g.mulch > mulch);
-        assert!(g.log.iter().any(|l| l == two[i].arrival()));
+        assert!(g.log.iter().any(|l| l == theme_of(two[i]).arrival()));
     }
 }
 
@@ -203,5 +212,5 @@ fn an_older_save_offers_two_floors() {
     assert!(back.themes_taken.is_empty());
     let two = back.look_down().expect("a choice");
     assert!(back.player_act(Action::DescendTo(two[1])));
-    assert_eq!(back.themes_taken, [(2, two[1])]);
+    assert_eq!(back.themes_taken, [(2, theme_of(two[1]))]);
 }

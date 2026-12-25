@@ -87,8 +87,12 @@ impl Game {
                 self.message(line);
             }
         }
+        // A boss never avoids the player, nor breaks off to heal. GUESS.
+        let boss = self.is_floor_boss(self.actors[idx].id);
         if tier3 {
-            self.t3ai_measure(idx);
+            if !boss {
+                self.t3ai_measure(idx);
+            }
             if !self.actors[idx].rules.t3.t3ai_weak
                 && !self.actors[idx].rules.t3.t3ai_seen
                 && self.sees(idx, player_pos)
@@ -96,7 +100,7 @@ impl Game {
                 self.actors[idx].rules.t3.t3ai_seen = true;
                 self.t3ai_rally(idx);
             }
-            if let Some(p) = self.t3ai_retreat(idx) {
+            if let Some(p) = if boss { None } else { self.t3ai_retreat(idx) } {
                 return Some(p);
             }
         }
