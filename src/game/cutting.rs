@@ -155,7 +155,7 @@ impl Game {
             self.drop_consumable_at(pos, c);
         }
         let rises = heart.is_some() && !self.actors[idx].rules.d3.risen;
-        let loose = if alive || rises { loose } else { self.hold_corpse(idx, loose, &intact, organ.is_some()) };
+        let loose = if alive || rises { loose } else { self.hold_corpse(idx, killer, loose, &intact, organ.is_some()) };
         let Rot { rolled, mulched, amount, dropped } = self.rot_or_drop(pos, loose, &intact, barren, organ.is_some());
         let amount = self.harvested_mulch(idx, alive, amount); // item hits: Harvesting
         let amount = if alive { amount } else { self.greedy_mulch(killer, amount) };

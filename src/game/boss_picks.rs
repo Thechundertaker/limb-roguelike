@@ -30,7 +30,7 @@ struct Corpse {
     intact: Vec<PartId>,
     /// An organ takes the place of the first part that rots.
     organ: bool,
-    /// Mulch it gives, in percent (a Harvesting weapon's kill gives more).
+    /// Mulch it gives, in percent (a Harvesting weapon and greedy parts give more).
     mulch: u32,
 }
 
@@ -71,8 +71,15 @@ impl Game {
 
     /// Hook in `cut_inner` for the loose parts of a creature that died for good:
     /// a boss with picks to give holds together, and none come back.
-    pub(super) fn hold_corpse(&mut self, idx: usize, parts: Vec<Part>, intact: &[PartId], organ: bool) -> Vec<Part> {
-        let mulch = self.harvested_mulch(idx, false, 100);
+    pub(super) fn hold_corpse(
+        &mut self,
+        idx: usize,
+        killer: &str,
+        parts: Vec<Part>,
+        intact: &[PartId],
+        organ: bool,
+    ) -> Vec<Part> {
+        let mulch = self.greedy_mulch(killer, self.harvested_mulch(idx, false, 100));
         let (id, pos) = (self.actors[idx].id, self.actors[idx].pos);
         match self.boss.as_mut() {
             Some(BossFight { id: boss, picks: Some(p), .. }) if *boss == id => {
@@ -233,6 +240,26 @@ mod tests {
             assert!(g.floor.iter().all(|x| x.1.id != first), "a picked part doesn't drop as well");
             assert!(g.floor.iter().all(|x| before.contains(&x.1.id) || waiting.contains(&x.1.id)));
         });
+    }
+
+    /// A held corpse gives as much mulch as one that rots at once.
+    #[test]
+    fn a_greedy_part_still_counts_for_a_corpse_that_waits() {
+        use crate::body::{affixed, AlienAffix, AlienAffixes};
+        use crate::creatures::alien_parts::{BULB_SKULL, GREY_TRUNK};
+        let corpse_mulch = |killer: &str| {
+            let mut g = fed_floor(4, 1);
+            graft(&mut g, 0, &BULB_SKULL, None);
+            let mut greedy = AlienAffixes::default();
+            greedy[0] = Some(AlienAffix::Greedy);
+            graft(&mut g, 0, affixed(&GREY_TRUNK, greedy), None);
+            let id = boss_id(&g);
+            g.test_kill(id, killer);
+            let picks = g.boss.as_ref().and_then(|b| b.picks.as_ref()).expect("picks");
+            picks.corpse.as_ref().expect("a corpse").mulch
+        };
+        assert!(corpse_mulch("your fist") > 100);
+        assert_eq!(corpse_mulch("hound"), 100);
     }
 
     #[test]
