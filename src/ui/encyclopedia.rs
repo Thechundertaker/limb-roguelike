@@ -326,7 +326,7 @@ fn example_power(k: StatusKind) -> i32 {
 }
 
 /// What the Floors tab says of each kind of terrain (`game::terrain`).
-const TERRAIN: [(Tile, &str); 20] = [
+const TERRAIN: [(Tile, &str); 21] = [
     (
         Tile::Shallow,
         "Anyone can wade through it, 20 slower unless they swim or fly. Stepping into water puts out Burning. It doesn't block sight or shots.",
@@ -380,6 +380,7 @@ const TERRAIN: [(Tile, &str); 20] = [
         Tile::Egg,
         "Eggs ring the arena of an arthropod boss. One hatches every few turns while the boss lives. Walk into one to smash it, which takes a turn. It blocks the way, sight and shots, like a pillar.",
     ),
+    (Tile::Pillar, "It blocks the way, sight and shots. A dinosaur boss that charges into one smashes it."),
 ];
 
 fn terrain_lines(t: Tile) -> Vec<Line> {

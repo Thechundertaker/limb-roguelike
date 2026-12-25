@@ -11,6 +11,7 @@
 //! for someone who reached it, and the product of the survivals is the
 //! chance of getting that deep in one run.
 
+mod aliens;
 mod bosses;
 mod building;
 mod feeding;
@@ -21,6 +22,7 @@ use crate::consumables::{Item, PotionKind};
 use crate::game::feeding::feed_price;
 use crate::game::{
     hit_chance, Action, Actor, ConsumableSource, Game, GearSource, RunState, Shot, Source, Species, Thing, Way,
+    DIRECTIONS,
 };
 use crate::map::{distance, Tile};
 use crate::mutate::Role;
@@ -437,6 +439,9 @@ impl Bot<'_> {
         if g.player().swallowed() {
             return self.heal_now(g).unwrap_or(Action::Move(1, 0));
         }
+        if let Some(a) = Self::dodge(g) {
+            return a;
+        }
         let hunters = self.hunters(g);
         if let Some(a) = self.fight(g, &hunters) {
             return a;
@@ -453,6 +458,22 @@ impl Bot<'_> {
             return a;
         }
         Action::Wait
+    }
+
+    /// Off the tiles a boss is about to hit, keeping as near to it as can be.
+    fn dodge(g: &Game) -> Option<Action> {
+        let (_, marked) = g.blow_marks()?;
+        let me = g.player().pos;
+        if !marked.contains(&me) {
+            return None;
+        }
+        let boss = g.boss.as_ref().and_then(|b| g.actor(b.id))?.pos;
+        let to = |d: &(i32, i32)| (me.0 + d.0, me.1 + d.1);
+        let safe = |d: &(i32, i32)| {
+            let t = to(d);
+            !marked.contains(&t) && g.map.is_walkable(t.0, t.1) && g.actor_at(t).is_none()
+        };
+        DIRECTIONS.into_iter().filter(safe).min_by_key(|d| distance(to(d), boss)).map(|d| Action::Move(d.0, d.1))
     }
 
     fn health(body: &Body) -> f64 {
@@ -671,11 +692,11 @@ impl Bot<'_> {
         if let Some(a) = self.style.gear.then(|| self.equip(g)).flatten() {
             return Some(a);
         }
-        if let Some(i) = (0..g.items_at(at).len()).next() {
+        if let Some(i) = g.items_at(at).iter().position(|p| !p.left_alone()) {
             return Some(Action::MulchPart { source: Source::Floor(i) });
         }
-        if !g.inventory.is_empty() {
-            return Some(Action::MulchPart { source: Source::Inventory(0) });
+        if let Some(i) = g.inventory.iter().position(|p| !p.left_alone()) {
+            return Some(Action::MulchPart { source: Source::Inventory(i) });
         }
         // Rocks and gear to throw, potions that did not get used.
         if !self.skip.contains_key(&at) && g.player().body.can_carry() && g.carried() < g.capacity() {

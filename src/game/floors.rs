@@ -586,7 +586,11 @@ impl Game {
                 self.actors.push(Actor { pos: r.pos, ..r.actor });
             }
             let idx = self.index_of(id).expect("there");
-            let Some(head) = self.actors[idx].body.parts.iter().find(|p| p.keeps_alive()).map(|p| p.id) else { return };
+            let Some(head) =
+                self.actors[idx].body.parts.iter().find(|p| self.actors[idx].body.lives_by(p)).map(|p| p.id)
+            else {
+                return;
+            };
             self.cut(idx, head, killer, Cut::Destroy);
         }
     }

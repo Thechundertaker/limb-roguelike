@@ -20,6 +20,14 @@ don't copy its stats.
 - The visor dome's beam is sharp, so it can sever; the ray emitter's is fire.
 - The grafting claw's rule is the limb thief's. No alien is made with one,
   since aliens never graft (Chig).
+- An alien is no species: the seed grows its body from its core outwards
+  (`alien_builder.rs`), and a body that couldn't fight is grown again. The
+  parts it gets in a fight are the first ones it grew, so it is the same
+  alien at any strength; past its last part a bigger budget buys max HP.
+- The core is the body's root, so nothing can cut it off (`alien_core.rs`).
+- An alien always knows where the player is and never runs from them, even
+  with every limb knocked out: its limbs are never destroyed, so its fight
+  could go on for good otherwise.
 - Keep aliens out of `docs/rules.md` and the encyclopedia: they are meant
   to surprise.
 - Placeholder numbers are marked `GUESS` in the code:

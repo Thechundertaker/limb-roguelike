@@ -1,0 +1,113 @@
+//! The run's aliens on a floor (`creatures::alien_builder` builds them): how
+//! one gets there, what it carries, and its core. It has no species. Its name
+//! is in its own language, so below tier 4 the player reads gibberish.
+
+// The two alien fights that call this are a build of their own.
+#![cfg_attr(not(test), allow(dead_code))]
+
+use super::*;
+use crate::creatures::alien_builder::aliens_of_run;
+use crate::names::Name;
+
+/// The map's letter for an alien, which nothing else uses.
+const ALIEN_GLYPH: char = '&';
+/// The fewest and the most pieces of gear an alien has. GUESS.
+const ALIEN_GEAR: (i32, i32) = (2, 3);
+/// Quality steps above the floor's rolls for its gear. GUESS.
+const ALIEN_GEAR_STEPS: usize = 1;
+/// Pieces tried before it makes do with fewer.
+const GEAR_TRIES: usize = 60;
+
+/// What marks an actor as an alien, or as something an alien shed.
+#[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct AlienState {
+    /// It is on the aliens' side: none of them fights another.
+    pub sides_with_aliens: bool,
+    /// An alien's name as itself would write it.
+    #[serde(with = "crate::save::by_name")]
+    pub own_name: Option<Name>,
+}
+
+impl AlienState {
+    /// Whether it is one of the run's aliens, not just on their side.
+    pub fn is_alien(&self) -> bool {
+        self.own_name.is_some()
+    }
+}
+
+impl Game {
+    /// Put the run's alien number `which` on the tile `pos`, worth about
+    /// `budget` points before its gear, and return its id. None if there is
+    /// no such alien.
+    pub fn add_alien(&mut self, which: usize, budget: f32, pos: (i32, i32)) -> Option<u32> {
+        let alien = aliens_of_run(self.seed).into_iter().nth(which)?;
+        let (body, points) = alien.body(budget);
+        let mut body = body.reissued(&mut self.ids);
+        let tougher = points - body.total_points();
+        let pack = self.arm_alien(&mut body);
+        let id = self.place_creature(None, body, pack, pos);
+        let bold = |a: &Actor| a.body.size_class() >= 5;
+        let a = self.actors.iter_mut().find(|a| a.id == id)?;
+        a.points += tougher;
+        a.look = Some((ALIEN_GLYPH, bold(a)));
+        a.mind.fixed = Some(Temperament::Aggressive);
+        a.unfed = true; // aliens ignore feeding (Chig)
+        a.rules.alien = AlienState { sides_with_aliens: true, own_name: Some(alien.name) };
+        self.read_alien_parts();
+        Some(id)
+    }
+
+    /// Give an alien its gear: worked pieces it can use, none that it would
+    /// fight better without. Returns what goes in its pack.
+    fn arm_alien(&mut self, body: &mut Body) -> Vec<Gear> {
+        let bases = special_rooms::prize_bases();
+        let mut left = self.rng.range(ALIEN_GEAR.0, ALIEN_GEAR.1);
+        let mut pack = Vec::new();
+        for _ in 0..GEAR_TRIES {
+            if left == 0 {
+                break;
+            }
+            let base = self.pick(&bases);
+            let gear = self.roll_better_gear(base, ALIEN_GEAR_STEPS);
+            if gear.roll.cursed {
+                continue;
+            }
+            let mut trial = body.clone();
+            let Some(packed) = self.fit_gear(gear, &mut trial) else { continue };
+            if weapons_to_shed(&trial, &packed, true).is_empty() {
+                *body = trial;
+                pack.extend(packed);
+                left -= 1;
+            }
+        }
+        pack
+    }
+
+    /// Name every alien as the player reads it now. Part of
+    /// `read_alien_parts`.
+    pub(super) fn read_alien_names(&mut self) {
+        for i in 1..self.actors.len() {
+            if let Some(name) = self.actors[i].rules.alien.own_name {
+                self.actors[i].label = Some(crate::mutate::intern(&self.in_alien_script(name)));
+            }
+        }
+    }
+
+    /// Hook in `resolve_strike`: a hit that hurts an alien's core and doesn't
+    /// kill it gives the core away (Chig).
+    pub(super) fn shudder(&mut self, idx: usize, hit: PartId, spilled: Option<PartId>) {
+        let body = &self.actors[idx].body;
+        if body.is_alive() && [Some(hit), spilled].into_iter().flatten().any(|id| body.is_core(id)) {
+            self.message(format!("The whole body of {} shudders.", self.object(idx)));
+        }
+    }
+}
+
+/// For tests outside `game`.
+#[cfg(test)]
+impl Game {
+    pub fn test_add_young(&mut self, parent: usize, species: Species, pos: (i32, i32)) {
+        self.add_young(parent, species, pos);
+    }
+}

@@ -67,6 +67,7 @@ impl Game {
     /// reads them now. Called wherever the player's mind or the parts
     /// around them may have changed.
     pub(crate) fn read_alien_parts(&mut self) {
+        self.read_alien_names();
         let readable = self.reads_alien();
         // Most runs hold none, so look before taking anything apart.
         let unread = |p: &Part| p.is_alien() && p.read_as.is_none_or(|t| t.readable != readable);

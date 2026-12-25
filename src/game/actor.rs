@@ -82,8 +82,8 @@ pub struct Actor {
     /// Where the run screen lists it, once the player has seen it (`journal`).
     #[serde(default)]
     pub seen: Option<journal::Seen>,
-    /// Feeding the floor gives it nothing: it followed the player down
-    /// (`feeding`).
+    /// Feeding the floor gives it nothing: it followed the player down,
+    /// or is an alien (`feeding`).
     #[serde(default)]
     pub unfed: bool,
 }

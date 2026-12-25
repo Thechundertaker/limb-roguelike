@@ -86,6 +86,9 @@ pub enum Tile {
     /// An egg in an arthropod boss's arena: solid until it hatches or the
     /// player smashes it (`game::boss_gimmicks`).
     Egg,
+    /// A pillar that a dinosaur boss's charge breaks (`game::boss_gimmicks`).
+    /// Pillars elsewhere are walls.
+    Pillar,
 }
 
 /// What a body can cross besides plain ground (`Body::moves`).
@@ -149,6 +152,7 @@ impl Tile {
             Tile::Bench => '\u{f7}',
             Tile::Glass => '"',
             Tile::Egg => '0',
+            Tile::Pillar => '#',
         }
     }
 
@@ -180,6 +184,7 @@ impl Tile {
             Tile::Bench => "Workbench",
             Tile::Glass => "Broken glass",
             Tile::Egg => "Egg",
+            Tile::Pillar => "Stone pillar",
         }
     }
 
@@ -212,7 +217,8 @@ impl Tile {
             | Tile::Bed
             | Tile::Rack
             | Tile::Bench
-            | Tile::Egg => false,
+            | Tile::Egg
+            | Tile::Pillar => false,
             Tile::Floor
             | Tile::Stairs
             | Tile::Shallow
@@ -246,7 +252,8 @@ impl Tile {
             | Tile::Bed
             | Tile::Rack
             | Tile::Bench
-            | Tile::Egg => true,
+            | Tile::Egg
+            | Tile::Pillar => true,
             Tile::Floor
             | Tile::Stairs
             | Tile::Shallow

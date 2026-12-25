@@ -56,9 +56,9 @@ pub struct TerrainState {
 impl Game {
     /// What an actor crosses of its own accord or can be put on. Guardian
     /// creatures keep to walkable ground, so a seal can always be reached
-    /// (Chig).
+    /// (Chig), and bosses so that one over a chasm can still be fought.
     pub fn moves(&self, who: &Actor) -> Moves {
-        if who.role == Some(Role::Guardian) {
+        if matches!(who.role, Some(Role::Guardian | Role::FloorBoss)) {
             Moves::ON_FOOT
         } else {
             who.body.moves()
@@ -333,6 +333,7 @@ impl Game {
             | Tile::Table
             | Tile::HighAltar
             | Tile::Bone
+            | Tile::Pillar
             | Tile::Bed
             | Tile::Rack
             | Tile::Bench

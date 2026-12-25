@@ -133,6 +133,9 @@ impl Game {
         {
             return true;
         }
+        if a.rules.alien.sides_with_aliens && b.rules.alien.sides_with_aliens {
+            return true;
+        }
         // The player's own young count as kin too (they ignore the player).
         a.rules.b2.parent == Some(b.id)
             || b.rules.b2.parent == Some(a.id)
@@ -516,10 +519,12 @@ impl Game {
     pub(super) fn add_young(&mut self, parent: usize, species: Species, pos: (i32, i32)) {
         let a = &self.actors[parent];
         let (parent, room) = (a.id, a.mind.room);
+        let sides_with_aliens = a.rules.alien.sides_with_aliens;
         let temper = (!a.is_player()).then(|| self.temperament_of(a));
         let id = self.add_enemy(species, pos);
         if let Some(y) = self.actors.last_mut().filter(|y| y.id == id) {
             y.rules.b2.parent = Some(parent);
+            y.rules.alien.sides_with_aliens = sides_with_aliens;
             if temper.is_some() {
                 y.mind.fixed = temper;
                 y.mind.room = room;

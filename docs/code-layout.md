@@ -44,6 +44,11 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/body/alien_affixes.rs`: the affixes on alien parts, and the copy of a
   template that has them. `src/game/affix_rules.rs`: the rules only they
   have. Tests in `src/tests/alien_affix_tests.rs`.
+- The run's aliens: `src/creatures/aliens/alien_builder.rs` builds the five of
+  them from the seed, and fits alien parts onto a boss.
+  `src/body/alien_core.rs`: the part one lives by. `src/game/alien_fighters.rs`:
+  how one gets onto a floor, its gear and its name. Tests in
+  `src/tests/alien_fighter_tests.rs`; `src/run_sim/aliens.rs` simulates them.
 - `docs/creatures.md`: every species with its glyph, tier, size, mind, type,
   families, elements, speed, evasion, points, parts and extras. Generated,
   never edited by hand: `src/tests/docs_tests.rs` writes it with `cargo test
@@ -79,7 +84,7 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game/boss_picks.rs`: the picks from a fed boss's body, and its corpse
   that waits for them. The screen is `src/ui/boss_picks.rs`.
 - `src/game/boss_gimmicks.rs` and `src/game/boss_gimmicks/`: what each type of
-  boss does in its fight, one file per rule. Its arena is in
+  boss does in its fight, one file per rule (`marks.rs`: blows shown a turn ahead). Its arena is in
   `src/mapgen/arenas.rs`, tests in `src/tests/boss_gimmick_tests.rs`.
 - `src/game/graft_room.rs`: the operating table's operations. What they
   do to a body is in `src/body/table_surgery.rs`, the screen in

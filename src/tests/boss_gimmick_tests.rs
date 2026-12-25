@@ -11,7 +11,8 @@ use crate::mapgen::colosseum::ARENA;
 use crate::mapgen::walk_distances;
 use crate::mutate::{species_points, Role};
 use crate::save::{decode, encode};
-use crate::test_util::{find_seed, index, logged, par_seeds, sturdy_player};
+use crate::status::StatusKind;
+use crate::test_util::{find_seed, give, index, logged, par_seeds, sturdy_player};
 
 /// On the boss floor at `depth` of the first seed from `from` on that offers
 /// a boss of this type.
@@ -62,7 +63,8 @@ fn every_arena_can_be_walked_and_none_shows_past_its_gate() {
             let arena = g.rooms[ARENA];
             let steps = walk_distances(&g.map, gate(&g)[0]);
             for t in arena.tiles() {
-                assert!(g.map.index(t).is_some_and(|i| steps[i].is_some()), "{group:?} {n}: {t:?} is cut off");
+                let reached = g.map.index(t).is_some_and(|i| steps[i].is_some());
+                assert!(reached || !g.map.is_walkable(t.0, t.1), "{group:?} {n}: {t:?} is cut off");
             }
             at_the_gate(&mut g);
             assert!(arena.tiles().into_iter().all(|t| !g.player_sees(t)), "{group:?} {n}: seen from outside");
@@ -92,11 +94,21 @@ fn each_type_has_its_own_things_in_the_arena() {
     assert!(count(Group::Undead, Tile::Tomb) >= 8);
     assert!(count(Group::Undead, Tile::Shallow) >= 8);
     assert_eq!(count(Group::Mundane, Tile::Egg), 0);
+    assert!(count(Group::Dinosaur, Tile::Pillar) >= 6);
+    assert!(count(Group::Dinosaur, Tile::Bone) >= 1);
+    assert!(count(Group::Serpent, Tile::Chasm) + count(Group::Serpent, Tile::Deep) >= 20);
 }
 
 #[test]
 fn the_gate_shutting_tells_what_to_look_out_for() {
-    for (group, line) in [(Group::Arthropod, "smash it"), (Group::Undead, "One death"), (Group::Mundane, "wilder")] {
+    for (group, line) in [
+        (Group::Arthropod, "smash it"),
+        (Group::Undead, "One death"),
+        (Group::Mundane, "wilder"),
+        (Group::Dinosaur, "charge"),
+        (Group::Serpent, "breathes in"),
+        (Group::Celestial, "light up"),
+    ] {
         let mut g = facing(group, 0, 5);
         assert!(!logged(&g, line));
         walk_in(&mut g);
@@ -285,4 +297,228 @@ fn only_boss_floors_have_gimmicks() {
     g.enter_floor(4);
     assert!(g.boss.is_none());
     assert!(g.actors.iter().all(|a| g.gimmick_lines(a).is_empty() && a.role != Some(Role::FloorBoss)));
+}
+
+// ---- Blows marked a turn ahead: dinosaurs, serpents, celestials ----
+
+const MARKERS: [Group; 3] = [Group::Dinosaur, Group::Serpent, Group::Celestial];
+
+fn marked(g: &Game) -> Option<Vec<(i32, i32)>> {
+    g.boss.as_ref().and_then(|b| b.mark.as_ref()).map(|m| m.tiles.clone())
+}
+
+/// A tough player and the boss, still and `apart` tiles from each other in
+/// the middle row of an arena with nothing in it, with a blow due.
+fn face_to_face(group: Group, from: u64, apart: i32) -> Game {
+    let mut g = fighting(group, from);
+    for t in g.rooms[ARENA].tiles() {
+        if g.map.tile(t.0, t.1) != Tile::Stairs {
+            g.map.set(t.0, t.1, Tile::Floor);
+        }
+    }
+    let r = g.rooms[ARENA];
+    let mid = (r.x + r.w / 2, r.y + r.h / 2);
+    let boss = index(&g, boss_id(&g));
+    g.actors[0].pos = mid;
+    g.actors[boss].pos = (mid.0 + apart, mid.1);
+    let fight = g.boss.as_mut().expect("a boss");
+    fight.mark = None;
+    if let Gimmick::Marks { ready, .. } = &mut fight.gimmick {
+        *ready = 0;
+    }
+    g.update_fov();
+    g.log.clear();
+    g
+}
+
+fn hp(g: &Game) -> i32 {
+    g.actors[0].body.parts.iter().map(|p| p.hp).sum()
+}
+
+/// Off the marks with one step, or none.
+fn dodge(g: &mut Game) {
+    let tiles = marked(g).expect("marks");
+    let me = g.actors[0].pos;
+    if tiles.contains(&me) {
+        let safe = |d: &(i32, i32)| {
+            let t = (me.0 + d.0, me.1 + d.1);
+            !tiles.contains(&t) && g.map.is_walkable(t.0, t.1) && g.actor_at(t).is_none()
+        };
+        let d = DIRECTIONS.into_iter().find(safe).expect("a safe tile a step away");
+        hold_still(g);
+        assert!(g.player_act(Action::Move(d.0, d.1)), "{:?}", g.log.last());
+    } else {
+        wait(g, 1);
+    }
+}
+
+#[test]
+fn a_marked_blow_falls_a_turn_later_on_whoever_stays() {
+    for group in MARKERS {
+        let mut hurt = 0;
+        for n in 0..6 {
+            let mut g = face_to_face(group, n * 40, 4);
+            let before = hp(&g);
+            wait(&mut g, 1);
+            let tiles = marked(&g).expect("marked");
+            assert_eq!(hp(&g), before, "{group:?}: only a mark so far");
+            assert!(g.blow_marks().is_some_and(|(_, seen)| !seen.is_empty()));
+            let hit = tiles.contains(&g.actors[0].pos);
+            assert!(hit || group == Group::Celestial);
+            wait(&mut g, 1);
+            assert!(marked(&g).is_none(), "{group:?}: it has fallen");
+            if hit {
+                hurt += (hp(&g) < before) as i32;
+            } else {
+                assert_eq!(hp(&g), before);
+            }
+        }
+        assert!(hurt >= 3, "{group:?} hurt {hurt} of 6");
+    }
+}
+
+/// On the arenas as they are, with everything in them.
+#[test]
+fn every_marked_blow_can_be_dodged() {
+    for group in MARKERS {
+        par_seeds(0..10, |n| {
+            let mut g = fighting(group, n * 40);
+            let mut dodged = 0;
+            for _ in 0..80 {
+                // Held still, a stunned boss would never come round.
+                let boss = index(&g, boss_id(&g));
+                g.actors[boss].status = Default::default();
+                g.actors[0].status = Default::default();
+                if marked(&g).is_some() {
+                    let before = hp(&g);
+                    dodge(&mut g);
+                    assert_eq!(hp(&g), before, "{group:?} {n}: {:?}", g.log.last());
+                    dodged += 1;
+                } else {
+                    // From place to place, so that every shape comes up.
+                    let d = DIRECTIONS[dodged % 8];
+                    hold_still(&mut g);
+                    if !g.player_act(Action::Move(d.0, d.1)) {
+                        wait(&mut g, 1);
+                    }
+                }
+            }
+            assert!(dodged >= 5 || group == Group::Serpent, "{group:?} {n}: {dodged} blows");
+        });
+    }
+}
+
+#[test]
+fn a_dinosaur_that_misses_you_runs_into_the_wall_and_is_stunned() {
+    let mut g = face_to_face(Group::Dinosaur, 0, 5);
+    let id = boss_id(&g);
+    wait(&mut g, 1);
+    let lane = marked(&g).expect("a charge");
+    dodge(&mut g);
+    let boss = &g.actors[index(&g, id)];
+    assert!(boss.status.has(StatusKind::Stun), "{:?}", g.log.last());
+    assert_eq!(boss.pos, lane[lane.len() - 2], "right by the wall");
+    assert!(logged(&g, "runs into the wall"));
+}
+
+#[test]
+fn a_charge_knocks_you_back_and_breaks_pillars_and_bones() {
+    let mut g = face_to_face(Group::Dinosaur, 0, 5);
+    let me = g.actors[0].pos;
+    wait(&mut g, 2);
+    assert_eq!(g.actors[0].pos, (me.0 - 2, me.1), "knocked back");
+    for tile in [Tile::Pillar, Tile::Bone] {
+        let mut g = face_to_face(Group::Dinosaur, 0, 5);
+        let (me, id) = (g.actors[0].pos, boss_id(&g));
+        let at = (me.0 + 2, me.1);
+        g.map.set(at.0, at.1, tile);
+        g.rooms[ARENA].remove(at);
+        let before = hp(&g);
+        wait(&mut g, 2);
+        assert_eq!(g.map.tile(at.0, at.1), Tile::Floor);
+        assert!(g.rooms[ARENA].contains(at), "the boss may walk there now");
+        assert_eq!(hp(&g), before, "it stopped there");
+        assert!(!g.actors[index(&g, id)].status.has(StatusKind::Stun));
+    }
+}
+
+#[test]
+fn a_boss_that_is_stunned_or_pushed_loses_its_charge_and_its_breath() {
+    for group in [Group::Dinosaur, Group::Serpent] {
+        for pushed in [false, true] {
+            let mut g = face_to_face(group, 0, 4);
+            let boss = index(&g, boss_id(&g));
+            wait(&mut g, 1);
+            assert!(marked(&g).is_some());
+            let before = hp(&g);
+            if pushed {
+                g.actors[boss].pos.0 += 1;
+            } else {
+                give(&mut g, boss, StatusKind::Stun, 1, 3);
+            }
+            wait(&mut g, 1);
+            assert_eq!(hp(&g), before, "{group:?}");
+            assert!(logged(&g, "comes to nothing"));
+        }
+    }
+}
+
+#[test]
+fn a_boss_does_nothing_else_while_it_readies_its_blow() {
+    for group in [Group::Dinosaur, Group::Serpent] {
+        let mut g = face_to_face(group, 0, 4);
+        let boss = index(&g, boss_id(&g));
+        let from = g.actors[boss].pos;
+        // With all the turns it could want once the marks are up.
+        g.actors[boss].energy = 1000;
+        assert!(g.player_act(Action::Wait));
+        assert!(g.actors[boss].energy < 1000, "it had turns");
+        assert_eq!(g.actors[boss].pos, from);
+        assert!(marked(&g).is_some());
+    }
+}
+
+#[test]
+fn breath_stops_at_pillars() {
+    let mut g = face_to_face(Group::Serpent, 0, 4);
+    let me = g.actors[0].pos;
+    g.map.set(me.0 + 1, me.1, Tile::Wall);
+    g.update_fov();
+    wait(&mut g, 3);
+    assert!(marked(&g).is_none(), "it can't see you, so it doesn't breathe at you");
+}
+
+#[test]
+fn a_dead_boss_leaves_no_marks() {
+    for group in MARKERS {
+        let mut g = face_to_face(group, 0, 4);
+        wait(&mut g, 1);
+        assert!(g.blow_marks().is_some());
+        let before = hp(&g);
+        g.test_kill(boss_id(&g), "you");
+        assert!(g.blow_marks().is_none());
+        wait(&mut g, 3);
+        assert_eq!(hp(&g), before);
+    }
+}
+
+#[test]
+fn marks_survive_a_save() {
+    for group in MARKERS {
+        let mut g = face_to_face(group, 0, 4);
+        wait(&mut g, 1);
+        let back = decode(&encode(&g).expect("saves")).expect("loads");
+        assert_eq!(marked(&back), marked(&g));
+    }
+}
+
+/// So that somebody with nothing but blows can get at it.
+#[test]
+fn bosses_keep_to_the_ground() {
+    par_seeds(0..12, |n| {
+        let g = facing(Group::Serpent, n * 40, 5);
+        let boss = g.actor(boss_id(&g)).expect("the boss");
+        assert_eq!(g.moves(boss), crate::map::Moves::ON_FOOT);
+        assert!(g.map.is_walkable(boss.pos.0, boss.pos.1));
+    });
 }

@@ -16,6 +16,15 @@ const TOMB_STEP: (i32, i32) = (4, 3);
 /// Pools of shallow water in a graveyard, and how far each reaches. GUESS.
 const POOLS: i32 = 4;
 const POOL_REACH: (i32, i32) = (1, 3);
+/// Throws of a giant bone into a dinosaur's ring: one that doesn't fit is
+/// lost. GUESS.
+const BONES: usize = 9;
+/// How far a hoard hall's chasms or pools reach sideways, and how far out
+/// from the middle they lie, in percent of the arena's sides. GUESS.
+const HOLLOW: (i32, i32) = (2, 4);
+const HOLLOW_OUT: i32 = 24;
+/// Columns from one pillar of a temple's rows to the next. GUESS.
+const COLUMN_STEP: i32 = 4;
 /// Tiles round the gate and round the stairs that nothing is put on.
 const CLEAR_OF_GATE: i32 = 2;
 const CLEAR_OF_STAIRS: i32 = 1;
@@ -30,6 +39,12 @@ pub enum Arena {
     FightingPit,
     /// Undead: rows of tombs, some of it under water.
     Graveyard,
+    /// Dinosaurs: pillars and giant bones that a charge breaks.
+    BoneRing,
+    /// Dragons and serpents: chasms or pools, and pillars to hide behind.
+    HoardHall,
+    /// Celestials: two rows of pillars and no roof.
+    OpenTemple,
 }
 
 impl Arena {
@@ -39,13 +54,10 @@ impl Arena {
             Group::Arthropod => Arena::NestPit,
             Group::Mundane => Arena::FightingPit,
             Group::Undead => Arena::Graveyard,
-            Group::Dinosaur
-            | Group::MythicBeast
-            | Group::Humanoid
-            | Group::Oddity
-            | Group::Serpent
-            | Group::Celestial
-            | Group::Young => Arena::Plain,
+            Group::Dinosaur => Arena::BoneRing,
+            Group::Serpent => Arena::HoardHall,
+            Group::Celestial => Arena::OpenTemple,
+            Group::MythicBeast | Group::Humanoid | Group::Oddity | Group::Young => Arena::Plain,
         }
     }
 }
@@ -80,6 +92,15 @@ pub(super) fn dress(
             ring.flood(rng);
             ring.lay_tombs();
         }
+        Arena::BoneRing => {
+            ring.circle(colosseum::PILLARS, colosseum::PILLAR_RING, Tile::Pillar);
+            ring.strew_bones(rng);
+        }
+        Arena::HoardHall => {
+            ring.open_hollows(rng);
+            ring.raise_pillars();
+        }
+        Arena::OpenTemple => ring.raise_colonnades(),
     }
 }
 
@@ -134,6 +155,43 @@ impl Ring<'_> {
         for t in (r.y - 1..=r.y + r.h).flat_map(|y| (r.x - 1..=r.x + r.w).map(move |x| (x, y))) {
             if self.map.tile(t.0, t.1) == Tile::Wall && r.distance_to(t) == 1 && !by_gate(t) {
                 self.map.set(t.0, t.1, Tile::Bars);
+            }
+        }
+    }
+
+    fn strew_bones(&mut self, rng: &mut Rng) {
+        let r = *self.room;
+        for _ in 0..BONES {
+            self.put_solid((rng.range(r.x, r.x + r.w - 1), rng.range(r.y, r.y + r.h - 1)), Tile::Bone);
+        }
+    }
+
+    /// Four chasms or four pools of deep water, one to each quarter, with
+    /// floor all round them.
+    fn open_hollows(&mut self, rng: &mut Rng) {
+        let tile = if rng.percent(50) { Tile::Chasm } else { Tile::Deep };
+        let r = *self.room;
+        let (cx, cy) = (r.x + r.w / 2, r.y + r.h / 2);
+        for (sx, sy) in [(-1, -1), (1, -1), (-1, 1), (1, 1)] {
+            let (mx, my) = (cx + sx * r.w * HOLLOW_OUT / 100, cy + sy * r.h * HOLLOW_OUT / 100);
+            let (rx, ry) = (rng.range(HOLLOW.0, HOLLOW.1), rng.range(1, HOLLOW.0));
+            for (dx, dy) in (-ry..=ry).flat_map(|dy| (-rx..=rx).map(move |dx| (dx, dy))) {
+                let round = (dx as f32 / (rx as f32 + 0.4)).powi(2) + (dy as f32 / (ry as f32 + 0.4)).powi(2) <= 1.0;
+                let t = (mx + dx, my + dy);
+                if round && self.room.contains(t) && self.clear_of_ways(t) {
+                    self.map.set(t.0, t.1, tile);
+                }
+            }
+        }
+    }
+
+    /// Two rows of pillars along the arena.
+    fn raise_colonnades(&mut self) {
+        let r = *self.room;
+        let from_middle = r.h / 4;
+        for y in [r.y + r.h / 2 - from_middle, r.y + r.h / 2 + from_middle] {
+            for x in terrain::evenly_along(r.w, 1, COLUMN_STEP) {
+                self.put_solid((r.x + x, y), Tile::Wall);
             }
         }
     }

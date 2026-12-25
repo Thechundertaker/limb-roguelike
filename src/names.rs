@@ -27,6 +27,8 @@ pub enum Voice {
     Bird,
     Dead,
     Lofty,
+    /// The aliens' own language.
+    Alien,
 }
 
 struct Syllables {
@@ -76,6 +78,12 @@ const LOFTY: Syllables = Syllables {
     ends: &["andor", "ethis", "oriel", "amun", "ixa", "aris", "eth", "ion", "ael", "ondra", "ys", "esh"],
 };
 
+const ALIEN: Syllables = Syllables {
+    starts: &["Xo", "Uu", "Iq", "Zhe", "Oum", "Ny", "Qua", "Ee", "Vli", "Hum", "Tlo", "Aio"],
+    middles: &["o", "uu", "i", "mm", "e", "li", "ou"],
+    ends: &["loq", "mun", "xi", "bhe", "oon", "iq", "zul", "nou", "eem", "vli", "pto", "hahn"],
+};
+
 fn syllables(voice: Voice) -> &'static Syllables {
     match voice {
         Voice::Beast => &BEAST,
@@ -84,6 +92,7 @@ fn syllables(voice: Voice) -> &'static Syllables {
         Voice::Bird => &BIRD,
         Voice::Dead => &DEAD,
         Voice::Lofty => &LOFTY,
+        Voice::Alien => &ALIEN,
     }
 }
 
@@ -248,6 +257,7 @@ pub fn pack_name(voice: Voice, name: &str) -> String {
         Voice::Bird => "flock",
         Voice::Dead => "host",
         Voice::Lofty => "circle",
+        Voice::Alien => "cast",
     };
     format!("{name}'s {word}")
 }

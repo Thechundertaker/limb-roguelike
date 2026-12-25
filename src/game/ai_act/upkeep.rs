@@ -49,7 +49,8 @@ impl Game {
     /// bug's leg), and that is no improvement (GUESS).
     pub(super) fn graft_plan(&self, body: &Body, part: &Part) -> Option<Graft> {
         let kind = part.category();
-        if kind == Category::Head || part.is_alien() {
+        // An alien never grafts anything on (Chig).
+        if kind == Category::Head || part.is_alien() || body.core.is_some() {
             return None;
         }
         if let Some((holder, slot)) = body.parts.iter().find_map(|h| h.free_slot(kind).map(|i| (h.id, i))) {

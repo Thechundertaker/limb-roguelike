@@ -117,8 +117,14 @@ impl Game {
     /// Roll one item and give it to the creature if it fits: what goes in
     /// its pack then, None if it didn't fit.
     pub(super) fn try_gear(&mut self, species: Species, body: &mut Body) -> Option<Vec<Gear>> {
-        let mut pack = Vec::new();
         let g = self.creature_gear(species);
+        self.fit_gear(g, body)
+    }
+
+    /// Have a creature hold, wear or pack this piece of gear: what goes in
+    /// its pack then, None if it can't use it.
+    pub(super) fn fit_gear(&mut self, g: Gear, body: &mut Body) -> Option<Vec<Gear>> {
+        let mut pack = Vec::new();
         if g.def.holdable() {
             let hand = body.hands().into_iter().find(|h| body.hands_for(*h, g.size()).is_ok())?;
             let launcher = g.launcher();
@@ -206,6 +212,18 @@ impl Game {
                 None => {}
             }
         }
+        self.place_creature(Some(species), body, pack, pos)
+    }
+
+    /// Put a creature on the map with the body and the gear it has: its
+    /// points and threat colour come from them. An alien has no species.
+    pub(super) fn place_creature(
+        &mut self,
+        species: Option<Species>,
+        body: Body,
+        pack: Vec<Gear>,
+        pos: (i32, i32),
+    ) -> u32 {
         // Item generation: worn and held gear adds its item points (Chig 12/19/21).
         let gear = body.gear_points();
         let points = body.total_points() + gear;
@@ -214,7 +232,7 @@ impl Game {
         let id = self.next_actor_id;
         self.next_actor_id += 1;
         let mind = Mind { home: pos, pack, ..Mind::default() };
-        self.actors.push(Actor { points, threat, mind, ..Actor::blank(id, Some(species), pos, body) });
+        self.actors.push(Actor { points, threat, mind, ..Actor::blank(id, species, pos, body) });
         self.rules_on_add(self.actors.len() - 1, id); // creature rules: mimics, given weapons, disguise
         id
     }

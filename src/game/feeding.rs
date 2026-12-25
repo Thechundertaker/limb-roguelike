@@ -260,6 +260,32 @@ mod tests {
     }
 
     #[test]
+    fn an_alien_is_not_fed() {
+        let mut g = bare_arena(1, MID);
+        g.fed = 3;
+        let id = g.add_alien(0, 60.0, (26, 7)).expect("one of five");
+        assert!(g.actor(id).expect("there").unfed);
+    }
+
+    /// A star or a boss's marked blow is its owner's.
+    #[test]
+    fn what_falls_on_you_is_fed_by_whose_it_is() {
+        let mut g = bare_arena(1, MID);
+        sturdy_player(&mut g);
+        let foe = sturdy(&mut g, Species::Wolf, (26, 7));
+        let foe = g.actors[foe].id;
+        g.fed = 2;
+        let head = g.player().body.parts[0].id;
+        let mut lost = |by: u32| {
+            let before = g.player().body.part(head).expect("there").hp;
+            g.hit_from_outside(0, head, 100, None, (by, "wolf"), "It hits");
+            before - g.player().body.part(head).expect("there").hp
+        };
+        let (fed, plain) = (lost(foe), lost(9_999));
+        assert!(plain > 0 && fed == plain + 160, "{fed} fed, {plain} plain");
+    }
+
+    #[test]
     fn kills_on_a_fed_floor_score_more_and_a_boss_twice_that() {
         for (level, times) in [(0, 1.0), (1, 1.25), (2, 1.5), (3, 2.0)] {
             let mut g = on_stairs(3, 4, 100_000);
