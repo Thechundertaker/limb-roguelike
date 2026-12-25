@@ -117,6 +117,9 @@ impl Game {
 
     /// The end of a turn of the actor at `idx` (index 0 is always the player).
     pub(super) fn rules_tick(&mut self, idx: usize) {
+        if idx != 0 {
+            self.note_limbs(idx); // alien parts healed or knocked out since its last turn
+        }
         self.tick_reactive(idx); // group B: stillness, cocoons
         self.tick_regrowing_heads(idx); // group D2: regrowing heads
         self.tick_natural_rules(idx); // creature batch 2: brood, bone knit, moult

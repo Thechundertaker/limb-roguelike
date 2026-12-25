@@ -78,7 +78,7 @@ impl Game {
             AbilityKind::DigIn => self.dig_in_blocked(),
             AbilityKind::Disguise => self.disguise_blocked(),
             AbilityKind::HungryStitches | AbilityKind::NeckStump => {
-                self.best_graft_here(row).is_none().then(|| format!("Nothing here fits your {}.", row.part_name))
+                self.best_graft_here(row).is_none().then(|| format!("Nothing here fits your {}.", row.label))
             }
             _ => None,
         }
@@ -105,7 +105,7 @@ impl Game {
                 if self.graft_best_fit(row) {
                     Ok(Some(TURN))
                 } else {
-                    Err(format!("Nothing here fits your {}.", row.part_name))
+                    Err(format!("Nothing here fits your {}.", row.label))
                 }
             }
             _ => Err(format!("You can't {} yet.", row.kind.name())),
@@ -372,7 +372,8 @@ impl Game {
         let stump_torso = body.holder_of(row.part).map(|(h, _)| h);
         let place = |p: &Part| -> Option<(PartId, usize)> {
             let kind = p.category();
-            if p.is_seal() {
+            // An alien part goes on for good, so only by the player's hand.
+            if p.left_alone() {
                 return None;
             }
             match row.kind {

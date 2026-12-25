@@ -49,7 +49,7 @@ impl Game {
     /// bug's leg), and that is no improvement (GUESS).
     pub(super) fn graft_plan(&self, body: &Body, part: &Part) -> Option<Graft> {
         let kind = part.category();
-        if kind == Category::Head {
+        if kind == Category::Head || part.is_alien() {
             return None;
         }
         if let Some((holder, slot)) = body.parts.iter().find_map(|h| h.free_slot(kind).map(|i| (h.id, i))) {
@@ -67,7 +67,7 @@ impl Game {
             .skip(1)
             // A guardian never swaps its seal away: a seal only ever crumbles.
             .filter(|p| {
-                !p.is_seal() && p.category() == kind && p.effectiveness() < part.effectiveness() && stronger(p.id)
+                !p.left_alone() && p.category() == kind && p.effectiveness() < part.effectiveness() && stronger(p.id)
             })
             .min_by(|a, b| a.effectiveness().total_cmp(&b.effectiveness()))
             .map(|p| Graft::Swap(p.id))

@@ -16,7 +16,8 @@
 //! `cargo test --release hunt_ -- --ignored --nocapture`
 
 use super::*;
-use crate::body::Part;
+use crate::body::{Part, Share};
+use crate::creatures::alien_parts::ALIEN_PARTS;
 use crate::game::{
     special_rooms::{SpecialKind, SpecialRoom},
     Operation, Thing,
@@ -58,6 +59,14 @@ fn body_problem(b: &Body) -> Option<String> {
         }
         if !p.acceptance.is_finite() || p.acceptance > 1.0001 {
             return Some(format!("{}: acceptance {}", p.name(), p.acceptance));
+        }
+        if let Some(share) = p.def.alien {
+            // A limb can also be out with the ordinary one it hangs from.
+            let trunk = matches!(p.category(), Category::Head | Category::Structural);
+            let fits = if p.hp > 0 { !(trunk && p.disabled) } else { p.hp == 0 && p.disabled };
+            if share != Share::of_tier(b.intelligence_tier()) || !fits {
+                return Some(format!("{}: {share:?} at {} HP, disabled: {}", p.def.name, p.hp, p.disabled));
+            }
         }
         if p.max_hp() < 1 {
             return Some(format!("{}: max HP {}", p.name(), p.max_hp()));
@@ -599,20 +608,25 @@ fn anything(g: &Game, rng: &mut Rng) -> Action {
 /// Any of a table's operations, mostly on something it can work on.
 fn random_operation(g: &Game, rng: &mut Rng, part: PartId, source: Source) -> Operation {
     let kinds = [Category::Limb, Category::Appendage, Category::Head, Category::Structural, Category::Extra];
-    match rng.index(3) {
+    match rng.index(4) {
         0 => Operation::CarefulGraft { part, source },
         1 => {
             let options = g.player().body.part(part).map(|p| p.def.upgrade_options()).unwrap_or_default();
             let into = if options.is_empty() { "human arm" } else { options[rng.index(options.len())].name };
             Operation::GuidedEvolve { part, into }
         }
+        2 => {
+            let alien = g.player().body.parts.iter().find(|p| p.is_alien());
+            Operation::TakeOff { part: alien.map_or(part, |p| p.id) }
+        }
         _ => Operation::Reshape { holder: part, slot: rng.index(5), kind: kinds[rng.index(5)] },
     }
 }
 
-/// A new part somewhere on the player: wings, tails, odd heads.
+/// A new part under the player: wings, tails, odd heads, alien parts.
 fn odd_part(g: &mut Game, rng: &mut Rng) {
-    let def = body::ALL_PARTS[rng.index(body::ALL_PARTS.len())];
+    let from = if rng.percent(25) { ALIEN_PARTS } else { body::ALL_PARTS };
+    let def = from[rng.index(from.len())];
     let part = Part::grown(g.ids().next(), def);
     let at = g.player().pos;
     if g.map.is_walkable(at.0, at.1) {
@@ -684,12 +698,14 @@ fn monkey(theme: Theme, seed: u64, steps: usize) -> (Life, Vec<String>) {
                 .parts
                 .iter_mut()
                 .chain(loose)
-                .filter(|p| matches!(p.category(), Category::Head | Category::Extra))
+                // Alien ones can't be destroyed: let them be knocked out.
+                .filter(|p| matches!(p.category(), Category::Head | Category::Extra) && !p.is_alien())
             {
                 p.organ.hp = p.organ.hp.max(100_000);
                 p.hp = p.max_hp();
             }
         }
+        g.actors[0].body.refresh_disabled();
         g.update_fov();
     };
     let mut bad = Vec::new();

@@ -291,7 +291,7 @@ fn afford_color(game: &Game, cost: u32) -> Color {
 }
 
 fn attack_text(part: &Part) -> Option<String> {
-    part.def.attack.as_ref().map(|a| {
+    part.def.attack.as_ref().filter(|_| part.is_readable()).map(|a| {
         format!(
             "{} {}-{} {}",
             a.verb,

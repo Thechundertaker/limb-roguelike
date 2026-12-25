@@ -53,9 +53,11 @@ impl Body {
     }
 
     fn slithering(&self) -> impl Iterator<Item = &Part> {
-        self.parts
-            .iter()
-            .filter(|p| p.category() == Category::Structural && (p.def.lower_speed > 0.0 || p.def.lower_evasion > 0.0))
+        self.parts.iter().filter(|p| {
+            !p.disabled
+                && p.category() == Category::Structural
+                && (p.def.lower_speed > 0.0 || p.def.lower_evasion > 0.0)
+        })
     }
 
     /// Every head on the body, with its kind.

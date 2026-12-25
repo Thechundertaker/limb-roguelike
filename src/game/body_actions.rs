@@ -234,6 +234,9 @@ impl Game {
 
     /// Turn a loose part into mulch.
     pub(super) fn mulch_part(&mut self, source: Source) -> Result<Option<i32>, String> {
+        if let Some(p) = self.peek_part(source).filter(|p| p.is_alien()) {
+            return Err(format!("The {} won't rot: it gives no mulch.", p.name()));
+        }
         let mut part = self.take_source(source)?;
         let amount = part.spare_mulch_value();
         for a in part.take_worn() {

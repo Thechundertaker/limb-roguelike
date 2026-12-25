@@ -10,6 +10,7 @@
 //!   `mundane_animals`, `dinosaurs`, `mythic_beasts`, `humanoids`,
 //!   `oddities` (elementals, constructs and oddities), `serpents` (dragons
 //!   and serpents), `undead`, `celestials`.
+//! - `aliens`: the alien parts, which are in no list above.
 //! - `shared`: extras and effect parts used across groups, point formulas,
 //!   the human, builders and parts that several groups share, and the
 //!   brood young.
@@ -19,6 +20,7 @@
 //! folder. File names are unique across folders for that reason.
 //! All stats are GUESS until the balance sim has run over them.
 
+pub mod aliens;
 pub mod arthropods;
 pub mod celestials;
 pub mod dinosaurs;
@@ -36,6 +38,7 @@ pub mod roster;
 pub mod all_parts;
 pub mod families;
 
+pub use aliens::alien_parts;
 pub use arthropods::{arthropods_b2, arthropods_b3, arthropods_b4, arthropods_first, arthropods_ranged, bugs};
 pub use celestials::{
     celestials_shared, celestials_tier1, celestials_tier2, celestials_tier3, celestials_tier4, celestials_tier5,

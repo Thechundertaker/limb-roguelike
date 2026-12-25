@@ -47,7 +47,7 @@ pub(in crate::ui) fn stat_chunk(stat: &PartStat, label_color: Color, plain: Colo
 /// size 3", or None for a part with no attack. Its damage is one of the
 /// part's stats.
 pub(in crate::ui) fn attack_kind(part: &Part) -> Option<String> {
-    part.def.attack.as_ref().map(|a| {
+    part.def.attack.as_ref().filter(|_| part.is_readable()).map(|a| {
         format!("{}, {}, size {}", a.verb, attack_kind_text(a.damage_type(), part.def.attack_element()), a.size)
     })
 }

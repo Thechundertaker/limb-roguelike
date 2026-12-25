@@ -32,6 +32,8 @@ enum Step {
     ReshapeSlot,
     ReshapeKind { holder: PartId, slot: usize },
     ReshapeConfirm { holder: PartId, slot: usize, kind: Category },
+    TakeOffPart,
+    TakeOffConfirm { part: PartId },
 }
 
 /// What choosing a row does.
@@ -89,6 +91,8 @@ fn rows_for(game: &Game, step: Step) -> Vec<Row> {
         Step::CarefulConfirm { part, source } => vec![yes(Operation::CarefulGraft { part, source })],
         Step::EvolveConfirm { part, into } => vec![yes(Operation::GuidedEvolve { part, into })],
         Step::ReshapeConfirm { holder, slot, kind } => vec![yes(Operation::Reshape { holder, slot, kind })],
+        Step::TakeOffPart => take_off_rows(game),
+        Step::TakeOffConfirm { part } => vec![yes(Operation::TakeOff { part })],
     }
 }
 
@@ -106,7 +110,7 @@ fn operation_rows(game: &Game) -> Vec<Row> {
     } else {
         "no loose part fits a part of yours with acceptance"
     };
-    vec![
+    let mut rows = vec![
         row("Careful graft", "a loose part takes over a part's acceptance; free", Step::CarefulPart, no_graft),
         row(
             "Guided evolve",
@@ -120,7 +124,26 @@ fn operation_rows(game: &Game) -> Vec<Row> {
             Step::ReshapeSlot,
             "you have no empty slot to reshape",
         ),
-    ]
+    ];
+    // Only whoever wears an alien part hears of it.
+    if game.player().body.parts.iter().any(Part::is_alien) {
+        rows.push(row(
+            "Take a part off",
+            "a part that won't let go comes loose; free",
+            Step::TakeOffPart,
+            "you would die without it",
+        ));
+    }
+    rows
+}
+
+fn take_off_rows(game: &Game) -> Vec<Row> {
+    let worn = game.player().body.parts.iter().filter(|p| p.is_alien());
+    worn.map(|p| {
+        let note = format!("HP {}/{}", p.hp, p.max_hp());
+        Row::new(p.name(), note, Next::Ask(Step::TakeOffConfirm { part: p.id })).refused(game.take_off_refusal(p.id))
+    })
+    .collect()
 }
 
 /// A row for each part of the player's.
@@ -226,7 +249,13 @@ impl TableScreen {
     }
 
     fn confirming(&self) -> bool {
-        matches!(self.step, Step::CarefulConfirm { .. } | Step::EvolveConfirm { .. } | Step::ReshapeConfirm { .. })
+        matches!(
+            self.step,
+            Step::CarefulConfirm { .. }
+                | Step::EvolveConfirm { .. }
+                | Step::ReshapeConfirm { .. }
+                | Step::TakeOffConfirm { .. }
+        )
     }
 
     /// Enter or a click: choose the highlighted row.
@@ -296,7 +325,7 @@ impl TableScreen {
         match self.step {
             Step::EvolveInto { .. } => self.rows.len().max(STATS_ROWS),
             // Below the yes: what else would happen.
-            Step::EvolveConfirm { .. } | Step::ReshapeConfirm { .. } => 3,
+            Step::EvolveConfirm { .. } | Step::ReshapeConfirm { .. } | Step::TakeOffConfirm { .. } => 3,
             _ => self.rows.len(),
         }
     }
@@ -332,6 +361,10 @@ impl TableScreen {
             Step::ReshapeConfirm { holder, slot, kind } => {
                 format!("Turn the {} into {} slot for good?", slot_name(holder, slot), kind.with_article())
             }
+            Step::TakeOffPart => "Take a part off: which one?".to_string(),
+            Step::TakeOffConfirm { part } => {
+                format!("Take your {} off? It stays whole, and so does its slot.", name(part))
+            }
         }
     }
 
@@ -346,6 +379,12 @@ impl TableScreen {
                 let n = game.player().body.remembered_beyond(holder, slot);
                 let slots = if n == 1 { "the 1 slot".to_string() } else { format!("the {n} slots") };
                 (n > 0).then(|| format!("Your body forgets {slots} it remembers for what grew there before."))
+            }
+            Step::TakeOffConfirm { part } => {
+                let mut body = game.player().body.clone();
+                let loose = body.take_off_alien(part).ok()?;
+                let names: Vec<&str> = loose.iter().skip(1).map(Part::name).collect();
+                (!names.is_empty()).then(|| format!("Falls off with it: {}.", names.join(", ")))
             }
             _ => None,
         }
@@ -461,6 +500,22 @@ mod tests {
         s.choose(&g);
         assert_eq!(s.step, Step::Operations);
         assert!(matches!(s.back(&g), ScreenResult::Close));
+    }
+
+    #[test]
+    fn only_someone_with_an_alien_part_is_offered_to_have_it_taken_off() {
+        let mut g = at_table();
+        assert!(TableScreen::new(&g).rows.iter().all(|r| r.text != "Take a part off"));
+        let vents = crate::test_util::graft(&mut g, 0, &crate::creatures::alien_parts::SPORE_VENTS, None);
+        g.read_alien_parts();
+        let mut s = TableScreen::new(&g);
+        let name = g.player().body.part(vents).unwrap().name();
+        assert_eq!(pick(&mut s, &g, &["Take a part off", name]), Some(Operation::TakeOff { part: vents }));
+        assert!(s.ask(&g).contains(name));
+        for want in [Step::TakeOffPart, Step::Operations] {
+            s.back(&g);
+            assert_eq!(s.step, want);
+        }
     }
 
     #[test]

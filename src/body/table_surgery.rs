@@ -27,6 +27,9 @@ impl Body {
         if p.category() == Category::Extra {
             return Some("extras have no acceptance to keep");
         }
+        if p.is_alien() {
+            return Some(ALIEN_HOLDS);
+        }
         // Go by the slot too: a part that evolved keeps its slot at 0%.
         (p.acceptance <= 0.0 && !p.accepted_slot).then_some("it has no acceptance to keep yet")
     }

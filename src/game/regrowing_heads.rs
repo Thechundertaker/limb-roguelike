@@ -60,9 +60,9 @@ impl Game {
     }
 
     /// Hook at the top of `cut`: the heads the actor has before a part
-    /// comes off.
+    /// comes off, but for alien ones, which never grow back.
     pub(super) fn d2_heads(&self, idx: usize) -> Vec<(PartId, &'static body::PartDef)> {
-        self.actors[idx].body.heads_d2()
+        self.actors[idx].body.heads_d2().into_iter().filter(|(_, d)| d.alien.is_none()).collect()
     }
 
     /// Hook in `cut` once the actor has survived losing a part: with

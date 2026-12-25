@@ -293,7 +293,7 @@ impl Eq for ExtraDef {}
 /// The strongest extra (highest point value; the first of equals) among
 /// `parts`: what a strongest-extra organ gives.
 pub fn strongest_extra<'a>(parts: impl IntoIterator<Item = &'a Part>) -> Option<&'static PartDef> {
-    parts.into_iter().filter(|x| x.category() == Category::Extra).map(|x| x.def).fold(
+    parts.into_iter().filter(|x| x.category() == Category::Extra && !x.is_alien()).map(|x| x.def).fold(
         None::<&'static PartDef>,
         |b, d| match b {
             Some(b) if b.point_value() >= d.point_value() => Some(b),

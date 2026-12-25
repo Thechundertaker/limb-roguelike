@@ -620,7 +620,8 @@ smarter. An ordinary animal head is 1, a smart head is 4 (human, ape, monkey,
 crow, centaur, naga, kitsune, imp, minotaur, harpy, kappa, troll, werewolf,
 yeti, each of the three-headed ogre's heads), and a dragon, sphinx,
 dullahan or rakshasa head is 12 and a lich's skull 14 (all guesses). The total sets a **tier**: 0 to
-3 is tier 1, 4 to 11 is tier 2, 12 and up is tier 3 (guess). The tier is
+3 is tier 1, 4 to 11 is tier 2, 12 to 29 is tier 3, 30 and up is tier 4
+(guess), which behaves as tier 3 does in everything below. The tier is
 worked out from the heads a creature has right now: a hydra with five heads
 is tier 2, a cerberus with three is tier 1, and a creature that loses or
 regrows heads changes tier. Acceptance raises a head's intelligence like

@@ -57,7 +57,11 @@ impl PartDef {
     /// upgrade picks one of them at random (Chig 2026-12-15). Empty at the
     /// top. Mutation-only extras never come out of an upgrade: they only
     /// come from mutated creatures (extras pass, section 4; review 3).
+    /// An alien part can't be evolved at all.
     pub fn upgrade_options(&self) -> Vec<&'static PartDef> {
+        if self.alien.is_some() {
+            return Vec::new();
+        }
         let mine = self.full_mulch_value();
         let better = ALL_PARTS.iter().copied().filter(|d| {
             self.same_sort(d) && d.full_mulch_value() > mine && !creatures::mutation_extras::is_mutation_only(d)

@@ -115,6 +115,8 @@ pub mod floors;
 // What the screens may know about a floor (field of view, stairs).
 pub mod floor_ui;
 // what remembered tiles show
+pub mod alien_language;
+pub mod alien_parts;
 pub mod last_seen;
 // Creature batch 3 (arthropods): the corroding bite.
 mod corrosion;

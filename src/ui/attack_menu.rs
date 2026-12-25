@@ -7,7 +7,8 @@ use super::scale::{draw_text, measure_text, screen_height, screen_width};
 
 use super::*;
 use crate::body::{BodyRow, Category, DamageType, PartId};
-use crate::game::{blunt_spillover, sever_chance, Action, Actor, AttackPreview, Game};
+use crate::game::alien_parts::sever_chance_on;
+use crate::game::{blunt_spillover, Action, Actor, AttackPreview, Game};
 
 const PANEL_W: f32 = 860.0;
 const ROW_H: f32 = 22.0;
@@ -297,7 +298,7 @@ impl AttackMenu {
                 draw_rectangle(x + 8.0, top, PANEL_W - 16.0, ROW_H, HOVER_COLOR);
             }
             let last_head = last_head(target, row.id);
-            let color = match (last_head, part.def.attack.is_some()) {
+            let color = match (last_head, part.is_readable() && part.def.attack.is_some()) {
                 (true, _) => ENEMY_COLOR,
                 (_, true) => WARN_COLOR,
                 _ => TEXT_COLOR,
@@ -315,7 +316,7 @@ impl AttackMenu {
             text(&fit(&name, c_hp - 12.0 - nx), nx, top, color);
             text(&format!("{}/{} hp", part.hp, part.max_hp()), c_hp, top, color);
             text(&format!("size {}", part.def.size), c_size, top, DIM_TEXT);
-            if part.def.armored {
+            if part.is_readable() && part.def.armored {
                 text("armored", c_armor, top, DIM_TEXT);
             }
             let chance = game.chance(me, attack, target, Some(row.id));
@@ -323,7 +324,7 @@ impl AttackMenu {
             // What the damage type adds against this part.
             let extra = match attack.damage_type {
                 DamageType::Sharp => {
-                    let s = sever_chance(part.hp, part.max_hp());
+                    let s = sever_chance_on(part);
                     (s > 0.0).then(|| format!("{s:.1}% sever"))
                 }
                 DamageType::Blunt => target.body.parent(row.id).map(|p| {

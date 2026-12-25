@@ -99,9 +99,13 @@ impl Game {
 
     /// Work out which of the player's limbs are disabled
     /// (`Body::refresh_disabled`) and log any change. Called wherever their
-    /// HP or shape may have changed; does nothing for a creature (`idx`).
+    /// HP or shape may have changed. A creature (`idx`, which a cut may
+    /// have removed) only has its alien parts to look after, in silence.
     pub(crate) fn note_limbs(&mut self, idx: usize) {
         if idx != 0 || self.state != RunState::Playing {
+            if let Some(a) = self.actors.get_mut(idx).filter(|a| !a.is_player()) {
+                a.body.refresh_disabled();
+            }
             return;
         }
         let (stopped, started) = self.actors[0].body.refresh_disabled();
@@ -118,6 +122,7 @@ impl Game {
             };
             self.message(line);
         }
+        self.read_alien_parts();
     }
 
     /// Drop what no longer fits in the inventory, newest gear first, then

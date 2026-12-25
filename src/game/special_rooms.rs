@@ -519,6 +519,9 @@ impl Game {
     pub fn offer_refusal(&self, give: PartId) -> Option<String> {
         let body = &self.player().body;
         let Some(p) = body.part(give) else { return Some("it is gone".to_string()) };
+        if p.is_alien() {
+            return Some(crate::body::ALIEN_HOLDS.to_string());
+        }
         // Allow for float drift after many small steps, as `add_acceptance`.
         if p.acceptance < SHRINE_ACCEPTANCE - 1e-4 {
             let now = (p.acceptance.max(0.0) * 100.0).floor();

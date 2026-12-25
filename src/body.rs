@@ -17,6 +17,8 @@ mod part_def;
 pub use part_def::*;
 mod part_copies;
 pub use part_copies::*;
+mod alien;
+pub use alien::*;
 mod part_prices;
 pub use part_prices::*;
 mod part;
@@ -387,37 +389,49 @@ impl Body {
         }
     }
 
-    /// Whether `p` can go under 0 HP without being destroyed. A hollow part
-    /// may be all that keeps the body alive, so it can't.
+    /// Whether `p` stays on under 1 HP, disabled: any alien part, and the
+    /// player's limbs. A hollow part may be all that keeps the body alive,
+    /// so it can't.
     fn holds_on(&self, p: &Part) -> bool {
-        self.limbs_hold
-            && matches!(p.category(), Category::Limb | Category::Appendage)
-            && !p.all_extras().any(|e| e == ExtraEffect::Hollow)
+        p.is_alien()
+            || self.limbs_hold
+                && matches!(p.category(), Category::Limb | Category::Appendage)
+                && !p.all_extras().any(|e| e == ExtraEffect::Hollow)
     }
 
     /// Whether the part has lost enough HP to be destroyed: at 0, or for the
     /// player's limbs and appendages at `LIMB_DESTROYED_AT` x max HP below 0.
+    /// An alien part never is, unless the body dies with it.
     pub fn is_spent(&self, id: PartId) -> bool {
-        self.part(id).is_some_and(|p| p.hp <= if self.holds_on(p) { -LIMB_DESTROYED_AT * p.max_hp() } else { 0 })
+        self.part(id).is_some_and(|p| {
+            if p.is_alien() {
+                return self.dies_with(p);
+            }
+            p.hp <= if self.holds_on(p) { -LIMB_DESTROYED_AT * p.max_hp() } else { 0 }
+        })
     }
 
-    /// Work out which parts are disabled (`Part::disabled`): every limb or
-    /// appendage that holds on under 1 HP and whatever grows on it, except
-    /// heads, torsos and hollow parts. Returns the parts that just stopped
+    /// Work out which parts are disabled (`Part::disabled`): every part that
+    /// holds on under 1 HP and whatever grows on it, except heads, torsos and
+    /// hollow parts. What hangs from a disabled alien head or torso works on
+    /// (GUESS). Also brings the alien parts up to date. Returns the parts that just stopped
     /// working and the ones that just started again.
     pub fn refresh_disabled(&mut self) -> (Vec<PartId>, Vec<PartId>) {
         let (mut stopped, mut started) = (Vec::new(), Vec::new());
-        if !self.limbs_hold {
+        self.refresh_alien_parts();
+        if !self.limbs_hold && !self.parts.iter().any(Part::is_alien) {
             return (stopped, started);
         }
+        let trunk = |p: &Part| matches!(p.category(), Category::Head | Category::Structural);
         let mut off: Vec<PartId> = self.parts.iter().filter(|p| p.hp < 1 && self.holds_on(p)).map(|p| p.id).collect();
         let mut i = 0;
         while i < off.len() {
+            if self.part(off[i]).is_some_and(trunk) {
+                i += 1;
+                continue;
+            }
             for c in self.children(off[i]) {
-                let goes = self.part(c).is_some_and(|p| {
-                    !matches!(p.category(), Category::Head | Category::Structural)
-                        && !p.all_extras().any(|e| e == ExtraEffect::Hollow)
-                });
+                let goes = self.part(c).is_some_and(|p| !trunk(p) && !p.all_extras().any(|e| e == ExtraEffect::Hollow));
                 if goes && !off.contains(&c) {
                     off.push(c);
                 }
@@ -512,7 +526,7 @@ impl Body {
     /// parts carry it (`creatures::points::body_points`). Used for score
     /// per kill.
     pub fn total_points(&self) -> f32 {
-        creatures::points::body_points(self.parts.iter().map(|p| p.def))
+        creatures::points::body_points(self.parts.iter().map(|p| whole_part(p.def)))
     }
 
     /// Distance from this part to the closest head, at least 1 (a head is

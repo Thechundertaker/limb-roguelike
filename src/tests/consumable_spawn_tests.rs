@@ -46,7 +46,7 @@ fn go_down(g: &mut Game) {
 fn smart_species(g: &mut Game) -> Species {
     for s in Species::ALL {
         let b = Kind::plain(s, Role::Low).body(g.ids());
-        if b.intelligence_tier() == 3 {
+        if b.intelligence_tier() >= 3 {
             return s;
         }
     }

@@ -259,6 +259,7 @@ impl Game {
     /// line of sight within vision range, as before floors, with no
     /// stairs, and the whole hall counts as explored.
     pub fn update_fov(&mut self) {
+        self.read_alien_parts();
         let me = self.player().pos;
         let range = self.actor_vision(self.player());
         let size = (self.map.width * self.map.height) as usize;
@@ -323,6 +324,8 @@ impl Game {
         // Every loose part left on the floor, seen or not, rots into
         // half its full mulch value for the player. Gear is destroyed.
         // GUESS: mulch piles left lying are lost.
+        // Alien parts are lost for nothing (GUESS).
+        self.floor.retain(|(_, p)| !p.is_alien());
         let parts = self.floor.len();
         let rot: f32 = self
             .floor
