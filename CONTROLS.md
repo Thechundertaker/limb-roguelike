@@ -453,7 +453,7 @@ The save (`save.dat`) and your ten best runs (`scores.txt`, plain text) are kept
 |---|---|
 | `--seed=NUMBER` | Start the first run from that seed, so the same number gives the same run. Without it the seed comes from the clock. |
 | `--arena=CREATURE` | Start in a fixed test hall instead of floor 1, alone with one creature of that kind a few steps away, for trying a fight. Use the creature's short name, for example `--arena=rat`, `--arena=cat`, `--arena=dog`, `--arena=beetle`, `--arena=hound`, `--arena=crab` or `--arena=ape`. With a name the game does not know, you get the test hall with its usual creatures. |
-| `--theme=NAME` | Give every floor of the run one look, floor 1 included: `halls`, `flooded`, `rifts`, `crypts`, `wilds`, `overgrown`, `foundry`, `caves`, `ruins`, `undergrowth`, `windingdeep`, `battlefield`, `sacredgrove`, `menagerie`, `tarpits`, `stronghold`, `laboratory`, `hive`, `aerie`, `workshop`, `haunt`, `wolfden`, `huntinggrounds`, `giantshall` or `dragonhoard`. The stairs then offer no choice. |
+| `--theme=NAME` | Give every floor of the run one look, floor 1 included: `halls`, `flooded`, `rifts`, `crypts`, `wilds`, `overgrown`, `foundry`, `caves`, `ruins`, `temple`, `undergrowth`, `windingdeep`, `battlefield`, `sacredgrove`, `menagerie`, `tarpits`, `stronghold`, `laboratory`, `hive`, `aerie`, `workshop`, `haunt`, `wolfden`, `huntinggrounds`, `giantshall` or `dragonhoard`. The stairs then offer no choice. |
 | `--gear` | Put one of every item on your starting tile, for trying them out. |
 
 Flags can be combined, and they apply again to every new run started with R or Shift + R.

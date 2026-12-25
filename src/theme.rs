@@ -54,6 +54,8 @@ themes! {
     Caves, "Caves", Mixed;
     /// Halls with many openings and broken inner walls.
     Ruins, "Ruins", Mixed;
+    /// Square halls with two rows of pillars and an altar at one end.
+    Temple, "Temple", Mixed;
     /// Grass stems, litter that hides whoever starts in it, dew pools.
     Undergrowth, "Undergrowth", Single;
     /// One chain of long curving halls, the stairs at its far end.
@@ -257,6 +259,7 @@ impl Theme {
             Theme::Foundry => "Foundry: embers glow in the rooms. Stepping on them can set you Burning.",
             Theme::Caves => "Caves: rough rock, no straight walls.",
             Theme::Ruins => "Ruins: broken walls, and many ways into every room.",
+            Theme::Temple => "Temple: tall halls, rows of pillars, stone altars.",
             Theme::Undergrowth => "Undergrowth: grass as thick as trees. Things lie in wait in the litter.",
             Theme::WindingDeep => "Winding Deep: one long chain of halls, and the stairs are at its far end.",
             Theme::Battlefield => "Battlefield: an open field of the fallen. Some of what you kill gets up once more.",
@@ -292,6 +295,7 @@ impl Theme {
             Theme::Foundry => "Glowing embers that can set you burning.",
             Theme::Caves => "Rough rock, no straight walls.",
             Theme::Ruins => "Broken walls, many ways in.",
+            Theme::Temple => "Pillared halls with stone altars.",
             Theme::Undergrowth => "Grass like trees, litter to hide in.",
             Theme::WindingDeep => "One long chain of halls, no shortcuts.",
             Theme::Battlefield => "An open field where some dead get up.",
@@ -318,12 +322,13 @@ impl Theme {
             Theme::Halls => "Any creature",
             Theme::Flooded => "Many dragons, serpents and mundane animals",
             Theme::Rifts => "Many mythic beasts and dinosaurs",
-            Theme::Crypts => "Many undead and humanoids",
+            Theme::Crypts => "Many undead and celestials",
             Theme::Wilds => "Many mundane animals and mythic beasts",
             Theme::Overgrown => "Many dinosaurs and arthropods",
             Theme::Foundry => "Many oddities, dragons and serpents",
             Theme::Caves => "Many arthropods and undead",
             Theme::Ruins => "Many humanoids and oddities",
+            Theme::Temple => "Many celestials and humanoids",
             Theme::Undergrowth => "Only arthropods live here.",
             Theme::WindingDeep => "Only dragons and serpents live here.",
             Theme::Battlefield => "Only undead live here.",
@@ -361,12 +366,13 @@ impl Theme {
             Theme::Halls => Home::Anyone,
             Theme::Flooded => Home::Half([Group::Serpent, Group::Mundane], Some(AtHome::Swimmers)),
             Theme::Rifts => Home::Half([Group::MythicBeast, Group::Dinosaur], Some(AtHome::Fliers)),
-            Theme::Crypts => Home::Half([Group::Undead, Group::Humanoid], None),
+            Theme::Crypts => Home::Half([Group::Undead, Group::Celestial], None),
             Theme::Wilds => Home::Half([Group::Mundane, Group::MythicBeast], None),
             Theme::Overgrown => Home::Half([Group::Dinosaur, Group::Arthropod], None),
             Theme::Foundry => Home::Half([Group::Oddity, Group::Serpent], Some(AtHome::Fiery)),
             Theme::Caves => Home::Half([Group::Arthropod, Group::Undead], None),
             Theme::Ruins => Home::Half([Group::Humanoid, Group::Oddity], None),
+            Theme::Temple => Home::Half([Group::Celestial, Group::Humanoid], None),
             Theme::Undergrowth => Home::Only(Group::Arthropod),
             Theme::WindingDeep => Home::Only(Group::Serpent),
             Theme::Battlefield => Home::Only(Group::Undead),
@@ -525,12 +531,12 @@ mod tests {
     /// it. A floor only it lives on comes on top.
     #[test]
     fn every_creature_group_has_exactly_two_mixed_themes() {
-        // The celestials' floors come in the next change.
-        for g in Group::COUNTED.into_iter().filter(|g| *g != Group::Celestial) {
+        for g in Group::COUNTED {
             let fits = |t: &Theme| matches!(t.home(), Home::Half(two, _) if two.contains(&g));
             assert_eq!(Theme::ALL.iter().filter(|t| fits(t)).count(), 2, "{}", g.name());
             let own = Theme::ALL.iter().filter(|t| t.set() == Set::Single && t.home() == Home::Only(g)).count();
-            assert!(own == 1, "{}", g.name());
+            // The celestials' own floor is designed later (Chig).
+            assert_eq!(own, usize::from(g != Group::Celestial), "{}", g.name());
         }
         for t in Theme::ALL {
             let fits = match t.set() {

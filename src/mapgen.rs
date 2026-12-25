@@ -37,6 +37,7 @@ pub mod ruins;
 pub mod sacred_grove;
 pub mod stronghold;
 pub mod tar_pits;
+pub mod temple;
 pub mod terrain;
 pub mod undergrowth;
 pub mod wilds;
@@ -170,6 +171,7 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::Foundry => foundry::build,
         Theme::Caves => caves::build,
         Theme::Ruins => ruins::build,
+        Theme::Temple => temple::build,
         Theme::Undergrowth => undergrowth::build,
         Theme::WindingDeep => winding_deep::build,
         Theme::Battlefield => battlefield::build,

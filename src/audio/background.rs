@@ -48,7 +48,9 @@ loops! {
 /// Which loop a floor has. GUESS: which themes share one.
 fn floor_loop(theme: Theme) -> Loop {
     match theme {
-        Theme::Halls | Theme::Ruins | Theme::Stronghold | Theme::Menagerie | Theme::GiantsHall => Loop::Halls,
+        Theme::Halls | Theme::Ruins | Theme::Temple | Theme::Stronghold | Theme::Menagerie | Theme::GiantsHall => {
+            Loop::Halls
+        }
         Theme::Wilds | Theme::Overgrown | Theme::SacredGrove | Theme::HuntingGrounds => Loop::Woods,
         Theme::Crypts | Theme::Haunt | Theme::Battlefield => Loop::Tombs,
         Theme::Foundry | Theme::DragonHoard | Theme::TarPits => Loop::Fire,

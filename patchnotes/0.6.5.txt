@@ -1,0 +1,15 @@
+PATCH 0.6.5
+===========
+
+New floor
+---------
+
+- The stairs can now also lead to a Temple: square halls with two rows of pillars and an altar at one end. The altar is solid stone and takes no offerings. About half of its main creature types are celestials and humanoids.
+- About half of the main creature types in the Crypts are now undead and celestials. Humanoids no longer favour the Crypts, but still favour the Ruins.
+- With these, celestials have two floors that suit them, like every other category of creature.
+
+Other
+-----
+
+- The Temple and its high altar are in the encyclopedia.
+- The same seed can now offer different floors at the stairs than before.

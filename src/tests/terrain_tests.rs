@@ -21,7 +21,7 @@ use crate::rng::Rng;
 use crate::test_util::{extra_with, graft, par_seeds, temp_store, toughen};
 use crate::theme::{Home, Theme};
 
-const MIXED: [Theme; 8] = [
+const MIXED: [Theme; 9] = [
     Theme::Flooded,
     Theme::Rifts,
     Theme::Crypts,
@@ -30,6 +30,7 @@ const MIXED: [Theme; 8] = [
     Theme::Foundry,
     Theme::Caves,
     Theme::Ruins,
+    Theme::Temple,
 ];
 
 /// Every theme but the plain Halls.

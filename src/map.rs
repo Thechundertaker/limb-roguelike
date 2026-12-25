@@ -69,6 +69,9 @@ pub enum Tile {
     Bars,
     /// Tar (Tar Pits): anyone can wade in it, very slowly unless they fly.
     Tar,
+    /// The altar block of a Temple's hall: solid, like a pillar, and nothing
+    /// to give. (`Altar` is a shrine's.)
+    HighAltar,
     /// A giant rib (Tar Pits), a bed and a weapon rack (Stronghold) and a
     /// bench (Laboratory): solid, like a pillar.
     Bone,
@@ -132,6 +135,8 @@ impl Tile {
             Tile::Spring => '\u{a4}',
             Tile::Bars => '|',
             Tile::Tar => '-',
+            // Two candles.
+            Tile::HighAltar => '\u{a8}',
             Tile::Bone => '\u{bb}',
             Tile::Bed => '\u{ac}',
             Tile::Rack => '\u{b6}',
@@ -160,6 +165,7 @@ impl Tile {
             Tile::Spring => "Spring",
             Tile::Bars => "Iron bars",
             Tile::Tar => "Tar",
+            Tile::HighAltar => "High altar",
             Tile::Bone => "Giant bone",
             Tile::Bed => "Bed",
             Tile::Rack => "Weapon rack",
@@ -192,6 +198,7 @@ impl Tile {
             | Tile::Stem
             | Tile::Heap
             | Tile::Bars
+            | Tile::HighAltar
             | Tile::Bone
             | Tile::Bed
             | Tile::Rack
@@ -223,6 +230,7 @@ impl Tile {
             | Tile::Stem
             | Tile::Heap
             | Tile::Bars
+            | Tile::HighAltar
             | Tile::Bone
             | Tile::Bed
             | Tile::Rack
