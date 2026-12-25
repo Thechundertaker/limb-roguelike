@@ -251,6 +251,11 @@ impl Game {
         self.boss.as_ref().is_some_and(|b| b.id == id)
     }
 
+    /// Whether the creature at `idx` is the boss and its gate has shut.
+    pub(super) fn is_boss_in_fight(&self, idx: usize) -> bool {
+        self.boss.as_ref().is_some_and(|b| b.id == self.actors[idx].id && b.phase == Phase::Fighting)
+    }
+
     /// Whether the floor's boss still has to die before the stairs open.
     pub fn boss_lives(&self) -> bool {
         self.boss.as_ref().is_some_and(|b| b.phase != Phase::Over)

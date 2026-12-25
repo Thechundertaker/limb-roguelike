@@ -1,36 +1,64 @@
 # Boss fights
 
-How the whole-run bot does against the bosses of floors 5 and 10
-(`src/run_sim/bosses.rs`, 2026-12-25), with a budget of twice the mutant
-guardian's and heads of at least 30 + 10 x floor max HP. 96 fights a row, each
-with a body that got to that floor. Two bosses are on offer; the bot takes one
-at random.
+How the whole-run bot does against each type of boss, with its arena and
+gimmick, on floors 5 and 10 (`src/run_sim/bosses.rs`, 2026-12-25). 96 fights a
+row, all unfed, each with a body that got to that floor, so a share is good to about 8
+points either way.
 
-`BOSS_FLOORS=5,10 RUN_STYLES=0,1 RUN_N=96 cargo test --release sim_bosses --
---ignored --nocapture`
+`BOSS_TYPES=all BOSS_FLOORS=5,10 RUN_STYLES=0,1 RUN_N=96 cargo test --release
+sim_bosses -- --ignored --nocapture` (`BOSS_SHOW=3` names the longest fights)
 
-Turns are those with the gate shut, in the fights that were won.
+Turns are those with the gate shut, in the fights that were won. A fight is
+stuck after 5,000 turns; for these tables also after a minute of computing.
 
-| player | floor | lost % | stuck % | median turns | 9 in 10 under | longest |
-|---|---|---|---|---|---|---|
-| builder | 5 | 13.5 | 0 | 22 | 52 | 411 |
-| casual | 5 | 22.9 | 1.0 | 30 | 75 | 671 |
-| never changes the body | 5 | 54.2 | 3.1 | 49 | 260 | 1455 |
-| builder | 10 | 10.4 | 0 | 24 | 55 | 3853 |
-| casual | 10 | 5.2 | 0 | 44 | 226 | 3731 |
+## Floor 5
 
-- **A boss floor is much harder than the floors around it.** An ordinary
-  floor 5 costs the same three players 1.7, 3.4 and 25.1% (v0.5.11).
-- **Many heads don't make a slog.** Median turns are the same with four or
-  more heads as with two or three (builder, floor 10: 24 and 28; casual: 41
-  and 56), and at floor 10 those bosses are lost to less often.
+| boss | builder: lost % | stuck % | median turns | 9 in 10 under | casual: lost % | stuck % | median turns | 9 in 10 under |
+|---|---|---|---|---|---|---|---|---|
+| Arthropods: eggs hatch | 26.0 | 2.1 | 19 | 76 | 34.4 | 3.1 | 42 | 263 |
+| Mundane animals: rage | 20.8 | 2.1 | 22 | 53 | 29.2 | 1.0 | 32 | 112 |
+| Dinosaurs: charge | 9.4 | 0.0 | 22 | 66 | 14.6 | 1.0 | 26 | 155 |
+| Mythic beasts: springs | 13.5 | 0.0 | 22 | 52 | 21.9 | 0.0 | 36 | 136 |
+| Humanoids: weapon racks | 10.4 | 0.0 | 25 | 46 | 14.6 | 0.0 | 36 | 86 |
+| Oddities: element plates | 15.6 | 0.0 | 20 | 45 | 14.6 | 1.0 | 30 | 94 |
+| Dragons and serpents: breath | 11.5 | 0.0 | 23 | 44 | 12.5 | 0.0 | 35 | 97 |
+| Undead: rises, calls the dead | 17.7 | 0.0 | 30 | 91 | 19.8 | 1.0 | 41 | 147 |
+| Celestials: falling stars | 12.5 | 0.0 | 22 | 44 | 16.7 | 0.0 | 42 | 113 |
+| all nine | 15.3 | | | | 19.8 | | | |
+
+## Floor 10
+
+| boss | builder: lost % | stuck % | median turns | 9 in 10 under | casual: lost % | stuck % | median turns | 9 in 10 under |
+|---|---|---|---|---|---|---|---|---|
+| Arthropods: eggs hatch | 20.8 | 1.0 | 22 | 73 | 6.2 | 0.0 | 60 | 239 |
+| Mundane animals: rage | 33.3 | 0.0 | 25 | 50 | 14.6 | 2.1 | 43 | 216 |
+| Dinosaurs: charge | 5.2 | 0.0 | 21 | 78 | 2.1 | 0.0 | 46 | 214 |
+| Mythic beasts: springs | 15.6 | 1.0 | 21 | 57 | 7.3 | 0.0 | 56 | 246 |
+| Humanoids: weapon racks | 21.9 | 1.0 | 27 | 54 | 7.3 | 1.0 | 51 | 171 |
+| Oddities: element plates | 10.4 | 2.1 | 23 | 44 | 1.0 | 2.1 | 39 | 175 |
+| Dragons and serpents: breath | 10.4 | 0.0 | 24 | 47 | 4.2 | 0.0 | 48 | 240 |
+| Undead: rises, calls the dead | 17.7 | 2.1 | 36 | 96 | 10.4 | 2.1 | 93 | 578 |
+| Celestials: falling stars | 20.8 | 0.0 | 29 | 65 | 12.5 | 0.0 | 60 | 215 |
+| all nine | 17.3 | | | | 7.3 | | | |
+
+- **Mundane animals and arthropods are the hardest**, dinosaurs the easiest.
+  The bot smashes no eggs, drains no springs and empties no racks; it does
+  step off marked tiles. A player who uses the arena should do better.
+- **What the gimmicks add on floor 5** (the same fights with the arenas
+  alone, before the fix below): the builder loses 5 to 7 points more to mundane
+  animals, oddities and undead, and the casual player 10 more to mundane
+  animals. The rest moved by 5 points or less, either way.
+- **A mundane boss's rage was cut back for this.** At +8 speed and +1 damage a
+  part, up to eight parts, it doubled the fights lost on floor 5 (builder 17
+  to 34%, casual 20 to 44%). It is now +4 speed and +1 damage, up to four.
+- **A boss that digs in never ended its fight.** Out of sight it lay in wait,
+  came up next to the player, charged into the far wall and dug in again (5 of
+  96 casual dinosaur fights on floor 10). It no longer digs in once the gate is
+  shut.
+- **The stuck fights that were traced are armour stalemates:** neither side gets
+  through the other's armour. That is as decided (Chig, 2026-12-23).
 - **Nearly every boss has many heads.** Of 600 bosses on floor 5, 7 had one
-  head, 136 two, 272 three and 185 four or more; on floor 10 most have three
-  to five. An extra head is the cheapest way to spend a big budget. Their
-  heads add up to 250 HP on floor 5 and 531 on floor 10.
-- **The long fights are mostly the bot's.** Traced: a casual body lashing a
-  regenerating head for 2 a turn from afar, and a builder chasing a flying
-  boss that shoots round the pillars. A player would walk up, or throw.
-- **One kind may be a real stalemate.** A boss that knocks you back every turn
-  without getting through your armour keeps a player who only has blows
-  away for good, with the gate shut (one of 96 casual fights on floor 5).
+  head, 136 two, 272 three and 185 four or more: an extra head is the cheapest
+  way to spend a big budget.
+- **A boss floor is much harder than the floors around it.** An ordinary floor
+  5 costs the builder 1.7% and the casual player 3.4% (v0.5.11).
