@@ -62,7 +62,8 @@ fn floor_loop(theme: Theme) -> Loop {
         Theme::Rifts | Theme::Aerie => Loop::Depth,
         Theme::Caves | Theme::WolfDen => Loop::Caves,
         Theme::Undergrowth | Theme::Hive => Loop::Insects,
-        Theme::Workshop | Theme::Laboratory => Loop::Machines,
+        // The two alien stops have loops of their own made, not yet in the game.
+        Theme::Workshop | Theme::Laboratory | Theme::TheProof | Theme::Freedom => Loop::Machines,
     }
 }
 

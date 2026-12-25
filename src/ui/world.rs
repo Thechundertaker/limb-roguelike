@@ -108,6 +108,12 @@ const EGG_COLOR: Color = Color::new(0.95, 0.9, 0.7, 1.0);
 const PILLAR_COLOR: Color = Color::new(0.78, 0.74, 0.66, 1.0);
 const STOCKED_RACK_COLOR: Color = Color::new(1.0, 0.85, 0.45, 1.0);
 const PLATE_COLOR: Color = Color::new(0.75, 0.75, 0.8, 1.0);
+const CAMERA_COLOR: Color = Color::new(1.0, 0.3, 0.3, 1.0);
+const MACHINE_COLOR: Color = Color::new(0.45, 0.85, 0.75, 1.0);
+/// Lit from behind.
+const WINDOW_COLOR: Color = Color::new(0.35, 0.75, 0.9, 1.0);
+/// The bare white walls of The proof (Chig).
+const CHAMBER_WALL_COLOR: Color = Color::new(0.95, 0.95, 0.97, 1.0);
 const EMBERS_COLOR: Color = Color::new(1.0, 0.55, 0.15, 1.0);
 /// Behind a vault's prize: a stand that sets it apart from floor loot.
 const PRIZE_BG: Color = Color::new(0.34, 0.27, 0.05, 1.0);
@@ -143,8 +149,25 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Egg
         | Tile::Pillar
         | Tile::StockedRack
-        | Tile::Plate => None,
+        | Tile::Plate
+        | Tile::Camera
+        | Tile::Machine
+        | Tile::Window => None,
         Tile::Gate => Some(Color::new(0.36, 0.1, 0.04, 1.0)),
+    }
+}
+
+/// The colour of a floor's walls.
+fn wall_color(theme: Theme) -> Color {
+    match theme {
+        Theme::Caves
+        | Theme::Undergrowth
+        | Theme::Battlefield
+        | Theme::TarPits
+        | Theme::WolfDen
+        | Theme::DragonHoard => CAVE_WALL_COLOR,
+        Theme::TheProof => CHAMBER_WALL_COLOR,
+        _ => WALL_COLOR,
     }
 }
 
@@ -153,22 +176,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
 /// the stairs, `theme` the floor's.
 pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Option<Color> {
     let (base, dim) = match tile {
-        Tile::Wall => (
-            if matches!(
-                theme,
-                Theme::Caves
-                    | Theme::Undergrowth
-                    | Theme::Battlefield
-                    | Theme::TarPits
-                    | Theme::WolfDen
-                    | Theme::DragonHoard
-            ) {
-                CAVE_WALL_COLOR
-            } else {
-                WALL_COLOR
-            },
-            DIM,
-        ),
+        Tile::Wall => (wall_color(theme), DIM),
         Tile::Floor => (FLOOR_COLOR, DIM),
         Tile::Door => (DOOR_COLOR, DIM),
         Tile::Gate => (GATE_COLOR, STAIRS_DIM),
@@ -197,6 +205,9 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Pillar => (PILLAR_COLOR, DIM),
         Tile::StockedRack => (STOCKED_RACK_COLOR, DIM),
         Tile::Plate => (PLATE_COLOR, DIM),
+        Tile::Camera => (CAMERA_COLOR, STAIRS_DIM),
+        Tile::Machine => (MACHINE_COLOR, DIM),
+        Tile::Window => (WINDOW_COLOR, DIM),
     };
     match sight {
         Sight::InView => Some(base),
@@ -551,6 +562,9 @@ mod tests {
             Tile::Pillar,
             Tile::StockedRack,
             Tile::Plate,
+            Tile::Camera,
+            Tile::Machine,
+            Tile::Window,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();

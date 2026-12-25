@@ -8,6 +8,7 @@
 
 use super::ai::Temperament;
 use super::ai_act::{Plan, FORGET_TURNS};
+use super::alien_speech::Remark;
 use super::*;
 
 /// A tier 3 creature breaks off to heal below this share of its total HP
@@ -319,6 +320,7 @@ impl Game {
             self.actors[idx].rules.t3.t3ai_aim = Some(part);
             self.message(format!("The {name} takes aim at your head!"));
             self.cue_warning(cues::Warning::Aim);
+            self.alien_remarks(idx, Remark::AimsAt(part));
             return true;
         }
         self.actors[idx].rules.t3.t3ai_call = Some(part);
@@ -338,6 +340,7 @@ impl Game {
         atk.accuracy -= T3AI_CALL_PENALTY;
         if !head {
             self.message(format!("The {name} aims at your {part_name}."));
+            self.alien_remarks(att, Remark::AimsAt(part));
         }
         Some(part)
     }

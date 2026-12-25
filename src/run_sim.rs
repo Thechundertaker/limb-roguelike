@@ -796,12 +796,15 @@ fn play(style: Style, from: Option<&[u8]>, seed: u64, which: u64) -> (Visit, Opt
 
 /// The same, feeding a boss floor to `level`: whoever lacks the mulch is lent it.
 fn play_fed(style: Style, from: Option<&[u8]>, seed: u64, which: u64, level: u32) -> (Visit, Option<Vec<u8>>, u32) {
-    let down = |g: &mut Game| match g.ways_below().expect("a choice")[(seed % 2) as usize] {
-        Way::Boss(boss) if level > 0 => {
-            g.mulch = g.mulch.max(feed_price(g.depth + 1, level));
-            Action::DescendFed { boss, level }
+    let down = |g: &mut Game| {
+        let choice = |g: &Game| g.ways_below().expect("a choice")[(seed % 2) as usize];
+        match g.next_stop().map_or_else(|| choice(g), Way::Stop) {
+            Way::Boss(boss) if level > 0 => {
+                g.mulch = g.mulch.max(feed_price(g.depth + 1, level));
+                Action::DescendFed { boss, level }
+            }
+            way => Action::DescendTo(way),
         }
-        way => Action::DescendTo(way),
     };
     play_down(style, from, seed, which, down)
 }

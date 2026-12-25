@@ -82,11 +82,11 @@ impl Arena {
 }
 
 /// The ring while it is being filled.
-struct Ring<'a> {
-    map: &'a mut Map,
-    room: &'a mut Room,
-    gate: &'a [(i32, i32)],
-    stairs: (i32, i32),
+pub(super) struct Ring<'a> {
+    pub map: &'a mut Map,
+    pub room: &'a mut Room,
+    pub gate: &'a [(i32, i32)],
+    pub stairs: (i32, i32),
 }
 
 /// Fill the arena `room`. Single solid things keep floor all round them, so
@@ -106,7 +106,7 @@ pub(super) fn dress(
             ring.raise_pillars();
             ring.circle(EGGS, EGG_RING, Tile::Egg);
         }
-        Arena::FightingPit => ring.put_bars(),
+        Arena::FightingPit => ring.replace_rock(Tile::Bars),
         Arena::Graveyard => {
             ring.flood(rng);
             ring.lay_tombs();
@@ -137,7 +137,7 @@ impl Ring<'_> {
     }
 
     /// Put something solid on a tile, if there is floor all round it.
-    fn put_solid(&mut self, at: (i32, i32), tile: Tile) -> bool {
+    pub fn put_solid(&mut self, at: (i32, i32), tile: Tile) -> bool {
         let floor = (-1..=1).all(|dy| (-1..=1).all(|dx| self.room.contains((at.0 + dx, at.1 + dy))));
         let fits = floor && self.clear_of_ways(at);
         if fits {
@@ -153,7 +153,7 @@ impl Ring<'_> {
 
     /// `n` single things in a circle, `share` of the way out to the wall,
     /// each on the nearest tile that takes it.
-    fn circle(&mut self, n: usize, share: f32, tile: Tile) {
+    pub fn circle(&mut self, n: usize, share: f32, tile: Tile) {
         // Half a step round, so that none stands between the gate and the middle.
         for (x, y) in self.round(n, share, 0.5) {
             let mut near: Vec<(i32, i32)> = (-2..=2).flat_map(|dy| (-2..=2).map(move |dx| (x + dx, y + dy))).collect();
@@ -166,15 +166,15 @@ impl Ring<'_> {
         }
     }
 
-    /// Bars in place of the rock right round the ring, but for the way in:
+    /// `tile` in place of the rock right round the ring, but for the way in:
     /// nobody sees past the gate.
-    fn put_bars(&mut self) {
+    pub fn replace_rock(&mut self, tile: Tile) {
         let r = *self.room;
         let gate = self.gate;
         let by_gate = |t: (i32, i32)| gate.iter().any(|g| crate::map::distance(t, *g) <= CLEAR_OF_GATE);
         for t in (r.y - 1..=r.y + r.h).flat_map(|y| (r.x - 1..=r.x + r.w).map(move |x| (x, y))) {
             if self.map.tile(t.0, t.1) == Tile::Wall && r.distance_to(t) == 1 && !by_gate(t) {
-                self.map.set(t.0, t.1, Tile::Bars);
+                self.map.set(t.0, t.1, tile);
             }
         }
     }

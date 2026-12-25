@@ -338,6 +338,9 @@ impl Game {
             | Tile::Rack
             | Tile::Bench
             | Tile::Glass => return None,
+            Tile::Camera => return self.camera_note(pos),
+            Tile::Machine => "It hums to itself.".to_string(),
+            Tile::Window => "Shapes move behind it.".to_string(),
             Tile::StockedRack => return self.rack_note(pos),
             Tile::Plate => return self.plate_note(pos),
             Tile::Egg => "Walk into it to smash it before it hatches.".to_string(),

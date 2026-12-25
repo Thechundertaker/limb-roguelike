@@ -117,6 +117,7 @@ impl Game {
         let salt = match way {
             Way::Floor(theme) => theme.salt(depth),
             Way::Boss(which) => Theme::Colosseum.salt(depth).wrapping_add(which as u64),
+            Way::Stop(stop) => stop.theme().salt(depth),
         };
         Rng::new(seed.wrapping_add(salt))
     }
@@ -125,19 +126,23 @@ impl Game {
     /// None if there is no choice, or if `Action::Descend` would be refused
     /// or only pass a turn: do that then, and the log says why.
     pub fn look_down(&mut self) -> Option<[Way; 2]> {
-        let two = self.ways_below()?;
+        self.ways_below().filter(|_| self.can_go_down())
+    }
+
+    /// Whether `Action::Descend` would take the player down right now.
+    pub fn can_go_down(&mut self) -> bool {
         let stuck = !self.on_stairs() || !self.stairs_open() || self.player_will_lose_turn();
         let go = Action::Descend;
         let held = stuck
             || self.grab_refuses_player(&go).is_some()
             || self.net_refuses_player(&go).is_some()
             || self.pin_refuses_player(&go).is_some();
-        (!held).then_some(two)
+        !held
     }
 
     /// Whether nothing on this floor keeps its stairs shut.
     pub fn stairs_open(&self) -> bool {
-        self.seals() == 0 && !self.boss_lives()
+        self.seals() == 0 && !self.boss_lives() && !self.aliens_live()
     }
 
     /// `enter_floor_as` with the first way on offer (floor 1: Halls), or
@@ -160,11 +165,15 @@ impl Game {
         let theme = match way {
             Way::Floor(theme) => theme,
             Way::Boss(_) => Theme::Colosseum,
+            Way::Stop(stop) => stop.theme(),
         };
         self.theme = theme;
-        self.themes_taken.push((depth, theme));
+        // A stop has no number, so it isn't one of the run's floors.
+        if !matches!(way, Way::Stop(_)) {
+            self.themes_taken.push((depth, theme));
+        }
         let layout = match way {
-            Way::Floor(_) => mapgen::generate(self.theme, &mut self.rng),
+            Way::Floor(_) | Way::Stop(_) => mapgen::generate(self.theme, &mut self.rng),
             Way::Boss(which) => self.dig_boss_floor(depth, which),
         };
         self.depth = depth;
@@ -187,10 +196,12 @@ impl Game {
         self.floor_turns = 0;
         self.hunting_packs.clear();
         self.boss = None;
+        self.alien_fights.now = None;
         self.floor_effectiveness = self.player().body.total_effectiveness();
         match way {
             Way::Floor(_) => self.fill_floor(&layout.doors, layout.armoury),
             Way::Boss(which) => self.fill_boss_floor(which),
+            Way::Stop(stop) => self.fill_alien_place(stop, layout.stairs),
         }
         // A creature placed over a chasm may let go of a weapon it can't hold.
         self.sweep_gaps();
@@ -337,11 +348,7 @@ impl Game {
             t.complete = true;
             return Ok(());
         }
-        let way = match (self.ways_below(), to) {
-            (Some(two), Some(to)) if !two.contains(&to) => return Err("These stairs don't lead there.".to_string()),
-            (Some(two), to) => to.unwrap_or(two[0]),
-            (None, _) => Way::to(self.only_theme.unwrap_or_default()),
-        };
+        let (way, depth) = self.way_and_depth(to)?;
         let fed = self.feed_below(way, level)?;
         self.settle_corpse();
         // Every loose part left on the floor, seen or not, rots into
@@ -403,10 +410,12 @@ impl Game {
         // Nothing on the floor above holds the player any more (it can't
         // take the stairs held, but a stale grip must not cross floors).
         self.actors[0].rules.grab = Default::default();
-        let depth = self.depth + 1;
         self.fed = fed;
         self.enter_floor_as(depth, way);
-        self.message(format!("You take the stairs down to floor {depth}."));
+        self.message(match way {
+            Way::Stop(_) => "You take the stairs down, and they end too soon.".to_string(),
+            _ => format!("You take the stairs down to floor {depth}."),
+        });
         self.cue_own(Sound::Place(Place::Descend));
         self.message(self.theme.arrival().to_string());
         self.ally_arrive(allies);
@@ -422,6 +431,27 @@ impl Game {
         }
         self.check_t3_notice();
         Ok(())
+    }
+
+    /// Where the stairs lead for a player who picked `to`, or picked nothing,
+    /// and the floor number there: a stop is on no floor of its own.
+    fn way_and_depth(&self, to: Option<Way>) -> Result<(Way, u32), String> {
+        let stop = self.next_stop().map(Way::Stop);
+        let refused = match (stop, self.ways_below()) {
+            (Some(stop), _) => to.is_some_and(|to| to != stop),
+            (None, two) => two.is_some_and(|two| to.is_some_and(|to| !two.contains(&to))),
+        };
+        if refused {
+            return Err("These stairs don't lead there.".to_string());
+        }
+        if let Some(stop) = stop {
+            return Ok((stop, self.depth));
+        }
+        let way = match self.ways_below() {
+            Some(two) => to.unwrap_or(two[0]),
+            None => Way::to(self.only_theme.unwrap_or_default()),
+        };
+        Ok((way, self.depth + 1))
     }
 
     /// Player turns a creature needs to walk `steps` tiles. GUESS.
@@ -451,8 +481,10 @@ impl Game {
             let room = self.room_at(self.player().pos);
             self.left_arrival = room.is_some() && room != self.arrival_room;
         }
-        // Followers wait out a boss floor, for the one below it (Chig).
-        if self.left_arrival && !self.followers.is_empty() && self.boss.is_none() {
+        // Followers wait out a boss floor, for the one below it (Chig), and a
+        // fight with the aliens (GUESS).
+        let waiting = self.boss.is_some() || self.alien_fights.now.is_some();
+        if self.left_arrival && !self.followers.is_empty() && !waiting {
             for f in &mut self.followers {
                 f.turns = f.turns.saturating_sub(1);
             }

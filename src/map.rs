@@ -93,6 +93,14 @@ pub enum Tile {
     StockedRack,
     /// A plate with an element, in an oddity boss's arena: floor.
     Plate,
+    /// A camera in the wall of The proof, which says what the aliens say about
+    /// the player (`game::alien_speech`): as solid as the wall.
+    Camera,
+    /// Machinery to hide behind in Freedom's hall: solid, like a pillar.
+    Machine,
+    /// The glass the aliens watch Freedom through, all round the hall. The
+    /// player doesn't see past it.
+    Window,
 }
 
 /// What a body can cross besides plain ground (`Body::moves`).
@@ -159,6 +167,9 @@ impl Tile {
             Tile::Pillar => '#',
             Tile::StockedRack => '\u{b6}',
             Tile::Plate => '_',
+            Tile::Camera => '\u{a9}',
+            Tile::Machine => '\u{d7}',
+            Tile::Window => '#',
         }
     }
 
@@ -193,6 +204,9 @@ impl Tile {
             Tile::Pillar => "Stone pillar",
             Tile::StockedRack => "Stocked weapon rack",
             Tile::Plate => "Glowing plate",
+            Tile::Camera => "Camera",
+            Tile::Machine => "Strange machine",
+            Tile::Window => "Dark glass",
         }
     }
 
@@ -227,7 +241,10 @@ impl Tile {
             | Tile::Bench
             | Tile::Egg
             | Tile::Pillar
-            | Tile::StockedRack => false,
+            | Tile::StockedRack
+            | Tile::Camera
+            | Tile::Machine
+            | Tile::Window => false,
             Tile::Floor
             | Tile::Plate
             | Tile::Stairs
@@ -264,7 +281,10 @@ impl Tile {
             | Tile::Bench
             | Tile::Egg
             | Tile::Pillar
-            | Tile::StockedRack => true,
+            | Tile::StockedRack
+            | Tile::Camera
+            | Tile::Machine
+            | Tile::Window => true,
             Tile::Floor
             | Tile::Plate
             | Tile::Stairs

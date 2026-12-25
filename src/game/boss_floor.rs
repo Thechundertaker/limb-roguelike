@@ -4,6 +4,7 @@
 //! again, with the stairs, once the boss is dead. Numbers marked GUESS are
 //! proposals Chig has not confirmed.
 
+use super::alien_fights::Stop;
 use super::boss_picks::Picks;
 use super::floors::guardian_budgets;
 use super::*;
@@ -38,16 +39,18 @@ pub enum Way {
     Floor(Theme),
     /// A boss floor, with the first or the second boss on offer.
     Boss(usize),
+    /// No floor: a stop on the way to the next one. Then it is the only way.
+    Stop(Stop),
 }
 
 impl Way {
     /// The way down when `--theme=` picks it: with that of the boss floors,
     /// every floor is one, with the first boss on offer.
     pub fn to(theme: Theme) -> Way {
-        if theme == Theme::Colosseum {
-            Way::Boss(0)
-        } else {
-            Way::Floor(theme)
+        match Stop::of(theme) {
+            Some(stop) => Way::Stop(stop),
+            None if theme == Theme::Colosseum => Way::Boss(0),
+            None => Way::Floor(theme),
         }
     }
 }
@@ -171,10 +174,11 @@ impl Game {
 
     /// Where these stairs lead, whether or not they are open: two bosses
     /// above a boss floor, else two themes. None where there is nothing to
-    /// choose: under `--theme=`, in the arena and in the tutorial.
+    /// choose: under `--theme=`, in the arena, in the tutorial and where the
+    /// aliens wait below (`next_stop`).
     pub fn ways_below(&self) -> Option<[Way; 2]> {
-        let choice = self.only_theme.is_none() && !self.arena && self.tutorial.is_none();
-        choice.then(|| ways_on_offer(self.seed, self.depth + 1, self.theme, &self.themes_taken))
+        let choice = self.only_theme.is_none() && !self.arena && self.tutorial.is_none() && self.next_stop().is_none();
+        choice.then(|| ways_on_offer(self.seed, self.depth + 1, self.numbered_theme(), &self.themes_taken))
     }
 
     /// The bosses to choose from, above a boss floor.
@@ -375,11 +379,13 @@ impl Game {
         dead.points * boss * feeding::fed_score(self.fed)
     }
 
-    /// With the gate shut a boss always goes for the player, seen or not
+    /// An alien in its fight, and with the gate shut a boss, always goes for the player, seen or not
     /// (GUESS: it never avoids you), unless it can't reach or notice them.
     pub(super) fn boss_plan(&self, idx: usize, plan: ai_act::Plan) -> ai_act::Plan {
         use ai_act::Plan;
-        let fighting = self.boss.as_ref().is_some_and(|b| b.phase == Phase::Fighting && b.id == self.actors[idx].id);
+        let id = self.actors[idx].id;
+        let fighting = self.boss.as_ref().is_some_and(|b| b.phase == Phase::Fighting && b.id == id)
+            || self.hunts_for_the_ritual(id);
         let elsewhere = matches!(plan, Plan::Fight(_) | Plan::Flee(_));
         if !fighting || elsewhere || self.actors[0].swallowed() || self.overlooks(idx, 0) {
             return plan;

@@ -97,9 +97,10 @@ impl Game {
     /// after it: no actor is acting (`Game::acting`).
     pub(crate) fn end_turn_effects(&mut self, id: u32) {
         self.status_turn_end(id);
-        // Whatever healed this turn may work again.
-        if id == PLAYER_ID {
-            self.note_limbs(0);
+        // Whatever healed this turn may work again: the player's limbs, and
+        // alien parts on anyone.
+        if let Some(idx) = self.index_of(id) {
+            self.note_limbs(idx);
         }
         self.acting = None;
     }

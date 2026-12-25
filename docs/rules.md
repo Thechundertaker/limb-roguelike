@@ -1178,6 +1178,41 @@ When you have picked a boss at the stairs, you may feed its floor mulch
   back to it on that floor. Picks you leave behind when you take the stairs are
   gone (guess); the game shows them once more first.
 
+### The two alien fights
+
+Alien parts belong to someone (Chig, 2026-12-25). Wear enough of them and
+their makers want to see you fight. The code is `src/game/alien_fights.rs`,
+the places are in `src/mapgen/alien_places.rs`.
+
+- **What brings them.** At 3 alien parts grafted on you, the next open stairs
+  lead to **The proof**, and nowhere else. At 6 they lead to **Freedom**.
+  Every kind of part counts, extras too, but not one you only carry. What
+  counts is the most you have worn at once, so taking one off changes nothing
+  (guess). With one part missing, the log says so once: "Something far away
+  turns to look at you."
+- **A stop between two floors.** It has no floor number, and the stairs behind
+  it offer the same two floors or bosses as before. A boss floor is never
+  skipped. The proof always comes first, and a numbered floor always lies
+  between the two (guess).
+- **Five aliens a run.** Two wait in The proof and the other three in Freedom,
+  all at once. They are worth 2 and 3.5 times the budget of the floor's mutant
+  guardian, shared among them (guess). There are never any others.
+- **The places.** The proof is a bare white room with four pillars and five
+  cameras. Freedom is the round hall of a saucer, with machines to hide behind
+  and a glass gallery all round. You arrive at one end, the aliens stand at
+  the other and come for you at once. There is no loot, no stairs and nobody
+  else.
+- **Who comes along.** Allies next to you do. Creatures that follow you down
+  wait and arrive on the next numbered floor (guess). Feeding doesn't
+  strengthen aliens, and lasts just as long.
+- **When all of them are dead** every part of you heals to full, harmful
+  statuses go, and the stairs open. What they wore and carried is yours, but
+  their own parts dissolve.
+- **Cameras and speech.** Look at a camera, or walk into it for free, to read
+  what it says. Aliens talk while they fight, and what they say is always
+  true: which part they strike at next, or that a blow hurt their core. Below
+  intelligence tier 4 all of it is gibberish.
+
 ### Special rooms
 
 Floor 1 has one special room; every later floor has one, or two of
@@ -1302,6 +1337,8 @@ Each floor has one staircase down and none up.
 - **Two bosses.** Above every fifth floor the stairs offer two bosses
   instead (see "Boss floors"), and then ask how far to feed the floor (see
   "Feeding the floor").
+- **One way down.** With enough alien parts on you the stairs lead to the
+  aliens first (see "The two alien fights").
 - **Followers.** A follower is a creature that comes down the stairs after
   you. Every creature of intelligence tier 3 that is still alive when you
   descend becomes one; nothing else follows. Each has a countdown in your

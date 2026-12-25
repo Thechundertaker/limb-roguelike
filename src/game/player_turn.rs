@@ -12,6 +12,8 @@ impl Game {
         let head_was_low = self.last_head_low();
         self.turn_under_way = before + 1;
         let acted = self.act(action);
+        self.settle_alien_fight();
+        self.count_alien_parts();
         self.turn_under_way = 0;
         if self.player_turns == before {
             // No time passed: what was said belongs to the turn before.
@@ -42,7 +44,7 @@ impl Game {
         }
         self.sync_abilities();
         let before = self.actors[0].pos;
-        let depth = self.depth;
+        let floors = (self.depth, self.theme);
         self.acting = Some(PLAYER_ID);
         let cost = match self.player_action_cost(action) {
             Ok(Some(cost)) => cost,
@@ -61,13 +63,15 @@ impl Game {
             }
         };
         self.settle_player();
+        // Whoever kills the last alien doesn't bleed to death that same turn.
+        self.settle_alien_fight();
         self.settle_terrain();
         self.update_fov();
         self.reveal_hidden_near(); // creature batch 2: burrowers and mimics next to anyone come out
                                    // tier 3 batch: rakshasa disguise
         self.reveal_disguises_near_player();
         // Arriving on a new floor is not a step: no run-up carries over.
-        if self.depth == depth {
+        if (self.depth, self.theme) == floors {
             self.track_motion(0, before);
             self.strike_leavers(PLAYER_ID, before);
         }
