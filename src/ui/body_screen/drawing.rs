@@ -518,7 +518,9 @@ pub(in crate::ui) fn draw_body_summary(body: &Body, speed: i32, vision: i32, car
         let sep = if n + 1 < attacks.len() { ",   " } else { "" };
         // An elemental attack names its element after the damage.
         let el = crate::game::attack_element_of(body, a).map_or(String::new(), |e| format!(" {}", e.name()));
-        let s = format!("{} ({}) acc {} dmg {}-{}{el}{sep}", a.verb, a.source_name, a.accuracy, a.damage.0, a.damage.1);
+        let as_read = |text: &str| body.attack_text(a, text);
+        let dmg = as_read(&format!("{}-{}{el}", a.damage.0, a.damage.1));
+        let s = format!("{} ({}) acc {} dmg {dmg}{sep}", as_read(a.verb), a.source_name, a.accuracy);
         let w = text_width(&s);
         if x > indent && x + w > screen_width() - MARGIN {
             if y >= y1 + ROW_H {

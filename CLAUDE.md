@@ -182,8 +182,9 @@ Creature data holds no rules.
 
 ### Easy to miss
 
-- `Part::name()` is what the player reads: gibberish for an alien part below
-  tier 4. Code that looks a part up by name uses `part.def.name`.
+- `Part::name()` is what the player reads: symbols for an alien part they
+  can't read (`src/alien_script.rs`). Show an attack's verb and damage through
+  `Body::attack_text`, or it gives such a part away. Code that looks a part up by name uses `part.def.name`.
 - Code that destroys parts tests `Body::is_spent`, not `hp <= 0`, and calls
   `Game::note_limbs(idx)` after changing the player's part HP: the player's
   limbs are only disabled below 1 HP and hold on until -2x their max HP.
@@ -309,7 +310,7 @@ the review that wrote them; they are listed under what they test.
 | Creature rules, batch 2 | `b2_special_tests.rs`, `b2_strike_tests.rs` (grab, swallow, sweep), `b2_gaps_tests.rs`, `review4_tests.rs` |
 | Creature rules, batch 3 | `b3_rules_tests.rs` (shared rules), `b3_corrode_tests.rs`, `b3_hex_tests.rs`, `b3_split_tests.rs`, `b3_tongue_tests.rs`, `b3_undead_tests.rs` |
 | Celestials: their rules (halo, choir, mending, starfall, eye for an eye), what they hold | `mod tests` in `src/game/`: `halo.rs`, `choir_and_mending.rs`, `starfall.rs`, `eye_for_an_eye.rs`; `celestials_shared.rs`, `celestials_tier5.rs` |
-| Alien parts: how much works, what takes one off, how it reads | `alien_part_tests.rs`, `src/game/alien_language.rs`, `src/ui/graft_table.rs` (`mod tests`) |
+| Alien parts: how much works, what takes one off, how it reads | `alien_part_tests.rs`, `src/alien_script.rs`, `src/ui/graft_table.rs` (`mod tests`) |
 | The rules only alien parts have (senses, wall step, second pulse, ...) | `strange_rules_tests.rs` |
 | The affixes on alien parts | `alien_affix_tests.rs` |
 | The run's aliens (how they are built, their core), alien parts on bosses | `alien_fighter_tests.rs` |

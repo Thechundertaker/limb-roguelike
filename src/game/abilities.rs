@@ -359,8 +359,8 @@ impl Game {
         for r in &rows {
             let wait = self.ability_wait(r);
             let label = match wait {
-                Some(w) if w > 0 => format!("{}({w})", r.kind.name()),
-                _ => r.kind.name().to_string(),
+                Some(w) if w > 0 => format!("{}({w})", self.ability_name(r)),
+                _ => self.ability_name(r),
             };
             match r.mode {
                 AbilityMode::Key(d) => keyed.push((d, format!("{d} {label}"))),
@@ -492,11 +492,11 @@ impl Game {
                 }
                 let on = !self.ability_armed(part, kind);
                 self.set_ability_armed(part, kind, on);
-                let name = kind.name();
+                let (label, name) = (row.label, self.ability_name(&row));
                 self.message(if on {
-                    format!("Your {part} is ready to {name}.")
+                    format!("Your {label} is ready to {name}.")
                 } else {
-                    format!("Your {part} stands down.")
+                    format!("Your {label} stands down.")
                 });
                 Ok(None)
             }

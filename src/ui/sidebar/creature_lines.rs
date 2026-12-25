@@ -14,7 +14,7 @@ pub(super) fn best_chance(game: &Game, attacker: &Actor, defender: &Actor) -> Op
     })?;
     let p = &previews[best];
     let more = if bump.len() > 1 { format!(" +{} more", bump.len() - 1) } else { String::new() };
-    Some((p.chance, format!("{} {}{more}", p.attack.source_name, p.attack.verb)))
+    Some((p.chance, format!("{} {}{more}", p.attack.source_name, attacker.body.attack_text(&p.attack, p.attack.verb))))
 }
 
 pub(super) fn chance_line(label: &str, chance: Option<(i32, String)>, good_when_high: bool, none: &str) -> Line {

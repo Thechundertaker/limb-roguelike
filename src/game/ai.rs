@@ -401,8 +401,11 @@ impl Game {
         for p in &a.body.parts {
             let Some(r) = &p.def.ranged else { continue };
             let (ammo, cooldown) = a.status.charge(p.id, r.charges);
-            let label =
-                format!("{} ({})", r.verb, p.name().strip_prefix(a.type_name()).map_or(p.name(), str::trim_start));
+            let label = format!(
+                "{} ({})",
+                p.as_read(r.verb),
+                p.name().strip_prefix(a.type_name()).map_or(p.name(), str::trim_start)
+            );
             out.push(info(label, r.range, if ammo == 0 { cooldown.max(1) } else { 0 }));
         }
         let tier = self.tier_of(a);

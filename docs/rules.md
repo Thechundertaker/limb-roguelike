@@ -1210,8 +1210,8 @@ the places are in `src/mapgen/alien_places.rs`.
   their own parts dissolve.
 - **Cameras and speech.** Look at a camera, or walk into it for free, to read
   what it says. Aliens talk while they fight, and what they say is always
-  true: which part they strike at next, or that a blow hurt their core. Below
-  intelligence tier 4 all of it is gibberish.
+  true: which part they strike at next, or that a blow hurt their core. All
+  of it is in their script (see "The aliens' script").
 - **The offer after Freedom.** You are healed, and before the stairs open the
   aliens make you an offer. There are four, and your intelligence tier picks
   which (Chig): tier 1 becomes a weapon dropped on unruly worlds, tier 2
@@ -1219,6 +1219,30 @@ the places are in `src/mapgen/alien_places.rs`.
   Take it and the run ends as a victory. Turn it down and the stairs open: the
   dungeon goes on as before, and no alien ever comes again. Nothing else can be
   done until you answer. The texts are in `src/game/endings.rs`.
+
+### The aliens' script
+
+The names, effects and attacks of alien parts, the aliens' names and all
+they say or write are in a script of their own (Chig, 2026-12-25). Spaces and
+punctuation stay. The code is `src/alien_script.rs`.
+
+- **Your mind** decides how it looks. At intelligence tier 1 every letter
+  keeps shifting through random symbols. At tier 2 names and small words (up
+  to 3 letters, a guess) hold still, while the rest of an effect, its numbers
+  and affixes shift. At tier 3 all of it holds still. At tier 4 it is in plain
+  words.
+- **What holds still can be decoded.** Each letter and each digit has one
+  symbol for the whole run; digits turn into capital letters. The next run
+  has other symbols.
+- **Acceptance** clears up the parts you wear, whatever your mind: at 40%
+  acceptance 40% of the letters show as they are (in steps of 5%, a guess),
+  and at 100% you read the part in full. Extras gain no acceptance, so only
+  your mind helps with those.
+- **Attacks** of a part you can't read are in the script too: their name in
+  the log, and their name, type and damage in the attack menu and on the body
+  screen. So are its abilities. A part's kind, size and HP are always plain,
+  and so are the sidebar's lines on what your body can do now (speed, a leap
+  that is ready; a guess).
 
 ### Special rooms
 

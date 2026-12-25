@@ -1,0 +1,15 @@
+PATCH 0.7.1
+===========
+
+Changed
+-------
+
+- How strange text looks now depends on how clever you are. The dullest minds see letters that never hold still. A cleverer mind sees the less important words hold still, and a cleverer one still sees all of it hold still. What holds still can be decoded: every letter and digit keeps one symbol for the whole run.
+- The more your body accepts a strange part, the more of its text you can read. At 100% acceptance you can read all of it.
+- Digits now have symbols of their own, so numbers can be decoded too.
+
+Fixed
+-----
+
+- The attacks and abilities of a strange part you can't read no longer give it away. Their names, and an attack's type and damage, are now as strange as the part.
+- Continual improvements to game stability and performance

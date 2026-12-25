@@ -139,7 +139,7 @@ impl Game {
         let def_owner = self.owner(def);
         let whose = |part: &str| format!("{def_owner} {part}");
         let subject = self.subject(att);
-        let verb = if player_attacking { atk.verb.to_string() } else { third_person(atk.verb) };
+        let (verb, aimed) = self.attack_verbs(att, atk);
         let with = format!(" with {} {}", if player_attacking { "your" } else { "its" }, atk.source_name);
 
         if self.hesitates(att, def, atk) {
@@ -149,7 +149,7 @@ impl Game {
             let target = aim.and_then(|id| self.actors[def].body.part(id)).map(|p| whose(p.name()));
             let object = target.unwrap_or_else(|| self.object(def));
             let miss = if player_attacking { "miss" } else { "misses" };
-            self.message(format!("{subject} {} {object}{with} and {miss} ({chance}%).", toward(&verb)));
+            self.message(format!("{subject} {} {object}{with} and {miss} ({chance}%).", aimed));
             self.note_hit(def, None, HitKind::Miss);
             self.cue_blow(att, def, atk, atk.element, cues::Outcome::Miss);
             return None;

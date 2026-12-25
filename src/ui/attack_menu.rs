@@ -272,16 +272,17 @@ impl AttackMenu {
             }
             let color = if chosen { HIGHLIGHT } else { TEXT_COLOR };
             let a = &p.attack;
+            let as_read = |text: &str| me.body.attack_text(a, text);
             text(&format!("{})", i + 1), tx, top, color);
             let count = if row.attacks.len() > 1 { format!(" x{}", row.attacks.len()) } else { String::new() };
             let room = c_dmg - 12.0 - (tx + 36.0) - measure_text(&count, None, TEXT_SIZE as u16, 1.0).width;
-            let label = fit(&format!("{} with {}", a.verb, a.source_name), room);
+            let label = fit(&format!("{} with {}", as_read(a.verb), a.source_name), room);
             text(&format!("{label}{count}"), tx + 36.0, top, color);
-            text(&format!("{}-{} dmg", a.damage.0, a.damage.1), c_dmg, top, color);
+            text(&format!("{} dmg", as_read(&format!("{}-{}", a.damage.0, a.damage.1))), c_dmg, top, color);
             let kind = super::element_ui::attack_kind_text(a.damage_type, crate::game::attack_element_of(&me.body, a));
-            text(&fit(&kind, c_hit - c_type - 8.0), c_type, top, color);
+            text(&fit(&as_read(&kind), c_hit - c_type - 8.0), c_type, top, color);
             text(&format!("{:>3}% to hit", p.chance), c_hit, top, color);
-            text(&format!("about {:.1} a swing", row.value), c_avg, top, color);
+            text(&format!("about {} a swing", as_read(&format!("{:.1}", row.value))), c_avg, top, color);
         }
 
         // ---- Aim at ----

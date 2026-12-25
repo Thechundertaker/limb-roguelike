@@ -101,7 +101,12 @@ impl Game {
                 None if !self.natural_shot_allowed(atk.source) => continue,
                 None => (
                     Shot::Natural(atk.source),
-                    format!("{} ({}){}", atk.verb, atk.source_name, self.charge_note(self.player(), atk.source)),
+                    format!(
+                        "{} ({}){}",
+                        body.attack_text(&atk, atk.verb),
+                        atk.source_name,
+                        self.charge_note(self.player(), atk.source)
+                    ),
                 ),
             };
             out.push(ShotOption { shot, label, attack: atk });

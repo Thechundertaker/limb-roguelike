@@ -56,7 +56,7 @@ impl Game {
         if quiet {
             return;
         }
-        let part = |id| self.actors[0].body.part(id).map(|p| p.name());
+        let part = |id| self.actors[0].body.part(id).map(|p| p.def.name);
         let line = match on {
             Remark::Sees => "There. Ours, by the smell of it.".to_string(),
             Remark::AimsAt(id) => match part(id) {

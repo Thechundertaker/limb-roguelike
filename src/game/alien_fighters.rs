@@ -1,10 +1,11 @@
 //! The run's aliens on a floor (`creatures::alien_builder` builds them): how
 //! one gets there, what it carries, and its core. It has no species. Its name
-//! is in its own language, so below tier 4 the player reads gibberish.
+//! is in its own language, so only a tier 4 mind reads it (`alien_script`).
 
 use super::alien_sounds::Strange;
 use super::alien_speech::Remark;
 use super::*;
+use crate::alien_script::Weight;
 use crate::creatures::alien_builder::aliens_of_run;
 use crate::names::Name;
 
@@ -88,9 +89,10 @@ impl Game {
     /// Name every alien as the player reads it now. Part of
     /// `read_alien_parts`.
     pub(super) fn read_alien_names(&mut self) {
+        let reading = self.alien_reading();
         for i in 1..self.actors.len() {
             if let Some(name) = self.actors[i].rules.alien.own_name {
-                self.actors[i].label = Some(crate::mutate::intern(&self.in_alien_script(name)));
+                self.actors[i].label = Some(crate::mutate::intern(&reading.read(name, Weight::Light)));
             }
         }
     }

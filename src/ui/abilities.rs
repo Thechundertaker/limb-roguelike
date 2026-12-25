@@ -106,7 +106,7 @@ fn key_text(mode: AbilityMode) -> String {
 /// The ability's name on the screen: a natural shot names its verb.
 pub fn row_name(game: &Game, row: &AbilityRow) -> String {
     if game.player().body.part(row.part).is_some_and(|p| !p.is_readable()) {
-        return game.in_alien_script(row.kind.name());
+        return game.ability_name(row);
     }
     let verb = game.player().body.part(row.part).and_then(|p| p.def.ranged.as_ref()).map(|r| r.verb);
     match verb {
