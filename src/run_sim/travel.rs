@@ -16,7 +16,7 @@ impl Bot<'_> {
         self.skip.insert(me, lying(g, me));
         // Enough of this floor: only the way down counts now.
         let late = g.floor_turns > 3000;
-        let sealed = g.seals() > 0;
+        let sealed = !g.stairs_open();
         let body = &g.player().body;
         let carry = body.can_carry() && g.carried() < g.capacity();
         // What lies about, by tile.
@@ -105,7 +105,10 @@ impl Bot<'_> {
                 }
                 // The guardian's room is for the end.
                 if taken.contains(&n)
-                    || sealed && !self.guardian_on && Self::is_guardian_room(g, n) && !Self::is_guardian_room(g, me)
+                    || sealed
+                        && !self.guardian_on
+                        && (Self::is_guardian_room(g, n) && !Self::is_guardian_room(g, me)
+                            || g.map.tile(n.0, n.1) == Tile::Gate)
                 {
                     continue;
                 }
@@ -173,8 +176,12 @@ impl Bot<'_> {
                 self.v.guardian_health = Some(Self::health(body));
             }
             // The nearest of them, else the stairs.
-            let mut guardians: Vec<(i32, (i32, i32))> =
-                g.actors.iter().filter(|a| a.body.has_seal()).map(|a| (distance(me, a.pos), a.pos)).collect();
+            let mut guardians: Vec<(i32, (i32, i32))> = g
+                .actors
+                .iter()
+                .filter(|a| a.body.has_seal() || g.is_floor_boss(a.id))
+                .map(|a| (distance(me, a.pos), a.pos))
+                .collect();
             guardians.sort();
             let goal =
                 guardians.iter().find_map(|b| self.way(g, b.1)).or_else(|| g.stairs.and_then(|s| self.way(g, s)));

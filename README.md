@@ -16,7 +16,7 @@ end a fight with is rarely the one you started it with. Written in Rust with
 - Rotting parts turn into mulch, which heals you, grows new slots and
   evolves what you have.
 - Floors only go down. Break the guardian's seals, then pick one of two floors
-  at the stairs.
+  at the stairs. Every fifth floor is an arena with a boss in it.
 - Runs are endless, and death is final.
 
 ## Playing it

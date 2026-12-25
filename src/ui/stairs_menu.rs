@@ -1,5 +1,6 @@
 //! The choice at the stairs (`>` or Enter on open stairs): the two floors
-//! they lead to, with what each is like and who lives there. 1 / 2, a
+//! they lead to, with what each is like and who lives there, or above a boss
+//! floor the two bosses, with what each is and its element. 1 / 2, a
 //! click, or Up / Down and Enter goes down; Esc stays, at no cost. What is
 //! not shown: special rooms, loot and how hard it is.
 
@@ -9,7 +10,9 @@ use super::scale::{draw_text, measure_text, mouse_position, screen_height, scree
 
 use super::slot_menu::{step, MenuEvent, MenuInput};
 use super::*;
-use crate::game::Action;
+use crate::game::boss_floor::Boss;
+use crate::game::capitalised;
+use crate::game::{Action, Game, Way};
 use crate::theme::Theme;
 
 const W: f32 = 610.0;
@@ -18,12 +21,36 @@ const LINE_H: f32 = 24.0;
 const ROW_H: f32 = LINE_H * 2.0 + 10.0;
 const TEXT_SIZE: f32 = 20.0;
 const PAD: f32 = 18.0;
-/// Column of what a floor is like, from the panel's left edge.
+/// Column of what a floor or a boss is like, from the panel's left edge.
 const COL_TEXT: f32 = 200.0;
 const H: f32 = PAD + LINE_H * 1.5 + 2.0 * ROW_H + LINE_H * 1.25 + PAD;
 
+/// One way down: its name, and two lines on what it is.
+struct Row {
+    way: Way,
+    name: String,
+    lines: [(String, Color); 2],
+}
+
+impl Row {
+    fn floor(theme: Theme) -> Row {
+        let lines = [(theme.looks().to_string(), TEXT_COLOR), (theme.dwellers().to_string(), DIM_TEXT)];
+        Row { way: Way::Floor(theme), name: theme.name().to_string(), lines }
+    }
+
+    fn boss(which: usize, boss: &Boss) -> Row {
+        let element = match boss.element {
+            Some(e) => (capitalised(e.name()), element_color(e)),
+            None => ("No element".to_string(), DIM_TEXT),
+        };
+        let lines = [(capitalised(boss.type_name), TEXT_COLOR), element];
+        Row { way: Way::Boss(which), name: boss.given.to_string(), lines }
+    }
+}
+
 pub struct StairsMenu {
-    floors: [Theme; 2],
+    title: &'static str,
+    rows: Vec<Row>,
     /// The floor number they would be.
     depth: u32,
     /// Highlighted row.
@@ -44,16 +71,25 @@ fn row_top(y: f32, i: usize) -> f32 {
 }
 
 impl StairsMenu {
-    pub fn new(floors: [Theme; 2], depth: u32) -> StairsMenu {
-        StairsMenu { floors, depth, highlight: 0, last_mouse: None }
+    /// The menu for the two ways down from where the player stands.
+    pub fn new(ways: [Way; 2], game: &Game) -> StairsMenu {
+        let bosses = game.bosses_below();
+        let row = |way| match (way, &bosses) {
+            (Way::Floor(theme), _) => Some(Row::floor(theme)),
+            (Way::Boss(which), Some(two)) => two.get(which).map(|b| Row::boss(which, b)),
+            (Way::Boss(_), None) => None,
+        };
+        let title = if bosses.is_some() { "A boss waits below" } else { "The stairs split" };
+        let rows = ways.into_iter().filter_map(row).collect();
+        StairsMenu { title, rows, depth: game.depth + 1, highlight: 0, last_mouse: None }
     }
 
     /// What a frame's input does.
     fn handle(&mut self, input: MenuInput) -> ScreenResult {
-        match step(input, &mut self.highlight, self.floors.len()) {
+        match step(input, &mut self.highlight, self.rows.len()) {
             MenuEvent::Stay => ScreenResult::Stay,
             MenuEvent::Close => ScreenResult::Close,
-            MenuEvent::Pick(i) => ScreenResult::Act(Action::DescendTo(self.floors[i])),
+            MenuEvent::Pick(i) => ScreenResult::Act(Action::DescendTo(self.rows[i].way)),
         }
     }
 
@@ -67,7 +103,7 @@ impl StairsMenu {
         let mouse = mouse_position();
         let moved = self.last_mouse.is_some_and(|m| m != mouse);
         self.last_mouse = Some(mouse);
-        let under = (0..self.floors.len()).find(|i| mouse_in(x + 8.0, row_top(y, *i), W - 16.0, ROW_H));
+        let under = (0..self.rows.len()).find(|i| mouse_in(x + 8.0, row_top(y, *i), W - 16.0, ROW_H));
         self.handle(MenuInput {
             close: is_key_pressed(KeyCode::Escape),
             up: is_key_pressed(KeyCode::Up) || is_key_pressed(KeyCode::W),
@@ -84,11 +120,11 @@ impl StairsMenu {
         let tx = x + PAD;
         let text = |s: &str, x: f32, top: f32, color: Color| draw_text(s, x, top + LINE_H * 0.75, TEXT_SIZE, color);
         panel(x, y, W, H);
-        draw_text("The stairs split", tx, y + PAD + 18.0, 24.0, HIGHLIGHT);
+        draw_text(self.title, tx, y + PAD + 18.0, 24.0, HIGHLIGHT);
         let floor = format!("floor {}", self.depth);
         let width = measure_text(&floor, None, TEXT_SIZE as u16, 1.0).width;
         draw_text(&floor, x + W - PAD - width, y + PAD + 18.0, TEXT_SIZE, DIM_TEXT);
-        for (i, theme) in self.floors.into_iter().enumerate() {
+        for (i, row) in self.rows.iter().enumerate() {
             let top = row_top(y, i);
             let chosen = i == self.highlight;
             if chosen {
@@ -97,9 +133,11 @@ impl StairsMenu {
             let top = top + 5.0;
             let color = if chosen { HIGHLIGHT } else { TEXT_COLOR };
             text(&format!("{})", i + 1), tx, top, color);
-            text(theme.name(), tx + 30.0, top, color);
-            text(theme.looks(), x + COL_TEXT, top, TEXT_COLOR);
-            text(theme.dwellers(), x + COL_TEXT, top + LINE_H, DIM_TEXT);
+            text(&row.name, tx + 30.0, top, color);
+            for (n, (line, color)) in row.lines.iter().enumerate() {
+                let line = clip_text(line, W - COL_TEXT - PAD, TEXT_SIZE);
+                text(&line, x + COL_TEXT, top + n as f32 * LINE_H, *color);
+            }
         }
         let help = "1-2 / click: go down   Up/Down + Enter   Esc: stay here";
         draw_text(help, tx, y + H - PAD, 17.0, DIM_TEXT);
@@ -110,21 +148,44 @@ impl StairsMenu {
 mod tests {
     use super::*;
 
-    #[test]
-    fn each_row_goes_to_its_floor_and_esc_stays() {
-        let two = [Theme::Rifts, Theme::Crypts];
-        let goes = |input| match StairsMenu::new(two, 4).handle(input) {
-            ScreenResult::Act(Action::DescendTo(t)) => Some(t),
+    fn picked(menu: &mut StairsMenu, input: MenuInput) -> Option<Way> {
+        match menu.handle(input) {
+            ScreenResult::Act(Action::DescendTo(way)) => Some(way),
             _ => None,
-        };
-        assert_eq!(goes(MenuInput { digit: Some(0), ..Default::default() }), Some(Theme::Rifts));
-        assert_eq!(goes(MenuInput { digit: Some(1), ..Default::default() }), Some(Theme::Crypts));
-        assert_eq!(goes(MenuInput { digit: Some(2), ..Default::default() }), None);
-        assert_eq!(goes(MenuInput { click: Some(1), ..Default::default() }), Some(Theme::Crypts));
-        assert_eq!(goes(MenuInput { down: true, confirm: true, ..Default::default() }), Some(Theme::Crypts));
-        assert!(matches!(
-            StairsMenu::new(two, 4).handle(MenuInput { close: true, ..Default::default() }),
-            ScreenResult::Close
-        ));
+        }
+    }
+
+    #[test]
+    fn each_row_goes_its_way_and_esc_stays() {
+        let mut g = Game::new(1);
+        // Above a floor to choose by its look, and above a boss floor.
+        for depth in [3, 4] {
+            g.depth = depth;
+            let two = g.ways_below().expect("a choice");
+            let goes = |input| picked(&mut StairsMenu::new(two, &g), input);
+            assert_eq!(goes(MenuInput { digit: Some(0), ..Default::default() }), Some(two[0]));
+            assert_eq!(goes(MenuInput { digit: Some(1), ..Default::default() }), Some(two[1]));
+            assert_eq!(goes(MenuInput { digit: Some(2), ..Default::default() }), None);
+            assert_eq!(goes(MenuInput { click: Some(1), ..Default::default() }), Some(two[1]));
+            assert_eq!(goes(MenuInput { down: true, confirm: true, ..Default::default() }), Some(two[1]));
+            let close = MenuInput { close: true, ..Default::default() };
+            assert!(matches!(StairsMenu::new(two, &g).handle(close), ScreenResult::Close));
+        }
+    }
+
+    /// Chig: you see the boss's name, its element and its species.
+    #[test]
+    fn a_boss_row_tells_its_name_what_it_is_and_its_element() {
+        for seed in 0..40 {
+            let mut g = Game::new(seed);
+            g.depth = 4;
+            let menu = StairsMenu::new(g.ways_below().expect("a choice"), &g);
+            for (row, boss) in menu.rows.iter().zip(g.bosses_below().expect("two bosses")) {
+                assert_eq!(row.name, boss.given);
+                assert_eq!(row.lines[0].0.to_lowercase(), boss.type_name.to_lowercase());
+                let element = boss.element.map_or("no element", |e| e.name());
+                assert_eq!(row.lines[1].0.to_lowercase(), element);
+            }
+        }
     }
 }

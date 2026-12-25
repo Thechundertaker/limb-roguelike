@@ -372,7 +372,7 @@ impl Game {
         let stump_torso = body.holder_of(row.part).map(|(h, _)| h);
         let place = |p: &Part| -> Option<(PartId, usize)> {
             let kind = p.category();
-            if p.is_seal() {
+            if p.never_drops() {
                 return None;
             }
             match row.kind {

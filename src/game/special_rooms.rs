@@ -194,7 +194,7 @@ impl SpecialRoom {
 
 /// The loose things of a floor's vault that can be prizes: weapons,
 /// launchers, shields and armour, not ammo.
-fn prize_bases() -> Vec<&'static GearDef> {
+pub(super) fn prize_bases() -> Vec<&'static GearDef> {
     ALL_GEAR.iter().copied().filter(|d| d.rolled && (d.holdable() || d.armour.is_some())).collect()
 }
 
@@ -298,7 +298,7 @@ impl Game {
         for pos in self.middle_tiles(room, VAULT_PRIZES) {
             let prize = if gear {
                 let base = bases.remove(self.rng.index(bases.len()));
-                let mut g = self.roll_better_gear(base);
+                let mut g = self.roll_better_gear(base, 1);
                 // You see what you choose from.
                 g.roll.known = true;
                 Prize::Gear(g)
@@ -464,6 +464,7 @@ impl Game {
 
     /// The log line for stepping onto a prize, an altar or a table.
     pub(super) fn special_step(&mut self) {
+        self.boss_gate_step();
         let pos = self.player().pos;
         let line = match (self.known_prize_at(pos), self.altar_at(pos)) {
             (Some((_, prize)), _) => {
@@ -599,14 +600,14 @@ impl Game {
         self.special.iter().any(|s| s.room == room && s.kind != SpecialKind::Nest)
     }
 
-    /// A worked item one quality step better than this floor rolls.
-    fn roll_better_gear(&mut self, def: &'static GearDef) -> Gear {
+    /// A worked item `better` quality steps above what this floor rolls.
+    pub(super) fn roll_better_gear(&mut self, def: &'static GearDef, better: usize) -> Gear {
         let ctx = item_roll::RollCtx {
             floor: self.depth,
             make: item_roll::Make::Worked,
             source: None,
             families: item_roll::present_families(),
-            better: 1,
+            better,
         };
         let roll = item_roll::roll_item(&mut self.rng, def, &ctx);
         Gear::rolled(self.ids.next(), def, roll)

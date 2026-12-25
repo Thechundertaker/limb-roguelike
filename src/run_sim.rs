@@ -11,6 +11,7 @@
 //! for someone who reached it, and the product of the survivals is the
 //! chance of getting that deep in one run.
 
+mod bosses;
 mod building;
 mod travel;
 
@@ -192,6 +193,8 @@ struct Visit {
     limb_down: u64,
     /// Limbs brought back from under 1 HP.
     limbs_saved: u32,
+    /// The boss, on a boss floor.
+    boss: Option<bosses::BossSeen>,
 }
 
 struct Bot<'a> {
@@ -282,7 +285,7 @@ impl Bot<'_> {
         while g.state == RunState::Playing {
             assert_eq!(g.depth, depth);
             steps += 1;
-            if g.on_stairs() && g.seals() == 0 && self.hunters(g).is_empty() {
+            if g.on_stairs() && g.stairs_open() && self.hunters(g).is_empty() {
                 // Nothing left to do up here, or no wish to.
                 if self.tidy(g).is_none() {
                     break;
@@ -308,6 +311,7 @@ impl Bot<'_> {
             }
             let down = |g: &Game| g.player().body.parts.iter().filter(|p| p.hp < 1).map(|p| p.id).collect::<Vec<_>>();
             let was = down(g);
+            self.v.note_boss(g);
             self.v.limb_down += u64::from(!was.is_empty());
             self.why = "";
             let action = self.choose(g);
@@ -376,7 +380,9 @@ impl Bot<'_> {
         if self.v.died {
             // The most dangerous after the player in the last fight.
             let worst = |r: Role| near.iter().any(|n| n.0 == r);
-            self.v.by = if worst(Role::Guardian) {
+            self.v.by = if worst(Role::FloorBoss) {
+                "boss"
+            } else if worst(Role::Guardian) {
                 "guardian"
             } else if worst(Role::Loner) {
                 "loner"
@@ -761,7 +767,7 @@ fn play(style: Style, from: Option<&[u8]>, seed: u64, which: u64) -> (Visit, Opt
         Some(save) => {
             let mut g = crate::save::decode(save).expect("loads");
             g.reseed(seed);
-            let two = g.floors_below().expect("a choice");
+            let two = g.ways_below().expect("a choice");
             let to = two[(seed % 2) as usize];
             if !g.player_act(Action::DescendTo(to)) {
                 g.player_act(Action::Wait);
@@ -796,7 +802,7 @@ fn median(v: impl Iterator<Item = f64>) -> f64 {
 /// Floor by floor for one style of play.
 fn run_report(style: Style, floors: u32, n: usize) {
     println!("\n### {}\n", style.name);
-    println!("| floor | played | lost % | stuck | reach it % | killed by: guardian, loner, medium, low, other % | power in | power out | points in | kills | turns | mulch gained | healed | grown | in hand | grafts | evolves | slots | rested | health at guardian | limb down % of turns | limbs saved |");
+    println!("| floor | played | lost % | stuck | reach it % | killed by: guardian or boss, loner, medium, low, other % | power in | power out | points in | kills | turns | mulch gained | healed | grown | in hand | grafts | evolves | slots | rested | health at guardian | limb down % of turns | limbs saved |");
     println!("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
     let mut pool: Vec<Vec<u8>> = Vec::new();
     let mut reach = 100.0;
@@ -830,7 +836,7 @@ fn run_report(style: Style, floors: u32, n: usize) {
             format!("{:.0}", 100.0 * v.iter().filter(|x| x.died && names.contains(&x.by)).count() as f64 / count)
         };
         let killers = [
-            by(&["guardian"]),
+            by(&["guardian", "boss"]),
             by(&["loner"]),
             by(&["medium type"]),
             by(&["low type"]),

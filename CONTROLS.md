@@ -118,7 +118,7 @@ Game words such as tags ("slithering", "walking"), statuses ("bleeding"), elemen
 | 1 to 9 (top row, not the numpad) | Use the ability bound to that key (see Abilities screen). A natural ranged attack opens targeting on that shot straight away; press the same digit again (or Enter / F / T) to fire. Starfall opens targeting too, on any open tile in sight. A leap asks "Leap which way?" like J. Anything else is used at once. With nothing bound to the key, the message log says so. |
 | B | Open the abilities screen. |
 | I | Open the run screen: the potions and organs you know, the creatures you have seen and the run's numbers (see Run screen). Works on the death screen too. |
-| `>` (Shift + period) | Go down the stairs: pick one of the two floors they lead to (see Stairs). You must be standing on them, and they must be unsealed; otherwise the message log says why not. |
+| `>` (Shift + period) | Go down the stairs: pick one of the two floors or bosses they lead to (see Stairs). You must be standing on them, and they must be open; otherwise the message log says why not. |
 | Enter or numpad Enter | On the stairs: go down, like `>`. On a shrine's altar: open the altar screen (see Altar). On a graft room's operating table: open its screen (see Operating table). Anywhere else it does nothing. |
 | Tab | Open the body screen. |
 | V while the mouse is over a creature you can see | Open the enemy close-up for that creature. |
@@ -362,12 +362,12 @@ The close-up also closes by itself if the creature dies or leaves your view. If 
 
 ## Stairs
 
-Opened with `>` or Enter on stairs that aren't sealed. It shows the two floors you can go to: what each looks like and who lives there. Looking takes no game time, and the same two are there when you look again. The tutorial's stairs, and runs with `--theme=`, have nothing to choose.
+Opened with `>` or Enter on open stairs. It shows the two floors you can go to: what each looks like and who lives there. Looking takes no game time, and the same two are there when you look again. Above every fifth floor it shows two bosses instead: the name, kind and element of each. The tutorial's stairs, and runs with `--theme=`, have nothing to choose.
 
 | Key / mouse | What it does |
 |---|---|
-| 1 or 2, or click a floor | Go down to that floor (1 turn). |
-| Up / Down or W / X, then Enter | Pick a floor and go down. |
+| 1 or 2, or click a row | Go down that way (1 turn). |
+| Up / Down or W / X, then Enter | Pick a row and go down. |
 | Esc | Stay here. |
 
 ## Vault prizes
@@ -453,7 +453,7 @@ The save (`save.dat`) and your ten best runs (`scores.txt`, plain text) are kept
 |---|---|
 | `--seed=NUMBER` | Start the first run from that seed, so the same number gives the same run. Without it the seed comes from the clock. |
 | `--arena=CREATURE` | Start in a fixed test hall instead of floor 1, alone with one creature of that kind a few steps away, for trying a fight. Use the creature's short name, for example `--arena=rat`, `--arena=cat`, `--arena=dog`, `--arena=beetle`, `--arena=hound`, `--arena=crab` or `--arena=ape`. With a name the game does not know, you get the test hall with its usual creatures. |
-| `--theme=NAME` | Give every floor of the run one look, floor 1 included: `halls`, `flooded`, `rifts`, `crypts`, `wilds`, `overgrown`, `foundry`, `caves`, `ruins`, `temple`, `undergrowth`, `windingdeep`, `battlefield`, `sacredgrove`, `menagerie`, `tarpits`, `stronghold`, `laboratory`, `hive`, `aerie`, `workshop`, `haunt`, `wolfden`, `huntinggrounds`, `giantshall` or `dragonhoard`. The stairs then offer no choice. |
+| `--theme=NAME` | Give every floor of the run one look, floor 1 included: `halls`, `flooded`, `rifts`, `crypts`, `wilds`, `overgrown`, `foundry`, `caves`, `ruins`, `temple`, `undergrowth`, `windingdeep`, `battlefield`, `sacredgrove`, `menagerie`, `tarpits`, `stronghold`, `laboratory`, `hive`, `aerie`, `workshop`, `haunt`, `wolfden`, `huntinggrounds`, `giantshall`, `dragonhoard` or `colosseum` (every floor a boss floor). The stairs then offer no choice. |
 | `--gear` | Put one of every item on your starting tile, for trying them out. |
 
 Flags can be combined, and they apply again to every new run started with R or Shift + R.

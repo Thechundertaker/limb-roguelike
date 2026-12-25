@@ -235,11 +235,6 @@ pub const BORROWED_CHANCE: i32 = 20;
 /// plain body (None for a neutral one), and its extra parts.
 pub fn species_traits(s: Species) -> (Option<Element>, Vec<u16>) {
     let body = s.body(&mut IdGen::default());
-    let element = body.base_net_affinity().strongest().or_else(|| {
-        // Lightning creatures: Lightning drains the five, so check it apart.
-        let raw = body.raw_affinity();
-        (raw.get(Element::Lightning) > 0.0).then_some(Element::Lightning)
-    });
     let mut extras: Vec<u16> = Vec::new();
     for p in &body.parts {
         if p.category() == crate::body::Category::Extra && !p.def.extra.is_empty() {
@@ -250,7 +245,7 @@ pub fn species_traits(s: Species) -> (Option<Element>, Vec<u16>) {
             }
         }
     }
-    (element, extras)
+    (body.main_element(), extras)
 }
 
 fn weighted(rng: &mut Rng, weights: &[i32]) -> usize {

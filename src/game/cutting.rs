@@ -44,11 +44,13 @@ impl Game {
     /// 2026-12-11).
     pub(super) fn cut(&mut self, idx: usize, part: PartId, killer: &str, how: Cut) {
         let sealed = self.seals();
+        let boss_at = self.boss_pos();
         let weak = self.weak_spot_hit(idx, part); // creature batch 3 oddities: weak spot
         self.cut_inner(idx, part, killer, how);
         if let Some(id) = weak {
             self.weak_spot_kill(id, killer);
         }
+        self.check_boss_dead(boss_at);
         self.sync_numbed_part(idx);
         self.note_limbs(idx);
         self.refresh_grips(); // creature batch 2 (rulesa): a cut claw or segment lets go
@@ -172,14 +174,14 @@ impl Game {
         };
         // A part that fell with the cut out of HP (a blunt hit can take the
         // target and its holder down at once) is destroyed too.
-        // A guardian seal never drops: it crumbles, giving no part and no mulch.
-        let (crumbled, mut loose): (Vec<Part>, Vec<Part>) = loose.into_iter().partition(|p| p.is_seal());
-        let seal_cut = how == Cut::Sever && crumbled.iter().any(|p| p.id == part);
+        // A seal or a boss's mind never drops, and gives no mulch either.
+        let (crumbled, mut loose): (Vec<Part>, Vec<Part>) = loose.into_iter().partition(|p| p.never_drops());
+        let seal_cut = how == Cut::Sever && crumbled.iter().any(|p| p.id == part && p.is_seal());
         self.salvage_loose_cursed_armour(pos, &mut loose, &spent); // item generation: cursed armour drops
         let before = loose.len();
         let loose: Vec<Part> = loose.into_iter().filter(|p| !spent.contains(&p.id)).collect();
         let also_destroyed = before - loose.len();
-        Fallen { intact, loose, crumbled: !crumbled.is_empty(), also_destroyed, seal_cut }
+        Fallen { intact, loose, crumbled: crumbled.iter().any(|p| p.is_seal()), also_destroyed, seal_cut }
     }
 
     /// Drop what a body can no longer hold, or everything if it died.
@@ -319,13 +321,14 @@ impl Game {
                 s(mulched)
             ));
         } else if !self.is_creature_name(killer) {
-            self.score += dead.points;
+            let points = self.kill_score(dead);
+            self.score += points;
             self.kills += 1;
             self.note_kill(dead);
             self.message(format!(
                 "The {} dies. +{} points. {mulched} part{} rot into {amount} mulch, {dropped} drop intact.",
                 dead.name(),
-                fmt_points(dead.points),
+                fmt_points(points),
                 s(mulched),
             ));
         } else {

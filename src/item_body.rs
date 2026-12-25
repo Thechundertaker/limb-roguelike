@@ -54,6 +54,7 @@ fn borrowable(e: ExtraEffect) -> bool {
         e,
         ExtraEffect::Hand
             | ExtraEffect::Seal
+            | ExtraEffect::BossMind
             | ExtraEffect::Decoy
             | ExtraEffect::RetractingNeck
             | ExtraEffect::HeadBowl

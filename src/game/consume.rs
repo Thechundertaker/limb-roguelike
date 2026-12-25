@@ -373,7 +373,7 @@ impl Game {
             .body
             .parts
             .iter()
-            .filter(|q| !q.is_seal())
+            .filter(|q| !q.never_drops())
             .flat_map(|q| body::BUYABLE_SLOTS.iter().map(move |k| (q.id, *k)))
             .collect();
         // Shuffle (Fisher-Yates).
@@ -404,7 +404,9 @@ impl Game {
             .body
             .parts
             .iter()
-            .filter(|q| matches!(q.category(), Category::Limb | Category::Appendage | Category::Extra) && !q.is_seal())
+            .filter(|q| {
+                matches!(q.category(), Category::Limb | Category::Appendage | Category::Extra) && !q.never_drops()
+            })
             .max_by_key(|q| (q.max_hp() - q.hp, q.max_hp()))
             .map(|q| q.id);
         let Some(part) = pick else {

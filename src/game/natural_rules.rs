@@ -393,7 +393,7 @@ impl Game {
         // Limbs, appendages and extras: never heads or torsos.
         let slot_for = |p: &Part| -> Option<(PartId, usize)> {
             let kind = p.category();
-            if matches!(kind, Category::Head | Category::Structural) || p.is_seal() {
+            if matches!(kind, Category::Head | Category::Structural) || p.never_drops() {
                 return None;
             }
             place_for_part(body, None, kind)

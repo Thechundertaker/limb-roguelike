@@ -187,7 +187,7 @@ impl Game {
             }
         }
         let mut body = a.body.clone();
-        let seals: Vec<PartId> = body.parts.iter().filter(|p| p.is_seal()).map(|p| p.id).collect();
+        let seals: Vec<PartId> = body.parts.iter().filter(|p| p.never_drops()).map(|p| p.id).collect();
         for id in seals {
             body.destroy(id);
         }

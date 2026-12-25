@@ -246,6 +246,10 @@ needs a name no other part has, and must be in its folder's parts list.
   sim_runs -- --ignored --nocapture` (`src/run_sim.rs`) has a bot play
   floors 1 to 6 with healing, gear and growth. It takes 3 to 5 minutes a
   style, less with fewer floors or games.
+- Bosses: `BOSS_FLOORS=5 RUN_STYLES=0,1 RUN_N=96 cargo test --release
+  sim_bosses -- --ignored --nocapture` plays boss fights with the whole-run
+  bot's bodies: how many are lost and how long they last (a few minutes the
+  first time, then seconds; `docs/balance/bosses.md`).
 - Bug hunt: `src/bug_hunt.rs` plays every floor theme with bots, with
   random actions and by checking what can be reached, and looks for crashes,
   stuck games and broken state (`cargo test --release hunt_ -- --ignored
@@ -284,6 +288,7 @@ the review that wrote them; they are listed under what they test.
 | Subtype floors: who lives there, the Hive's alarm, statues, the dark | `subtype_tests.rs` |
 | Subtype floors 2: Wolf Den, roaming packs, Giants' Hall, Dragon Hoard | `subtype_floors_2_tests.rs` |
 | The choice between two floors at the stairs | `stairs_choice_tests.rs`, `src/theme.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
+| Boss floors: the two on offer, the arena's gate, the boss's heads and mind, its drops | `boss_floor_tests.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Special rooms (vaults, nests, shrines, graft rooms) | `special_room_tests.rs`, `src/ui/special_ui.rs` (`mod tests`) |
 | The graft room's operations: careful graft, guided evolve, reshaping a slot | `graft_room_tests.rs`, `src/ui/graft_table.rs` (`mod tests`) |
 | Enemy AI, temperaments, intelligence tiers | `ai_tests.rs`, `t3_ai_tests.rs`, `src/game/ai_act/tests.rs` |

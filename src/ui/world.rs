@@ -84,6 +84,7 @@ pub fn sight(game: &Game, pos: (i32, i32)) -> Sight {
     }
 }
 
+const GATE_COLOR: Color = Color::new(1.0, 0.72, 0.3, 1.0);
 const TOMB_COLOR: Color = Color::new(0.72, 0.72, 0.66, 1.0);
 const TREE_COLOR: Color = Color::new(0.35, 0.72, 0.3, 1.0);
 const SHALLOW_COLOR: Color = Color::new(0.45, 0.75, 0.9, 1.0);
@@ -135,6 +136,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Rack
         | Tile::Bench
         | Tile::Glass => None,
+        Tile::Gate => Some(Color::new(0.36, 0.1, 0.04, 1.0)),
     }
 }
 
@@ -161,6 +163,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         ),
         Tile::Floor => (FLOOR_COLOR, DIM),
         Tile::Door => (DOOR_COLOR, DIM),
+        Tile::Gate => (GATE_COLOR, STAIRS_DIM),
         Tile::Stairs => (if sealed { STAIRS_SEALED } else { STAIRS_OPEN }, STAIRS_DIM),
         Tile::Tomb => (TOMB_COLOR, DIM),
         Tile::Tree => (TREE_COLOR, DIM),
@@ -196,7 +199,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
 /// afterwards cover any part-cell overhang.
 pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Option<&[(i32, i32)]>) {
     let cw = lay.cell_w;
-    let sealed = game.seals() > 0;
+    let sealed = !game.stairs_open();
     for y in 0..game.map.height {
         for x in 0..game.map.width {
             if !lay.tile_visible((x, y)) {
@@ -484,6 +487,7 @@ mod tests {
             Tile::Floor,
             Tile::Stairs,
             Tile::Door,
+            Tile::Gate,
             Tile::Tomb,
             Tile::Tree,
             Tile::Shallow,

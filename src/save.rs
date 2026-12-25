@@ -59,9 +59,10 @@ pub mod by_name {
     }
 }
 
-/// Every part template by name: the catalogue and the guardian seal.
+/// Every part template by name: the catalogue, the seal and the
+/// boss's mind.
 static PARTS: LazyLock<HashMap<&'static str, &'static PartDef>> =
-    LazyLock::new(|| ALL_PARTS.iter().copied().chain([&body::SEAL]).map(|d| (d.name, d)).collect());
+    LazyLock::new(|| ALL_PARTS.iter().copied().chain([&body::SEAL, &body::BOSS_MIND]).map(|d| (d.name, d)).collect());
 
 /// Every gear base by name: the rolled ones, ammo and the rock.
 static GEAR: LazyLock<HashMap<&'static str, &'static GearDef>> =

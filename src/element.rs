@@ -266,6 +266,13 @@ impl crate::body::Body {
         self.raw_affinity().net()
     }
 
+    /// The body's main element: its strongest net one, else Lightning if it
+    /// has any, which only drains the other five.
+    pub fn main_element(&self) -> Option<Element> {
+        let lightning = || (self.raw_affinity().get(Element::Lightning) > 0.0).then_some(Element::Lightning);
+        self.base_net_affinity().strongest().or_else(lightning)
+    }
+
     /// The element that shuts this body's banes down (handoff section 3,
     /// Chig's ElementBane rule): the one that beats the body's strongest
     /// net element, computed live from `base_net_affinity`. A troll (Wood)

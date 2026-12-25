@@ -20,6 +20,7 @@ use crate::theme::Theme;
 pub mod aerie;
 pub mod battlefield;
 pub mod caves;
+pub mod colosseum;
 pub mod crypts;
 pub mod dragon_hoard;
 pub mod flooded;
@@ -170,6 +171,7 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::Overgrown => overgrown::build,
         Theme::Foundry => foundry::build,
         Theme::Caves => caves::build,
+        Theme::Colosseum => colosseum::build,
         Theme::Ruins => ruins::build,
         Theme::Temple => temple::build,
         Theme::Undergrowth => undergrowth::build,

@@ -149,11 +149,11 @@ pub enum Action {
         thing: Thing,
     },
     /// Take the stairs down from the stairs tile. Refused while a guardian
-    /// seal is left on the floor. Costs `TURN`. Goes to the first of the
-    /// two floors on offer (`Game::floors_below`).
+    /// seal is left on the floor, or its boss lives. Costs `TURN`. Goes the
+    /// first of the two ways on offer (`Game::ways_below`).
     Descend,
-    /// `Descend` to the floor on offer that looks like this.
-    DescendTo(Theme),
+    /// `Descend` the way on offer that is this one.
+    DescendTo(Way),
     /// A ranged attack at a creature in range and in sight. Costs
     /// `SHOOT_COST`.
     Shoot {

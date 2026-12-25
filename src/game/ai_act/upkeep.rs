@@ -67,7 +67,7 @@ impl Game {
             .skip(1)
             // A guardian never swaps its seal away: a seal only ever crumbles.
             .filter(|p| {
-                !p.is_seal() && p.category() == kind && p.effectiveness() < part.effectiveness() && stronger(p.id)
+                !p.never_drops() && p.category() == kind && p.effectiveness() < part.effectiveness() && stronger(p.id)
             })
             .min_by(|a, b| a.effectiveness().total_cmp(&b.effectiveness()))
             .map(|p| Graft::Swap(p.id))

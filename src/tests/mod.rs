@@ -26,6 +26,7 @@ mod single_type2_tests;
 mod subtype_tests;
 mod terrain_tests;
 mod stairs_choice_tests; // the two floors on offer at the stairs
+mod boss_floor_tests;
 mod review2_tests;
 mod status5_tests;
 mod extras_pass_tests;

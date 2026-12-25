@@ -75,6 +75,7 @@ impl Game {
         self.mute = false;
         let id = self.actors[idx].id;
         let plan = self.plan(idx);
+        let plan = self.boss_plan(idx, plan);
         // Aerie: it is up there until it wants someone, or flew off after
         // loot (a thief).
         self.actors[idx].rules.perched &= plan == Plan::Prowl && !self.map.is_mainland(self.actors[idx].pos);

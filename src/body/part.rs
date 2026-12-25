@@ -77,6 +77,10 @@ pub struct Part {
     /// Numbed status (`Game::sync_numbed_part`); always false on a loose part.
     #[serde(default)]
     pub numbed: bool,
+    /// Max HP a boss's head has on top of its own (`game::boss_floor`). It
+    /// is the boss's, not the head's: a loose part has none (Chig).
+    #[serde(default)]
+    pub fortified: i32,
 }
 
 /// What organs have done to one part (consumables, handoff section 7).
@@ -161,6 +165,12 @@ impl Part {
         self.def.extra.contains(&ExtraEffect::Seal)
     }
 
+    /// A part that belongs to one creature only, a seal or a boss's mind: it
+    /// is gone once it comes off, and nobody can take or graft it.
+    pub fn never_drops(&self) -> bool {
+        self.is_seal() || self.def.extra.contains(&ExtraEffect::BossMind)
+    }
+
     /// Every extra effect the part has: its template's, then those organs
     /// gave it (consumables, `OrganMods::extras`), which work as its own.
     /// Not filtered for dousing (`working_effects` is).
@@ -226,6 +236,7 @@ impl Part {
             corroded: 0,
             disabled: false,
             numbed: false,
+            fortified: 0,
         }
         .with_template_steps()
     }
@@ -279,7 +290,7 @@ impl Part {
     /// Max HP after the acceptance bonus, rounded, plus what organs added
     /// (toughness: exactly the number its text shows, not scaled).
     pub fn max_hp(&self) -> i32 {
-        self.accepted(self.def.max_hp as f32).round() as i32 + self.organ.hp + self.worn_hp()
+        self.accepted(self.def.max_hp as f32).round() as i32 + self.organ.hp + self.fortified + self.worn_hp()
     }
 
     /// Effectiveness of the part when healthy. A human part is 30.
@@ -502,6 +513,7 @@ impl Part {
         p.fire_doused = 0;
         p.disabled = false;
         p.numbed = false;
+        p.fortified = 0;
         // Its acceptance HP bonus goes with the acceptance.
         p.hp = p.hp.min(p.max_hp());
         p

@@ -39,6 +39,9 @@ pub enum Tile {
     /// A closed door, only in the tutorial. As solid as a wall; it opens by
     /// turning into floor.
     Door,
+    /// The one-way way into a boss's arena: a walker who steps onto it is
+    /// through, and it shuts (`game::boss_floor`). Nobody sees past it.
+    Gate,
     /// A tomb (Crypts) and a tree (Wilds): solid, like a pillar.
     Tomb,
     Tree,
@@ -117,7 +120,7 @@ impl Tile {
             Tile::Wall => '#',
             Tile::Floor => '.',
             Tile::Stairs => '>',
-            Tile::Door => '+',
+            Tile::Door | Tile::Gate => '+',
             // Not letters, which are creatures: a cross on its base, and
             // a trunk with branches.
             Tile::Tomb => '\u{b1}',
@@ -151,6 +154,7 @@ impl Tile {
             Tile::Floor => "Floor",
             Tile::Stairs => "Stairs down",
             Tile::Door => "Closed door",
+            Tile::Gate => "Arena gate",
             Tile::Tomb => "Tomb",
             Tile::Tree => "Tree",
             Tile::Stem => "Grass stem",
@@ -211,7 +215,8 @@ impl Tile {
             | Tile::Plants
             | Tile::Spring
             | Tile::Tar
-            | Tile::Glass => true,
+            | Tile::Glass
+            | Tile::Gate => true,
             Tile::Embers => !moves.wary,
             Tile::Deep => moves.swims || moves.flies,
             Tile::Chasm => moves.flies,
@@ -246,13 +251,14 @@ impl Tile {
             | Tile::Embers
             | Tile::Spring
             | Tile::Tar
-            | Tile::Glass => false,
+            | Tile::Glass
+            | Tile::Gate => false,
         }
     }
 
     /// Whether sight and shots pass over it.
     pub fn is_open(self) -> bool {
-        self == Tile::Bars || !self.is_solid() && self != Tile::Plants
+        self == Tile::Bars || !self.is_solid() && !matches!(self, Tile::Plants | Tile::Gate)
     }
 }
 
@@ -489,6 +495,12 @@ impl Map {
     /// floor: not an islet.
     pub fn is_mainland(&self, pos: (i32, i32)) -> bool {
         self.is_walkable(pos.0, pos.1) && !self.islets.contains(&pos)
+    }
+
+    /// Every tile of this kind, row by row.
+    pub fn tiles_of(&self, tile: Tile) -> Vec<(i32, i32)> {
+        let at = |i: usize| (i as i32 % self.width, i as i32 / self.width);
+        (0..self.tiles.len()).filter(|i| self.tiles[*i] == tile).map(at).collect()
     }
 
     /// Whether there are bars anywhere on the map.

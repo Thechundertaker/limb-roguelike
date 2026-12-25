@@ -340,6 +340,7 @@ impl Game {
             Tile::Bars => "Nobody gets through, but sight and shots do.".to_string(),
             Tile::Tar if moves.flies => "You fly over it, no slower.".to_string(),
             Tile::Tar => format!("You wade, {TAR_SPEED} slower."),
+            Tile::Gate => "Step onto it to go in. It shuts behind you until the boss is dead.".to_string(),
             Tile::Plants => "You can't see or shoot through them.".to_string(),
             Tile::Embers if moves.flies => "You fly over them, unharmed.".to_string(),
             Tile::Embers => "They can set you Burning, and standing still there won't put it out.".to_string(),
@@ -434,7 +435,12 @@ impl Game {
     /// mainland tile. A corpse goes too, and so does one that will rise
     /// again, so neither gets up over a gap.
     pub(super) fn sweep_gaps(&mut self) {
-        let gap = |p: &(i32, i32)| self.map.tile(p.0, p.1).is_gap();
+        self.sweep_tiles(|map, p| map.tile(p.0, p.1).is_gap());
+    }
+
+    /// `sweep_gaps` for whatever lies on the tiles `from_here` picks.
+    pub(super) fn sweep_tiles(&mut self, from_here: impl Fn(&Map, (i32, i32)) -> bool) {
+        let gap = |p: &(i32, i32)| from_here(&self.map, *p);
         let mut from: Vec<(i32, i32)> = self
             .floor
             .iter()

@@ -18,6 +18,7 @@
 use super::*;
 use crate::body::Part;
 use crate::game::{
+    boss_floor::Phase,
     special_rooms::{SpecialKind, SpecialRoom},
     Operation, Thing,
 };
@@ -31,7 +32,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 fn themes() -> Vec<Theme> {
     match std::env::var("HUNT_THEMES") {
         Ok(names) => names.split(',').map(|n| Theme::parse(n).unwrap_or_else(|| panic!("no theme {n}"))).collect(),
-        Err(_) => Theme::ALL.to_vec(),
+        Err(_) => Theme::ALL.into_iter().chain([Theme::Colosseum]).collect(),
     }
 }
 
@@ -78,6 +79,31 @@ fn body_problem(b: &Body) -> Option<String> {
     None
 }
 
+/// What is wrong with a boss floor's gate, boss and stairs.
+fn gate_problem(g: &Game) -> Option<String> {
+    let boss = g.boss.as_ref()?;
+    let there = g.actor(boss.id).is_some() || g.rules.rl3.risers.iter().any(|r| r.actor.id == boss.id);
+    let inside = g.rooms[crate::mapgen::colosseum::ARENA].contains(g.player().pos);
+    let tile = match boss.phase {
+        Phase::Waiting => Tile::Gate,
+        Phase::Fighting => Tile::Door,
+        Phase::Over => Tile::Floor,
+    };
+    if boss.gate.is_empty() || boss.gate.iter().any(|t| g.map.tile(t.0, t.1) != tile) {
+        return Some(format!("a gate that is not a {} while {:?}", tile.name(), boss.phase));
+    }
+    if g.state != RunState::Playing || g.player().swallowed() {
+        return None;
+    }
+    match boss.phase {
+        Phase::Waiting if inside => Some("the player is in the arena and the gate is open".into()),
+        Phase::Fighting if !inside => Some("the player got out of the arena".into()),
+        Phase::Waiting | Phase::Fighting if !there => Some("the boss is gone and the stairs are shut".into()),
+        Phase::Over if there => Some("the boss lives and the stairs are open".into()),
+        _ => None,
+    }
+}
+
 /// What is wrong with a game that is under way.
 fn problems(g: &Game) -> Vec<String> {
     let mut bad = Vec::new();
@@ -116,6 +142,10 @@ fn problems(g: &Game) -> Vec<String> {
         if a.role == Some(Role::Guardian) && !g.map.is_mainland(a.pos) && !a.swallowed() {
             bad.push(format!("{who}, a guardian, is on a {} nobody can walk to", g.map.tile(a.pos.0, a.pos.1).name()));
         }
+        let mind = a.body.parts.iter().any(|p| p.never_drops() && !p.is_seal());
+        if mind && !g.is_floor_boss(a.id) {
+            bad.push(format!("{who} has a boss's mind and is no boss"));
+        }
         if a.body.has_seal() && a.role != Some(Role::Guardian) && !a.is_player() {
             bad.push(format!("{who} has a seal and is no guardian"));
         }
@@ -145,12 +175,13 @@ fn problems(g: &Game) -> Vec<String> {
     g.floor_gear.iter().for_each(|x| lies("gear", x.0));
     g.floor_consumables.iter().for_each(|x| lies("a consumable", x.0));
     g.mulch_piles.iter().for_each(|x| lies("mulch", x.0));
-    if g.floor.iter().map(|f| &f.1).chain(&g.inventory).any(|p| p.is_seal()) {
-        bad.push("a seal lies loose".to_string());
+    if g.floor.iter().map(|f| &f.1).chain(&g.inventory).any(|p| p.never_drops()) {
+        bad.push("a seal or a boss's mind lies loose".to_string());
     }
     if g.carried() > g.capacity() && g.player().body.can_carry() && g.state == RunState::Playing {
         bad.push(format!("the pack holds {} of {}", g.carried(), g.capacity()));
     }
+    bad.extend(gate_problem(g));
     if g.state == RunState::Playing {
         let own = crate::fov::field_of_view(&g.map, g.player().pos, g.actor_vision(g.player()));
         if own != g.own_view {
@@ -207,8 +238,8 @@ fn floor_problems(g: &Game) -> Vec<String> {
     if g.map.tile(stairs.0, stairs.1) != Tile::Stairs {
         bad.push("no stairs where they should be".into());
     }
-    if g.seals() == 0 {
-        bad.push("nobody has a seal".into());
+    if g.stairs_open() {
+        bad.push("nothing keeps the stairs shut".into());
     }
     for (i, r) in g.rooms.iter().enumerate() {
         let tiles = r.tiles();
@@ -223,7 +254,7 @@ fn floor_problems(g: &Game) -> Vec<String> {
         let someone = g.actors.iter().skip(1).any(|a| a.mind.room == Some(i));
         let quiet =
             g.special.iter().any(|s| s.room == i && matches!(s.kind, SpecialKind::Shrine | SpecialKind::GraftRoom));
-        if !someone && !quiet && Some(i) != g.arrival_room {
+        if !someone && !quiet && g.boss.is_none() && Some(i) != g.arrival_room {
             bad.push(format!("nobody lives in room {i}"));
         }
     }
@@ -442,12 +473,13 @@ fn hunt_bots() {
                         .map(|a| format!("{} {:?}", a.name(), a.pos))
                         .collect();
                     println!(
-                        "STUCK {} floor {depth} seed {seed}: {} turns, stalemates {}, seals {} ({}), at {:?}: {}",
+                        "STUCK {} floor {depth} seed {seed}: {} turns, stalemates {}, seals {} ({}), boss {:?}, at {:?}: {}",
                         theme.name(),
                         v.turns,
                         v.stalemates,
                         g.seals(),
                         guardian.join(", "),
+                        g.boss.as_ref().and_then(|b| g.actor(b.id)).map(|a| (a.name(), a.pos)),
                         g.player().pos,
                         g.log.iter().rev().take(3).cloned().collect::<Vec<_>>().join(" / ")
                     );
@@ -716,17 +748,26 @@ fn monkey(theme: Theme, seed: u64, steps: usize) -> (Life, Vec<String>) {
             }
             safe(&mut g);
             if step % 400 == 399 {
-                let seals: Vec<u32> =
-                    g.actors.iter().filter(|a| a.body.has_seal() && !a.is_player()).map(|a| a.id).collect();
-                seals.into_iter().for_each(|id| g.test_kill(id, "you"));
+                let keepers = g.actors.iter().filter(|a| a.body.has_seal() || g.is_floor_boss(a.id));
+                let keepers: Vec<u32> = keepers.filter(|a| !a.is_player()).map(|a| a.id).collect();
+                keepers.into_iter().for_each(|id| g.test_kill(id, "you"));
                 let stairs = g.stairs.expect("stairs");
-                if g.actor_at(stairs).is_none() && !g.player().swallowed() {
+                if g.stairs_open() && g.actor_at(stairs).is_none() && !g.player().swallowed() {
                     g.actors[0].pos = stairs;
                     g.update_fov();
                 }
-                let to = g.floors_below().map_or(Action::Descend, |two| Action::DescendTo(two[rng.index(2)]));
+                let to = g.ways_below().map_or(Action::Descend, |two| Action::DescendTo(two[rng.index(2)]));
                 what = format!("{to:?}");
                 g.player_act(to);
+            } else if step % 400 == 100 && g.boss_lives() && !g.player().swallowed() {
+                // In through the gate, which it would hardly find.
+                let arena = g.rooms[crate::mapgen::colosseum::ARENA].tiles();
+                if let Some(t) =
+                    arena.into_iter().find(|t| g.map.tile(t.0, t.1) == Tile::Floor && g.actor_at(*t).is_none())
+                {
+                    g.actors[0].pos = t;
+                    g.player_act(Action::Wait);
+                }
             } else {
                 let a = anything(&g, &mut rng);
                 what = format!("{a:?}");

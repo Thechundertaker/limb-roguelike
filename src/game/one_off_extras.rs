@@ -74,6 +74,7 @@ impl Game {
         if let Some(h) = body.ash_heart() {
             body.destroy(h);
         }
+        self.fortify_if_boss(self.actors[idx].id, &mut body);
         body.halve_hp();
         for _ in 0..seals {
             self.add_seal(&mut body);

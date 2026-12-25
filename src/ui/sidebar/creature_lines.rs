@@ -165,6 +165,7 @@ pub(super) fn stairs_notes(state: Option<StairsState>, on_stairs: bool) -> Vec<S
         Some(StairsState::Sealed(n)) => {
             vec![format!("Stairs sealed: {n} seal{} left", s(n)), format!("sealed: {n} left"), format!("sealed {n}")]
         }
+        Some(StairsState::Boss) => vec!["Stairs shut: kill the boss".to_string(), "shut: boss".to_string()],
         Some(StairsState::Open) if on_stairs => vec!["Stairs open: > descends".to_string(), "> descends".to_string()],
         Some(StairsState::Open) => vec!["Stairs open".to_string(), "open".to_string()],
     }
@@ -182,6 +183,7 @@ pub(super) fn stairs_hover_text(state: Option<StairsState>) -> String {
     match state {
         Some(StairsState::Sealed(1)) => "Sealed: 1 seal left".to_string(),
         Some(StairsState::Sealed(n)) => format!("Sealed: {n} seals left"),
+        Some(StairsState::Boss) => "Shut until the boss is dead".to_string(),
         _ => "Open: stand here and press >".to_string(),
     }
 }
@@ -202,6 +204,7 @@ pub(super) fn role_text(role: Option<Role>, has_seal: bool) -> Option<&'static s
         (Some(Role::Guardian), true) => Some("Guardian: carries a seal"),
         (Some(Role::Guardian), false) => Some("Guardian: its seal is gone"),
         (_, true) => Some("Carries a seal"),
+        (Some(Role::FloorBoss), false) => Some("Boss: the stairs open when it dies"),
         (Some(Role::Loner), false) => Some("Loner: hunts alone"),
         (Some(Role::Guard), false) => Some("Guard: watches over a vault"),
         _ => None,

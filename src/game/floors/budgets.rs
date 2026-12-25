@@ -283,7 +283,7 @@ pub(crate) fn article(name: &str) -> &'static str {
 pub fn organ_drop_chance(role: Option<Role>) -> i32 {
     use crate::consumables::{DROP_LONER, DROP_LOW, DROP_MEDIUM};
     match role {
-        Some(Role::Loner | Role::Guardian) => DROP_LONER,
+        Some(Role::Loner | Role::Guardian | Role::FloorBoss) => DROP_LONER,
         Some(Role::Medium | Role::Guard) => DROP_MEDIUM,
         Some(Role::Low) => DROP_LOW,
         Some(Role::Backfill) | None => 0,
@@ -293,7 +293,7 @@ pub fn organ_drop_chance(role: Option<Role>) -> i32 {
 /// The temperament a floor role has whatever its species rolled.
 pub(in crate::game) fn fixed_temperament(role: Role) -> Option<Temperament> {
     match role {
-        Role::Loner => Some(Temperament::Aggressive),
+        Role::Loner | Role::FloorBoss => Some(Temperament::Aggressive),
         Role::Guardian | Role::Guard => Some(Temperament::Territorial),
         Role::Low | Role::Medium | Role::Backfill => None,
     }
