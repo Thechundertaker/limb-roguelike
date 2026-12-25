@@ -41,6 +41,9 @@ declares the files in the folder of its own name (`src/game/`).
   (young shaken loose, a second pulse), `src/game/strange_strikes.rs`
   (striking whoever steps away, handing a status on, severing more often) and
   `src/game/wall_step.rs`. Tests in `src/tests/strange_rules_tests.rs`.
+- `src/body/alien_affixes.rs`: the affixes on alien parts, and the copy of a
+  template that has them. `src/game/affix_rules.rs`: the rules only they
+  have. Tests in `src/tests/alien_affix_tests.rs`.
 - `docs/creatures.md`: every species with its glyph, tier, size, mind, type,
   families, elements, speed, evasion, points, parts and extras. Generated,
   never edited by hand: `src/tests/docs_tests.rs` writes it with `cargo test

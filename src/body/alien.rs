@@ -134,6 +134,10 @@ impl ExtraEffect {
             E::Damage(x) => real(E::Damage, x),
             E::SeverBonus(x) => real(E::SeverBonus, x),
             E::SeesThroughWalls(x) => whole(E::SeesThroughWalls, x),
+            E::OwnProtection(x) => whole(E::OwnProtection, x),
+            E::StrikesTwice(x) => whole(E::StrikesTwice, x),
+            E::PassesThrough(x) => whole(E::PassesThrough, x),
+            E::MulchFromKills(x) => whole(E::MulchFromKills, x),
             E::Vision(x) => whole(E::Vision, x),
             E::Regen(x) => whole(E::Regen, x),
             E::Protection(x) => whole(E::Protection, x),
@@ -236,6 +240,8 @@ impl ExtraEffect {
             | E::WallStep(_)
             | E::Strides
             | E::HoldsTwo
+            | E::PullsCloser
+            | E::QuickSwaps
             | E::BossMind => share.works_whole().then_some(self),
         }
     }

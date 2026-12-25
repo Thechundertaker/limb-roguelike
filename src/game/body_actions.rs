@@ -29,16 +29,18 @@ impl Game {
     /// Tear off a part and graft a loose one in its place.
     pub(super) fn swap_part(&mut self, part: PartId, source: Source) -> Result<Option<i32>, String> {
         let old_name = self.player().body.part(part).ok_or("That part is gone.")?.name();
+        let cost = swap_cost(&self.player().body); // the part that makes it quick may be the one coming off
+        let takes = if cost == TURN { "1 turn".to_string() } else { format!("{} turns", cost / TURN) };
         let (new, new_name) = self.swap_in(part, source, Body::swap)?;
         if self.player().body.part(new).is_some() {
-            self.message(format!("You tear off your {old_name} and graft on the {new_name}. (5 turns)"));
+            self.message(format!("You tear off your {old_name} and graft on the {new_name}. ({takes})"));
         } else {
             // A regrown head's slot goes with it (`Body::swap`).
             self.message(format!(
-                "You tear off your {old_name}. Its slot withers away with it, so the {new_name} has nowhere to go. (5 turns)"
+                "You tear off your {old_name}. Its slot withers away with it, so the {new_name} has nowhere to go. ({takes})"
             ));
         }
-        Ok(Some(SWAP_COST))
+        Ok(Some(cost))
     }
 
     /// Put a loose part in the place of one of the player's with `swap`, and

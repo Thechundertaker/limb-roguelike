@@ -156,6 +156,7 @@ impl Game {
         }
         let Rot { rolled, mulched, amount, dropped } = self.rot_or_drop(pos, loose, &intact, barren, organ.is_some());
         let amount = self.harvested_mulch(idx, alive, amount); // item hits: Harvesting
+        let amount = if alive { amount } else { self.greedy_mulch(killer, amount) };
         self.add_mulch(pos, amount);
         if alive {
             self.rules_after_cut(idx, notes); // creature rules (and moulting armour)

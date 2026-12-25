@@ -101,7 +101,7 @@ impl BodyScreen {
                 } else {
                     "Press a part's letter, or click it twice, to compare."
                 };
-                (format!("Swap this part out: {}", turns(SWAP_COST)), detail)
+                (format!("Swap this part out: {}", turns(crate::game::swap_cost(body))), detail)
             }
             None => (String::new(), ""),
         };

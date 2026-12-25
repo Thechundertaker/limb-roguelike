@@ -13,7 +13,7 @@ use super::scale::{draw_text, measure_text, screen_height, screen_width};
 use super::body_screen::{acceptance_text, attack_kind, hp_color, stat_chunk, turns, Chunk};
 use super::*;
 use crate::body::{Body, Part, PartId, PartStat};
-use crate::game::SWAP_COST;
+use crate::game::{swap_cost, SWAP_COST};
 
 const TEXT_SIZE: f32 = 20.0;
 const ROW_H: f32 = 24.0;
@@ -153,6 +153,8 @@ pub struct SwapView {
     /// with it, and the holder has no other free slot for the new part:
     /// the swap only takes the old head off.
     slot_goes: bool,
+    /// What the swap takes.
+    cost: i32,
 }
 
 fn plain(text: impl Into<String>, color: Color) -> Chunk {
@@ -186,7 +188,8 @@ impl SwapView {
     /// after the swap, or on its own if the swap would be refused.
     pub fn new(body: &Body, old: &Part, new: &Part) -> SwapView {
         let refused = || body.clone().swap(old.id, new.clone()).err();
-        SwapView::of(body, old, new, body.preview_swap(old.id, new).ok_or_else(refused))
+        let view = SwapView::of(body, old, new, body.preview_swap(old.id, new).ok_or_else(refused));
+        SwapView { cost: swap_cost(body), ..view }
     }
 
     /// `new` for a careful graft at an operating table.
@@ -244,6 +247,7 @@ impl SwapView {
             refused,
             falls_off,
             slot_goes,
+            cost: SWAP_COST,
         }
     }
 
@@ -253,7 +257,7 @@ impl SwapView {
         if let Some(why) = self.refused {
             out.push((format!("This swap would be refused: {why}."), ENEMY_COLOR));
         } else {
-            let takes = turns(SWAP_COST);
+            let takes = turns(self.cost);
             out.push((
                 format!("Takes {takes}. The old part comes off: carried if you can, else dropped here."),
                 DIM_TEXT,

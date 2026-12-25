@@ -81,3 +81,4 @@ mod subtype_floors_2_tests;
 mod bug_hunt_fix_tests;
 mod alien_part_tests;
 mod strange_rules_tests;
+mod alien_affix_tests;
