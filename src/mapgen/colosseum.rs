@@ -3,6 +3,7 @@
 //! small room joins the other four, one on each side of it. The way into the
 //! arena is a gate (`Tile::Gate`), and the stairs are at the arena's far end.
 
+use super::arenas::{dress, Arena};
 use super::*;
 
 /// The rooms' places in `Layout::rooms`.
@@ -23,19 +24,34 @@ pub const PILLAR_RING: f32 = 0.6;
 /// Rock between the stairs and the arena's wall. GUESS.
 const STAIRS_CLEARANCE: i32 = 1;
 
+/// A boss floor with this arena.
+pub fn generate(arena: Arena, rng: &mut Rng) -> Layout {
+    loop {
+        if let Some(lay) = build_with(arena, rng) {
+            return lay;
+        }
+    }
+}
+
+/// One with the plain arena, for whoever only knows the floor's theme.
 pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
+    build_with(Arena::Plain, rng)
+}
+
+fn build_with(arena: Arena, rng: &mut Rng) -> Option<Layout> {
     let mut rooms = place_rooms(rng)?;
-    let mut map = dig_rooms(&mut rooms);
+    // Room for bars round the arena: nothing can be set on a map's edge.
+    let mut map = dig_rooms_within(&mut rooms, 2);
     let mut doors: Vec<Door> = Vec::new();
     for to in [ENTRANCE, SHRINE, GRAFT_ROOM, ARENA] {
         let run = facing(&rooms[SMALL_ROOM], &rooms[to]);
         doors.push(dig_door(&mut map, rng, &run, (SMALL_ROOM, to), &doors)?);
     }
     let gate = shut_off_arena(&mut map, &rooms[ARENA], &doors.last()?.tiles);
-    raise_pillars(&mut map, &mut rooms[ARENA]);
     let start = rooms[ENTRANCE].center();
     let stairs = far_end(&map, &rooms[ARENA], *gate.first()?)?;
     map.set(stairs.0, stairs.1, Tile::Stairs);
+    dress(arena, &mut map, &mut rooms[ARENA], &gate, stairs, rng);
     let mut shapes = vec![Shape::Rect; ARENA];
     shapes.push(Shape::Circle);
     Some(Layout { map, rooms, shapes, doors, start, start_room: ENTRANCE, stairs, stairs_room: ARENA, armoury: None })
@@ -78,19 +94,6 @@ fn shut_off_arena(map: &mut Map, arena: &Room, way_in: &[(i32, i32)]) -> Vec<(i3
         map.set(t.0, t.1, Tile::Gate);
     }
     gate
-}
-
-fn raise_pillars(map: &mut Map, arena: &mut Room) {
-    let (rx, ry) = (arena.w as f32 / 2.0, arena.h as f32 / 2.0);
-    for i in 0..PILLARS {
-        // Half a step round, so that none stands between the gate and the middle.
-        let turn = std::f32::consts::TAU * (i as f32 + 0.5) / PILLARS as f32;
-        let x = arena.x as f32 + rx + turn.cos() * rx * PILLAR_RING;
-        let y = arena.y as f32 + ry + turn.sin() * ry * PILLAR_RING;
-        let at = (x.floor() as i32, y.floor() as i32);
-        arena.remove(at);
-        map.set(at.0, at.1, Tile::Wall);
-    }
 }
 
 /// The arena's floor tile farthest on foot from the gate, but for those right

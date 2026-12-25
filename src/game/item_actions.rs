@@ -17,6 +17,10 @@ impl Game {
             }
             return Ok(Some(self.swing_cost()));
         }
+        // Something of a boss's arena that gives way.
+        if self.work_on_arena(target) {
+            return Ok(Some(TURN));
+        }
         if !self.can_step(0, target) {
             return Err(self.step_refusal(target));
         }

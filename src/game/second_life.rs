@@ -23,7 +23,14 @@ impl Game {
     /// own raises it: whether it gets up once more. `heart`: it had an ash
     /// heart, which raises it instead.
     pub(super) fn second_life(&mut self, idx: usize, killer: &str, heart: bool) -> Option<PlannedRise> {
-        if !self.has_second_lives() || heart {
+        if heart {
+            return None;
+        }
+        // An undead boss gets up whoever killed it.
+        if let Some(rise) = self.boss_rises_once(idx) {
+            return Some(rise);
+        }
+        if !self.has_second_lives() {
             return None;
         }
         let a = &self.actors[idx];

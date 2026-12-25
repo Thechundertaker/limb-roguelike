@@ -289,7 +289,7 @@ impl Game {
     /// not drawn off by another creature's shot (`shot`: a ranged attack;
     /// Chig). A melee hit always turns it on its attacker.
     pub(super) fn provoke(&mut self, victim: u32, attacker: u32, shot: bool) {
-        if victim == attacker || victim == PLAYER_ID {
+        if victim == attacker || victim == PLAYER_ID || self.both_for_boss(victim, attacker) {
             return;
         }
         let Some(v) = self.index_of(victim) else { return };

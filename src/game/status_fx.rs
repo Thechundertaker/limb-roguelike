@@ -182,7 +182,8 @@ impl Game {
     /// Speed after slowing, mud, freezing and wading (never below `MIN_SPEED`
     /// from those alone).
     pub fn actor_speed(&self, who: &Actor) -> i32 {
-        let base = who.body.speed() - super::undead_rules::raised_slowdown(who); // creature batch 3: raised dead are slow
+        // Creature batch 3: raised dead are slow. A raging boss is fast.
+        let base = who.body.speed() - super::undead_rules::raised_slowdown(who) + self.fury_speed(who);
         let [slowed, muddy, freezing, flowing] =
             self.status_powers(who, [StatusKind::Slow, StatusKind::Muddy, StatusKind::Freezing, StatusKind::Flowing]);
         let slow = slowed + MUDDY_SPEED * muddy + FREEZING_SPEED * freezing + self.wading(who);

@@ -18,21 +18,21 @@ use crate::test_util::{index, logged, par_seeds, spawn, sturdy_player};
 use crate::theme::Theme;
 
 /// On a boss floor, with nothing done yet.
-fn on_boss_floor(seed: u64, depth: u32) -> Game {
+pub(super) fn on_boss_floor(seed: u64, depth: u32) -> Game {
     let mut g = Game::new(seed);
     g.enter_floor(depth);
     g
 }
 
-fn boss_id(g: &Game) -> u32 {
+pub(super) fn boss_id(g: &Game) -> u32 {
     g.boss.as_ref().expect("a boss floor").id
 }
 
-fn phase(g: &Game) -> Phase {
+pub(super) fn phase(g: &Game) -> Phase {
     g.boss.as_ref().expect("a boss floor").phase
 }
 
-fn gate(g: &Game) -> Vec<(i32, i32)> {
+pub(super) fn gate(g: &Game) -> Vec<(i32, i32)> {
     g.boss.as_ref().expect("a boss floor").gate.clone()
 }
 
@@ -42,7 +42,7 @@ fn gate_is(g: &Game, tile: Tile) -> bool {
 }
 
 /// Stand right outside the gate: where, and the step that goes in.
-fn at_the_gate(g: &mut Game) -> (i32, i32) {
+pub(super) fn at_the_gate(g: &mut Game) -> (i32, i32) {
     let outside = |t: &(i32, i32)| g.map.tile(t.0, t.1) == Tile::Floor && !g.rooms[ARENA].contains(*t);
     let (from, step) = gate(g)
         .into_iter()
@@ -57,7 +57,7 @@ fn at_the_gate(g: &mut Game) -> (i32, i32) {
 }
 
 /// Walk in, so that the gate shuts.
-fn walk_in(g: &mut Game) {
+pub(super) fn walk_in(g: &mut Game) {
     let (dx, dy) = at_the_gate(g);
     assert!(g.player_act(Action::Move(dx, dy)), "{:?}", g.log.last());
 }

@@ -104,6 +104,7 @@ const BED_COLOR: Color = Color::new(0.8, 0.5, 0.45, 1.0);
 const RACK_COLOR: Color = Color::new(0.7, 0.62, 0.45, 1.0);
 const BENCH_COLOR: Color = Color::new(0.72, 0.55, 0.35, 1.0);
 const GLASS_COLOR: Color = Color::new(0.4, 0.6, 0.6, 1.0);
+const EGG_COLOR: Color = Color::new(0.95, 0.9, 0.7, 1.0);
 const EMBERS_COLOR: Color = Color::new(1.0, 0.55, 0.15, 1.0);
 /// Behind a vault's prize: a stand that sets it apart from floor loot.
 const PRIZE_BG: Color = Color::new(0.34, 0.27, 0.05, 1.0);
@@ -135,7 +136,8 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Bed
         | Tile::Rack
         | Tile::Bench
-        | Tile::Glass => None,
+        | Tile::Glass
+        | Tile::Egg => None,
         Tile::Gate => Some(Color::new(0.36, 0.1, 0.04, 1.0)),
     }
 }
@@ -185,6 +187,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Rack => (RACK_COLOR, DIM),
         Tile::Bench => (BENCH_COLOR, DIM),
         Tile::Glass => (GLASS_COLOR, DIM),
+        Tile::Egg => (EGG_COLOR, DIM),
     };
     match sight {
         Sight::InView => Some(base),
@@ -508,6 +511,7 @@ mod tests {
             Tile::Rack,
             Tile::Bench,
             Tile::Glass,
+            Tile::Egg,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();
