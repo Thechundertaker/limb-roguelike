@@ -2,7 +2,7 @@
 
 How the whole-run bot does against each type of boss, with its arena and
 gimmick, on floors 5 and 10 (`src/run_sim/bosses.rs`, 2026-12-25). 96 fights a
-row, each with a body that got to that floor, so a share is good to about 8
+row, all unfed, each with a body that got to that floor, so a share is good to about 8
 points either way.
 
 `BOSS_TYPES=all BOSS_FLOORS=5,10 RUN_STYLES=0,1 RUN_N=96 cargo test --release

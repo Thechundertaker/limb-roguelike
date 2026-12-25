@@ -17,7 +17,7 @@ keeps the history.
 - `whole-runs.md`: a bot's losses floor by floor over whole runs, with
   healing, gear and growth, and what changes them.
 - `aliens.md`: the same for the fights with two and three of the run's aliens.
-- `bosses.md`: how often a bot loses to the bosses of floors 5 and 10, and how
+- `bosses.md`: how often a bot loses to each type of boss on floors 5 and 10, and how
   long the fights take.
 - `feeding.md`: what feeding a boss floor to each level does to losses, score and
   strength on floors 5 to 10.

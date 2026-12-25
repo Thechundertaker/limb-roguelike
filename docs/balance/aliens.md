@@ -20,11 +20,11 @@ row.
 | casual | 5 | three aliens, 6 parts worn | 29.2 | 4.2 | 76 | 232 |
 
 - **The first fight is about as hard as a boss, the second harder** (`bosses.md`:
-  the builder loses 13.5% on floor 5 and 10.4% on floor 10, the casual bot
-  22.9% on floor 5). So the budgets of
+  over all nine types the builder loses 15.3% on floor 5 and 17.3% on floor
+  10, the casual bot 19.8% on floor 5). So the budgets of
   2 and 3 guardians stand.
-- **They take longer than a boss** (a median of 22 and 24 turns for the
-  builder, 30 for the casual bot): an
+- **They take longer than a boss** (a median of 19 to 36 turns for the
+  builder by type, 26 to 42 for the casual bot on floor 5): an
   alien's limbs are only knocked out, and mostly the core ends it.
 - **The stuck fights are the bot's.** Two were traced: an armoured player and
   an armoured alien that hardly hurt each other, until the bot gives up on it
