@@ -366,6 +366,7 @@ fn high_scores_keep_the_best_ten_in_order() {
             date: "2026-12-21".to_string(),
             version: VERSION.to_string(),
             cause: "Lost your last head to a rat".to_string(),
+            won: false,
         };
         store.add_score(&s).unwrap();
     }

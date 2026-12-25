@@ -34,6 +34,9 @@ impl Game {
         if self.state != RunState::Playing {
             return false;
         }
+        if let Some(done) = self.answer_first(action) {
+            return done;
+        }
         // A stunned or sleeping player's input only lets the turn pass.
         if self.player_lost_turn() {
             self.run_until_player_ready();
@@ -142,6 +145,8 @@ impl Game {
             Action::Offer { give, to } => self.offer(give, to).map(|_| Some(special_rooms::OFFER_COST)),
             Action::Operate(operation) => self.operate(operation),
             Action::Wait => Ok(Some(TURN)),
+            // Dealt with in `act`, before the turn.
+            Action::AnswerAliens { .. } => Ok(None),
             Action::Descend => self.descend(None, 0).map(|_| Some(TURN)),
             Action::DescendTo(way) => self.descend(Some(way), 0).map(|_| Some(TURN)),
             Action::DescendFed { boss, level } => self.descend(Some(Way::Boss(boss)), level).map(|_| Some(TURN)),

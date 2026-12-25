@@ -10,6 +10,7 @@ pub mod consumable_ui;
 pub mod customise;
 pub mod death;
 pub mod element_chart;
+pub mod ending;
 pub mod element_ui;
 pub mod encyclopedia;
 pub mod hits;

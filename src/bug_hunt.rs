@@ -124,6 +124,7 @@ fn alien_problem(g: &Game) -> Option<String> {
         return None;
     }
     match (fight.over, g.stairs) {
+        (true, None) if g.open_ending().is_some() => None,
         (true, None) => Some("the aliens are dead and there are no stairs".into()),
         (false, Some(_)) => Some("stairs before the aliens are dead".into()),
         (over, _) if over == there => Some(format!("a fight that is over: {over}, with aliens alive: {there}")),
@@ -600,6 +601,10 @@ fn hunt_bots() {
 
 /// Anything a player might press.
 fn anything(g: &Game, rng: &mut Rng) -> Action {
+    if g.open_ending().is_some() {
+        // Mostly back to the dungeon, for there is more to press there.
+        return Action::AnswerAliens { accept: rng.percent(20) };
+    }
     let me = g.player();
     if let Some(picks) = g.picks().filter(|_| rng.percent(10)) {
         let of = &picks.best.body.parts;

@@ -54,6 +54,9 @@ declares the files in the folder of its own name (`src/game/`).
   where the stairs lead then. `src/mapgen/alien_places.rs`: the two places.
   `src/game/alien_speech.rs`: the cameras and what aliens say. Tests in
   `src/tests/alien_fight_tests.rs`.
+- `src/game/endings.rs`: the aliens' offer after Freedom and the four endings
+  (all their texts); `src/ui/ending.rs`: its screen. Tests in
+  `src/tests/ending_tests.rs`.
 - `docs/creatures.md`: every species with its glyph, tier, size, mind, type,
   families, elements, speed, evasion, points, parts and extras. Generated,
   never edited by hand: `src/tests/docs_tests.rs` writes it with `cargo test
@@ -214,7 +217,7 @@ declares the files in the folder of its own name (`src/game/`).
   `body_screen.rs` (body tree and grafting), `slot_view.rs` (its pictures of
   body slots and gear slots), `swap_compare.rs` (the side-by-side swap
   comparison over the body screen), `tutorial_box.rs` (what to do in the
-  tutorial), `death.rs` (death screen), `element_ui.rs` (element words in the
+  tutorial), `death.rs` (the last screen, after a death or a victory), `element_ui.rs` (element words in the
   log, attack kinds, affinity and weak / resists text), `consumable_ui.rs`
   (potion and organ colours, hover lines and the Use steps; tests in
   `src/tests/consumable_ui_tests.rs`), `main_menu.rs` (the menu at launch and

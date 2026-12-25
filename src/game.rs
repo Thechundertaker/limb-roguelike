@@ -138,6 +138,7 @@ mod strange_senses;
 mod strange_strikes;
 mod alien_fighters;
 pub mod alien_fights;
+pub mod endings;
 mod alien_speech;
 pub use alien_fighters::AlienState;
 mod affix_rules;
@@ -367,6 +368,7 @@ pub struct Game {
     pub kills: u32,
     pub player_turns: u64,
     pub state: RunState,
+    /// How the run ended, a victory too.
     pub cause_of_death: Option<String>,
     /// The player's total effectiveness when the floor (for now, the map)
     /// was made: threat colours compare against it for the whole floor.

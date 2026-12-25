@@ -413,7 +413,19 @@ Opened with Enter while you stand on a graft room's table that hasn't been used.
 | N, when it asks if you are sure | Go back one step. |
 | Esc | Go back one step, or close the screen. |
 
+## The aliens' offer
+
+Opens by itself once you have won Freedom, and stays until you answer. No answer is highlighted at first, so that a key still held down or a click too many from the fight can't pick one.
+
+| Key / mouse | What it does |
+|---|---|
+| 1 / 2, or Up / Down | Highlight an answer. |
+| Enter or numpad Enter, or left-click it | Give the highlighted answer. The first ends the run as a victory; the second opens the stairs. |
+| Esc | Open the main menu. The offer waits, also in a saved run. |
+
 ## Death screen
+
+A victory has the same screen with its own text, and the same keys.
 
 | Key / mouse | What it does |
 |---|---|
@@ -453,7 +465,7 @@ They are kept in a small text file called `settings.txt`, in `$XDG_CONFIG_HOME/g
 
 ## Saved runs
 
-Your run is saved when you quit from the menu or close the window, and each time you take the stairs. There is one save, and it is deleted as soon as you load it, when you die, and when you start a new run. Runs started with `--arena` are never saved.
+Your run is saved when you quit from the menu or close the window, and each time you take the stairs. There is one save, and it is deleted as soon as you load it, when you die or win, and when you start a new run. Runs started with `--arena` are never saved.
 
 The save (`save.dat`) and your ten best runs (`scores.txt`, plain text) are kept in the same folder as the game. If that folder cannot be written, they go in the folder `settings.txt` is in.
 

@@ -163,8 +163,9 @@ fn listed_facts(game: &Game, s: &Sighting, a: &Actor) -> Vec<Fact> {
 fn summary_rows(game: &Game) -> Vec<Row> {
     let line = |label: &str, value: String| vec![(0.0, label.to_string(), DIM_TEXT), (120.0, value, TEXT_COLOR)];
     let mut out = Vec::new();
-    if game.state == RunState::Dead {
-        out.push(vec![(0.0, game.cause_of_death.clone().unwrap_or_else(|| "You died.".to_string()), ENEMY_COLOR)]);
+    if game.state != RunState::Playing {
+        let color = if game.state == RunState::Won { GOOD_COLOR } else { ENEMY_COLOR };
+        out.push(vec![(0.0, game.cause_of_death.clone().unwrap_or_else(|| "You died.".to_string()), color)]);
         out.push(Row::new());
     }
     let j = &game.journal;

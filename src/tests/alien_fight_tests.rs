@@ -28,7 +28,7 @@ fn wear(g: &mut Game, n: usize) -> Vec<PartId> {
 }
 
 /// Stand on the floor's stairs with nobody else about.
-fn to_open_stairs(g: &mut Game) {
+pub(super) fn to_open_stairs(g: &mut Game) {
     g.actors.truncate(1);
     g.rules.rl3.risers.clear();
     g.boss = None;
@@ -56,12 +56,12 @@ fn at(stop: Stop, seed: u64) -> Game {
     g
 }
 
-fn aliens(g: &Game) -> Vec<u32> {
+pub(super) fn aliens(g: &Game) -> Vec<u32> {
     g.alien_fights.now.as_ref().expect("at a stop").aliens.clone()
 }
 
 /// Give the player a tier 4 mind: an alien head on their trunk.
-fn wise(g: &mut Game) {
+pub(super) fn wise(g: &mut Game) {
     // Some starting bodies have no torso.
     let trunk = |p: &&Part| matches!(p.category(), Category::Structural | Category::Head);
     let on = g.player().body.parts.iter().find(trunk).map(|p| p.id);
@@ -71,7 +71,7 @@ fn wise(g: &mut Game) {
 }
 
 /// Kill every alien, and let the turn that notices pass.
-fn win(g: &mut Game) {
+pub(super) fn win(g: &mut Game) {
     for id in aliens(g) {
         g.test_kill(id, "you");
     }
@@ -266,6 +266,8 @@ fn nothing_opens_until_all_of_them_are_dead() {
     g.player_act(Action::Wait);
     assert_eq!((g.stairs, aliens(&g)), (None, vec![all[2]]));
     win(&mut g);
+    // They have a question first (`ending_tests`).
+    assert!(g.player_act(Action::AnswerAliens { accept: false }));
     let stairs = g.stairs.expect("a way out");
     assert!(g.stairs_open() && g.map.tile(stairs.0, stairs.1) == Tile::Stairs);
 }

@@ -75,6 +75,11 @@ pub enum Action {
         attack: usize,
         aim: Option<PartId>,
     },
+    /// Take the aliens' offer after Freedom, or turn it down (`endings`).
+    /// Free, and the only thing to do while they wait.
+    AnswerAliens {
+        accept: bool,
+    },
     /// Pick up every loose part on your tile that fits in the inventory.
     PickUp,
     /// Put a loose part into a slot on your body: an empty slot takes
@@ -249,6 +254,8 @@ pub enum Operation {
 pub enum RunState {
     Playing,
     Dead,
+    /// The player took the aliens' offer (`endings`).
+    Won,
 }
 
 /// How a part comes off a body.
