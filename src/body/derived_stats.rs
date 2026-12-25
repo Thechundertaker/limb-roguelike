@@ -4,7 +4,8 @@ use super::*;
 
 impl Body {
     /// What the body can cross: it swims with any working part that does,
-    /// and flies with any working one that carries its size.
+    /// and flies with any working one that carries its size. Stilts cross
+    /// what wings do.
     pub fn moves(&self) -> Moves {
         let mut moves = Moves::ON_FOOT;
         let mut carried = 0;
@@ -12,10 +13,11 @@ impl Body {
             match e {
                 ExtraEffect::Swims => moves.swims = true,
                 ExtraEffect::Flies(n) => carried = carried.max(n),
+                ExtraEffect::Strides => moves.flies = true,
                 _ => {}
             }
         }
-        moves.flies = carried > 0 && self.size_class() <= carried;
+        moves.flies |= carried > 0 && self.size_class() <= carried;
         moves
     }
 
@@ -60,11 +62,17 @@ impl Body {
     }
 
     /// Total intelligence: the sum over every living head, each raised by
-    /// its acceptance (more heads = smarter).
+    /// its acceptance (more heads = smarter), and whatever other parts add.
     pub fn intelligence(&self) -> f32 {
         let heads = self.parts.iter().filter(|p| p.category() == Category::Head && p.hp > 0);
-        let minds = self.parts.iter().filter(|p| p.hp > 0 && p.has_extra(ExtraEffect::BossMind)).count();
-        heads.map(|p| p.accepted(p.def.intel())).sum::<f32>() + minds as f32 * BOSS_INTELLIGENCE
+        // Not `extra_total!`: which parts work follows from this.
+        let added = self.parts.iter().filter(|p| p.hp > 0).flat_map(|p| p.all_extras());
+        let added = added.map(|e| match e {
+            ExtraEffect::Intelligence(x) => x as f32,
+            ExtraEffect::BossMind => BOSS_INTELLIGENCE,
+            _ => 0.0,
+        });
+        heads.map(|p| p.accepted(p.def.intel())).sum::<f32>() + added.sum::<f32>()
     }
 
     /// Intelligence tier 1 to 4 (`intelligence_tier`), recomputed from the

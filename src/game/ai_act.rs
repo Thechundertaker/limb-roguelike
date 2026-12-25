@@ -178,12 +178,13 @@ impl Game {
         // here, not again for every creature on the floor (`sees_within`
         // is `sees` with the range handed in).
         let vision = self.actor_vision(&self.actors[idx]);
+        let sense = self.actors[idx].body.sense_range();
         let seen = |g: &Game, want: &dyn Fn(&Actor) -> bool| -> Vec<usize> {
             let mut v: Vec<usize> = (0..g.actors.len())
                 .filter(|i| {
                     *i != idx
                         && !g.actors[*i].swallowed()
-                        && g.sees_within(idx, vision, g.actors[*i].pos)
+                        && (distance(me, g.actors[*i].pos) <= sense || g.sees_within(idx, vision, g.actors[*i].pos))
                         && !g.overlooks(idx, *i)
                         && want(&g.actors[*i])
                 })
@@ -294,7 +295,9 @@ impl Game {
     /// Whether the creature at `idx` can go for the one at `t`: on the map
     /// (not swallowed), seen, and not hidden from it (`overlooks`).
     pub(super) fn can_target(&self, idx: usize, t: usize) -> bool {
-        !self.actors[t].swallowed() && self.sees(idx, self.actors[t].pos) && !self.overlooks(idx, t)
+        !self.actors[t].swallowed()
+            && (self.sees(idx, self.actors[t].pos) || self.senses(idx, t))
+            && !self.overlooks(idx, t)
     }
 
     /// Fight the actor at `t`: shoot, throw, kite, leap, bump or chase.
@@ -308,7 +311,9 @@ impl Game {
             return;
         }
         if !self.sees(idx, target) {
-            self.step_toward(idx, target);
+            if !self.enemy_wall_step(idx, target) {
+                self.step_toward(idx, target);
+            }
             return;
         }
         // On embers it would rather not be on, it keeps going instead of

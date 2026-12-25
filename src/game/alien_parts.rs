@@ -7,9 +7,11 @@
 
 use super::*;
 
-/// Chance in percent that a sharp hit severs this part (`sever_chance`).
-pub fn sever_chance_on(part: &Part) -> f32 {
-    if part.is_alien() {
+/// Chance in percent that a sharp hit severs this part of a body
+/// (`sever_chance`).
+pub fn sever_chance_on(body: &Body, part: &Part) -> f32 {
+    let held = body.parent(part.id).is_some_and(|h| h.working_effects().any(|e| e == ExtraEffect::HoldsFast));
+    if part.is_alien() || held {
         0.0
     } else {
         sever_chance(part.hp, part.max_hp())
@@ -17,6 +19,13 @@ pub fn sever_chance_on(part: &Part) -> f32 {
 }
 
 impl Game {
+    /// Chance in percent that the sharp attack `atk` of the actor at `att`
+    /// severs the part `target` of a body.
+    pub fn sever_chance(&self, att: usize, atk: &Attack, body: &Body, target: PartId) -> f32 {
+        let chance = body.part(target).map_or(0.0, |p| sever_chance_on(body, p));
+        (chance * strange_strikes::sever_multiplier(&self.actors[att].body, atk.source)).min(100.0)
+    }
+
     /// Hook in `cut_inner`: the alien parts among what fell off a creature
     /// dissolve, and what they wore drops. The player's stay.
     pub(super) fn dissolve_alien_parts(&mut self, idx: usize, loose: Vec<Part>) -> Vec<Part> {

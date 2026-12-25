@@ -107,12 +107,7 @@ impl Game {
         if a.body.branch(part).contains(&heart) {
             return false;
         }
-        let mut after = a.body.clone();
-        match how {
-            Cut::Sever => drop(after.sever(part)),
-            Cut::Destroy => drop(after.destroy(part)),
-        }
-        if after.is_alive() {
+        if !cutting::would_kill(&a.body, part, how) {
             return false;
         }
         let heart_def = a.body.part(heart).map(|p| p.def);

@@ -2,6 +2,7 @@
 
 use crate::body::{Attack, Category, DamageType, ExtraEffect};
 use crate::consumables::{Consumable, Item, PotionKind};
+use crate::creatures::alien_parts::ALIEN_PARTS;
 use crate::creatures::roster::Group;
 use crate::element::Element;
 use crate::game::cues::{
@@ -39,7 +40,8 @@ fn warned(g: &Game, w: Warning) -> usize {
 
 #[test]
 fn every_melee_attack_has_a_contact_sound() {
-    let parts = every_part().into_iter().filter_map(|d| d.attack.as_ref().map(|a| (d.name, a.verb)));
+    let aliens = ALIEN_PARTS.iter().copied();
+    let parts = every_part().into_iter().chain(aliens).filter_map(|d| d.attack.as_ref().map(|a| (d.name, a.verb)));
     let gear = ALL_GEAR.iter().filter_map(|d| d.melee.as_ref().map(|m| (d.name, m.verb)));
     let silent: Vec<_> = parts.chain(gear).filter(|(_, verb)| verb_contact(verb).is_none()).collect();
     assert!(silent.is_empty(), "give these verbs a contact in `game::cues`: {silent:?}");

@@ -417,6 +417,7 @@ impl Game {
             return false;
         }
         self.track_motion(0, before);
+        self.strike_leavers(PLAYER_ID, before);
         self.pass_player_turn();
         true
     }

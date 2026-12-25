@@ -247,7 +247,7 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
         }
         // Creature batch 2: a buried creature is not drawn, nor is a mimic
         // (`draw_mimics` draws the gear it passes for).
-        if game.is_hidden(actor) && !actor.is_player() {
+        if game.out_of_sight(actor) && !actor.is_player() {
             continue;
         }
         lay.fill_cell(actor.pos, ground_color(game.map.tile(actor.pos.0, actor.pos.1)).unwrap_or(BLACK));

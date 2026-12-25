@@ -141,7 +141,7 @@ impl Game {
     pub fn shot_chance(&self, attack: &Attack, target: u32) -> Result<i32, String> {
         let def = self.actor(target).ok_or("Nothing there.")?;
         // creature batch 2: a buried creature or a mimic is not a target.
-        if self.is_hidden(def) {
+        if self.out_of_sight(def) {
             return Err("Nothing there.".to_string());
         }
         let me = self.player();

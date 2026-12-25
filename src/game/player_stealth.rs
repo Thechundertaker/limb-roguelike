@@ -188,7 +188,8 @@ impl Game {
             Action::Ability { kind: AbilityKind::DigIn, .. } => None,
             _ => {
                 self.burst_out_of_ground();
-                matches!(action, Action::Move(..) | Action::Leap { .. }).then_some(Ok(Some(TURN)))
+                matches!(action, Action::Move(..) | Action::Leap { .. } | Action::WallStep { .. })
+                    .then_some(Ok(Some(TURN)))
             }
         }
     }
@@ -259,7 +260,7 @@ impl Game {
     fn foe_in_sight(&self) -> bool {
         let me = &self.actors[0];
         self.actors[1..].iter().any(|a| {
-            !a.allied() && !a.swallowed() && !self.is_hidden(a) && self.hostile(a, me) && self.player_sees(a.pos)
+            !a.allied() && !a.swallowed() && !self.out_of_sight(a) && self.hostile(a, me) && self.player_sees(a.pos)
         })
     }
 
@@ -355,7 +356,7 @@ impl Game {
     fn creatures_player_sees(&self) -> Vec<u32> {
         self.actors[1..]
             .iter()
-            .filter(|a| !a.allied() && !a.swallowed() && !self.is_hidden(a) && self.player_sees(a.pos))
+            .filter(|a| !a.allied() && !a.swallowed() && !self.out_of_sight(a) && self.player_sees(a.pos))
             .map(|a| a.id)
             .collect()
     }

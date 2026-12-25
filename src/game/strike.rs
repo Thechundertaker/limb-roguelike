@@ -114,6 +114,7 @@ impl Game {
         self.rules.rl3.blow = None;
         if let Some(d) = dealt {
             self.split_creature(ids.1, atk, d); // creature batch 3 oddities: a sharp hit splits an ooze
+            self.hatch_when_struck(ids.1, d);
         }
         self.end_item_strike(prev);
         if dealt.is_some() && atk.damage.1 > 0 {
@@ -197,7 +198,7 @@ impl Game {
         // Nothing carries over anywhere. A hit that armor stops (0 damage)
         // can't sever. GUESS.
         if atk.damage_type == DamageType::Sharp && dmg > 0 {
-            let chance_sever = alien_parts::sever_chance_on(part);
+            let chance_sever = self.sever_chance(att, atk, &self.actors[def].body, target);
             if chance_sever > 0.0 && self.rng.range(1, 10_000) as f32 <= chance_sever * 100.0 {
                 self.message(format!(
                     "{subject} {verb} {}{with} and the sever roll hits ({chance}% to hit, {chance_sever:.1}% to sever): sliced clean off!",

@@ -60,7 +60,7 @@ impl Game {
     /// Not for aiming: ask `player_sees` or `visible_enemies` for that.
     pub fn seen_actor_at(&self, pos: (i32, i32)) -> Option<&Actor> {
         // creature batch 2: buried creatures and mimics can't be seen.
-        self.actor_at(pos).filter(|a| a.is_player() || (self.in_view(a.pos) && !self.is_hidden(a)))
+        self.actor_at(pos).filter(|a| a.is_player() || (self.in_view(a.pos) && !self.out_of_sight(a)))
     }
 
     /// Ids of the creatures next to the player that the player can see

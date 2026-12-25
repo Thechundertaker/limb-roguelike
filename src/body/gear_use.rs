@@ -63,9 +63,27 @@ impl Body {
         self.parts.iter().filter(|p| p.works()).map(|p| p.id).filter(|id| self.is_hand(*id)).collect()
     }
 
-    /// The grip a hand takes part in (as main hand or helper).
+    /// The grip a hand takes part in (as main hand or helper): the first, if
+    /// it is in two.
     pub fn grip_of(&self, hand: PartId) -> Option<&Grip> {
-        self.grips.iter().find(|g| g.hands.contains(&hand))
+        self.grips_of(hand).next()
+    }
+
+    /// Every grip a hand takes part in: one at most, or two
+    /// (`ExtraEffect::HoldsTwo`).
+    pub fn grips_of(&self, hand: PartId) -> impl Iterator<Item = &Grip> + '_ {
+        self.grips.iter().filter(move |g| g.hands.contains(&hand))
+    }
+
+    /// How many things a hand can hold at once. A disabled one keeps its hold.
+    fn holds(&self, hand: PartId) -> usize {
+        let two = self.part(hand).is_some_and(|p| p.all_extras().any(|e| e == ExtraEffect::HoldsTwo));
+        1 + usize::from(two)
+    }
+
+    /// Whether a hand must let go of something to hold anything more.
+    pub fn hand_is_full(&self, hand: PartId) -> bool {
+        self.grips_of(hand).count() >= self.holds(hand)
     }
 
     /// The grip holding a piece of gear.
@@ -96,7 +114,7 @@ impl Body {
             return Err("that hand is numb");
         }
         let mut others: Vec<PartId> = self.hands().into_iter().filter(|h| *h != main).collect();
-        others.sort_by_key(|h| (self.grip_of(*h).is_some(), -self.grip(*h)));
+        others.sort_by_key(|h| (self.hand_is_full(*h), -self.grip(*h)));
         let mut hands = vec![main];
         let mut rest = others.into_iter();
         while !self.hands_can_hold(&hands, size) {
@@ -118,8 +136,11 @@ impl Body {
             Ok(h) => h,
             Err(why) => return Err((gear, why)),
         };
+        // A full hand lets go of what it has held longest.
+        let full = hands.iter().filter(|h| self.hand_is_full(**h));
+        let going: Vec<GearId> = full.filter_map(|h| self.grip_of(*h)).map(|g| g.gear.id).collect();
         let (freed, kept): (Vec<Grip>, Vec<Grip>) =
-            std::mem::take(&mut self.grips).into_iter().partition(|g| g.hands.iter().any(|h| hands.contains(h)));
+            std::mem::take(&mut self.grips).into_iter().partition(|g| going.contains(&g.gear.id));
         self.grips = kept;
         self.grips.push(Grip { gear, hands });
         Ok(freed.into_iter().map(|g| g.gear).collect())
@@ -185,7 +206,10 @@ impl Body {
         let mut i = 0;
         while i < self.grips.len() {
             let g = &self.grips[i];
-            let ok = g.hands.iter().all(|h| self.is_hand(*h)) && self.hands_can_hold(&g.hands, g.gear.size());
+            let earlier = &self.grips[..i];
+            let room = |h: &PartId| earlier.iter().filter(|e| e.hands.contains(h)).count() < self.holds(*h);
+            let ok =
+                g.hands.iter().all(|h| self.is_hand(*h) && room(h)) && self.hands_can_hold(&g.hands, g.gear.size());
             if ok {
                 i += 1;
             } else {

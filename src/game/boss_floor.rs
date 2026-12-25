@@ -284,6 +284,14 @@ impl Game {
         self.gather_mulch();
     }
 
+    /// Whether the shut gate bars this way in or out of the arena, also to
+    /// whoever goes through walls.
+    pub(super) fn gate_bars(&self, from: (i32, i32), to: (i32, i32)) -> bool {
+        let shut = self.boss.as_ref().is_some_and(|b| b.phase == Phase::Fighting);
+        let inside = |p| self.rooms.get(ARENA).is_some_and(|r| r.contains(p));
+        shut && inside(from) != inside(to)
+    }
+
     fn set_gate(&mut self, tile: Tile) {
         let gate = self.boss.as_ref().map(|b| b.gate.clone()).unwrap_or_default();
         for t in gate {
