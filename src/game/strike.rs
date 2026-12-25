@@ -46,6 +46,7 @@ impl Game {
         let ids = (self.actors[att].id, self.actors[def].id);
         let dealt = self.strike(att, def, &atk, aim, chance);
         self.after_melee(before, &atk, dealt);
+        self.strike_twice(ids.0, ids.1, &atk, aim, chance);
         self.natural_sweep(ids.0, ids.1, &atk); // creature batch 2 (rulesa): sweep
         self.item_sweep(ids.0, ids.1, &atk); // item hits: scythe
     }

@@ -186,6 +186,7 @@ impl Body {
         self.part(part).map_or(0, |p| {
             (if p.def.armored { 1 } else { 0 })
                 + p.organ.armour
+                + self.own_protection(p)
                 + p.armour.as_ref().and_then(|a| a.armour()).map_or(0, |a| a.protection)
                 + self.gear_protection(part)
                 + self.extra_protection(part)

@@ -301,6 +301,7 @@ the review that wrote them; they are listed under what they test.
 | Celestials: their rules (halo, choir, mending, starfall, eye for an eye), what they hold | `mod tests` in `src/game/`: `halo.rs`, `choir_and_mending.rs`, `starfall.rs`, `eye_for_an_eye.rs`; `celestials_shared.rs`, `celestials_tier5.rs` |
 | Alien parts: how much works, what takes one off, how it reads | `alien_part_tests.rs`, `src/game/alien_language.rs`, `src/ui/graft_table.rs` (`mod tests`) |
 | The rules only alien parts have (senses, wall step, second pulse, ...) | `strange_rules_tests.rs` |
+| The affixes on alien parts | `alien_affix_tests.rs` |
 | Extras and statuses | `extras_pass_tests.rs`, `extras_review_tests.rs`, `mutation_extras_tests.rs`, `status5_tests.rs` |
 | Lightning's statuses (Numbed, Static charge) | `lightning_tests.rs` |
 | Elements | `el_data_tests.rs`, `el_damage_tests.rs`, `el_status_tests.rs`, `el_mutation_tests.rs`, `el_review_tests.rs`, `el_ui_tests.rs` |

@@ -133,6 +133,8 @@ pub enum PartCopy {
     Organ(Option<Element>, i32),
     /// `at_share` for a wearer whose mind gives it this much.
     Alien(Share),
+    /// `affixed` with these.
+    Affixes(AlienAffixes),
 }
 
 impl PartCopy {
@@ -143,6 +145,7 @@ impl PartCopy {
             PartCopy::Element(e) => elemented(def, e),
             PartCopy::Organ(element, size) => organ_variant(def, element, size),
             PartCopy::Alien(share) => at_share(def, share),
+            PartCopy::Affixes(affixes) => affixed(def, affixes),
         }
     }
 }
@@ -154,6 +157,9 @@ impl PartCopy {
 pub fn copied_from(def: &'static PartDef) -> Option<(&'static PartDef, PartCopy)> {
     if let Some(share) = def.alien.filter(|s| *s != Share::Full) {
         return Some((whole_part(def), PartCopy::Alien(share)));
+    }
+    if let Some((plain, affixes)) = affixes_of(def) {
+        return Some((plain, PartCopy::Affixes(affixes)));
     }
     let sizes = SIZE_COPIES.lock().unwrap_or_else(|e| e.into_inner());
     if let Some((o, _)) = sizes.iter().find(|(_, made)| made.iter().any(|c| std::ptr::eq(*c, def))) {

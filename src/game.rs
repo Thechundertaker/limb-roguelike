@@ -136,6 +136,8 @@ mod eye_for_an_eye;
 mod strange_flesh;
 mod strange_senses;
 mod strange_strikes;
+mod affix_rules;
+pub use affix_rules::swap_cost;
 mod wall_step;
 // Creature batch 3, undead: incorporeal, raise dead, limb thief.
 mod undead_rules;

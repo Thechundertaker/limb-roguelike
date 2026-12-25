@@ -339,6 +339,21 @@ pub enum ExtraEffect {
     Strides,
     /// This hand holds two things at once (src/body/gear_use.rs).
     HoldsTwo,
+    // The rules of alien parts' affixes (src/game/affix_rules.rs).
+    /// Every hit on this very part loses this much damage
+    /// (`Body::raw_protection`).
+    OwnProtection(i32),
+    /// Percent chance that this part's melee attack strikes a second time.
+    StrikesTwice(i32),
+    /// Percent chance that a hit on the body passes through it.
+    PassesThrough(i32),
+    /// Hits by this part, or by what grows on its end, pull the target a
+    /// tile closer.
+    PullsCloser,
+    /// The player's kills leave this many percent more mulch.
+    MulchFromKills(i32),
+    /// The player swaps a part for a loose one in one turn.
+    QuickSwaps,
     /// Adds this much to the body's intelligence, on any part. Never scaled
     /// by an alien part's share: the tier would then follow from itself.
     Intelligence(i32),
@@ -477,6 +492,12 @@ impl ExtraEffect {
             ExtraEffect::WallStep(t) => format!("wall step: steps through a wall one tile thick, every {t} turns"),
             ExtraEffect::Strides => "walks over water and chasms".to_string(),
             ExtraEffect::HoldsTwo => "holds two things at once".to_string(),
+            ExtraEffect::OwnProtection(x) => format!("hits on this part deal {x} less"),
+            ExtraEffect::StrikesTwice(x) => format!("{x}% chance to strike twice"),
+            ExtraEffect::PassesThrough(x) => format!("{x}% of hits pass through the body"),
+            ExtraEffect::PullsCloser => "its hits pull the target a tile closer".to_string(),
+            ExtraEffect::MulchFromKills(x) => format!("{x:+}% mulch from kills"),
+            ExtraEffect::QuickSwaps => "swapping a part takes one turn".to_string(),
             ExtraEffect::Intelligence(x) => format!("{x:+} intelligence"),
             ExtraEffect::LimbThief => "limb thief: a part its strike cuts off is stitched onto it at once".to_string(),
         }

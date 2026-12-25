@@ -132,6 +132,11 @@ impl Body {
             .sum()
     }
 
+    /// What a part takes off hits on itself (the Dense affix).
+    pub(super) fn own_protection(&self, p: &Part) -> i32 {
+        p.working_effects().map(|e| if let ExtraEffect::OwnProtection(x) = e { x } else { 0 }).sum()
+    }
+
     /// Inventory capacity added by extras (the dung beetle's strongback).
     pub(super) fn extra_carry(&self) -> usize {
         self.extra_sum(|e| if let ExtraEffect::Carry(x) = e { x.max(0) as f32 } else { 0.0 }) as usize

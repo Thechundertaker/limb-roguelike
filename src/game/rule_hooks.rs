@@ -88,7 +88,7 @@ impl Game {
     /// A hit that was rolled doesn't land after all.
     pub(super) fn rules_before_hit(&mut self, att: usize, def: usize, atk: &Attack) -> bool {
         // Creature batch 3, undead: a hit may pass through an incorporeal body.
-        self.hit_passes_through(att, def, atk)
+        self.hit_passes_through(att, def, atk) || self.hit_phases_through(att, def, atk)
     }
 
     /// What the rules need to know before a strike at the actor at `def`.
@@ -111,6 +111,7 @@ impl Game {
         self.grab_after_hit(att_id, def_id, atk);
         // creature batch 3: a snatch carries off, a sticky hide holds on.
         self.snatch_after_hit(att_id, def_id, atk);
+        self.pull_closer(att_id, def_id, atk);
     }
 
     /// After a natural shot; `hit` is the id of whoever it hit.

@@ -197,6 +197,12 @@ impl ExtraEffect {
             | E::SeverBonus(_)
             | E::Strides
             | E::HoldsTwo
+            | E::OwnProtection(_)
+            | E::StrikesTwice(_)
+            | E::PassesThrough(_)
+            | E::PullsCloser
+            | E::MulchFromKills(_)
+            | E::QuickSwaps
             | E::Intelligence(_) => RuleFacts { pool: KeptOut, ..PLAIN },
             E::WallStep(_) => RuleFacts { pool: KeptOut, ..ability(A::WallStep, "wall step") },
         }
