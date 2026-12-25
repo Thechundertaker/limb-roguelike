@@ -1,6 +1,6 @@
 //! Personal names for the creatures worth remembering: each floor's
-//! loner and a mutant boss get one ("Grishak"), shown after their type
-//! ("the winged fire rat Grishak"); a swarm boss gets one for the whole
+//! loner and a mutant guardian get one ("Grishak"), shown after their type
+//! ("the winged fire rat Grishak"); a swarm guardian gets one for the whole
 //! pack ("Grishak's pack"), shown when you look at one of it. Names are built from syllables in a
 //! voice that fits the creature: hissing for serpents, clicking for
 //! bugs, shrill for birds, hollow for the dead, lofty for the clever
@@ -238,7 +238,7 @@ fn no_triples(name: &str) -> String {
     out
 }
 
-/// The name of a swarm boss, from one name in its voice: "Grishak's pack".
+/// The name of a swarm guardian, from one name in its voice: "Grishak's pack".
 /// GUESS: the word for each voice.
 pub fn pack_name(voice: Voice, name: &str) -> String {
     let word = match voice {

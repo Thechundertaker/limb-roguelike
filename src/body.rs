@@ -477,7 +477,7 @@ impl Body {
         !off(&g.hands[0]) && self.as_if_whole().is_none_or(|whole| whole.hands_can_hold(&working, g.gear.size()))
     }
 
-    /// Whether a boss seal is on this body.
+    /// Whether a guardian seal is on this body.
     pub fn has_seal(&self) -> bool {
         self.parts.iter().any(|p| p.is_seal())
     }

@@ -250,7 +250,7 @@ fn beetles_and_stubs_do_not_fly() {
 }
 
 /// Random walks on every theme: nobody ends a turn where nothing holds them
-/// up unless they just lost what did (or are getting off an islet), bosses never leave the ground, and
+/// up unless they just lost what did (or are getting off an islet), guardians never leave the ground, and
 /// nothing lies over a gap.
 #[test]
 fn slow_random_walks_keep_everyone_on_their_feet() {
@@ -289,8 +289,12 @@ fn slow_random_walks_keep_everyone_on_their_feet() {
                 let mut now = HashMap::new();
                 for (i, a) in g.actors.iter().enumerate().filter(|(_, a)| !a.swallowed()) {
                     assert!(!g.map.is_solid(a.pos), "{what}: {} in a wall", a.name());
-                    if a.role == Some(Role::Boss) {
-                        assert!(g.map.is_walkable(a.pos.0, a.pos.1), "{what}: the boss {} left the ground", a.name());
+                    if a.role == Some(Role::Guardian) {
+                        assert!(
+                            g.map.is_walkable(a.pos.0, a.pos.1),
+                            "{what}: the guardian {} left the ground",
+                            a.name()
+                        );
                     }
                     let (moves, stranded) = (g.moves(a), g.is_stranded(i));
                     burnt += (i > 0 && g.map.is_embers(a.pos)) as usize;
@@ -471,20 +475,20 @@ fn ruins_have_many_openings_and_broken_walls_but_keep_their_dead_ends() {
     assert!(second > 300 && stubs > 1500, "{second} second doors, {stubs} pieces of wall");
 }
 
-/// The boss and all of a swarm find a place in a cave's stairs room, the
+/// The guardian and all of a swarm find a place in a cave's stairs room, the
 /// small ones too: placing stops only where a room has no free tile left.
 #[test]
-fn boss_swarms_fit_the_stairs_room_of_caves() {
+fn guardian_swarms_fit_the_stairs_room_of_caves() {
     let fullest = par_seeds(0..40, |seed| {
         let mut g = Game::new_themed(seed, Some(Theme::Caves));
         let mut most = 0.0f32;
         for depth in 2..=6 {
             g.enter_floor(depth);
             let room = g.stairs_room.unwrap();
-            let bosses = g.actors.iter().filter(|a| a.role == Some(Role::Boss)).count();
+            let guardians = g.actors.iter().filter(|a| a.role == Some(Role::Guardian)).count();
             let tiles = g.rooms[room].area() as usize;
-            assert!(bosses >= 1 && bosses < tiles - 1, "seed {seed} floor {depth}: {bosses} on {tiles} tiles");
-            most = most.max(bosses as f32 / tiles as f32);
+            assert!(guardians >= 1 && guardians < tiles - 1, "seed {seed} floor {depth}: {guardians} on {tiles} tiles");
+            most = most.max(guardians as f32 / tiles as f32);
         }
         most
     });

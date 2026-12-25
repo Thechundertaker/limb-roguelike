@@ -523,7 +523,7 @@ Two new kinds of loose thing lie on floors and drop from kills.
   and hovering a tile lists what lies there with its description line.
 
 An organ drops on 20% of kills of a floor's loner (Chig's number); the
-medium and low type chances, and boss copies counting as loners, are
+medium and low type chances, and guardian copies counting as loners, are
 guesses.
 
 ## Elements
@@ -639,7 +639,7 @@ Each species rolls one temperament at the start of a run, shared by every
 creature of that species, from weights set by its type (see "Species
 types"). A creature generated for a floor uses the roll of the species it
 was built from, even when mutation has changed its body (guess); the loner
-and boss creatures are the exceptions (see "The creatures on a floor").
+and guardian creatures are the exceptions (see "The creatures on a floor").
 
 - **Skittish**: runs from you and from aggressive creatures it can see. It
   fights back only when hit, until 3 of its turns pass without being hit,
@@ -780,7 +780,7 @@ intelligence tier and temperament (guess), and what it carries.
 ## Floors, stairs and mutation
 
 A run is a descent
-through generated floors: explore, break the boss seals, take the stairs
+through generated floors: explore, break the guardian's seals, take the stairs
 down. Everything marked "guess" is a proposal Chig has not confirmed; its
 number is marked `GUESS` in the code. Everything not marked is Chig's
 decision; the fixed numbers are under "Numbers Chig decided" below.
@@ -818,7 +818,7 @@ floors differ in size (most are 55 to 90 tiles a side).
   creatures (guess), so a floor never starts in a fight.
 - **Stairs room.** The stairs down (`>`) are in the middle of the room
   farthest from the start room by walking distance (guess). It holds the
-  boss encounter and nothing else.
+  guardian encounter and nothing else.
 - **Gear.** A third of the rooms, rounded down and at least one (the
   rounding is a guess), hold one random piece of gear each. Any room can
   be one of them, the start room and the stairs room included.
@@ -862,7 +862,7 @@ Every category of creature has two mixed floors that fit it. Room sizes and
 counts are guesses.
 
 **Single-type floors** (Chig) have only one category: the main types, the
-boss, the refill creatures, nests and vault guards. Only creatures that
+guardian, the refill creatures, nests and vault guards. Only creatures that
 followed you down, and the parts of a mutant, can be of another. If none of
 the category fits a budget, the nearest one below it does. The stairs menu
 and the sidebar say so ("Only arthropods live here.").
@@ -881,7 +881,7 @@ and the sidebar say so ("Only arthropods live here.").
 - **Getting up again.** What you kill on a Battlefield has a 25% chance
   (Chig) to lie still for 5 turns and get up in the body its type starts
   with, at half health. What it held or wore falls the first time; only its
-  last death scores or drops parts. Bosses,
+  last death scores or drops parts. Guardians,
   allies and whatever has risen before, by this or by a rule of its own,
   stay down. No element prevents it (guess).
 - **Springs.** The first hurt one to step in, you or a creature, is healed
@@ -894,7 +894,7 @@ and the sidebar say so ("Only arthropods live here.").
   somewhere. The arrival room, the stairs room and two dead ends have none.
 - **Pens.** Every room of a Menagerie has a different kind (Chig), so the
   floor has more than six: the extra ones are low and medium types. When
-  the kinds run out one comes back, never next door to itself. The boss and
+  the kinds run out one comes back, never next door to itself. The guardian and
   the refill creatures come from the first six.
 - **Tar.** 40 slower while you stand in it, creatures too, unless you fly;
   swimming doesn't help (Chig). It neither burns nor puts out Burning, and
@@ -913,22 +913,22 @@ enough to hunt alone deep down.
 
 | Theme | From floor | Rooms | Who | Special |
 | --- | --- | --- | --- | --- |
-| Hive | 3 | 18 to 24 round cells, sides 6 to 9 | Ants, bees, wasps, termites (arthropods) | Hurt one and the next rooms come running; the boss is a queen or king with her swarm |
+| Hive | 3 | 18 to 24 round cells, sides 6 to 9 | Ants, bees, wasps, termites (arthropods) | Hurt one and the next rooms come running; the guardian is a queen or king with her swarm |
 | Aerie | 3 | As Rifts, a chasm in nine of ten rooms that may have one | Birds (mythic beasts) | The loner starts out over a chasm and comes to you |
 | Workshop | 3 | Rectangles with straight rows of pillars | Constructs (oddities) | They stand still as statues until you are near or one is hit |
 | Haunt | 3 | As Crypts | Ghosts and spirits (undead) | Everyone sees 2 tiles less far |
 | Wolf Den | 3 | As Caves | Dogs, wolves, foxes and hyenas (mundane animals) | Bigger packs of weaker animals |
 | Hunting Grounds | 3 | Sides 12 to 20, two thirds of them 15 to 35% covered in tall plants | Raptors and big meat-eaters (dinosaurs) | Packs roam the whole floor |
 | Giants' Hall | 8 | 8 to 10 huge rooms, sides 17 to 20, doors 4 wide | Giants, trolls and cyclopes (humanoids) | One giant to a room |
-| Dragon Hoard | 5 | Rough outlines, sides 12 to 20, embers in some, none in the stairs room | Dragons and drakes (serpents) | The boss is one dragon with three extra pieces of gear in its room |
+| Dragon Hoard | 5 | Rough outlines, sides 12 to 20, embers in some, none in the stairs room | Dragons and drakes (serpents) | The guardian is one dragon with three extra pieces of gear in its room |
 
 - **The alarm.** When you or an ally hurt a creature of the Hive, everything
   that belongs to its room (guess) and to the rooms that share a door with it
   comes for you, whatever its temperament, until it hasn't seen you for 20
   turns (guess). Those on their way call nobody when they are hurt (guess:
   otherwise the whole floor would come), and other creatures' blows call
-  nobody. The boss and the refill creatures are not called (guess), but
-  hurting one of the boss's swarm does call the rooms next door.
+  nobody. The guardian and the refill creatures are not called (guess), but
+  hurting one of the guardian's swarm does call the rooms next door.
 - **A Hive's groups** are bought from half a room's usual budget (guess,
   simmed), because several rooms fight at once. A nest shrinks with them.
 - **The queen or king.** One ant queen, bee queen or termite king, grown up to
@@ -939,7 +939,7 @@ enough to hunt alone deep down.
 - **Statues.** The low, medium and refill constructs of a Workshop stand
   still. One wakes when you are within 3 tiles in plain sight (guess: not
   through a wall), which takes its turn (guess). A hit by anyone wakes the one
-  hit and those within 3 tiles of it. The loner and the boss are awake, and so
+  hit and those within 3 tiles of it. The loner and the guardian are awake, and so
   are a vault's guard and whoever fills in for a construct (guess). Other
   creatures neither wake a statue nor fight one.
 - **The dark of the Haunt** never takes sight below 1. What the stairs show
@@ -955,13 +955,13 @@ enough to hunt alone deep down.
   (Chig), and the loner a pack of one. It picks a room among the farther
   half, walks there, whoever is more than 3 steps ahead waiting, and picks
   another. It attacks what it sees, other packs too, and all come to the
-  side of one that fights. Packs and the boss leave each other alone. Who
-  can't follow is left behind and roams alone. The boss, nests, guards and
+  side of one that fights. Packs and the guardian leave each other alone. Who
+  can't follow is left behind and roams alone. The guardian, nests, guards and
   refill creatures stay in their rooms, and nothing walks into the room you
   arrive in during the first 20 turns. (All but the roaming a guess.)
 - **One giant to a room** (Chig), refill creatures too, and no nests. Each
   is mutated up to a vault guard's budget (halfway between the medium one
-  and the loner's), and the boss is never a swarm.
+  and the loner's), and the guardian is never a swarm.
 - **The hoard** (Chig) lies round the stairs from the start, on top of the
   floor's usual gear.
 
@@ -987,7 +987,7 @@ enough to hunt alone deep down.
   long wall, but not next to a door.
 
 - **Creatures of the mixed themes.** Exactly three of the floor's six main
-  types come from its two groups (guess); the other three, the boss and the backfill can be
+  types come from its two groups (guess); the other three, the guardian and the backfill can be
   anything. Budgets are the same as in Halls. If no creature of the groups
   fits a budget, anyone does.
 - **On foot.** Every room, door and the stairs can always be reached on
@@ -1037,7 +1037,7 @@ enough to hunt alone deep down.
   they hit.
 - **Creatures.** Creatures that swim or fly cross on their way to you. One
   with no ranged attack doesn't wait over a gap where you can't reach it,
-  and boss creatures never leave the ground, so the seals can always be
+  and guardian creatures never leave the ground, so the seals can always be
   reached.
 
 Who swims and flies is under "Creature rules". The code is
@@ -1153,8 +1153,8 @@ Each floor has one staircase down and none up.
   Up / Down and `Enter` goes down; `Esc` stays, at no cost. The same two
   stay on offer however often you look, also after loading a save. The menu
   is `src/ui/stairs_menu.rs`; the roll is `theme::on_offer`.
-- **Seals.** The stairs stay sealed until every boss seal on the floor is
-  gone (see "Boss and seals"). The `>` is orange while seals remain and
+- **Seals.** The stairs stay sealed until every seal on the floor is
+  gone (see "Guardian and seals"). The `>` is orange while seals remain and
   cyan when the stairs are open. The stairs are in view from the start
   (see "The stairs' view"), so the sidebar heading "Floor N" always
   shows their state next to it ("Stairs sealed:
@@ -1224,7 +1224,7 @@ shares). The first is always a plain template, so it is the cheapest and
 comes in the biggest groups.
 
 Only the loner may reach intelligence tier 3, and only from floor 3 on
-(Chig, 2026-12-21; the mutant boss of floors 1 and 2 can't either). Any
+(Chig, 2026-12-21; the mutant guardian of floors 1 and 2 can't either). Any
 other type that comes out at tier 3 is rolled again, up to 50 times (guess on the number).
 
 A type behaves by the temperament its template species rolled for the
@@ -1232,7 +1232,7 @@ run (guess), with the usual tier rules on top. The loner is always
 aggressive.
 
 **Room encounters.** The start room is empty (guess) and the stairs room
-holds only the boss. One other room, picked at random, holds the loner.
+holds only the guardian. One other room, picked at random, holds the loner.
 Every remaining room holds one encounter: copies of a single type (guess:
 one type per room) picked at random from the five low and medium types.
 Only the loner is certain to appear; a low or medium type that no room
@@ -1253,32 +1253,32 @@ type comes in twos and threes, and a medium type alone. What the group then does
 temperament: territorial creatures guard the room, roaming ones start
 there and wander, skittish ones flee, aggressive ones hunt.
 
-**Boss and seals.** The **boss** is the encounter in the stairs room. Half
+**Guardian and seals.** The **guardian** is the encounter in the stairs room. Half
 the time it is a single creature: one of the six main types, picked at
-random and mutated further until it reaches the mutant boss budget. The
+random and mutated further until it reaches the mutant guardian budget. The
 other half it is a swarm: as many copies of a random main type as the
-swarm boss budget buys, as far as the room has space. The two budgets are
-`BOSS_BUDGETS` (floor 1: 12.5 mutant, 27 swarm, lowered in v0.4.6 to make floor 1 about half as deadly; floor 2: 20.5 and 46; re-searched in v0.3.4),
+swarm guardian budget buys, as far as the room has space. The two budgets are
+`GUARDIAN_BUDGETS` (floor 1: 12.5 mutant, 27 swarm, lowered in v0.4.6 to make floor 1 about half as deadly; floor 2: 20.5 and 46; re-searched in v0.3.4),
 found by the sim so either kind is won about a third of the time; from
 floor 3 they grow like the other budgets. (They were both 2x the loner,
-which made a mutant boss won 21% of the time and a swarm 61%.)
+which made a mutant guardian won 21% of the time and a swarm 61%.)
 
-Every boss creature carries a **seal**: an extra part that does nothing
+Every guardian creature carries a **seal**: an extra part that does nothing
 but lock the stairs (6 HP, size 2, guess). It sits on the torso, or on
 the root head of a body with no torso. Its info line reads "Seals the
-stairs", and pointing at the creature shows "Boss: carries a seal".
+stairs", and pointing at the creature shows "Guardian: carries a seal".
 
 - The stairs open when every seal on the floor is gone. A seal goes when
   its creature dies for good, or when the seal itself is severed or destroyed, so
-  you can open the stairs without killing the boss.
+  you can open the stairs without killing the guardian.
 - A seal crumbles when it comes off ("The seal crumbles to dust."). It
   never drops as a part, cannot be grafted, and gives no mulch (the mulch
   part is a guess).
 - When the last one goes, the log says "The last seal is gone: the stairs
   are open." even if it happened out of your sight (guess).
 - The seal adds nothing to the creature's points.
-- Boss creatures are territorial to the stairs room, whatever their
-  template's temperament (guess). A boss at intelligence tier 3 hunts
+- Guardian creatures are territorial to the stairs room, whatever their
+  template's temperament (guess). A guardian at intelligence tier 3 hunts
   and picks its fights, like every tier 3 creature.
 
 **Backfill.** The **backfill** type is a seventh, weak type that refills
@@ -1294,7 +1294,7 @@ only 10% of its points (guess), so it is rarely mutated at all.
 - A room is cleared when no living main-type creature belongs to it. A
   creature belongs to the room it spawned in, wherever it has wandered
   since (guess). The start room counts as cleared from the beginning, and
-  the stairs room counts once every boss creature is dead (guess).
+  the stairs room counts once every guardian creature is dead (guess).
 - At most 3 backfill creatures are alive per room.
 - Backfill creatures are bound: they never leave the room they spawned
   in (see "Temperament").
@@ -1302,16 +1302,16 @@ only 10% of its points (guess), so it is rarely mutated at all.
 **On the map.** A generated creature shows its template's letter, as a
 capital when its body is size 4 or more and bold at size 5. Its colour is
 still its threat colour: its strength against yours when you entered the
-floor. Pointing at it shows its name, "Boss: ..." or "Loner: hunts alone"
+floor. Pointing at it shows its name, "Guardian: ..." or "Loner: hunts alone"
 where that applies, and a "Mutated: ..." line with its three biggest
 changes ("+N more" for the rest).
 
 **One letter, one species** (Chig, 2026-12-22). When a floor picks its six
 main types, a type whose letter another already has (in either case) is
-picked again, up to 50 times (guess). The backfill type and a mutant boss
+picked again, up to 50 times (guess). The backfill type and a mutant guardian
 keep the letter of the type they come from, and creatures that no floor
 picked (followers from above, young, stitched horrors) can still share one.
-A creature carrying a boss seal has a small gold corner at its top left.
+A creature carrying a seal has a small gold corner at its top left.
 
 ### Mutation
 
@@ -1359,9 +1359,9 @@ Rules:
 - **Acceptance is the small change.** Only when nothing else fits does
   the remainder buy starting acceptance, in steps of 25% on random
   parts, up to 75% a part (guesses). Extras never get any.
-- **The boss form** of a type keeps every part it has and mutates on from
+- **The guardian form** of a type keeps every part it has and mutates on from
   there. A type that had no mutation at all may still be converted as a
-  boss.
+  guardian.
 
 **Names.** A mutated type is named for its biggest change:
 
@@ -1381,16 +1381,16 @@ Stone and rock count as earth, iron as metal; the same element keeps the
 species name. The species' own name is swapped first, then the donor's.
 
 **Personal names** (v0.3.5, `src/names.rs`). Each floor's loner and a
-mutant boss get a name of their own after their type, "the winged fire
+mutant guardian get a name of their own after their type, "the winged fire
 rat Grishak"; every other creature goes unnamed (Chig). The copies of a
-swarm boss share a name for the whole pack, "Grishak's pack" (v0.5.12),
+swarm guardian share a name for the whole pack, "Grishak's pack" (v0.5.12),
 which the hover panel and the close-up (V) show; the log keeps their
 plain name. A disguised rakshasa hides its name with its species.
 Names are built from syllables in a voice that fits the creature:
 hollow for the dead, lofty for intelligence tier 3, hissing for
 serpents and reptiles, clicking for giant bugs, shrill for birds and
 other fliers, guttural for every other beast. Each name has its own
-random stream (the run's seed, the floor and loner or boss), so naming
+random stream (the run's seed, the floor and loner or guardian), so naming
 moves no other roll and a floor's names are the same however the player
 got there; no two creatures on a floor share one.
 
@@ -1427,7 +1427,7 @@ lists them):
 | `LEFT_BEHIND_MULCH` | 0.5 | Share of its full mulch value a part left on a floor gives when you descend; gear left behind is destroyed |
 | Main types | 3 low, 2 medium, 1 loner | The six types per floor; the loner spawns once, alone, always aggressive |
 | `TEMPLATE_MIN_SHARE` | 0.3 | A template is worth 30% to 100% of its type's budget |
-| `BOSS_BUDGETS` | floor 1: 17 / 43.5; floor 2: 20.5 / 46 (21 / 46 and 21.5 / 49 in v0.3.3; 17.5 / 40 and 18.5 / 47 before) | Mutant and swarm boss budgets, from `sim_boss_search`; the boss is a single mutant or a swarm, 50/50 |
+| `GUARDIAN_BUDGETS` | floor 1: 17 / 43.5; floor 2: 20.5 / 46 (21 / 46 and 21.5 / 49 in v0.3.3; 17.5 / 40 and 18.5 / 47 before) | Mutant and swarm guardian budgets, from `sim_guardian_search`; the guardian is a single mutant or a swarm, 50/50 |
 | `ELEMENT_STATUS_CHANCE` | 15% | Chance that a landed elemental hit puts on its element's status (`src/game/element_fx.rs`); power 2 for 3 turns, lightning numbs the struck part for 4. Checked with the elemental conversion sim: an element point now costs the player about 0.4-0.7 logit (wolf), in line with ordinary mutation |
 | Status affinity curve | 5% first point, 0.5% less each, 1% floor | `STATUS_FIRST_STEP`, `STATUS_STEP_DROP`, `STATUS_MIN_STEP` (`src/element.rs`); Chig set the shape, the steps are guesses |
 | `PT_AFFINITY` / `PT_LIGHTNING_AFFINITY` | 0.15 / 0.25 per point | Were 0.25 / 0.5. A body's element total is rounded up once to 0.5 steps, not per part |
@@ -1627,7 +1627,7 @@ extra (a snake head's venom) show as an Effect line in its info panel.
 - **Ash heart** (phoenix, torso). The first time a creature with one is
   killed, it bursts into flame and rises on the same tile in a fresh body of
   its type, mutations included, at half HP, without the heart ("The phoenix
-  bursts into flame and rises from its ashes!"). A boss keeps its seal, so
+  bursts into flame and rises from its ashes!"). A guardian keeps its seal, so
   the stairs stay shut. That kill scores nothing; the second kill
   counts as usual. Sever the heart first and it
   stays dead (and the heart drops, ready to graft). On you, the heart works
@@ -1648,7 +1648,7 @@ extra (a snake head's venom) show as an Effect line in its info panel.
 
 Five species born at intelligence tier 3, like the dragon. Each has a rule
 of its own (src/game/tier3.rs); every number is a guess. Like the dragon,
-they spawn only as a floor's loner (or its boss, or a follower): mutation
+they spawn only as a floor's loner (or its guardian, or a follower): mutation
 never picks one of them as a template for any other role.
 
 - **Stitching (lich).** With nothing to fight, or while its target is 3+
@@ -1807,7 +1807,7 @@ the player can graft it), played in `src/game/grips_and_rising.rs` (tests in
   its corpse where it fell (drawn as its grey glyph): nothing drops, rots
   or scores, though its gear falls. 5 turns later it gets up at half
   health in a fresh body of its type ("The revenant rises again!"); a
-  boss keeps its seal meanwhile. A
+  guardian keeps its seal meanwhile. A
   killing blow of an element its body is weak to (damage multiplier above
   1: a strike's element, burning counts as fire, an elemental poison)
   keeps it down: "The fire keeps the revenant from rising again." Only the

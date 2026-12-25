@@ -3,7 +3,7 @@
 use super::*;
 
 impl Bot<'_> {
-    /// Where to next: loot, a creature to hunt, new ground, the boss, the
+    /// Where to next: loot, a creature to hunt, new ground, the guardian, the
     /// stairs.
     pub(super) fn travel(&mut self, g: &mut Game) -> Option<Action> {
         let me = g.player().pos;
@@ -37,7 +37,7 @@ impl Bot<'_> {
             g.has_explored(*t)
                 && self.skip.get(t).is_none_or(|n| lying(g, *t) > *n)
                 && *t != me
-                && !(sealed && Self::is_boss_room(g, *t))
+                && !(sealed && Self::is_guardian_room(g, *t))
         });
         // Creatures in sight that mind their own business.
         let mut prey: HashSet<(i32, i32)> = HashSet::new();
@@ -48,10 +48,10 @@ impl Bot<'_> {
             for id in g.visible_enemies() {
                 let Some(a) = g.actor(id) else { continue };
                 let left = self.let_go(g, id);
-                if a.role == Some(Role::Boss)
+                if a.role == Some(Role::Guardian)
                     || left
                     || self.style.shy && a.role == Some(Role::Loner)
-                    || sealed && Self::is_boss_room(g, a.pos)
+                    || sealed && Self::is_guardian_room(g, a.pos)
                 {
                     continue;
                 }
@@ -59,7 +59,7 @@ impl Bot<'_> {
             }
             // One that went out of sight: look where it was last.
             if let Some((id, t)) = self.quarry {
-                if t == me || self.let_go(g, id) || sealed && Self::is_boss_room(g, t) {
+                if t == me || self.let_go(g, id) || sealed && Self::is_guardian_room(g, t) {
                     self.quarry = None;
                 } else if prey.is_empty() {
                     prey.insert(t);
@@ -103,9 +103,9 @@ impl Bot<'_> {
                     hunt = Some(n);
                     continue;
                 }
-                // The boss's room is for the end.
+                // The guardian's room is for the end.
                 if taken.contains(&n)
-                    || sealed && !self.boss_on && Self::is_boss_room(g, n) && !Self::is_boss_room(g, me)
+                    || sealed && !self.guardian_on && Self::is_guardian_room(g, n) && !Self::is_guardian_room(g, me)
                 {
                     continue;
                 }
@@ -150,33 +150,34 @@ impl Bot<'_> {
             }
         }
         // Someone going straight for the stairs explores toward them.
-        if let (false, Some(t)) = (self.boss_on, new) {
-            if self.style.clears || known.is_none() || stairs.is_none() && !self.near_boss(g) {
+        if let (false, Some(t)) = (self.guardian_on, new) {
+            if self.style.clears || known.is_none() || stairs.is_none() && !self.near_guardian(g) {
                 let t = if self.style.clears { t } else { self.toward_stairs(g, &from).unwrap_or(t) };
                 self.goal = Some(t);
                 self.why = "explore";
                 return Some(first(t));
             }
         }
-        self.why = "boss or stairs";
+        self.why = "guardian or stairs";
         if sealed {
-            if !self.boss_on {
+            if !self.guardian_on {
                 // Ready first: mulch, then the fight.
-                self.boss_on = true;
+                self.guardian_on = true;
                 if g.mulch > 0 && Self::health(body) < 0.97 {
                     if let Some(a) = self.mulch_heal(g) {
                         return Some(a);
                     }
                 }
             }
-            if self.v.boss_health.is_none() && Self::is_boss_room(g, me) {
-                self.v.boss_health = Some(Self::health(body));
+            if self.v.guardian_health.is_none() && Self::is_guardian_room(g, me) {
+                self.v.guardian_health = Some(Self::health(body));
             }
             // The nearest of them, else the stairs.
-            let mut bosses: Vec<(i32, (i32, i32))> =
+            let mut guardians: Vec<(i32, (i32, i32))> =
                 g.actors.iter().filter(|a| a.body.has_seal()).map(|a| (distance(me, a.pos), a.pos)).collect();
-            bosses.sort();
-            let goal = bosses.iter().find_map(|b| self.way(g, b.1)).or_else(|| g.stairs.and_then(|s| self.way(g, s)));
+            guardians.sort();
+            let goal =
+                guardians.iter().find_map(|b| self.way(g, b.1)).or_else(|| g.stairs.and_then(|s| self.way(g, s)));
             return goal.map(|(s, _)| Action::Move(s.0, s.1));
         }
         if let Some(t) = stairs {
@@ -185,7 +186,7 @@ impl Bot<'_> {
         g.stairs.and_then(|s| self.way(g, s)).map(|(s, _)| Action::Move(s.0, s.1))
     }
 
-    pub(super) fn near_boss(&self, g: &Game) -> bool {
+    pub(super) fn near_guardian(&self, g: &Game) -> bool {
         g.stairs_room.is_some_and(|r| g.rooms[r].distance_to(g.player().pos) <= 2)
     }
 

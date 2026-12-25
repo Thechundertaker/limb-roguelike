@@ -50,7 +50,7 @@ fn on_a_real_floor_a_letter_means_one_species() {
                 }
                 // A Hive's queen or king may have to share one: there are only
                 // three (`a_court_keeps_letters_of_its_own_where_it_can`).
-                let court = |a: &Actor| g.theme == Theme::Hive && a.role == Some(Role::Boss);
+                let court = |a: &Actor| g.theme == Theme::Hive && a.role == Some(Role::Guardian);
                 let mut by_letter: HashMap<char, Species> = HashMap::new();
                 g.actors.iter().skip(1).filter(|a| a.role.is_some() && !a.disguised() && !court(a)).any(|a| {
                     let species = a.species.unwrap();

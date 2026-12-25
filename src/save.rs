@@ -60,7 +60,7 @@ pub mod by_name {
     }
 }
 
-/// Every part template by name: the catalogue, the boss seal and the
+/// Every part template by name: the catalogue, the guardian seal and the
 /// alien parts.
 static PARTS: LazyLock<HashMap<&'static str, &'static PartDef>> = LazyLock::new(|| {
     let others = [&body::SEAL].into_iter().chain(ALIEN_PARTS.iter().copied());

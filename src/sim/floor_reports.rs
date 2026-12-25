@@ -5,7 +5,7 @@ use super::*;
 /// Real generated floors: how many creatures, and how big the groups are.
 /// Only meaningful for the budgets in the code.
 pub(super) fn real_floor_counts(depth: u32) {
-    // Per floor: creatures, rooms, each room's (role, copies), boss creatures.
+    // Per floor: creatures, rooms, each room's (role, copies), guardian creatures.
     type RealFloor = (usize, usize, Vec<(Role, usize)>, usize);
     let rows: Vec<RealFloor> = par_map(&(0..REPORT_REAL_FLOORS).collect::<Vec<u64>>(), |_, seed| {
         let mut g = Game::new(*seed);
@@ -18,8 +18,8 @@ pub(super) fn real_floor_counts(depth: u32) {
                 groups.entry(room).or_insert((role, 0)).1 += 1;
             }
         }
-        let boss = g.actors.iter().filter(|a| a.role == Some(Role::Boss)).count();
-        (g.actors.len() - 1, g.rooms.len(), groups.into_values().collect(), boss)
+        let guardian = g.actors.iter().filter(|a| a.role == Some(Role::Guardian)).count();
+        (g.actors.len() - 1, g.rooms.len(), groups.into_values().collect(), guardian)
     });
     let mut totals: Vec<usize> = rows.iter().map(|r| r.0).collect();
     totals.sort();
@@ -29,7 +29,7 @@ pub(super) fn real_floor_counts(depth: u32) {
     let (low, medium) = (group(Role::Low), group(Role::Medium));
     println!(
         "- floor {depth}, {} real floors (`Game::new`): {:.1} creatures per floor (10th percentile {}, median {}, 90th {}, most {}) in {:.1} rooms; \
-         copies per room: low types {:.2} (largest {:.0}), medium types {:.2} (largest {:.0}); boss creatures {:.1}",
+         copies per room: low types {:.2} (largest {:.0}), medium types {:.2} (largest {:.0}); guardian creatures {:.1}",
         rows.len(),
         mean(totals.iter().map(|n| *n as f64)),
         totals[totals.len() / 10],
@@ -62,7 +62,7 @@ pub(super) fn sim_floors() {
     );
     let depths = sim_depths("1,2,3");
     for &depth in &depths {
-        floor_report(depth, floors::budgets(depth), floors::boss_budgets(depth), REPORT_FLOORS, REPORT_SEEDS);
+        floor_report(depth, floors::budgets(depth), floors::guardian_budgets(depth), REPORT_FLOORS, REPORT_SEEDS);
     }
     println!("\nReal floors:\n");
     for &depth in &depths {
@@ -86,18 +86,18 @@ pub(super) const THEME_SEEDS: u64 = 20;
 pub(super) fn sim_themes() {
     let floors_each: usize = std::env::var("SIM_ROLLS").ok().and_then(|s| s.parse().ok()).unwrap_or(THEME_FLOORS);
     println!("\n## Losses by theme, % ({floors_each} floors of types, {THEME_SEEDS} fights per type)\n");
-    println!("| floor | theme | low type | medium type | loner | boss | room, second low type | room, a medium type | floors with a letter shared |");
+    println!("| floor | theme | low type | medium type | loner | guardian | room, second low type | room, a medium type | floors with a letter shared |");
     println!("|---|---|---|---|---|---|---|---|---|");
     let scale: f32 = std::env::var("SIM_BUDGET").ok().and_then(|s| s.parse().ok()).unwrap_or(1.0);
     for depth in sim_depths("2,3") {
-        let (budgets, boss) = (floors::budgets(depth), floors::boss_budgets(depth));
+        let (budgets, guardian) = (floors::budgets(depth), floors::guardian_budgets(depth));
         let budgets = (budgets.0 * scale, budgets.1 * scale, budgets.2 * scale);
-        let boss = (boss.0 * scale, boss.1 * scale);
+        let guardian = (guardian.0 * scale, guardian.1 * scale);
         let only = std::env::var("SIM_THEMES").unwrap_or_default();
         for theme in
             Theme::ALL.into_iter().filter(|t| only.is_empty() || only.split(',').any(|n| Theme::parse(n) == Some(*t)))
         {
-            let rolls = roll_floors(budgets, boss, theme, depth, floors_each);
+            let rolls = roll_floors(budgets, guardian, theme, depth, floors_each);
             let of = |role: Role| rolls.iter().flat_map(move |f| f.kinds.iter().filter(move |k| k.role == role));
             let copies = |k: &Kind| {
                 floors::group_size(
@@ -113,7 +113,7 @@ pub(super) fn sim_themes() {
                 of(Role::Low).map(Bout::Duel).collect(),
                 of(Role::Medium).map(Bout::Duel).collect(),
                 of(Role::Loner).map(Bout::Duel).collect(),
-                rolls.iter().map(|f| Bout::Boss(&f.boss, Entry::Corridor, false)).collect(),
+                rolls.iter().map(|f| Bout::Guardian(&f.guardian, Entry::Corridor, false)).collect(),
                 room(Role::Low, 1).map(|k| Bout::Room(k, copies(k), Entry::Corridor)).collect(),
                 room(Role::Medium, 0).map(|k| Bout::Room(k, copies(k), Entry::Corridor)).collect(),
             ];
@@ -148,7 +148,7 @@ pub(super) const ALARM_ROOMS: usize = 3;
 #[test]
 #[ignore]
 pub(super) fn sim_alarm() {
-    println!("| floor | theme | rooms | lost % | kills a fight | points killed a fight | losses per 100 points | turns | points in ordinary rooms | losses a floor | boss lost % |\n|---|---|---|---|---|---|---|---|---|---|---|");
+    println!("| floor | theme | rooms | lost % | kills a fight | points killed a fight | losses per 100 points | turns | points in ordinary rooms | losses a floor | guardian lost % |\n|---|---|---|---|---|---|---|---|---|---|---|");
     for depth in sim_depths("3,5") {
         let only = env_list("SIM_THEMES");
         for theme in [Theme::Halls, Theme::Crypts, Theme::Undergrowth, Theme::Hive]
@@ -161,9 +161,9 @@ pub(super) fn sim_alarm() {
             let n = fights.len() as f64;
             let lost = fights.iter().filter(|f| f.0).count() as f64;
             let points: f64 = fights.iter().map(|f| f.2 as f64).sum();
-            let bosses: Vec<(bool, u32, f32, u32)> =
+            let guardians: Vec<(bool, u32, f32, u32)> =
                 par_map(&seeds, |_, seed| alarm_fights(*seed, theme, depth, true)).into_iter().flatten().collect();
-            let boss = 100.0 * bosses.iter().filter(|f| f.0).count() as f64 / bosses.len() as f64;
+            let guardian = 100.0 * guardians.iter().filter(|f| f.0).count() as f64 / guardians.len() as f64;
             let floors: Vec<(f64, f64)> = seeds
                 .iter()
                 .take(100)
@@ -176,7 +176,7 @@ pub(super) fn sim_alarm() {
                 .collect();
             let (rooms, there) = (mean(floors.iter().map(|f| f.0)), mean(floors.iter().map(|f| f.1)));
             println!(
-                "| {depth} | {} | {rooms:.1} | {:.1} | {:.2} | {:.1} | {:.2} | {:.0} | {there:.0} | {:.1} | {boss:.1} |",
+                "| {depth} | {} | {rooms:.1} | {:.1} | {:.2} | {:.1} | {:.2} | {:.0} | {there:.0} | {:.1} | {guardian:.1} |",
                 theme.name(),
                 100.0 * lost / n,
                 fights.iter().map(|f| f.1 as f64).sum::<f64>() / n,
@@ -190,9 +190,9 @@ pub(super) fn sim_alarm() {
 }
 
 /// Fights in a few rooms of one floor, each with the floor as it was: lost,
-/// kills, points killed, turns. With `boss` it is the stairs room instead,
+/// kills, points killed, turns. With `guardian` it is the stairs room instead,
 /// until the seals are gone.
-pub(super) fn alarm_fights(seed: u64, theme: Theme, depth: u32, boss: bool) -> Vec<(bool, u32, f32, u32)> {
+pub(super) fn alarm_fights(seed: u64, theme: Theme, depth: u32, guardian: bool) -> Vec<(bool, u32, f32, u32)> {
     let mut floor = Game::new_themed(seed, Some(theme));
     floor.enter_floor(depth);
     let me = floor_player(&mut floor, depth);
@@ -204,7 +204,7 @@ pub(super) fn alarm_fights(seed: u64, theme: Theme, depth: u32, boss: bool) -> V
             && !floor.special.iter().any(|s| s.room == *r)
     };
     let mut rooms: Vec<usize> = (0..floor.rooms.len()).filter(ordinary).collect();
-    if boss {
+    if guardian {
         rooms = floor.stairs_room.into_iter().collect();
     }
     let mut rng = Rng::new(seed ^ 0xA1A6);
@@ -231,7 +231,7 @@ pub(super) fn alarm_fights(seed: u64, theme: Theme, depth: u32, boss: bool) -> V
         let worth = |g: &Game| g.actors.iter().skip(1).map(|a| a.points).sum::<f32>();
         let (all, before) = (g.actors.len(), worth(&g));
         let (mut turns, mut quiet) = (0, 0);
-        while g.state == RunState::Playing && turns < MAX_TURNS && !(boss && g.seals() == 0) {
+        while g.state == RunState::Playing && turns < MAX_TURNS && !(guardian && g.seals() == 0) {
             let after: Vec<u32> =
                 g.actors.iter().skip(1).filter(|a| a.mind.target == Some(g.player().id)).map(|a| a.id).collect();
             let near = |g: &Game, ids: &[u32]| {
@@ -300,8 +300,8 @@ pub(super) fn sim_special_rooms() {
                 let theme = if depth == 1 { Theme::Halls } else { Theme::ALL[i % Theme::ALL.len()] };
                 let mut rng = roll_rng(i, depth as u64);
                 let kinds = floors::roll_kinds(theme, depth, &mut rng);
-                let boss = floors::roll_boss(theme, &kinds, depth, &mut rng);
-                FloorRoll { kinds, boss }
+                let guardian = floors::roll_guardian(theme, &kinds, depth, &mut rng);
+                FloorRoll { kinds, guardian }
             })
             .collect();
         let lows = || rolls.iter().flat_map(|f| f.kinds.iter().filter(|k| k.role == Role::Low));
@@ -350,7 +350,7 @@ pub(super) fn sim_special_rooms() {
 /// Types per budget tried, and fights per type, in the search.
 pub(super) const SEARCH_TYPES: usize = 200;
 pub(super) const SEARCH_SEEDS: u64 = 20;
-/// Floors of types per boss budget tried in the search.
+/// Floors of types per guardian budget tried in the search.
 pub(super) const SEARCH_FLOORS: usize = 300;
 /// Budgets move in steps of half a point (Chig).
 pub(super) const BUDGET_STEP: f32 = 0.5;
@@ -380,14 +380,14 @@ pub(super) fn role_tally(role: Role, budget: f32, depth: u32) -> Tally {
     pooled(&runs.iter().collect::<Vec<_>>())
 }
 
-/// The judged win % against the boss encounter (from the corridor), all
+/// The judged win % against the guardian encounter (from the corridor), all
 /// floors, and mutants and swarms apart.
-pub(super) fn boss_win(budgets: (f32, f32, f32), boss_budget: (f32, f32), depth: u32) -> (f64, f64, f64) {
-    let rolls = roll_floors(budgets, boss_budget, Theme::Halls, depth, SEARCH_FLOORS);
-    let bouts: Vec<Bout> = rolls.iter().map(|f| Bout::Boss(&f.boss, Entry::Corridor, false)).collect();
+pub(super) fn guardian_win(budgets: (f32, f32, f32), guardian_budget: (f32, f32), depth: u32) -> (f64, f64, f64) {
+    let rolls = roll_floors(budgets, guardian_budget, Theme::Halls, depth, SEARCH_FLOORS);
+    let bouts: Vec<Bout> = rolls.iter().map(|f| Bout::Guardian(&f.guardian, Entry::Corridor, false)).collect();
     let runs = run_bouts(&bouts, depth, SEARCH_SEEDS);
     let all: Vec<&Run> = runs.iter().collect();
-    let win = |swarm: bool| judged(&pooled(&boss_runs(&all, &rolls, swarm)));
+    let win = |swarm: bool| judged(&pooled(&guardian_runs(&all, &rolls, swarm)));
     (judged(&pooled(&all)), win(false), win(true))
 }
 
@@ -409,13 +409,13 @@ pub(super) fn nearest_mid(curve: &[(f32, f64)], band: (f64, f64), floor: f32) ->
 /// The search behind `FLOOR_BUDGETS`. For each floor: the win % of every
 /// role over a range of budgets (a role's types depend on its budget
 /// alone); the low and medium budgets nearest the middle of their bands;
-/// then the boss at 2x every loner budget that keeps the loner in band,
-/// to find a loner budget that suits both; and last what other boss
+/// then the guardian at 2x every loner budget that keeps the loner in band,
+/// to find a loner budget that suits both; and last what other guardian
 /// multipliers would do. Floor 2 never goes below floor 1.
 #[test]
 #[ignore]
 pub(super) fn sim_floor_search() {
-    println!("\n## Floor budget search ({SEARCH_TYPES} types x {SEARCH_SEEDS} fights per budget; boss: {SEARCH_FLOORS} floors x {SEARCH_SEEDS} fights)");
+    println!("\n## Floor budget search ({SEARCH_TYPES} types x {SEARCH_SEEDS} fights per budget; guardian: {SEARCH_FLOORS} floors x {SEARCH_SEEDS} fights)");
     let mut floor_below = (0.0f32, 0.0f32, 0.0f32);
     for depth in [1u32, 2] {
         println!("\n### Floor {depth}: win % (judged) by budget\n");
@@ -443,17 +443,17 @@ pub(super) fn sim_floor_search() {
             }
         }
         let (low, medium) = (picks[0], picks[1]);
-        // The search that found `FLOOR_BUDGETS` tied the boss to 2x the
-        // loner; `sim_boss_search` sets the boss budgets now.
+        // The search that found `FLOOR_BUDGETS` tied the guardian to 2x the
+        // loner; `sim_guardian_search` sets the guardian budgets now.
         let mult = 2.0f32;
-        println!("\nBoss at {mult}x the loner budget, with low {low} and medium {medium}:\n");
-        println!("| loner budget | loner win % | boss budget | boss win % | mutant | swarm | both in band |");
+        println!("\nGuardian at {mult}x the loner budget, with low {low} and medium {medium}:\n");
+        println!("| loner budget | loner win % | guardian budget | guardian win % | mutant | swarm | both in band |");
         println!("|---|---|---|---|---|---|---|");
         let mut both: Vec<(f32, f64)> = Vec::new();
         let mut tried: Vec<(f32, f64, f64)> = Vec::new();
         for (loner, lw) in loner_curve.iter().filter(|(b, w)| *b >= floor_below.2 && in_band(*w, BAND_LONER)) {
-            let (all, mutant, swarm) = boss_win((low, medium, *loner), (loner * mult, loner * mult), depth);
-            let ok = in_band(all, BAND_BOSS);
+            let (all, mutant, swarm) = guardian_win((low, medium, *loner), (loner * mult, loner * mult), depth);
+            let ok = in_band(all, BAND_GUARDIAN);
             println!(
                 "| {loner} | {lw:.1} | {} | {all:.1} | {mutant:.1} | {swarm:.1} | {} |",
                 loner * mult,
@@ -465,20 +465,20 @@ pub(super) fn sim_floor_search() {
             tried.push((*loner, *lw, all));
         }
         // A loner budget that suits both, nearest the middle of the
-        // loner's band; failing that, the one whose boss is nearest its
+        // loner's band; failing that, the one whose guardian is nearest its
         // own band.
         let loner = if both.is_empty() {
-            let off = |w: f64| (w - mid(BAND_BOSS)).abs();
+            let off = |w: f64| (w - mid(BAND_GUARDIAN)).abs();
             tried.iter().min_by(|a, b| off(a.2).total_cmp(&off(b.2))).map_or(picks[2], |t| t.0)
         } else {
             nearest_mid(&both, BAND_LONER, 0.0).0
         };
-        println!("\nSuggested for floor {depth}: low {low}, medium {medium}, loner {loner}, boss {}", loner * mult);
-        println!("\nOther boss multipliers at loner {loner}:\n");
-        println!("| multiplier | boss budget | boss win % | mutant | swarm |");
+        println!("\nSuggested for floor {depth}: low {low}, medium {medium}, loner {loner}, guardian {}", loner * mult);
+        println!("\nOther guardian multipliers at loner {loner}:\n");
+        println!("| multiplier | guardian budget | guardian win % | mutant | swarm |");
         println!("|---|---|---|---|---|");
         for mult in [1.0f32, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0] {
-            let (all, mutant, swarm) = boss_win((low, medium, loner), (loner * mult, loner * mult), depth);
+            let (all, mutant, swarm) = guardian_win((low, medium, loner), (loner * mult, loner * mult), depth);
             println!("| {mult} | {} | {all:.1} | {mutant:.1} | {swarm:.1} |", loner * mult);
         }
         floor_below = (low, medium, loner);
@@ -506,9 +506,9 @@ pub(super) const EASIER: [Easier; 2] = [
     Easier { depth: 3, share: 0.88, low: 4.2, medium: 21.1, loner: 51.2, mutant: 77.6, swarm: 69.0 },
 ];
 
-/// The search behind floors 2 and 3 of `FLOOR_BUDGETS` and `BOSS_BUDGETS`:
+/// The search behind floors 2 and 3 of `FLOOR_BUDGETS` and `GUARDIAN_BUDGETS`:
 /// for each encounter, the loss % by budget and the budget whose losses are
-/// nearest its target (`SIM_FLOORS=3` for one floor). Bosses are searched at the picks just found.
+/// nearest its target (`SIM_FLOORS=3` for one floor). Guardians are searched at the picks just found.
 #[test]
 #[ignore]
 pub(super) fn sim_easier_search() {
@@ -537,77 +537,79 @@ pub(super) fn sim_easier_search() {
             role("loner", Role::Loner, e.loner, old.2),
         );
         for (what, was, old, step, swarm) in [
-            ("mutant", e.mutant, floors::BOSS_GROWTH_BASE.0, 1.0, false),
-            ("swarm", e.swarm, floors::BOSS_GROWTH_BASE.1, 3.0, true),
+            ("mutant", e.mutant, floors::GUARDIAN_GROWTH_BASE.0, 1.0, false),
+            ("swarm", e.swarm, floors::GUARDIAN_GROWTH_BASE.1, 3.0, true),
         ] {
             let top = (old * grow).round();
-            let curve =
-                (-5..=2).map(|i| top + step * i as f32).map(|x| (x, boss_kind_loss(b, x, swarm, e.depth))).collect();
+            let curve = (-5..=2)
+                .map(|i| top + step * i as f32)
+                .map(|x| (x, guardian_kind_loss(b, x, swarm, e.depth)))
+                .collect();
             pick(what, was * e.share, curve);
         }
     }
 }
 
-// ---- Boss budgets, mutant and swarm apart ----
+// ---- Guardian budgets, mutant and swarm apart ----
 
-/// The judged win % against one kind of boss on `SEARCH_FLOORS` floors of
-/// types: every floor's boss forced to a mutant (or a swarm) of a main
-/// type picked as `roll_boss` picks it, on `budget`.
-pub(super) fn boss_kind_win(budgets: (f32, f32, f32), budget: f32, swarm: bool, depth: u32) -> (f64, f64) {
-    let (t, size) = boss_kind_tally(budgets, budget, swarm, depth);
+/// The judged win % against one kind of guardian on `SEARCH_FLOORS` floors of
+/// types: every floor's guardian forced to a mutant (or a swarm) of a main
+/// type picked as `roll_guardian` picks it, on `budget`.
+pub(super) fn guardian_kind_win(budgets: (f32, f32, f32), budget: f32, swarm: bool, depth: u32) -> (f64, f64) {
+    let (t, size) = guardian_kind_tally(budgets, budget, swarm, depth);
     (judged(&t), size)
 }
 
 /// What share of those fights the sim player loses, in %.
-pub(super) fn boss_kind_loss(budgets: (f32, f32, f32), budget: f32, swarm: bool, depth: u32) -> f64 {
-    let (t, _) = boss_kind_tally(budgets, budget, swarm, depth);
+pub(super) fn guardian_kind_loss(budgets: (f32, f32, f32), budget: f32, swarm: bool, depth: u32) -> f64 {
+    let (t, _) = guardian_kind_tally(budgets, budget, swarm, depth);
     t.pct(t.losses)
 }
 
-pub(super) fn boss_kind_tally(budgets: (f32, f32, f32), budget: f32, swarm: bool, depth: u32) -> (Tally, f64) {
-    let plans: Vec<BossPlan> = (0..SEARCH_FLOORS)
+pub(super) fn guardian_kind_tally(budgets: (f32, f32, f32), budget: f32, swarm: bool, depth: u32) -> (Tally, f64) {
+    let plans: Vec<GuardianPlan> = (0..SEARCH_FLOORS)
         .map(|i| {
             let mut rng = roll_rng(i, depth as u64);
             let kinds = floors::roll_kinds_with(budgets, Theme::Halls, depth, &mut rng);
             let main: Vec<&Kind> = kinds.iter().filter(|k| k.role.is_main()).collect();
             let base = main[rng.index(main.len())];
             if swarm {
-                floors::swarm_boss(base, budget)
+                floors::swarm_guardian(base, budget)
             } else {
-                floors::mutant_boss(base, budget, depth, &mut rng)
+                floors::mutant_guardian(base, budget, depth, &mut rng)
             }
         })
         .collect();
-    let bouts: Vec<Bout> = plans.iter().map(|p| Bout::Boss(p, Entry::Corridor, false)).collect();
+    let bouts: Vec<Bout> = plans.iter().map(|p| Bout::Guardian(p, Entry::Corridor, false)).collect();
     let runs = run_bouts(&bouts, depth, SEARCH_SEEDS);
-    let size = plans.iter().map(|p| boss_parts(p).1 as f64).sum::<f64>() / plans.len() as f64;
+    let size = plans.iter().map(|p| guardian_parts(p).1 as f64).sum::<f64>() / plans.len() as f64;
     (pooled(&runs.iter().collect::<Vec<_>>()), size)
 }
 
-/// The search behind `MUTANT_BOSS_MULT` and `SWARM_BOSS_MULT`: on floors
-/// 1 and 2 at `FLOOR_BUDGETS`, the win % against mutant bosses and
+/// The search behind `MUTANT_GUARDIAN_MULT` and `SWARM_GUARDIAN_MULT`: on floors
+/// 1 and 2 at `FLOOR_BUDGETS`, the win % against mutant guardians and
 /// against swarms over a range of multipliers of the loner budget.
 #[test]
 #[ignore]
-pub(super) fn sim_boss_search() {
+pub(super) fn sim_guardian_search() {
     println!(
-        "\n## Boss budget search ({SEARCH_FLOORS} floors x {SEARCH_SEEDS} fights per multiplier, from the corridor)"
+        "\n## Guardian budget search ({SEARCH_FLOORS} floors x {SEARCH_SEEDS} fights per multiplier, from the corridor)"
     );
     for depth in [1u32, 2] {
         let b = floors::budgets(depth);
         println!("\n### Floor {depth}: low {}, medium {}, loner {}\n", b.0, b.1, b.2);
-        println!("Mutant (target: the middle of the boss band, {:.1}%):\n", mid(BAND_BOSS));
+        println!("Mutant (target: the middle of the guardian band, {:.1}%):\n", mid(BAND_GUARDIAN));
         println!("| multiplier | budget | mutant win % |");
         println!("|---|---|---|");
         for mult in [1.0f32, 1.125, 1.25, 1.375, 1.5, 1.625, 1.75, 2.0] {
-            let (m, _) = boss_kind_win(b, b.2 * mult, false, depth);
+            let (m, _) = guardian_kind_win(b, b.2 * mult, false, depth);
             println!("| {mult} | {} | {m:.1} |", b.2 * mult);
         }
         println!("\nSwarm:\n");
         println!("| multiplier | budget | swarm win % | swarm size |");
         println!("|---|---|---|---|");
         for mult in [2.0f32, 2.5, 3.0, 3.25, 3.5, 3.75, 4.0, 4.5] {
-            let (s, n) = boss_kind_win(b, b.2 * mult, true, depth);
+            let (s, n) = guardian_kind_win(b, b.2 * mult, true, depth);
             println!("| {mult} | {} | {s:.1} | {n:.1} |", b.2 * mult);
         }
     }

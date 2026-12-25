@@ -10,7 +10,7 @@ impl Game {
     }
 
     /// Fill the floor: one encounter per room (none in the start room,
-    /// GUESS), the loner alone in one, the boss in the stairs room, and
+    /// GUESS), the loner alone in one, the guardian in the stairs room, and
     /// gear in a third of the rooms. Special rooms get only their rocks
     /// here (`special_rooms` fills them), and what they would have held of
     /// the floor's loot goes to other rooms (Chig: normal loot unchanged).
@@ -62,19 +62,19 @@ impl Game {
             self.form_pack(ids);
         }
         if let Some(r) = self.stairs_room {
-            let from = self.boss_kinds();
-            match roll_boss(self.theme, &from, self.depth, &mut self.rng) {
-                BossPlan::Mutant(kind) => {
+            let from = self.guardian_kinds();
+            match roll_guardian(self.theme, &from, self.depth, &mut self.rng) {
+                GuardianPlan::Mutant(kind) => {
                     for id in self.spawn_group(&kind, r, 1) {
                         self.give_name(id, 1);
                     }
                     self.kinds.push(kind);
                 }
-                BossPlan::Swarm(kind, copies) => {
+                GuardianPlan::Swarm(kind, copies) => {
                     let ids = self.spawn_group(&kind, r, copies);
                     self.name_pack(&ids, 1);
                 }
-                BossPlan::Court(ruler, worker, copies) => {
+                GuardianPlan::Court(ruler, worker, copies) => {
                     for id in self.spawn_group(&ruler, r, 1) {
                         self.give_name(id, 1);
                     }
@@ -191,7 +191,7 @@ impl Game {
         let species: Vec<Species> = self
             .kinds
             .iter()
-            .filter(|k| k.role.is_main() && !matches!(k.role, Role::Boss | Role::Guard))
+            .filter(|k| k.role.is_main() && !matches!(k.role, Role::Guardian | Role::Guard))
             .map(|k| k.species)
             .collect();
         let organ =
@@ -266,9 +266,9 @@ impl Game {
     }
 
     /// Give creature `id` a personal name (Chig: floor loners and mutant
-    /// bosses; a swarm boss's copies go unnamed). Its own random stream,
+    /// guardians; a swarm guardian's copies go unnamed). Its own random stream,
     /// so no other roll moves, and no two living creatures share one.
-    /// `which` is 0 for the loner and 1 for the boss.
+    /// `which` is 0 for the loner and 1 for the guardian.
     pub(crate) fn give_name(&mut self, id: u32, which: u32) {
         let Some((given, _)) = self.new_name(id, which) else { return };
         let Some(a) = self.actors.iter().find(|a| a.id == id) else { return };
@@ -278,7 +278,7 @@ impl Game {
         }
     }
 
-    /// Name a swarm boss as a whole: its copies share "Grishak's pack". One
+    /// Name a swarm guardian as a whole: its copies share "Grishak's pack". One
     /// alone is no pack and goes unnamed. `which` is as for `give_name`.
     pub(super) fn name_pack(&mut self, ids: &[u32], which: u32) {
         let [first, _, ..] = ids else { return };
@@ -299,7 +299,7 @@ impl Game {
         Some((crate::mutate::intern(&name), voice))
     }
 
-    /// Put a boss seal on a body: on the torso, or the root head without one.
+    /// Put a guardian seal on a body: on the torso, or the root head without one.
     pub(crate) fn add_seal(&mut self, body: &mut Body) {
         let holder =
             body.parts.iter().find(|p| p.category() == Category::Structural).or(body.parts.first()).map(|p| p.id);
@@ -308,7 +308,7 @@ impl Game {
     }
 
     /// Spawn one copy of a type. The loner is always aggressive (Chig);
-    /// boss creatures carry a seal and guard the stairs room (GUESS);
+    /// guardian creatures carry a seal and guard the stairs room (GUESS);
     /// backfill creatures never leave their room (Chig).
     pub fn spawn_kind(&mut self, kind: &Kind, pos: (i32, i32), room: Option<usize>) -> u32 {
         // Creature batch 3: a golem, elemental or jotun picks its element.
@@ -318,7 +318,7 @@ impl Game {
             Some(p) => p.0.reissued(&mut self.ids),
             None => kind.body(&mut self.ids),
         };
-        if kind.role == Role::Boss {
+        if kind.role == Role::Guardian {
             self.add_seal(&mut body);
         }
         let id = self.add_creature(kind.species, body, pos);
@@ -359,9 +359,9 @@ impl Game {
         self.rooms.iter().position(|r| r.contains(pos))
     }
 
-    /// Boss seals left on the floor.
+    /// Guardian seals left on the floor.
     pub fn seals(&self) -> usize {
-        let risers = self.rules.rl3.risers.iter().map(|r| &r.actor); // creature batch 3: a boss that will rise again
+        let risers = self.rules.rl3.risers.iter().map(|r| &r.actor); // creature batch 3: a guardian that will rise again
         self.actors.iter().skip(1).chain(risers).map(|a| a.body.parts.iter().filter(|p| p.is_seal()).count()).sum()
     }
 }

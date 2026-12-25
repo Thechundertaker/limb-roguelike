@@ -3,7 +3,7 @@
 //! Five thinking dinosaurs, every one at tier 3 intelligence (a head with
 //! `DRAGON_INTELLIGENCE`, 12): saurornithoides (t2), dromaeosaurus (t3),
 //! zanabazar (t3), achillobator (t4) and tarbosaurus (t5). A tier 3 mind
-//! makes each one loner or boss only (`mutate::natural_tier3`) and gives
+//! makes each one loner or guardian only (`mutate::natural_tier3`) and gives
 //! it the tier 3 behaviours on its own (src/game/tier3_ai.rs): it picks
 //! its fights, calls its shots, rallies its room and breaks off to heal
 //! when hurt. No new rules: every other effect is an existing extra
@@ -212,7 +212,7 @@ mod tests {
             assert_eq!(s.bold(), bold, "{}", s.name());
             assert_eq!(s.group(), crate::creatures::roster::Group::Dinosaur, "{}", s.name());
             assert_eq!(b.intelligence_tier(), 3, "{}: a thinking mind", s.name());
-            assert!(crate::mutate::natural_tier3(s), "{}: loner or boss only", s.name());
+            assert!(crate::mutate::natural_tier3(s), "{}: loner or guardian only", s.name());
             assert!(crate::creatures::families::families(s).contains(&CreatureFamily::Dinosaur), "{}", s.name());
             for p in &b.parts {
                 assert!(part_index(p.def).is_some(), "{}: {} not in ALL_PARTS", s.name(), p.name());

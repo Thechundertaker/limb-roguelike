@@ -46,7 +46,7 @@ pub const ELEMENT_BANE_MULT: f32 = 0.5;
 pub const GEAR_EFFECTIVENESS_PER_POINT: f32 = crate::body::BASE_EFFECTIVENESS;
 
 /// Extras a borrowed affix never passes on: they are about the shape of the
-/// part itself (a trunk that is a hand, a decoy tail, a boss seal), so on a
+/// part itself (a trunk that is a hand, a decoy tail, a guardian seal), so on a
 /// piece of gear they would turn the wearing part into something else.
 /// GUESS (judgement call).
 fn borrowable(e: ExtraEffect) -> bool {

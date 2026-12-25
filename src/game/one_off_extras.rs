@@ -52,7 +52,7 @@ impl Game {
     /// The creature at `idx` was just killed. It drops what its crop
     /// carried; then, if it had an ash heart (`heart`, looked up before the
     /// killing cut) and hasn't risen yet, it rises in a fresh body of its
-    /// type at half HP, without the heart but with the boss seals (`seals`)
+    /// type at half HP, without the heart but with the guardian seals (`seals`)
     /// it still had. Returns true if it rose: the kill gives no score and
     /// nothing respawns.
     pub(super) fn rise_from_ashes(&mut self, idx: usize, heart: Option<PartId>, seals: usize) -> bool {

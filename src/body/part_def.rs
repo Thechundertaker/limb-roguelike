@@ -344,7 +344,7 @@ pub use crate::creatures::arthropods_first::*;
 pub use crate::creatures::first_animals::*;
 pub use crate::creatures::mundane_first::*;
 
-/// The boss-only seal (floors handoff, section 6; the name is "for now").
+/// The guardian-only seal (floors handoff, section 6; the name is "for now").
 /// Not in `ALL_PARTS`: it is never grown, swapped in or grafted, and it
 /// crumbles when it comes off (`Game::cut`). HP and size GUESS.
 pub static SEAL: PartDef =

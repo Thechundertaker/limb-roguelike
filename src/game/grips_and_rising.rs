@@ -29,7 +29,7 @@
 //!   drops, rots or scores (its held and worn gear falls, as the corpse
 //!   can't hold it); it rises in a fresh copy of its type's body (the
 //!   `Actor::proto` kept at spawn, else its species' body), like the
-//!   phoenix's ash heart (a boss keeps its seal, so the stairs stay shut
+//!   phoenix's ash heart (a guardian keeps its seal, so the stairs stay shut
 //!   while it lies there). Only the last, final death drops parts and
 //!   scores. A player who would die instead lies helpless (stunned) for
 //!   `RISE_TURNS` turns with every part back to at least half.
@@ -118,7 +118,7 @@ pub struct RiseWorld {
 /// What rise again does when a creature dies (`Game::plan_rise`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PlannedRise {
-    /// It gets up again later, still carrying this many boss seals.
+    /// It gets up again later, still carrying this many guardian seals.
     Rises { seals: usize },
     /// The killing blow's element is one the body is weak to: it stays
     /// down.
@@ -639,7 +639,7 @@ impl Game {
             None => species.body(&mut self.ids),
         };
         body.halve_hp();
-        // A boss keeps its seal while it lies dead and rises with it
+        // A guardian keeps its seal while it lies dead and rises with it
         // (`Game::seals` counts the risers' seals too).
         for _ in 0..seals {
             self.add_seal(&mut body);

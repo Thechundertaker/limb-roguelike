@@ -143,9 +143,9 @@ fn slow_the_root_head_never_changes() {
                 assert_eq!(head.element, root.element);
                 assert!(head.size >= root.size);
             }
-            let boss = mutate_further(&k, k.points * 2.0, &mut Rng::new(seed));
-            assert_eq!(boss.proto.parts[0].def.name, root.name);
-            assert_eq!(boss.proto.parts[0].id, k.proto.parts[0].id);
+            let guardian = mutate_further(&k, k.points * 2.0, &mut Rng::new(seed));
+            assert_eq!(guardian.proto.parts[0].def.name, root.name);
+            assert_eq!(guardian.proto.parts[0].id, k.proto.parts[0].id);
         }
     }
 }
@@ -418,47 +418,47 @@ fn the_same_rng_makes_the_same_creature() {
             let make = || {
                 let mut rng = Rng::new(seed);
                 let k = make_kind(Role::Loner, budget, &mut rng);
-                let boss = mutate_further(&k, budget * 2.0, &mut rng);
-                (k, boss, rng.next_u64())
+                let guardian = mutate_further(&k, budget * 2.0, &mut rng);
+                (k, guardian, rng.next_u64())
             };
-            let (a, a_boss, a_next) = make();
-            let (b, b_boss, b_next) = make();
+            let (a, a_guardian, a_next) = make();
+            let (b, b_guardian, b_next) = make();
             assert_eq!((a.name, &a.changes, a.glyph, a.points), (b.name, &b.changes, b.glyph, b.points));
             assert_eq!(shape(&a.proto), shape(&b.proto));
-            assert_eq!(shape(&a_boss.proto), shape(&b_boss.proto));
-            assert_eq!(a_boss.name, b_boss.name);
+            assert_eq!(shape(&a_guardian.proto), shape(&b_guardian.proto));
+            assert_eq!(a_guardian.name, b_guardian.name);
             assert_eq!(a_next, b_next);
         }
     }
 }
 
 #[test]
-fn slow_the_boss_form_is_the_same_creature_with_more() {
+fn slow_the_guardian_form_is_the_same_creature_with_more() {
     many_kinds(|k, budget| {
-        let boss = mutate_further(k, budget * 2.0, &mut Rng::new(budget as u64));
-        assert_eq!(boss.role, Role::Boss);
-        assert_eq!(boss.species, k.species);
-        // Only an untouched type may be converted as a boss: then it
+        let guardian = mutate_further(k, budget * 2.0, &mut Rng::new(budget as u64));
+        assert_eq!(guardian.role, Role::Guardian);
+        assert_eq!(guardian.species, k.species);
+        // Only an untouched type may be converted as a guardian: then it
         // keeps its heads and takes the donor's body.
         let untouched = k.history.donor.is_none() && k.history.added.is_empty() && k.history.swapped.is_empty();
-        if boss.history.donor != k.history.donor {
-            assert!(untouched, "{} was converted after other changes", boss.name);
-            assert_sound(&boss.proto, boss.name);
+        if guardian.history.donor != k.history.donor {
+            assert!(untouched, "{} was converted after other changes", guardian.name);
+            assert_sound(&guardian.proto, guardian.name);
             return;
         }
-        assert!(boss.points <= budget * 2.0 && budget_spent(&boss.proto) <= budget * 2.0, "{}", boss.name);
-        assert!(boss.points >= k.points);
-        assert_sound(&boss.proto, boss.name);
+        assert!(guardian.points <= budget * 2.0 && budget_spent(&guardian.proto) <= budget * 2.0, "{}", guardian.name);
+        assert!(guardian.points >= k.points);
+        assert_sound(&guardian.proto, guardian.name);
         // Every part it had is still there, as good or better, and no
         // less accepted.
         for p in &k.proto.parts {
-            let now = boss.proto.part(p.id).unwrap_or_else(|| panic!("{} lost its {}", boss.name, p.name()));
+            let now = guardian.proto.part(p.id).unwrap_or_else(|| panic!("{} lost its {}", guardian.name, p.name()));
             assert_eq!(now.category(), p.category());
             assert!(now.def.point_value() >= p.def.point_value());
             assert!(
                 now.acceptance >= p.acceptance,
                 "{} {}: {} -> {} ({} -> {}) budget {budget}",
-                boss.name,
+                guardian.name,
                 p.name(),
                 p.acceptance,
                 now.acceptance,
@@ -466,9 +466,9 @@ fn slow_the_boss_form_is_the_same_creature_with_more() {
                 now.def.point_value()
             );
         }
-        assert_eq!(boss.glyph.to_ascii_lowercase(), k.glyph.to_ascii_lowercase());
+        assert_eq!(guardian.glyph.to_ascii_lowercase(), k.glyph.to_ascii_lowercase());
     });
-    // A boss with nothing more to spend is the type itself.
+    // A guardian with nothing more to spend is the type itself.
     let k = make_kind(Role::Medium, 12.0, &mut Rng::new(5));
     let same = mutate_further(&k, k.points, &mut Rng::new(5));
     assert_eq!((same.name, shape(&same.proto)), (k.name, shape(&k.proto)));

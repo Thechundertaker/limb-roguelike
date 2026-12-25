@@ -45,7 +45,7 @@ floor.
 ## Creature batch 4 (`arthropods_b4.rs`)
 
 Five arthropods with a tier 3 mind (head intelligence 12), so each is a
-loner or boss only and uses the tier 3 behaviours (rally, retreat and
+loner or guardian only and uses the tier 3 behaviours (rally, retreat and
 heal, called shots, pick its fights). No new rules
 (`src/creatures/arthropods/arthropods_b4.rs`).
 

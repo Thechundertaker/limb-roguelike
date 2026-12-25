@@ -6,7 +6,7 @@ use crate::body::CAT_WHISKERS;
 use crate::body::{
     self, Attack, Body, Category, DamageType, PartId, HUMAN_ARM, HUMAN_FOOT, HUMAN_HAND, HUMAN_HEAD, HUMAN_LEG,
 };
-use crate::game::floors::{self, BossPlan, SMART_LONER_DEPTH};
+use crate::game::floors::{self, GuardianPlan, SMART_LONER_DEPTH};
 use crate::game::{Action, Game, RunState, Species};
 use crate::items::{self, Gear, RangeDef};
 use crate::mutate;
@@ -286,13 +286,15 @@ fn floors_1_and_2_have_no_tier_3_creatures() {
             for k in &kinds {
                 assert!(!mutate::is_smart(k), "floor {depth}, seed {seed}: {}", k.name);
             }
-            // The mutant boss of every type, whichever the floor would pick.
+            // The mutant guardian of every type, whichever the floor would pick.
             for k in kinds.iter().filter(|k| k.role.is_main()) {
-                let BossPlan::Mutant(b) = floors::mutant_boss(k, floors::boss_budgets(depth).0, depth, &mut rng) else {
+                let GuardianPlan::Mutant(b) =
+                    floors::mutant_guardian(k, floors::guardian_budgets(depth).0, depth, &mut rng)
+                else {
                     unreachable!()
                 };
-                assert!(!mutate::is_smart(&b), "floor {depth}, seed {seed}: boss {}", b.name);
-                assert_eq!(b.role, mutate::Role::Boss);
+                assert!(!mutate::is_smart(&b), "floor {depth}, seed {seed}: guardian {}", b.name);
+                assert_eq!(b.role, mutate::Role::Guardian);
             }
         }
         floors::roll_kinds(crate::theme::Theme::Halls, SMART_LONER_DEPTH, &mut Rng::new(seed))
@@ -308,5 +310,5 @@ fn floors_1_and_2_have_no_tier_3_creatures() {
 #[test]
 fn deeper_floors_still_grow_from_the_old_floor_2() {
     assert_eq!(floors::budgets(4), (7.5 * 1.5, 10.5 * 1.5, 16.0 * 1.5));
-    assert_eq!(floors::boss_budgets(6), (20.5 * 2.0, 46.0 * 2.0));
+    assert_eq!(floors::guardian_budgets(6), (20.5 * 2.0, 46.0 * 2.0));
 }

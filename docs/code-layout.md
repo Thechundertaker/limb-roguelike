@@ -56,7 +56,7 @@ declares the files in the folder of its own name (`src/game/`).
   and roaming routes, and species types. Tests there and in
   `src/tests/ai_tests.rs`.
 - `src/game/floors.rs`: entering a generated floor: the budgets, the creature
-  types and room encounters, the boss and its seals, the stairs and what is
+  types and room encounters, the guardian and its seals, the stairs and what is
   left behind, followers, the backfill creature, and what the player sees and
   remembers.
 - `src/game/special_rooms.rs`: vaults, nests, shrines and graft rooms: where
@@ -128,7 +128,7 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/mutate.rs` and its folder: creature types and mutation: picking a
   template (`facts.rs`), spending a budget (`work.rs`), elements
   (`convert.rs`), names (`naming.rs`) and change lists (`describe.rs`).
-- `src/names.rs`: personal names for loners and mutant bosses (voices,
+- `src/names.rs`: personal names for loners and mutant guardians (voices,
   syllables); tests in `src/tests/names_tests.rs`.
 - `src/tests/floor_tests.rs`: tests for floors, the field of view, stairs,
   seals, encounters, followers and backfill through the public API.

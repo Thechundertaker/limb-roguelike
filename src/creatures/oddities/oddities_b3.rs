@@ -730,7 +730,7 @@ pub fn animated_cauldron(ids: &mut IdGen) -> Body {
 // ---- Brazen head: tier 3, size 2, neutral, metal. Intelligent. ----
 
 /// A talking brass head, intelligence 12 (tier 3 behaviours, loner or
-/// boss only); it hops about on its own. Armored brass. GUESS.
+/// guardian only); it hops about on its own. Armored brass. GUESS.
 pub static BRAZEN_HEAD: PartDef = PartDef {
     intelligence: DRAGON_INTELLIGENCE,
     ..with_armour(with_element(
@@ -1122,7 +1122,7 @@ pub fn blight_mother(ids: &mut IdGen) -> Body {
 // ---- Brain in a jar: tier 4, size 1, neutral. Intelligent. ----
 
 /// A floating jar with a brain in it, intelligence 12 (tier 3
-/// behaviours, loner or boss only). GUESS.
+/// behaviours, loner or guardian only). GUESS.
 pub static BRAIN_IN_A_JAR: PartDef = PartDef {
     intelligence: DRAGON_INTELLIGENCE,
     ..head("brain in a jar", &[X, X, X], 20, 1, 5.0, 10, hit("bump", 3, 6, 1, Blunt))
@@ -1902,7 +1902,7 @@ mod tests {
         for (s, _) in OD3_ROSTER {
             let smart = matches!(s, Species::BrazenHead | Species::BrainInAJar);
             assert_eq!(s.body(&mut ids).intelligence_tier() == 3, smart, "{}", s.name());
-            assert_eq!(crate::mutate::natural_tier3(s), smart, "{}: loner or boss only", s.name());
+            assert_eq!(crate::mutate::natural_tier3(s), smart, "{}: loner or guardian only", s.name());
         }
     }
 

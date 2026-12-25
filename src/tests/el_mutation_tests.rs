@@ -269,35 +269,40 @@ fn the_name_reads_fire_rat() {
 }
 
 #[test]
-fn the_boss_keeps_its_element() {
+fn the_guardian_keeps_its_element() {
     let mut seen = 0;
     for (i, k) in elemental_rats(60).into_iter().enumerate() {
         let e = k.history.element.unwrap();
-        let boss = mutate_further(&k, k.points * 2.0, &mut Rng::new(i as u64));
-        assert_eq!(boss.history.element, Some(e), "{}", boss.name);
-        assert!(boss.name.contains(&format!("{} ", e.name())), "{}", boss.name);
+        let guardian = mutate_further(&k, k.points * 2.0, &mut Rng::new(i as u64));
+        assert_eq!(guardian.history.element, Some(e), "{}", guardian.name);
+        assert!(guardian.name.contains(&format!("{} ", e.name())), "{}", guardian.name);
         // An elemented part keeps the element, unless a swap put a part in
         // its place that can't take it (review finding 5): that part comes
         // as it is and is no longer an element pick's.
         for (id, _) in &k.history.elemented {
-            let kept = boss.history.elemented.iter().any(|(p, _)| p == id);
+            let kept = guardian.history.elemented.iter().any(|(p, _)| p == id);
             if kept {
                 assert_eq!(
-                    boss.proto.part(*id).unwrap().def.element,
+                    guardian.proto.part(*id).unwrap().def.element,
                     Some(e),
                     "{}: an elemented part lost it",
-                    boss.name
+                    guardian.name
                 );
             } else {
                 // (A swapped part that mutation had added stays listed as
                 // added only.)
-                let swapped = boss.history.swapped.iter().any(|(p, _)| p == id) || boss.history.added.contains(id);
-                assert!(swapped, "{}: dropped without a swap", boss.name);
+                let swapped =
+                    guardian.history.swapped.iter().any(|(p, _)| p == id) || guardian.history.added.contains(id);
+                assert!(swapped, "{}: dropped without a swap", guardian.name);
             }
         }
         // (A converted body also carries the conversion surcharge.)
-        assert_eq!(boss.points, boss.proto.total_points() + surcharge(&boss.history));
-        assert!(mutate::budget_spent(&boss.proto) + surcharge(&boss.history) <= k.points * 2.0 + 1e-3, "{}", boss.name);
+        assert_eq!(guardian.points, guardian.proto.total_points() + surcharge(&guardian.history));
+        assert!(
+            mutate::budget_spent(&guardian.proto) + surcharge(&guardian.history) <= k.points * 2.0 + 1e-3,
+            "{}",
+            guardian.name
+        );
         seen += 1;
     }
     assert_eq!(seen, 60);
@@ -315,13 +320,18 @@ fn points_hold_through_element_picks() {
             assert_eq!((k.points * 4.0).fract(), 0.0, "{}: {}", k.name, k.points);
             assert!(mutate::budget_spent(&k.proto) + surcharge(&k.history) <= budget + 1e-3, "{}", k.name);
             elemental += k.history.element.is_some() as u32;
-            let boss = mutate_further(&k, budget * 2.0, &mut rng);
-            assert_eq!(boss.points, boss.proto.total_points() + surcharge(&boss.history), "{}", boss.name);
-            assert_eq!((boss.points * 4.0).fract(), 0.0, "{}", boss.name);
-            assert!(
-                mutate::budget_spent(&boss.proto) + surcharge(&boss.history) <= budget * 2.0 + 1e-3,
+            let guardian = mutate_further(&k, budget * 2.0, &mut rng);
+            assert_eq!(
+                guardian.points,
+                guardian.proto.total_points() + surcharge(&guardian.history),
                 "{}",
-                boss.name
+                guardian.name
+            );
+            assert_eq!((guardian.points * 4.0).fract(), 0.0, "{}", guardian.name);
+            assert!(
+                mutate::budget_spent(&guardian.proto) + surcharge(&guardian.history) <= budget * 2.0 + 1e-3,
+                "{}",
+                guardian.name
             );
         }
     }

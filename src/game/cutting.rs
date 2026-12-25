@@ -177,7 +177,7 @@ impl Game {
         };
         // A part that fell with the cut out of HP (a blunt hit can take the
         // target and its holder down at once) is destroyed too.
-        // A boss seal never drops: it crumbles, giving no part and no mulch.
+        // A guardian seal never drops: it crumbles, giving no part and no mulch.
         let (crumbled, mut loose): (Vec<Part>, Vec<Part>) = loose.into_iter().partition(|p| p.is_seal());
         let seal_cut = how == Cut::Sever && crumbled.iter().any(|p| p.id == part);
         self.salvage_loose_cursed_armour(pos, &mut loose, &spent); // item generation: cursed armour drops

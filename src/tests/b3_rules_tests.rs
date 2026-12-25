@@ -378,7 +378,7 @@ fn a_riser_falls_leaves_its_corpse_and_rises_at_half_health() {
 }
 
 #[test]
-fn a_boss_that_will_rise_keeps_the_stairs_sealed() {
+fn a_guardian_that_will_rise_keeps_the_stairs_sealed() {
     let (mut g, id) = riser(4);
     let r = index(&g, id);
     let head = g.actors[r].body.parts[0].id;

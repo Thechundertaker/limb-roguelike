@@ -11,8 +11,10 @@ pub enum Role {
     Medium,
     /// The one always-aggressive type that spawns once, alone.
     Loner,
-    /// The stairs room's sealed encounter.
-    Boss,
+    /// The stairs room's sealed encounter. Called "boss" before 0.7.0, in
+    /// saves too.
+    #[serde(alias = "Boss")]
+    Guardian,
     /// The weak type that refills cleared rooms.
     Backfill,
     /// A vault's guard, a type of its own.
@@ -20,14 +22,14 @@ pub enum Role {
 }
 
 impl Role {
-    /// One of the floor's six main types (or the boss made from one), or a
+    /// One of the floor's six main types (or the guardian made from one), or a
     /// vault's guard: all but the backfill.
     pub fn is_main(self) -> bool {
         self != Role::Backfill
     }
 }
 
-/// What mutation did to a type's body, kept so the boss form can be
+/// What mutation did to a type's body, kept so the guardian form can be
 /// mutated further and the name and change list worked out again.
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 #[serde(default)]
@@ -41,7 +43,7 @@ pub struct History {
     #[serde(with = "crate::save::by_name")]
     pub swapped: Vec<(PartId, &'static PartDef)>,
     /// The element "element pick" chose for the creature (elemental
-    /// damage handoff, section 8), so the name ("fire rat") and the boss
+    /// damage handoff, section 8), so the name ("fire rat") and the guardian
     /// keep it.
     pub element: Option<Element>,
     /// Parts element pick converted to `element`, root head first, with

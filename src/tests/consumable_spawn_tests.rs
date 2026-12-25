@@ -107,7 +107,7 @@ fn floor_spawns_are_two_potions_to_one_organ_from_the_floors_own_types() {
     for seed in 0..150 {
         let g = Game::new(seed);
         let species: Vec<Species> =
-            g.kinds.iter().filter(|k| k.role.is_main() && k.role != Role::Boss).map(|k| k.species).collect();
+            g.kinds.iter().filter(|k| k.role.is_main() && k.role != Role::Guardian).map(|k| k.species).collect();
         for (_, c) in normal_loot(&g) {
             match c.item {
                 Item::Potion(k) => {
@@ -176,7 +176,7 @@ fn kill_rats(role: Role, n: usize, depth: u32) -> u32 {
 #[test]
 fn organ_drop_chance_follows_the_floor_role() {
     assert_eq!(organ_drop_chance(Some(Role::Loner)), DROP_LONER);
-    assert_eq!(organ_drop_chance(Some(Role::Boss)), DROP_LONER);
+    assert_eq!(organ_drop_chance(Some(Role::Guardian)), DROP_LONER);
     assert_eq!(organ_drop_chance(Some(Role::Medium)), DROP_MEDIUM);
     assert_eq!(organ_drop_chance(Some(Role::Low)), DROP_LOW);
     assert_eq!(organ_drop_chance(Some(Role::Backfill)), 0);
@@ -184,7 +184,7 @@ fn organ_drop_chance_follows_the_floor_role() {
     let n = 3000;
     for (role, want) in [
         (Role::Loner, DROP_LONER),
-        (Role::Boss, DROP_LONER),
+        (Role::Guardian, DROP_LONER),
         (Role::Medium, DROP_MEDIUM),
         (Role::Low, DROP_LOW),
         (Role::Backfill, 0),

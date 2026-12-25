@@ -43,7 +43,8 @@ impl Pool {
     fn of(per_role: usize, seeds: u64) -> Pool {
         let mut kinds = Vec::new();
         for depth in DEPTHS {
-            let rolls = roll_floors(floors::budgets(depth), floors::boss_budgets(depth), Theme::Halls, depth, per_role);
+            let rolls =
+                roll_floors(floors::budgets(depth), floors::guardian_budgets(depth), Theme::Halls, depth, per_role);
             for role in [Role::Medium, Role::Loner] {
                 kinds.extend(
                     rolls.iter().filter_map(|f| f.kinds.iter().find(|k| k.role == role)).map(|k| (depth, k.clone())),
@@ -659,7 +660,7 @@ fn sim_organs() {
     println!("\nWhat a kill leaves, by role (won fights), and what a floor's creatures would.\n");
     println!("| floor | role | kills | mulch a kill | organs a kill | creatures a floor | mulch a floor | organs a floor |\n|---|---|---|---|---|---|---|---|");
     for depth in DEPTHS {
-        let rolls = roll_floors(floors::budgets(depth), floors::boss_budgets(depth), Theme::Halls, depth, 100);
+        let rolls = roll_floors(floors::budgets(depth), floors::guardian_budgets(depth), Theme::Halls, depth, 100);
         let counts: Vec<Vec<Option<Role>>> = crate::test_util::par_seeds(0..100, |seed| {
             let mut g = Game::new(seed);
             if depth > 1 {
@@ -668,9 +669,9 @@ fn sim_organs() {
             g.actors.iter().skip(1).map(|a| a.role).collect()
         });
         let (mut mulch, mut organs) = (0.0, 0.0);
-        for role in [Role::Low, Role::Medium, Role::Loner, Role::Boss] {
-            let kinds: Vec<(u32, Kind)> = if role == Role::Boss {
-                rolls.iter().map(|f| (depth, boss_parts(&f.boss).0.clone())).collect()
+        for role in [Role::Low, Role::Medium, Role::Loner, Role::Guardian] {
+            let kinds: Vec<(u32, Kind)> = if role == Role::Guardian {
+                rolls.iter().map(|f| (depth, guardian_parts(&f.guardian).0.clone())).collect()
             } else {
                 rolls
                     .iter()

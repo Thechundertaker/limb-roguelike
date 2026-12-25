@@ -403,7 +403,7 @@ pub struct Game {
     #[serde(default)]
     pub last_seen: Option<last_seen::LastSeen>,
     /// The floor's creature types: 3 low, 2 medium, the loner, then the
-    /// backfill type, then the boss form if the boss is a mutant, then a
+    /// backfill type, then the guardian form if the guardian is a mutant, then a
     /// vault's guard if there is one.
     pub kinds: Vec<Kind>,
     /// The floor's vault, nest and shrine (at most two of them).

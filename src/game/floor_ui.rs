@@ -7,7 +7,7 @@ use super::*;
 /// What the player knows about the floor's stairs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StairsState {
-    /// Locked: this many boss seals are left on the floor.
+    /// Locked: this many guardian seals are left on the floor.
     Sealed(usize),
     Open,
 }

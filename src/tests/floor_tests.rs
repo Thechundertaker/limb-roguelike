@@ -1,14 +1,14 @@
 //! Tests for the floors handoff (2026-12-15) through the public API:
 //! floor generation and replay from the seed, the player's field of
-//! view, the stairs and what is left behind, boss seals, the creature
+//! view, the stairs and what is left behind, guardian seals, the creature
 //! types and room encounters, kills, followers, the backfill creature,
 //! and a fuzz run down several floors. The hooks named `test_...` live at
 //! the end of `game::floors`.
 
 use crate::body::{human, Category, IdGen, LimbPos, Part, PartId, HUMAN_ARM, RAT_LEG};
 use crate::game::floors::{
-    boss_budgets, budgets, group_share, group_size, room_budget, room_copies, Follower, BACKFILL_MAX_PER_ROOM,
-    BACKFILL_TURNS, BOSS_BUDGETS, BUDGET_GROWTH, FLOOR_BUDGETS, FLOOR_GROWTH_BASE, GEAR_ROOM_SHARE, HOARD_GEAR,
+    budgets, group_share, group_size, guardian_budgets, room_budget, room_copies, Follower, BACKFILL_MAX_PER_ROOM,
+    BACKFILL_TURNS, BUDGET_GROWTH, FLOOR_BUDGETS, FLOOR_GROWTH_BASE, GEAR_ROOM_SHARE, GUARDIAN_BUDGETS, HOARD_GEAR,
     LOW_MUTATION_SHARES, ROOM_BUDGET_GROWTH, ROOM_BUDGET_MULT,
 };
 use crate::game::garrison::ARMOURY_GEAR;
@@ -182,9 +182,9 @@ fn two_spots(g: &Game) -> ((i32, i32), (i32, i32)) {
     (tiles[0], tiles[tiles.len() - 1])
 }
 
-/// A boss copy of one of the floor's low types on `pos`, frozen.
-fn boss_copy(g: &mut Game, pos: (i32, i32)) -> u32 {
-    let kind = Kind { role: Role::Boss, ..g.kinds[0].clone() };
+/// A guardian copy of one of the floor's low types on `pos`, frozen.
+fn guardian_copy(g: &mut Game, pos: (i32, i32)) -> u32 {
+    let kind = Kind { role: Role::Guardian, ..g.kinds[0].clone() };
     let id = g.spawn_kind(&kind, pos, g.stairs_room);
     freeze(g);
     id
@@ -647,14 +647,14 @@ fn one_part_left_behind_is_worded_in_the_singular() {
 // ---- 4. Seals ----
 
 #[test]
-fn every_boss_creature_has_exactly_one_seal_and_nothing_else_has_any() {
+fn every_guardian_creature_has_exactly_one_seal_and_nothing_else_has_any() {
     for seed in 0..40 {
         let g = Game::new(seed);
-        let mut bosses = 0;
+        let mut guardians = 0;
         for a in g.actors.iter().skip(1) {
             let seals = a.body.parts.iter().filter(|p| p.is_seal()).count();
-            if a.role == Some(Role::Boss) {
-                bosses += 1;
+            if a.role == Some(Role::Guardian) {
+                guardians += 1;
                 assert_eq!(seals, 1, "seed {seed}");
                 let seal = a.body.parts.iter().find(|p| p.is_seal()).unwrap();
                 assert_eq!(seal.name(), "seal");
@@ -663,8 +663,8 @@ fn every_boss_creature_has_exactly_one_seal_and_nothing_else_has_any() {
                 assert_eq!(seals, 0, "seed {seed}");
             }
         }
-        assert!(bosses >= 1, "seed {seed}");
-        assert_eq!(g.seals(), bosses);
+        assert!(guardians >= 1, "seed {seed}");
+        assert_eq!(g.seals(), guardians);
         assert!(!g.player().body.has_seal());
     }
 }
@@ -697,7 +697,7 @@ fn a_seal_cut_off_or_destroyed_crumbles_and_opens_the_stairs_with_its_creature_a
     for how in [Cut::Sever, Cut::Destroy] {
         let mut g = empty_floor(8);
         let (spot, _) = two_spots(&g);
-        let id = boss_copy(&mut g, spot);
+        let id = guardian_copy(&mut g, spot);
         let seal = seal_of(&g, id);
         let parts = g.actor(id).unwrap().body.parts.len();
         g.test_cut(id, seal, "you", how);
@@ -712,30 +712,30 @@ fn a_seal_cut_off_or_destroyed_crumbles_and_opens_the_stairs_with_its_creature_a
         }
         let stairs = g.stairs.unwrap();
         teleport(&mut g, stairs);
-        assert!(g.player_act(Action::Descend), "{how:?}: the stairs are open with the boss alive");
+        assert!(g.player_act(Action::Descend), "{how:?}: the stairs are open with the guardian alive");
     }
 }
 
-/// `boss_and_twin`'s game, spots, creatures and the parts that hold the seal.
-type BossAndTwin = (Game, (i32, i32), (i32, i32), u32, u32, PartId, PartId);
+/// `guardian_and_twin`'s game, spots, creatures and the parts that hold the seal.
+type GuardianAndTwin = (Game, (i32, i32), (i32, i32), u32, u32, PartId, PartId);
 
 /// `a_seal_lost_with_the_part_it_hangs_from_crumbles_too`'s floor: a
-/// boss copy of the first low type at `a` and the same creature without a
-/// seal at `b`, frozen. Also the boss's part that holds the seal and the
+/// guardian copy of the first low type at `a` and the same creature without a
+/// seal at `b`, frozen. Also the guardian's part that holds the seal and the
 /// twin's matching part.
-fn boss_and_twin(seed: u64, chance: i32) -> BossAndTwin {
+fn guardian_and_twin(seed: u64, chance: i32) -> GuardianAndTwin {
     let mut g = empty_floor(seed);
     g.mulch_chance = chance;
     let (a, b) = two_spots(&g);
-    let id = boss_copy(&mut g, a);
+    let id = guardian_copy(&mut g, a);
     // The same creature without a seal, to compare what falls.
     let plain = g.kinds[0].clone();
     let twin = g.spawn_kind(&plain, b, None);
     freeze(&mut g);
     let holder = g.actor(id).unwrap().body.holder_of(seal_of(&g, id)).unwrap().0;
     let twin_holder = {
-        let (boss, other) = (&g.actor(id).unwrap().body, &g.actor(twin).unwrap().body);
-        let i = boss.parts.iter().position(|p| p.id == holder).unwrap();
+        let (guardian, other) = (&g.actor(id).unwrap().body, &g.actor(twin).unwrap().body);
+        let i = guardian.parts.iter().position(|p| p.id == holder).unwrap();
         other.parts[i].id
     };
     (g, a, b, id, twin, holder, twin_holder)
@@ -744,11 +744,11 @@ fn boss_and_twin(seed: u64, chance: i32) -> BossAndTwin {
 #[test]
 fn a_seal_lost_with_the_part_it_hangs_from_crumbles_too() {
     // A floor whose first low type lives on without the part that holds
-    // the seal (a dead boss rots its boss-only parts into mulch too), and
+    // the seal (a dead guardian rots its guardian-only parts into mulch too), and
     // whose copies don't pick their own element (golem, elemental, jotun),
-    // so boss and twin drop the same.
+    // so guardian and twin drop the same.
     let seed = find_seed(9..109, |seed| {
-        let (mut g, _, _, id, _, holder, _) = boss_and_twin(seed, 0);
+        let (mut g, _, _, id, _, holder, _) = guardian_and_twin(seed, 0);
         if mutate::picks_random_element(g.kinds[0].species) {
             return None;
         }
@@ -756,7 +756,7 @@ fn a_seal_lost_with_the_part_it_hangs_from_crumbles_too() {
         g.actor(id).is_some().then_some(seed)
     });
     for chance in [0, 100] {
-        let (mut g, a, b, id, twin, holder, twin_holder) = boss_and_twin(seed, chance);
+        let (mut g, a, b, id, twin, holder, twin_holder) = guardian_and_twin(seed, chance);
         g.test_cut(id, holder, "you", Cut::Sever);
         g.test_cut(twin, twin_holder, "you", Cut::Sever);
         assert_eq!(g.seals(), 0);
@@ -775,7 +775,7 @@ fn a_seal_on_a_corpse_gives_no_part_no_mulch_and_no_points() {
         let mut g = empty_floor(10);
         g.mulch_chance = chance;
         let (a, b) = two_spots(&g);
-        let id = boss_copy(&mut g, a);
+        let id = guardian_copy(&mut g, a);
         let plain = g.kinds[0].clone();
         let twin = g.spawn_kind(&plain, b, None);
         freeze(&mut g);
@@ -816,13 +816,13 @@ fn the_player_can_aim_at_a_seal_and_break_it() {
     let mut g = empty_floor(13);
     let b = human(g.ids());
     g.set_player_body(b);
-    // A boss that frightens when hit (a chattering skull) must not make
+    // A guardian that frightens when hit (a chattering skull) must not make
     // the player panic and back off mid-test.
     crate::test_util::graft(&mut g, 0, &crate::creatures::mundane_b3::FEARLESS_HEART, None);
     let next = beside(&g, g.player().pos);
-    let id = boss_copy(&mut g, next);
+    let id = guardian_copy(&mut g, next);
     let seal = seal_of(&g, id);
-    // The rest of the boss is far too tough to kill by accident.
+    // The rest of the guardian is far too tough to kill by accident.
     for p in g.actors.iter_mut().find(|a| a.id == id).unwrap().body.parts.iter_mut().filter(|p| !p.is_seal()) {
         p.hp = 1_000_000;
     }
@@ -842,12 +842,12 @@ fn the_player_can_aim_at_a_seal_and_break_it() {
 }
 
 #[test]
-fn a_boss_phoenix_that_rises_from_its_ashes_keeps_its_seal() {
+fn a_guardian_phoenix_that_rises_from_its_ashes_keeps_its_seal() {
     // Like a revenant, it is not dead yet: the stairs stay shut until the
     // second death.
     let mut g = empty_floor(17);
     let (spot, _) = two_spots(&g);
-    let id = g.spawn_kind(&Kind::plain(Species::Phoenix, Role::Boss), spot, g.stairs_room);
+    let id = g.spawn_kind(&Kind::plain(Species::Phoenix, Role::Guardian), spot, g.stairs_room);
     freeze(&mut g);
     assert_eq!(g.seals(), 1);
     let head = g.actor(id).unwrap().body.parts[0].id;
@@ -866,7 +866,7 @@ fn a_boss_phoenix_that_rises_from_its_ashes_keeps_its_seal() {
 fn a_phoenix_whose_seal_was_broken_rises_without_one() {
     let mut g = empty_floor(17);
     let (spot, _) = two_spots(&g);
-    let id = g.spawn_kind(&Kind::plain(Species::Phoenix, Role::Boss), spot, g.stairs_room);
+    let id = g.spawn_kind(&Kind::plain(Species::Phoenix, Role::Guardian), spot, g.stairs_room);
     freeze(&mut g);
     let body = &g.actor(id).unwrap().body;
     let (head, seal) = (body.parts[0].id, body.parts.iter().find(|p| p.is_seal()).unwrap().id);
@@ -896,15 +896,16 @@ fn budgets_come_from_the_table_then_grow_a_quarter_of_the_growth_base_per_floor(
     for depth in 1..12 {
         let (low, medium, loner) = budgets(depth);
         assert!(low < medium && medium < loner, "floor {depth}");
-        let (mutant, swarm) = boss_budgets(depth);
+        let (mutant, swarm) = guardian_budgets(depth);
         assert!(loner < mutant && mutant < swarm, "floor {depth}");
         if depth > 1 {
             assert!(
-                boss_budgets(depth).0 > boss_budgets(depth - 1).0 && boss_budgets(depth).1 > boss_budgets(depth - 1).1
+                guardian_budgets(depth).0 > guardian_budgets(depth - 1).0
+                    && guardian_budgets(depth).1 > guardian_budgets(depth - 1).1
             );
         }
         if depth <= 3 {
-            assert_eq!(boss_budgets(depth), BOSS_BUDGETS[depth as usize - 1]);
+            assert_eq!(guardian_budgets(depth), GUARDIAN_BUDGETS[depth as usize - 1]);
         }
         if depth > 1 {
             assert!(budgets(depth).0 > budgets(depth - 1).0);
@@ -1008,8 +1009,8 @@ fn free_element_points(a: &crate::game::Actor, k: &Kind) -> f32 {
 
 /// Everything sections 4 to 6 say about a floor the moment it is made.
 fn check_floor(g: &Game, what: &str) {
-    // Six main types and the backfill type, then the boss form if the
-    // boss is a mutant.
+    // Six main types and the backfill type, then the guardian form if the
+    // guardian is a mutant.
     let roles: Vec<Role> = g.kinds.iter().map(|k| k.role).collect();
     let main = [Role::Low, Role::Low, Role::Low, Role::Medium, Role::Medium, Role::Loner, Role::Backfill];
     assert_eq!(roles[..7], main, "{what}");
@@ -1019,9 +1020,9 @@ fn check_floor(g: &Game, what: &str) {
     let vault = g.special.iter().any(|s| s.kind == SpecialKind::Vault);
     // A Hive has a ruler and her workers instead (`subtype_tests.rs`).
     let court = g.theme == Theme::Hive;
-    let mutant = !court && roles.contains(&Role::Boss);
-    let bosses = if court { 2 } else { mutant as usize };
-    let rest: Vec<Role> = std::iter::repeat_n(Role::Boss, bosses).chain(vault.then_some(Role::Guard)).collect();
+    let mutant = !court && roles.contains(&Role::Guardian);
+    let guardians = if court { 2 } else { mutant as usize };
+    let rest: Vec<Role> = std::iter::repeat_n(Role::Guardian, guardians).chain(vault.then_some(Role::Guard)).collect();
     // A Menagerie has more low and medium types after the first seven.
     let more = g.kinds[7..]
         .iter()
@@ -1072,13 +1073,16 @@ fn check_floor(g: &Game, what: &str) {
         };
         assert!(here.iter().all(same_type), "{what}: room {r} mixes types");
         if r == stairs {
-            assert!(here.iter().all(|a| a.role == Some(Role::Boss)), "{what}: only boss creatures in the stairs room");
+            assert!(
+                here.iter().all(|a| a.role == Some(Role::Guardian)),
+                "{what}: only guardian creatures in the stairs room"
+            );
             let base = g.kinds[..6]
                 .iter()
                 .find(|k| k.species == first.species.unwrap())
-                .unwrap_or_else(|| panic!("{what}: the boss comes from a main type"));
+                .unwrap_or_else(|| panic!("{what}: the guardian comes from a main type"));
             if mutant {
-                assert_eq!(here.len(), 1, "{what}: a mutant boss is one creature");
+                assert_eq!(here.len(), 1, "{what}: a mutant guardian is one creature");
                 assert!(first.points >= base.points, "{what}");
             } else {
                 // A swarm: as many as the budget buys and the room fits
@@ -1086,7 +1090,7 @@ fn check_floor(g: &Game, what: &str) {
                 let kind =
                     g.kinds[..6].iter().find(|k| k.species == first.species.unwrap() && k.changes == first.changes);
                 let kind = kind.unwrap_or_else(|| panic!("{what}: the swarm is a main type"));
-                let buys = ((boss_budgets(g.depth).1 / kind.points.max(0.5)).floor() as usize).max(1);
+                let buys = ((guardian_budgets(g.depth).1 / kind.points.max(0.5)).floor() as usize).max(1);
                 assert_eq!(here.len(), buys.min(g.rooms[r].area() as usize - 1), "{what}: swarm size");
                 for a in &here {
                     assert_eq!(a.points, kind.points + free_element_points(a, kind), "{what}");
@@ -1095,7 +1099,11 @@ fn check_floor(g: &Game, what: &str) {
             }
             for a in &here {
                 if g.tier_of(a) < 3 {
-                    assert_eq!(g.temperament_of(a), Temperament::Territorial, "{what}: bosses guard the stairs room");
+                    assert_eq!(
+                        g.temperament_of(a),
+                        Temperament::Territorial,
+                        "{what}: guardians guard the stairs room"
+                    );
                 }
                 assert!(a.body.has_seal());
             }
@@ -1155,10 +1163,13 @@ fn check_floor(g: &Game, what: &str) {
         let extra = all.split_off(all.len() - ARMOURY_GEAR);
         assert_eq!(g.room_at(extra[0].0), g.room_at(extra[1].0), "{what}: both in the armoury");
     }
-    // A Dragon Hoard's boss room gets its pieces last too.
+    // A Dragon Hoard's guardian room gets its pieces last too.
     if g.theme == Theme::DragonHoard {
         let extra = all.split_off(all.len() - HOARD_GEAR);
-        assert!(extra.iter().all(|(p, _)| g.room_at(*p) == Some(stairs)), "{what}: the hoard is in the boss's room");
+        assert!(
+            extra.iter().all(|(p, _)| g.room_at(*p) == Some(stairs)),
+            "{what}: the hoard is in the guardian's room"
+        );
     }
     let (shed, gear) = all.split_at(all.len().saturating_sub(want));
     for (p, x) in shed {
@@ -1189,7 +1200,7 @@ fn check_floor(g: &Game, what: &str) {
 }
 
 #[test]
-fn slow_every_floor_has_its_types_one_encounter_per_room_a_lone_loner_and_a_sealed_boss() {
+fn slow_every_floor_has_its_types_one_encounter_per_room_a_lone_loner_and_a_sealed_guardian() {
     for seed in 0..40 {
         let mut g = Game::new(seed);
         check_floor(&g, &format!("seed {seed} floor 1"));
@@ -1220,9 +1231,9 @@ fn slow_every_floor_has_its_types_one_encounter_per_room_a_lone_loner_and_a_seal
 }
 
 #[test]
-fn slow_the_boss_is_a_mutant_about_half_the_time_and_a_swarm_the_rest() {
+fn slow_the_guardian_is_a_mutant_about_half_the_time_and_a_swarm_the_rest() {
     let runs = 300;
-    let mutants = (0..runs).filter(|seed| Game::new(*seed).kinds.iter().any(|k| k.role == Role::Boss)).count();
+    let mutants = (0..runs).filter(|seed| Game::new(*seed).kinds.iter().any(|k| k.role == Role::Guardian)).count();
     assert!(
         (runs as usize * 35 / 100..=runs as usize * 65 / 100).contains(&mutants),
         "{mutants} mutants in {runs} floors"
@@ -1233,7 +1244,7 @@ fn slow_the_boss_is_a_mutant_about_half_the_time_and_a_swarm_the_rest() {
 fn a_swarm_that_does_not_fit_its_room_is_cut_to_the_free_tiles() {
     let mut g = empty_floor(14);
     let room = other_room(&g);
-    let kind = Kind { role: Role::Boss, ..g.kinds[0].clone() };
+    let kind = Kind { role: Role::Guardian, ..g.kinds[0].clone() };
     let area = g.rooms[room].area() as usize;
     let ids = g.spawn_group(&kind, room, area + 50);
     assert_eq!(ids.len(), area, "every free tile and no more");
@@ -1532,13 +1543,13 @@ fn a_follower_that_somehow_carries_a_seal_loses_it_on_the_stairs() {
     // up in play; if it ever does, the seal must not lock the next floor.
     let mut g = Game::new(8);
     freeze(&mut g);
-    let boss = g.actors.iter().find(|a| a.body.has_seal()).unwrap().clone();
+    let guardian = g.actors.iter().find(|a| a.body.has_seal()).unwrap().clone();
     go_down(&mut g);
-    g.followers.push(Follower { actor: boss.clone(), turns: 2 });
+    g.followers.push(Follower { actor: guardian.clone(), turns: 2 });
     wait_for_followers(&mut g);
-    let a = g.actor(boss.id).expect("it arrived");
+    let a = g.actor(guardian.id).expect("it arrived");
     assert!(!a.body.has_seal());
-    assert_eq!(a.body.parts.len(), boss.body.parts.len() - 1);
+    assert_eq!(a.body.parts.len(), guardian.body.parts.len() - 1);
     assert_eq!(g.seals(), 0);
     go_down(&mut g);
     assert_eq!(g.depth, 3);

@@ -23,7 +23,7 @@ use LimbPos::{Lower, Upper};
 // ---- Local helpers (the shared part and body helpers are in `creatures::parts`) ----
 
 /// Intelligence of the doc's intelligent creatures: tier 3 behaviours,
-/// loner or boss only (`mutate::natural_tier3`).
+/// loner or guardian only (`mutate::natural_tier3`).
 const HU3_SAGE: f32 = 12.0;
 
 /// An arm (upper limb with a hand slot): name, HP, size, accuracy.
