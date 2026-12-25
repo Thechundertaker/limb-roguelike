@@ -44,7 +44,7 @@ sarcosuchus and shantungosaurus at size 4 (the list has 4, 5 and 5).
 
 Five thinking dinosaurs (`src/creatures/dinosaurs/dinos_b4.rs`, group
 Dinosaur; 75 in the group). Every one has a tier 3 mind (a head with
-intelligence 12), so it only comes as a floor's loner or boss and uses
+intelligence 12), so it only comes as a floor's loner or guardian and uses
 the tier 3 behaviours on its own: it picks its fights, calls its shots,
 rallies its room and breaks off to heal when hurt. No new rules.
 

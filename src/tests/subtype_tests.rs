@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::creatures::roster::Group;
-use crate::game::floors::{self, BossPlan};
+use crate::game::floors::{self, GuardianPlan};
 use crate::game::hive::ALARM_TURNS;
 use crate::game::statues::WAKE_REACH;
 use crate::game::{Action, Game, Species, Temperament, PLAYER_ID};
@@ -76,7 +76,7 @@ fn slow_only_the_subtype_or_its_group_is_placed() {
                 for a in g.actors.iter().skip(1) {
                     assert!(ok(a.species.unwrap()), "{what}: {}", a.name());
                 }
-                for role in [Role::Boss, Role::Loner] {
+                for role in [Role::Guardian, Role::Loner] {
                     assert!(g.actors.iter().any(|a| a.role == Some(role)), "{what}: no {role:?}");
                 }
                 out.push(((theme.name(), depth), g.kinds[..6].iter().filter(|k| !kin.has(k.species)).count()));
@@ -145,14 +145,14 @@ fn a_hive_is_ruled_by_one_queen_or_king() {
     let courts = par_seeds(0..40, |seed| {
         let depth = [3, 5, 9, 15][seed as usize % 4];
         let g = floor(seed, Theme::Hive, depth);
-        let boss: Vec<_> = g.actors.iter().filter(|a| a.role == Some(Role::Boss)).collect();
+        let guardian: Vec<_> = g.actors.iter().filter(|a| a.role == Some(Role::Guardian)).collect();
         let rules =
             |s: Species| matches!(s, Species::GiantAntQueen | Species::GiantBeeQueen | Species::GiantTermiteKing);
-        let rulers: Vec<Species> = boss.iter().filter_map(|a| a.species).filter(|s| rules(*s)).collect();
+        let rulers: Vec<Species> = guardian.iter().filter_map(|a| a.species).filter(|s| rules(*s)).collect();
         assert_eq!(rulers.len(), 1, "seed {seed} floor {depth}");
-        assert!((4..=16).contains(&boss.len()), "seed {seed} floor {depth}: {} in all", boss.len());
+        assert!((4..=16).contains(&guardian.len()), "seed {seed} floor {depth}: {} in all", guardian.len());
         let last = |s: Species| s.name().split(' ').next_back().unwrap();
-        for a in &boss {
+        for a in &guardian {
             assert!(a.body.has_seal() && a.mind.room == g.stairs_room, "seed {seed}");
             let s = a.species.unwrap();
             let kind = if rulers[0] == Species::GiantBeeQueen {
@@ -165,8 +165,8 @@ fn a_hive_is_ruled_by_one_queen_or_king() {
             assert!(rules(s) || last(s) == kind, "seed {seed}: {} round a {}", s.name(), rulers[0].name());
         }
         // Worth a swarm's budget, all told.
-        let worth: f32 = boss.iter().map(|a| a.points).sum();
-        let budget = floors::boss_budgets(depth).1;
+        let worth: f32 = guardian.iter().map(|a| a.points).sum();
+        let budget = floors::guardian_budgets(depth).1;
         assert!(worth <= budget + 0.1 && worth > budget * 0.7, "seed {seed} floor {depth}: {worth} of {budget}");
         rulers[0]
     });
@@ -199,8 +199,8 @@ fn called(g: &Game) -> BTreeSet<u32> {
 }
 
 fn of_rooms(g: &Game, rooms: &[usize]) -> BTreeSet<u32> {
-    let boss = |a: &crate::game::Actor| a.role == Some(Role::Boss);
-    g.actors.iter().filter(|a| a.mind.room.is_some_and(|r| rooms.contains(&r)) && !boss(a)).map(|a| a.id).collect()
+    let guardian = |a: &crate::game::Actor| a.role == Some(Role::Guardian);
+    g.actors.iter().filter(|a| a.mind.room.is_some_and(|r| rooms.contains(&r)) && !guardian(a)).map(|a| a.id).collect()
 }
 
 #[test]
@@ -276,22 +276,22 @@ fn the_called_give_up_and_only_the_players_blows_call() {
 }
 
 #[test]
-fn hurting_the_boss_calls_the_next_rooms_but_no_alarm_draws_it_out() {
-    let (g, boss) = find_seed(0..100, |seed| {
+fn hurting_the_guardian_calls_the_next_rooms_but_no_alarm_draws_it_out() {
+    let (g, guardian) = find_seed(0..100, |seed| {
         let mut g = floor(seed, Theme::Hive, 3);
         let stairs = g.stairs_room.unwrap();
         let near = next_door(&g, stairs);
         let theirs = of_rooms(&g, &near);
         let from = *theirs.first()?;
-        let boss = g.actors.iter().find(|a| a.role == Some(Role::Boss)).unwrap().id;
+        let guardian = g.actors.iter().find(|a| a.role == Some(Role::Guardian)).unwrap().id;
         strike(&mut g, 0, from);
-        assert!(g.actors.iter().all(|a| a.role != Some(Role::Boss) || a.rules.alarmed == 0));
+        assert!(g.actors.iter().all(|a| a.role != Some(Role::Guardian) || a.rules.alarmed == 0));
         let mut fresh = floor(seed, Theme::Hive, 3);
-        strike(&mut fresh, 0, boss);
+        strike(&mut fresh, 0, guardian);
         assert_eq!(called(&fresh), theirs);
-        Some((fresh, boss))
+        Some((fresh, guardian))
     });
-    assert_eq!(g.actor(boss).unwrap().rules.alarmed, 0);
+    assert_eq!(g.actor(guardian).unwrap().rules.alarmed, 0);
 }
 
 #[test]
@@ -534,7 +534,7 @@ fn a_court_keeps_letters_of_its_own_where_it_can() {
         let mut rng = Rng::new(seed);
         let depth = 3 + seed as u32 % 10;
         let kinds = floors::roll_kinds(Theme::Hive, depth, &mut rng);
-        let BossPlan::Court(ruler, worker, n) = floors::roll_boss(Theme::Hive, &kinds, depth, &mut rng) else {
+        let GuardianPlan::Court(ruler, worker, n) = floors::roll_guardian(Theme::Hive, &kinds, depth, &mut rng) else {
             panic!("a court")
         };
         assert!(n >= 3 && ruler.species != worker.species, "{n} workers");

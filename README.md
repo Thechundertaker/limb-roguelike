@@ -15,7 +15,7 @@ end a fight with is rarely the one you started it with. Written in Rust with
   be yours: legs, heads, wings, venom glands, a phoenix's ash heart.
 - Rotting parts turn into mulch, which heals you, grows new slots and
   evolves what you have.
-- Floors only go down. Break the boss's seals, then pick one of two floors
+- Floors only go down. Break the guardian's seals, then pick one of two floors
   at the stairs.
 - Runs are endless, and death is final.
 

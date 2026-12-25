@@ -21,7 +21,7 @@
 //!   (`way_to`); one that has nothing to go for steps off (`leave_embers`).
 //!
 //! What a body can cross is `Body::moves`; what a creature uses of it is
-//! `Game::moves` (a boss never leaves the ground, Chig).
+//! `Game::moves` (a guardian never leaves the ground, Chig).
 
 use super::*;
 use crate::element::Element;
@@ -54,11 +54,11 @@ pub struct TerrainState {
 }
 
 impl Game {
-    /// What an actor crosses of its own accord or can be put on. Boss
+    /// What an actor crosses of its own accord or can be put on. Guardian
     /// creatures keep to walkable ground, so a seal can always be reached
     /// (Chig).
     pub fn moves(&self, who: &Actor) -> Moves {
-        if who.role == Some(Role::Boss) {
+        if who.role == Some(Role::Guardian) {
             Moves::ON_FOOT
         } else {
             who.body.moves()
@@ -683,11 +683,11 @@ mod tests {
     }
 
     #[test]
-    fn a_boss_stays_on_the_ground() {
+    fn a_guardian_stays_on_the_ground() {
         let mut g = split(Tile::Chasm, 5..=6);
         let i = spawn(&mut g, Species::Dragon, (8, 4));
         assert!(g.can_stand(i, (6, 4)));
-        g.actors[i].role = Some(Role::Boss);
+        g.actors[i].role = Some(Role::Guardian);
         assert!(!g.can_stand(i, (6, 4)));
         let id = g.actors[i].id;
         g.knock_back(PLAYER_ID, id, 2);

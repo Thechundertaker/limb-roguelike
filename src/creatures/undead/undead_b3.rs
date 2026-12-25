@@ -1647,7 +1647,7 @@ pub fn grim_reaper(ids: &mut IdGen) -> Body {
     )
 }
 
-// ---- Koschei: tier 5, size 3, Metal, intelligent (boss). ----
+// ---- Koschei: tier 5, size 3, Metal, intelligent (guardian). ----
 
 pub static KOSCHEI_SKULL: PartDef =
     PartDef { intelligence: 12.0, ..head("koschei crowned skull", UD3_H, 18, 2, 5.0, 10, sharp("bite", 3, 5, 2)) };
@@ -1838,7 +1838,7 @@ mod tests {
         ] {
             check_body(name, &b, size);
         }
-        // The four intelligent ones think at tier 3 (loner or boss only).
+        // The four intelligent ones think at tier 3 (loner or guardian only).
         for b in [death_knight(&mut ids), barrow_king(&mut ids), wild_huntsman(&mut ids), koschei(&mut ids)] {
             assert_eq!(b.intelligence_tier(), 3);
         }

@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 
 use crate::body;
 use crate::creatures::roster::Group;
-use crate::game::floors::{self, BossPlan, MAIN_KINDS};
+use crate::game::floors::{self, GuardianPlan, MAIN_KINDS};
 use crate::game::grips_and_rising::RISE_TURNS;
 use crate::game::second_life::SECOND_LIFE_CHANCE;
 use crate::game::{Action, Cut, Game, Species, Temperament, DIRECTIONS, PLAYER_ID};
@@ -32,7 +32,7 @@ fn singles() -> impl Iterator<Item = (Theme, Group)> {
 
 // ---- Who lives there ----
 
-/// Chig: every main type, the boss, the refill creatures, nests and vault
+/// Chig: every main type, the guardian, the refill creatures, nests and vault
 /// guards. Deep floors too, where few of a group fit a budget.
 #[test]
 fn slow_nobody_else_is_ever_placed() {
@@ -50,7 +50,7 @@ fn slow_nobody_else_is_ever_placed() {
                     g.spawn_backfill();
                 }
                 refills += g.actors.iter().filter(|a| a.role == Some(Role::Backfill)).count();
-                assert!(g.actors.iter().any(|a| a.role == Some(Role::Boss)), "{what}: a boss");
+                assert!(g.actors.iter().any(|a| a.role == Some(Role::Guardian)), "{what}: a guardian");
                 for k in &g.kinds {
                     assert_eq!(k.species.group(), group, "{what}: {}", k.name);
                 }
@@ -354,14 +354,14 @@ fn one_kill_in_four_gets_up_once_more_and_pays_once() {
 }
 
 #[test]
-fn bosses_others_kills_and_other_floors_stay_down() {
+fn guardians_others_kills_and_other_floors_stay_down() {
     for seed in 0..60 {
         for case in 0..5 {
             let mut g = field(seed);
             let i = spawn_as(&mut g, Species::Rat, (9, 4), Temperament::Skittish);
             let id = g.actors[i].id;
             match case {
-                0 => g.actors[i].role = Some(Role::Boss),
+                0 => g.actors[i].role = Some(Role::Guardian),
                 1 => g.theme = Theme::Crypts,
                 2 => g.actors[i].rules.rl3.risen = 1,
                 3 => g.actors[i].rules.d3.risen = true,
@@ -383,7 +383,7 @@ fn they_get_up_in_their_own_body() {
         let mut g = Game::new_themed(seed, Some(Theme::Battlefield));
         g.enter_floor(3);
         assert!(g.actors.iter().skip(1).all(|a| a.proto.is_some()));
-        let ids: Vec<u32> = g.actors.iter().skip(1).filter(|a| a.role != Some(Role::Boss)).map(|a| a.id).collect();
+        let ids: Vec<u32> = g.actors.iter().skip(1).filter(|a| a.role != Some(Role::Guardian)).map(|a| a.id).collect();
         for id in ids {
             let was = names(&g.actor(id).unwrap().body);
             kill(&mut g, id, "you");
@@ -497,15 +497,15 @@ fn risers_and_springs_are_saved() {
     assert_eq!((back.theme, back.map.tile(12, 4)), (Theme::Battlefield, Tile::Spring));
 }
 
-/// The boss is one of the floor's group, a mutant or a swarm.
+/// The guardian is one of the floor's group, a mutant or a swarm.
 #[test]
-fn bosses_come_from_the_group() {
+fn guardians_come_from_the_group() {
     for (theme, group) in singles() {
         for seed in 0..30 {
             let mut rng = Rng::new(seed);
             let kinds = floors::roll_kinds(theme, 4, &mut rng);
-            let (BossPlan::Mutant(k) | BossPlan::Swarm(k, _) | BossPlan::Court(k, ..)) =
-                floors::roll_boss(theme, &kinds, 4, &mut rng);
+            let (GuardianPlan::Mutant(k) | GuardianPlan::Swarm(k, _) | GuardianPlan::Court(k, ..)) =
+                floors::roll_guardian(theme, &kinds, 4, &mut rng);
             assert_eq!(k.species.group(), group, "{} seed {seed}", theme.name());
         }
     }

@@ -18,9 +18,9 @@ pub fn budgets(depth: u32) -> (f32, f32, f32) {
     (b.0 * grow, b.1 * grow, b.2 * grow)
 }
 
-/// The boss budgets on a floor: (mutant, swarm).
-pub fn boss_budgets(depth: u32) -> (f32, f32) {
-    let (b, grow) = budget_row(&BOSS_BUDGETS, BOSS_GROWTH_BASE, depth);
+/// The guardian budgets on a floor: (mutant, swarm).
+pub fn guardian_budgets(depth: u32) -> (f32, f32) {
+    let (b, grow) = budget_row(&GUARDIAN_BUDGETS, GUARDIAN_GROWTH_BASE, depth);
     (b.0 * grow, b.1 * grow)
 }
 
@@ -44,7 +44,7 @@ pub const THEMED_KINDS: usize = 3;
 /// A floor's creature types: 3 low, 2 medium, the loner, then the
 /// backfill type (the lowest-tier template among them, barely mutated).
 /// The six main types each have a letter of their own; the backfill type,
-/// like a mutant boss, keeps the letter of the one it comes from. On a
+/// like a mutant guardian, keeps the letter of the one it comes from. On a
 /// floor of two groups `THEMED_KINDS` of the six come from those; on one
 /// for a single group or kin they all do (`Theme::home`). A Menagerie has
 /// more low and medium types after the backfill (`pens`).
@@ -128,59 +128,59 @@ pub fn roll_kinds_with((low, medium, loner): (f32, f32, f32), theme: Theme, dept
     kinds
 }
 
-/// What the boss encounter will be.
+/// What the guardian encounter will be.
 #[derive(Clone, Debug)]
 // One a floor: the size gap costs nothing.
 #[allow(clippy::large_enum_variant)]
-pub enum BossPlan {
-    /// One copy of a main type mutated up to the boss budget.
+pub enum GuardianPlan {
+    /// One copy of a main type mutated up to the guardian budget.
     Mutant(Kind),
-    /// As many copies of a main type as the boss budget buys.
+    /// As many copies of a main type as the guardian budget buys.
     Swarm(Kind, usize),
     /// A Hive's: one ruler and so many workers.
     Court(Kind, Kind, usize),
 }
 
-/// Roll the boss encounter from a floor's types: 50/50 a mutant or a
+/// Roll the guardian encounter from a floor's types: 50/50 a mutant or a
 /// swarm of a random main type (Chig), of the first six. In a Giants' Hall
 /// it is never a swarm, in a Dragon Hoard always one dragon, and in a Hive a
 /// queen or king with a swarm (Chig).
-pub fn roll_boss(theme: Theme, kinds: &[Kind], depth: u32, rng: &mut Rng) -> BossPlan {
-    roll_boss_with(theme, kinds, boss_budgets(depth), depth, rng)
+pub fn roll_guardian(theme: Theme, kinds: &[Kind], depth: u32, rng: &mut Rng) -> GuardianPlan {
+    roll_guardian_with(theme, kinds, guardian_budgets(depth), depth, rng)
 }
 
-/// `roll_boss` for explicit (mutant, swarm) budgets (the budget sim).
-pub fn roll_boss_with(
+/// `roll_guardian` for explicit (mutant, swarm) budgets (the budget sim).
+pub fn roll_guardian_with(
     theme: Theme,
     kinds: &[Kind],
     (mutant, swarm): (f32, f32),
     depth: u32,
     rng: &mut Rng,
-) -> BossPlan {
+) -> GuardianPlan {
     if theme == Theme::Hive {
         return super::super::hive::court(kinds, swarm, depth, rng);
     }
     let mut main: Vec<&Kind> = kinds
         .iter()
         .take(MAIN_KINDS)
-        .filter(|k| k.role.is_main() && !matches!(k.role, Role::Boss | Role::Guard))
+        .filter(|k| k.role.is_main() && !matches!(k.role, Role::Guardian | Role::Guard))
         .collect();
     let alone = matches!(theme, Theme::GiantsHall | Theme::DragonHoard);
     if let (Theme::DragonHoard, Home::Kin(dragons, _)) = (theme, theme.home()) {
         main.retain(|k| dragons.has(k.species));
         if main.is_empty() {
-            return mutant_boss(&dragon(dragons, kinds, mutant, rng), mutant, depth, rng);
+            return mutant_guardian(&dragon(dragons, kinds, mutant, rng), mutant, depth, rng);
         }
     }
     let base = main[rng.index(main.len())];
     if alone || rng.percent(50) {
-        mutant_boss(base, mutant, depth, rng)
+        mutant_guardian(base, mutant, depth, rng)
     } else {
-        swarm_boss(base, swarm)
+        swarm_guardian(base, swarm)
     }
 }
 
-/// A plain dragon for the boss of a Dragon Hoard none of whose types is
+/// A plain dragon for the guardian of a Dragon Hoard none of whose types is
 /// one: worth at most `budget`, and with a letter of its own if it can.
 pub(super) fn dragon(dragons: Kin, kinds: &[Kind], budget: f32, rng: &mut Rng) -> Kind {
     let mut all: Vec<Species> =
@@ -196,20 +196,20 @@ pub(super) fn dragon(dragons: Kin, kinds: &[Kind], budget: f32, rng: &mut Rng) -
 /// One copy of `base` mutated further up to `budget`. Before
 /// `SMART_LONER_DEPTH`, one that grows into tier 3 (extra heads) is
 /// rerolled, as the floor's types are, and in the end left as it was.
-pub fn mutant_boss(base: &Kind, budget: f32, depth: u32, rng: &mut Rng) -> BossPlan {
+pub fn mutant_guardian(base: &Kind, budget: f32, depth: u32, rng: &mut Rng) -> GuardianPlan {
     for _ in 0..mutate::REROLLS {
-        let boss = mutate::mutate_further(base, budget, rng);
-        if depth >= SMART_LONER_DEPTH || !mutate::is_smart(&boss) {
-            return BossPlan::Mutant(boss);
+        let guardian = mutate::mutate_further(base, budget, rng);
+        if depth >= SMART_LONER_DEPTH || !mutate::is_smart(&guardian) {
+            return GuardianPlan::Mutant(guardian);
         }
     }
-    BossPlan::Mutant(Kind { role: Role::Boss, ..base.clone() })
+    GuardianPlan::Mutant(Kind { role: Role::Guardian, ..base.clone() })
 }
 
 /// As many copies of `base` as `budget` buys (at least one).
-pub fn swarm_boss(base: &Kind, budget: f32) -> BossPlan {
+pub fn swarm_guardian(base: &Kind, budget: f32) -> GuardianPlan {
     let copies = (budget / base.points.max(0.5)).floor().max(1.0) as usize;
-    BossPlan::Swarm(Kind { role: Role::Boss, ..base.clone() }, copies)
+    GuardianPlan::Swarm(Kind { role: Role::Guardian, ..base.clone() }, copies)
 }
 
 /// Every room on a floor has the same encounter budget (Chig,
@@ -277,13 +277,13 @@ pub(crate) fn article(name: &str) -> &'static str {
 /// Organ drop chance (percent) on a kill, by the creature's floor role
 /// (consumables handoff, section 3): the loner `DROP_LONER`, the two
 /// medium types and a vault's guard (GUESS) `DROP_MEDIUM`, the three low types `DROP_LOW`, backfill
-/// nothing. Boss creatures (a mutant or a swarm copy) count as the loner
+/// nothing. Guardian creatures (a mutant or a swarm copy) count as the loner
 /// (GUESS). Creatures with no floor role (the player, arena creatures,
 /// brood young and other mid-fight spawns) drop none.
 pub fn organ_drop_chance(role: Option<Role>) -> i32 {
     use crate::consumables::{DROP_LONER, DROP_LOW, DROP_MEDIUM};
     match role {
-        Some(Role::Loner | Role::Boss) => DROP_LONER,
+        Some(Role::Loner | Role::Guardian) => DROP_LONER,
         Some(Role::Medium | Role::Guard) => DROP_MEDIUM,
         Some(Role::Low) => DROP_LOW,
         Some(Role::Backfill) | None => 0,
@@ -294,7 +294,7 @@ pub fn organ_drop_chance(role: Option<Role>) -> i32 {
 pub(in crate::game) fn fixed_temperament(role: Role) -> Option<Temperament> {
     match role {
         Role::Loner => Some(Temperament::Aggressive),
-        Role::Boss | Role::Guard => Some(Temperament::Territorial),
+        Role::Guardian | Role::Guard => Some(Temperament::Territorial),
         Role::Low | Role::Medium | Role::Backfill => None,
     }
 }

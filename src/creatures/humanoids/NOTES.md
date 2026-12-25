@@ -38,7 +38,7 @@ mace; two for the ettin). Tools with no gear item (gnome pick, knocker
 hammer, dwarf and orc axes, the dokkaebi's magic club) are natural extras
 that strike with every bump. The intelligent six (night hag, succubus,
 valkyrie, witch, djinn, erlking) have intelligence 12: tier 3 behaviours,
-loner or boss only. The jotun is element-less: the rules builder picks
+loner or guardian only. The jotun is element-less: the rules builder picks
 its element at spawn. Shared batch 3 rules sit on parts as data:
 Hollow (blemmyes), Element-fed (nixie, dryad, cambion, vodyanoy, devil,
 efreet, marid, erlking).

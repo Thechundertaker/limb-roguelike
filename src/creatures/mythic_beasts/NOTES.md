@@ -47,7 +47,7 @@ sim (see `docs/balance/`).
 Five more mythic beasts (`src/creatures/mythic_beasts/beasts_b4.rs`, group
 mythic beasts), so the group holds 75. All five are **tier 3
 intelligence** (a head of intelligence 12): they come only alone or as
-bosses and use the tier 3 behaviours (called shots at your weak spot,
+guardians and use the tier 3 behaviours (called shots at your weak spot,
 retreat to heal, rally, picking their fights). No new rules: the pooka
 wears the rakshasa's disguise (`Shapeshifter`; the giveaway limb a
 disguise shows is now the shapeshifter's own first limb, a horse leg on

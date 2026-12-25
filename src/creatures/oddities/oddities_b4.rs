@@ -4,7 +4,7 @@
 //! and the living grimoire (tier 3), the clockwork oracle (tier 4) and
 //! the mycelial mind (tier 5). The grimoire, the oracle and the mind
 //! have tier 3 intelligence (a head of intelligence 12): they are loner
-//! or boss only (`mutate::natural_tier3`) and get the tier 3 behaviours
+//! or guardian only (`mutate::natural_tier3`) and get the tier 3 behaviours
 //! for free (called shots, rally, retreat and heal, pick their fights:
 //! src/game/tier3_ai.rs). No new rules: every effect is an existing
 //! `ExtraEffect`, status or element. Every number is a GUESS, tuned in
@@ -173,7 +173,7 @@ pub fn animated_chandelier(ids: &mut IdGen) -> Body {
 // ---- Living grimoire: tier 3, size 2, neutral. Intelligent. ----
 
 /// A spellbook that flies and casts, intelligence 12 (tier 3
-/// behaviours, loner or boss only). Its covers snap shut on whatever
+/// behaviours, loner or guardian only). Its covers snap shut on whatever
 /// comes close. GUESS.
 pub static GRIMOIRE_COVERS: PartDef = PartDef {
     intelligence: DRAGON_INTELLIGENCE,

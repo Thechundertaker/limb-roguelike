@@ -65,7 +65,7 @@ impl Game {
         body.parts
             .iter()
             .skip(1)
-            // A boss never swaps its seal away: a seal only ever crumbles.
+            // A guardian never swaps its seal away: a seal only ever crumbles.
             .filter(|p| {
                 !p.is_seal() && p.category() == kind && p.effectiveness() < part.effectiveness() && stronger(p.id)
             })

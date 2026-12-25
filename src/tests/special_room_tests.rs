@@ -431,17 +431,18 @@ fn slow_nobody_takes_a_prize_and_nothing_backfills_vaults_and_shrines() {
 }
 
 #[test]
-fn the_guard_keeps_out_of_the_boss_roll_and_the_organ_pool() {
+fn the_guard_keeps_out_of_the_guardian_roll_and_the_organ_pool() {
     let (g, _) = with_room(3, |_, s| s.kind == SpecialKind::Vault);
     let guard = g.kinds.iter().find(|k| k.role == Role::Guard).expect("listed for the run screen");
     let only: Vec<_> = g.kinds.iter().filter(|k| k.role == Role::Low).cloned().chain([guard.clone()]).collect();
     for seed in 0..40 {
-        let boss = match crate::game::floors::roll_boss(crate::theme::Theme::Halls, &only, 3, &mut Rng::new(seed)) {
-            crate::game::floors::BossPlan::Mutant(k)
-            | crate::game::floors::BossPlan::Swarm(k, _)
-            | crate::game::floors::BossPlan::Court(k, ..) => k,
-        };
-        assert!(only[..3].iter().any(|k| k.species == boss.species));
+        let guardian =
+            match crate::game::floors::roll_guardian(crate::theme::Theme::Halls, &only, 3, &mut Rng::new(seed)) {
+                crate::game::floors::GuardianPlan::Mutant(k)
+                | crate::game::floors::GuardianPlan::Swarm(k, _)
+                | crate::game::floors::GuardianPlan::Court(k, ..) => k,
+            };
+        assert!(only[..3].iter().any(|k| k.species == guardian.species));
     }
 }
 

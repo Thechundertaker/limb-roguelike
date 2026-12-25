@@ -134,9 +134,9 @@ fn play_to(g: &mut Game, stop: Step) {
                 let part = g.player().body.parts.iter().find(ready).expect("a part at 10%").id;
                 assert!(g.player_act(Action::UpgradePart { part }), "{:?}", g.log.last());
             }
-            Step::Boss => {
+            Step::Guardian => {
                 assert_eq!(g.seals(), 2);
-                fight(g, |g| step(g) != Step::Boss);
+                fight(g, |g| step(g) != Step::Guardian);
             }
             Step::Stairs => {
                 let stairs = g.stairs.unwrap();
@@ -330,7 +330,7 @@ fn every_hint_fires_once_when_its_thing_happens() {
 }
 
 #[test]
-fn a_boss_and_a_follower_get_their_hints() {
+fn a_guardian_and_a_follower_get_their_hints() {
     let mut g = bare_arena(1, (3, 4));
     let mut watch = HintWatch::new(&g);
     let mut seen = Seen::default();

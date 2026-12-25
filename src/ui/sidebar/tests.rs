@@ -122,15 +122,15 @@ fn stairs_notes_say_sealed_or_open() {
     for notes in [stairs_notes(Some(StairsState::Sealed(3)), false), stairs_notes(Some(StairsState::Open), true)] {
         assert!(notes.windows(2).all(|w| w[0].len() > w[1].len()));
     }
-    assert_eq!(stairs_hover_text(Some(StairsState::Sealed(1))), "Sealed: 1 boss seal left");
-    assert_eq!(stairs_hover_text(Some(StairsState::Sealed(4))), "Sealed: 4 boss seals left");
+    assert_eq!(stairs_hover_text(Some(StairsState::Sealed(1))), "Sealed: 1 seal left");
+    assert_eq!(stairs_hover_text(Some(StairsState::Sealed(4))), "Sealed: 4 seals left");
     assert_eq!(stairs_hover_text(Some(StairsState::Open)), "Open: stand here and press >");
 }
 
 #[test]
-fn boss_and_loner_are_marked() {
-    assert_eq!(role_text(Some(Role::Boss), true), Some("Boss: carries a seal"));
-    assert_eq!(role_text(Some(Role::Boss), false), Some("Boss: its seal is gone"));
+fn guardian_and_loner_are_marked() {
+    assert_eq!(role_text(Some(Role::Guardian), true), Some("Guardian: carries a seal"));
+    assert_eq!(role_text(Some(Role::Guardian), false), Some("Guardian: its seal is gone"));
     assert_eq!(role_text(Some(Role::Loner), false), Some("Loner: hunts alone"));
     for role in [Some(Role::Low), Some(Role::Medium), Some(Role::Backfill), None] {
         assert_eq!(role_text(role, false), None);

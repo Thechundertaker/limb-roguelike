@@ -43,7 +43,7 @@ pub enum Step {
     Disabled,
     Mend,
     Evolve,
-    Boss,
+    Guardian,
     Stairs,
 }
 
@@ -63,7 +63,7 @@ pub const STEPS: [(Step, i32); 16] = [
     (Step::Disabled, 4),
     (Step::Mend, 4),
     (Step::Evolve, 5),
-    (Step::Boss, 6),
+    (Step::Guardian, 6),
     (Step::Stairs, 6),
 ];
 
@@ -212,9 +212,10 @@ impl Game {
                 "A part with 10% acceptance can be upgraded into a better one.",
                 "Press [Tab], select the part marked 10% or more and press [P].",
             ],
-            Step::Boss => {
-                &["The stairs are sealed. Each of these dogs carries a boss seal.", "Kill both to open the stairs."]
-            }
+            Step::Guardian => &[
+                "The stairs are sealed. Each of these dogs carries a guardian's seal.",
+                "Kill both to open the stairs.",
+            ],
             Step::Stairs => {
                 &["The seals are gone. Walk onto the > and press [>] or [Enter] to go down.", "That ends the tutorial."]
             }
@@ -298,7 +299,7 @@ impl Game {
             Step::Wait | Step::Graft | Step::Slot | Step::Fill | Step::Evolve => t.done >= 1,
             Step::Rat => !self.tutorial_has(Species::Rat),
             Step::Aim => t.done >= 1 || enemies == 0,
-            Step::Beetle | Step::Boss => enemies == 0,
+            Step::Beetle | Step::Guardian => enemies == 0,
             Step::Gather => self.mulch_at(spot(2, 2, 1)) == 0,
             Step::Heal => body.parts.iter().filter(|p| p.category() == Category::Limb).all(|p| p.hp >= p.max_hp()),
             Step::Crab => enemies == 0 || body.parts.iter().any(|p| p.disabled),

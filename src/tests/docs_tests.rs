@@ -181,7 +181,7 @@ fn creature_docs() -> String {
         "Every species as it spawns, unmutated. Glyph: the first letter of the \
          last word of its name, a capital from size class 4, bold from size \
          class 5. Mind: its intelligence tier (3 means it comes only as a \
-         loner or a boss). Type: prey, neutral or predator, which sets the \
+         loner or a guardian). Type: prey, neutral or predator, which sets the \
          temperament weights below. Points: the body's point value (the \
          score for a kill; gear it is handed adds to that). Parts: every \
          part but the extras. Extras and effects: extras, and other parts \

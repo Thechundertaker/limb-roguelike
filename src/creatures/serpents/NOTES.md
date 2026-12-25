@@ -54,7 +54,7 @@ Five more dragons and serpents (`src/creatures/serpents/serpents_b4.rs`,
 group Serpent, which now holds 75; Chig 2026-12-21). No rules of their
 own: every effect is an existing extra. Fafnir, Ryujin and Nidhogg are
 **tier 3 intelligence** (a talking dragon's head, intelligence 12), so
-they only come as loners and bosses. The glass serpent is the joint
+they only come as loners and guardians. The glass serpent is the joint
 snake's bigger cousin: it carries the same rejoining sinews (bone knit:
 its cut pieces crawl back). Current sim win % in `docs/balance/tier-bands.md`.
 

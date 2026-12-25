@@ -2,7 +2,7 @@
 //!
 //! Five thinking animals, all born at intelligence tier 3 (a head of
 //! intelligence 12, like the dragon): chimpanzee, orangutan, raven,
-//! cockatoo and orca. Being tier 3 they spawn only as loners or bosses
+//! cockatoo and orca. Being tier 3 they spawn only as loners or guardians
 //! (`mutate::natural_tier3`) and use every tier 3 behaviour
 //! (src/game/tier3_ai.rs): retreat and heal, called shots, rally, pick
 //! their fights. Bodies are head-rooted like the other mundane animals,

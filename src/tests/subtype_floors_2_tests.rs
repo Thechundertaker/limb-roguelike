@@ -5,7 +5,7 @@
 
 use crate::body;
 use crate::game::floors::{
-    self, budgets, group_share, group_size, room_budget, BossPlan, HOARD_GEAR, MAIN_KINDS, WOLF_DEN_SHARE,
+    self, budgets, group_share, group_size, room_budget, GuardianPlan, HOARD_GEAR, MAIN_KINDS, WOLF_DEN_SHARE,
 };
 use crate::game::hunting_packs::{ARRIVAL_SPARED_TURNS, PACK_PATIENCE};
 use crate::game::special_rooms::{guard_budget, SpecialKind};
@@ -26,7 +26,7 @@ fn at_home(theme: Theme, s: Species) -> bool {
 
 // ---- Who lives there, and when ----
 
-/// Chig: every main type, the boss, the refill creatures, nests and vault
+/// Chig: every main type, the guardian, the refill creatures, nests and vault
 /// guards are of the subtype, or of its category where none of it fits.
 #[test]
 fn slow_only_the_subtype_or_its_category_is_placed() {
@@ -124,7 +124,7 @@ fn giants_halls_are_a_few_huge_rooms_with_wide_doors() {
     });
 }
 
-/// Chig: one giant a room, never a group, the boss included.
+/// Chig: one giant a room, never a group, the guardian included.
 #[test]
 fn giants_live_one_to_a_room() {
     par_seeds(0..40, |seed| {
@@ -135,7 +135,7 @@ fn giants_live_one_to_a_room() {
             for r in 0..g.rooms.len() {
                 assert!(g.actors.iter().filter(|a| a.mind.room == Some(r)).count() <= 1, "{what}: room {r}");
             }
-            assert_eq!(g.actors.iter().filter(|a| a.role == Some(Role::Boss)).count(), 1, "{what}");
+            assert_eq!(g.actors.iter().filter(|a| a.role == Some(Role::Guardian)).count(), 1, "{what}");
             assert!(g.special.iter().all(|s| s.kind != SpecialKind::Nest), "{what}");
             // Each is worth a vault's guard, bar what no part costs.
             let budget = guard_budget(depth);
@@ -167,12 +167,12 @@ fn one_dragon_guards_three_pieces_of_gear() {
         for depth in [5, 7, 15] {
             g.enter_floor(depth);
             let what = format!("seed {seed} floor {depth}");
-            let bosses: Vec<_> = g.actors.iter().filter(|a| a.role == Some(Role::Boss)).collect();
-            assert_eq!(bosses.len(), 1, "{what}");
+            let guardians: Vec<_> = g.actors.iter().filter(|a| a.role == Some(Role::Guardian)).collect();
+            assert_eq!(guardians.len(), 1, "{what}");
             assert!(
-                bosses[0].species.unwrap().families().contains(&CreatureFamily::Dragon),
+                guardians[0].species.unwrap().families().contains(&CreatureFamily::Dragon),
                 "{what}: {}",
-                bosses[0].name()
+                guardians[0].name()
             );
             let room = g.rooms[g.stairs_room.unwrap()];
             let finds: Vec<(i32, i32)> = g
@@ -181,7 +181,7 @@ fn one_dragon_guards_three_pieces_of_gear() {
                 .filter(|(p, x)| room.contains(*p) && !std::ptr::eq(x.def, &crate::items::ROCK))
                 .map(|(p, _)| *p)
                 .collect();
-            // The floor's own gear may add a piece, and the boss one it let
+            // The floor's own gear may add a piece, and the guardian one it let
             // go of, a weapon worse than its bare claws.
             assert!((HOARD_GEAR..=HOARD_GEAR + 2).contains(&finds.len()), "{what}: {}", finds.len());
             let normal =
@@ -198,9 +198,9 @@ fn the_hoard_never_lacks_its_dragon() {
     for seed in 0..60 {
         let kinds: Vec<Kind> = [Species::Rat, Species::Wolf].map(|s| Kind::plain(s, Role::Low)).to_vec();
         for depth in [3, 5, 30] {
-            let boss = floors::roll_boss(Theme::DragonHoard, &kinds, depth, &mut Rng::new(seed));
-            let BossPlan::Mutant(k) = boss else { panic!("one dragon") };
-            assert!(at_home(Theme::DragonHoard, k.species) && k.role == Role::Boss, "{}", k.name);
+            let guardian = floors::roll_guardian(Theme::DragonHoard, &kinds, depth, &mut Rng::new(seed));
+            let GuardianPlan::Mutant(k) = guardian else { panic!("one dragon") };
+            assert!(at_home(Theme::DragonHoard, k.species) && k.role == Role::Guardian, "{}", k.name);
         }
     }
 }
@@ -309,9 +309,9 @@ fn slow_the_arrival_room_is_spared_for_a_while() {
     assert!(later > 20, "{later} of 60");
 }
 
-/// The boss keeps to the stairs, and the packs don't kill it for you.
+/// The guardian keeps to the stairs, and the packs don't kill it for you.
 #[test]
-fn slow_packs_leave_the_boss_at_the_stairs() {
+fn slow_packs_leave_the_guardian_at_the_stairs() {
     par_seeds(0..30, |seed| {
         let mut g = Game::new_themed(seed, Some(Theme::HuntingGrounds));
         g.enter_floor(4);
@@ -323,7 +323,7 @@ fn slow_packs_leave_the_boss_at_the_stairs() {
         }
         assert_eq!(g.seals(), seals, "seed {seed}");
         let room = g.rooms[g.stairs_room.unwrap()];
-        for a in g.actors.iter().filter(|a| a.role == Some(Role::Boss) && a.body.intelligence_tier() < 3) {
+        for a in g.actors.iter().filter(|a| a.role == Some(Role::Guardian) && a.body.intelligence_tier() < 3) {
             assert!(room.distance_to(a.pos) <= 4, "seed {seed}: {} left", a.name());
         }
     });

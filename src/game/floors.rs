@@ -1,5 +1,5 @@
 //! Floors (floors handoff, 2026-12-15): entering a generated floor, its
-//! creature types and room encounters, the boss and its seals, the
+//! creature types and room encounters, the guardian and its seals, the
 //! stairs, followers, the backfill creature and the player's field of
 //! view. Numbers marked GUESS are proposals Chig has not confirmed.
 
@@ -31,13 +31,13 @@ pub const FLOOR_GROWTH_BASE: (f32, f32, f32) = (7.5, 10.5, 16.0);
 /// Past the tables, every budget grows this much per floor past floor 2
 /// over the growth base. GUESS, for playtesting.
 pub const BUDGET_GROWTH: f32 = 0.25;
-/// Boss budgets on floors 1 to 3: (mutant, swarm). Each kind has its own,
+/// Guardian budgets on floors 1 to 3: (mutant, swarm). Each kind has its own,
 /// because on one budget a mutant is far harder than a swarm (21% against
 /// 61% won on floor 1 at 2x the loner). Tuned to the same targets as
 /// `FLOOR_BUDGETS`.
-pub const BOSS_BUDGETS: [(f32, f32); 3] = [(12.5, 27.0), (16.5, 38.0), (22.5, 49.0)];
-/// What deeper floors' boss budgets grow from (see `FLOOR_GROWTH_BASE`).
-pub const BOSS_GROWTH_BASE: (f32, f32) = (20.5, 46.0);
+pub const GUARDIAN_BUDGETS: [(f32, f32); 3] = [(12.5, 27.0), (16.5, 38.0), (22.5, 49.0)];
+/// What deeper floors' guardian budgets grow from (see `FLOOR_GROWTH_BASE`).
+pub const GUARDIAN_GROWTH_BASE: (f32, f32) = (20.5, 46.0);
 /// The three low types' mutation budgets (Chig, 2026-12-15: three
 /// different mutation budgets), as shares of what the low budget leaves
 /// over each one's template: the first is its plain template, the last
@@ -94,7 +94,7 @@ pub const WOLF_DEN_SHARE: f32 = 2.0 / 3.0;
 /// (docs/balance/themed-floors.md): at 1.0 a room cost twice as much as in
 /// Halls on floor 3.
 pub const WOLF_DEN_ROOM_SHARE: f32 = 0.9;
-/// Pieces of gear in the boss's room of a Dragon Hoard (Chig).
+/// Pieces of gear in the guardian's room of a Dragon Hoard (Chig).
 pub const HOARD_GEAR: usize = 3;
 /// A follower's countdown is its path length times this over its speed,
 /// in player turns: a speed 100 creature takes one turn per tile. GUESS.
@@ -456,7 +456,7 @@ impl Game {
         // A seal does not survive the stairs. The stairs only open once
         // every seal is gone, so no follower should carry one; if one
         // ever does (GUESS), it crumbles here rather than locking a floor
-        // whose own boss the player may already have dealt with.
+        // whose own guardian the player may already have dealt with.
         let seals: Vec<PartId> = a.body.parts.iter().filter(|p| p.is_seal()).map(|p| p.id).collect();
         for id in seals {
             a.body.destroy(id);
@@ -492,7 +492,7 @@ impl Game {
     /// sight, and with fewer than `BACKFILL_MAX_PER_ROOM` backfill
     /// creatures alive. GUESS: the start room, which never had an
     /// encounter, counts as cleared from the start (the handoff does not
-    /// say), and so does the stairs room once every boss creature is dead.
+    /// say), and so does the stairs room once every guardian creature is dead.
     /// Vaults and shrines stay empty; a cleared nest is like any room.
     /// GUESS: "belongs to" is the room a creature spawned in, wherever it
     /// has wandered since; followers from the floor above belong to none.
@@ -579,7 +579,7 @@ mod tests {
         crate::test_util::par_seeds(0..30, |seed| {
             let mut g = Game::new(seed);
             assert_eq!(g.depth, 1);
-            assert!(g.seals() >= 1, "seed {seed}: the boss has a seal");
+            assert!(g.seals() >= 1, "seed {seed}: the guardian has a seal");
             assert_eq!(g.actors.iter().filter(|a| a.role == Some(Role::Loner)).count(), 1);
             assert!(g.actors.iter().skip(1).all(|a| g.room_at(a.pos) != g.arrival_room));
             let mut rng = Rng::new(seed);

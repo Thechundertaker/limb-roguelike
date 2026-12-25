@@ -47,7 +47,7 @@ hints! {
     Mulch, "mulch", "The brown * is mulch. Walk or click onto it, then spend it in Tab: H heals, N grows slots.";
     Gear, "gear", "Gear on the floor. Stand on it: G picks it up, Tab then its letter or two clicks equips it.";
     Consumable, "consumable", "A potion or organ. Stand on it: Shift+E uses it, G takes it, T throws a carried potion.";
-    Seal, "seal", "That creature carries a boss seal. The stairs stay sealed until every seal is gone.";
+    Seal, "seal", "That guardian carries a seal. The stairs stay sealed until every seal is gone.";
     Stairs, "stairs", "The > leads down, once unsealed. Stand on it and press > or Enter. There is no way back up.";
     StairsChoice, "stairs_choice", "These stairs lead to two floors. Press > to see both, then pick one. Looking is free.";
     CunningMind, "cunning_mind", "Some creatures plan: they retreat, heal and follow you down. V or middle-click to inspect.";

@@ -1,7 +1,7 @@
 //! Mythic beasts, creature batch 4 (groups to 75, Chig 2026-12-21): the
 //! cait sith, pooka, gamayun, bai ze and Fenrir. All five are tier 3
 //! intelligence (a head of intelligence 12), so they only come alone or
-//! as bosses (`mutate::natural_tier3`) and use the tier 3 behaviours:
+//! as guardians (`mutate::natural_tier3`) and use the tier 3 behaviours:
 //! called shots at your weak spot, retreat to heal, rally, picking their
 //! fights (src/game/tier3_ai.rs).
 //!

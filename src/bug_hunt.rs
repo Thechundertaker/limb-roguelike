@@ -113,11 +113,11 @@ fn problems(g: &Game) -> Vec<String> {
         if a.mind.bound && !a.swallowed() && a.mind.room.is_some_and(|r| !g.rooms[r].contains(a.pos)) {
             bad.push(format!("{who} keeps to its room and is outside it"));
         }
-        if a.role == Some(Role::Boss) && !g.map.is_mainland(a.pos) && !a.swallowed() {
-            bad.push(format!("{who}, a boss, is on a {} nobody can walk to", g.map.tile(a.pos.0, a.pos.1).name()));
+        if a.role == Some(Role::Guardian) && !g.map.is_mainland(a.pos) && !a.swallowed() {
+            bad.push(format!("{who}, a guardian, is on a {} nobody can walk to", g.map.tile(a.pos.0, a.pos.1).name()));
         }
-        if a.body.has_seal() && a.role != Some(Role::Boss) && !a.is_player() {
-            bad.push(format!("{who} has a seal and is no boss"));
+        if a.body.has_seal() && a.role != Some(Role::Guardian) && !a.is_player() {
+            bad.push(format!("{who} has a seal and is no guardian"));
         }
     }
     if g.state == RunState::Playing && !g.player().body.is_alive() {
@@ -435,7 +435,7 @@ fn hunt_bots() {
                 let t = std::time::Instant::now();
                 let v = bot.floor(&mut g);
                 if v.stuck {
-                    let boss: Vec<String> = g
+                    let guardian: Vec<String> = g
                         .actors
                         .iter()
                         .filter(|a| a.body.has_seal())
@@ -447,7 +447,7 @@ fn hunt_bots() {
                         v.turns,
                         v.stalemates,
                         g.seals(),
-                        boss.join(", "),
+                        guardian.join(", "),
                         g.player().pos,
                         g.log.iter().rev().take(3).cloned().collect::<Vec<_>>().join(" / ")
                     );

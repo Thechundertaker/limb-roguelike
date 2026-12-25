@@ -30,7 +30,7 @@ the species variant is still `StoneGolem`, its name and key are now
 "golem"). Things with no head or no body (blobs, wisps, clouds, hollow
 constructs) die by a core that counts as their head; size 1 species
 above tier 1 are that core alone. The brazen head and the brain in a
-jar are intelligent (12: tier 3 behaviours, loner or boss only). Two new
+jar are intelligent (12: tier 3 behaviours, loner or guardian only). Two new
 rules sit in `src/game/splitting.rs`:
 
 Sticky hide, snatch, telekinesis, element-fed and hollow (the shared
@@ -60,7 +60,7 @@ sleep auras are timed bursts too (an aura of sleep would never wake).
 
 Five more oddities (`src/creatures/oddities/oddities_b4.rs`, group
 oddity, 75 in all). The living grimoire, the clockwork oracle and the
-mycelial mind are intelligent (12: tier 3 behaviours, loner or boss
+mycelial mind are intelligent (12: tier 3 behaviours, loner or guardian
 only): the oracle's called shots and the mind's rally of the fungi in
 its room are the ordinary tier 3 behaviours. No new rules.
 

@@ -5,9 +5,9 @@
 //! packs too, and comes to the side of a packmate that is fighting. That
 //! keeps the floor about as dangerous as others: with packs at peace, the
 //! player took four times the damage on the way to the stairs
-//! (docs/balance/themed-floors.md). Packs and the boss leave each other
+//! (docs/balance/themed-floors.md). Packs and the guardian leave each other
 //! alone, so that the stairs don't open by themselves (GUESS). The loner is
-//! a pack of one (GUESS). The boss, nests, vault guards and refill creatures
+//! a pack of one (GUESS). The guardian, nests, vault guards and refill creatures
 //! stay in their rooms.
 //!
 //! A pack walks down a field of steps to its goal, so that its creatures

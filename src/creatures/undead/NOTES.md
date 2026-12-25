@@ -30,7 +30,7 @@ Element-less risers carry a grave-dust bane (Metal affinity, Element-bane
 3), so by the chart fire is what keeps them down; the jiangshi is Earth, so
 its bane is wood (peach wood), and the mummies' curse makes wood theirs.
 The death knight, barrow king, wild huntsman and koschei have intelligence
-12 (tier 3 behaviours) and come only as loners or bosses. Rise again,
+12 (tier 3 behaviours) and come only as loners or guardians. Rise again,
 Telekinesis, Element-fed and Hollow are the shared batch 3 rules: the parts
 carry them as data.
 

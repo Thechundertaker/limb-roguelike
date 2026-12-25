@@ -127,7 +127,7 @@ pub(super) fn roll_element(rng: &mut Rng) -> Element {
 /// Whether element pick may make the part `id` of `body`, as `def`, of
 /// element `e` (or of some element when `e` is None). Never a part that
 /// already has `e`, never a Lightning part to another element (it would
-/// lose points, and a boss never loses value), never a part that puts on
+/// lose points, and a guardian never loses value), never a part that puts on
 /// a status of another element (a fire gland's Burning stays a Fire
 /// part's), and never a head whose bite a child extra lends an element
 /// or an elemental status to (the head's own element would take over the

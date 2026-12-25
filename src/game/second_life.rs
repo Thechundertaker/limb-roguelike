@@ -2,7 +2,7 @@
 //! the player kills there gets up once more, at half health (Chig). It
 //! goes through rise again (`grips_and_rising`): the corpse lies for
 //! `RISE_TURNS` turns, and only the last death scores, rots or drops
-//! parts, so nothing pays twice. Bosses stay down, and nothing that has
+//! parts, so nothing pays twice. Guardians stay down, and nothing that has
 //! risen before, by this or by a rule of its own, rises by it (Chig).
 //! Unlike rise again, no element keeps it down.
 
@@ -29,7 +29,7 @@ impl Game {
         let a = &self.actors[idx];
         let again = a.rules.rl3.risen > 0 || a.rules.d3.risen;
         if a.is_player()
-            || a.role == Some(Role::Boss)
+            || a.role == Some(Role::Guardian)
             || again
             || self.ally_no_score(idx)
             || self.is_creature_name(killer)

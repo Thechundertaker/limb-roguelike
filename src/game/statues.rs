@@ -1,6 +1,6 @@
 //! The Workshop's rule (subtype floors handoff): its constructs stand still
 //! as statues until the player comes within `WAKE_REACH` tiles or one is
-//! hit, which wakes those as near to it too (Chig). The loner and the boss
+//! hit, which wakes those as near to it too (Chig). The loner and the guardian
 //! are awake, and so is a vault's guard (GUESS: its prizes would be free).
 //! Whoever fills in for a construct is awake (GUESS). Other creatures take a
 //! statue for one: they neither wake it nor fight it.

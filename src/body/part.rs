@@ -156,7 +156,7 @@ impl Part {
             .all(|l| *l == n)
     }
 
-    /// A boss seal (`SEAL`).
+    /// A guardian seal (`SEAL`).
     pub fn is_seal(&self) -> bool {
         self.def.extra.contains(&ExtraEffect::Seal)
     }
