@@ -569,6 +569,9 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
         let whom = if here { "A star falls here" } else { "A star falls next to here" };
         out.push(Line::new(format!("{whom} in {}", crate::game::turns_text(turns)), ENEMY_COLOR));
     }
+    if let Some((blow, _)) = game.blow_marks().filter(|(_, tiles)| tiles.contains(&pos)) {
+        out.push(Line::new(blow.warning(), ENEMY_COLOR));
+    }
     // What lies there: as it is now in view, as last seen out of view.
     let mulch: u32 = game.known_mulch().into_iter().filter(|(p, _)| *p == pos).map(|(_, n)| n).sum();
     if mulch > 0 {

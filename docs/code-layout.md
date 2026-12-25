@@ -74,7 +74,7 @@ declares the files in the folder of its own name (`src/game/`).
   heads and mind, the arena's gate, and what its death gives. The layout is in
   `src/mapgen/colosseum.rs`, tests in `src/tests/boss_floor_tests.rs`.
 - `src/game/boss_gimmicks.rs` and `src/game/boss_gimmicks/`: what each type of
-  boss does in its fight, one file per rule. Its arena is in
+  boss does in its fight, one file per rule (`marks.rs`: blows shown a turn ahead). Its arena is in
   `src/mapgen/arenas.rs`, tests in `src/tests/boss_gimmick_tests.rs`.
 - `src/game/graft_room.rs`: the operating table's operations. What they
   do to a body is in `src/body/table_surgery.rs`, the screen in

@@ -136,19 +136,32 @@ impl Game {
             let Some(target) = self.random_part_by_size(v) else { continue };
             let roll = self.rng.range(STAR_DAMAGE.0, STAR_DAMAGE.1);
             let roll = if away == 0 { roll } else { roll / 2 };
-            let dmg = (roll - self.actors[v].body.protection(target)).max(0);
-            self.provoke(id, star.owner, true);
-            let element = star.element;
-            let blow = Sound::Blow {
-                contact: Some(cues::Contact::Blow),
-                element,
-                outcome: if dmg > 0 { cues::Outcome::Landed } else { cues::Outcome::Armour },
-                loss: None,
-            };
-            self.cue_at(v, blow);
-            let quiet = self.unseen(v);
-            self.harm_part(v, target, element, dmg, star.source, "The star hits", quiet);
+            self.hit_from_outside(v, target, roll, star.element, (star.owner, star.source), "The star hits");
         }
+    }
+
+    /// Something that is no attack of anyone's body hits a part for `roll`,
+    /// less its armour. `by`: whose doing it is, as id and name.
+    pub(super) fn hit_from_outside(
+        &mut self,
+        v: usize,
+        target: PartId,
+        roll: i32,
+        element: Option<Element>,
+        by: (u32, &'static str),
+        what: &str,
+    ) {
+        let dmg = (roll - self.actors[v].body.protection(target)).max(0);
+        self.provoke(self.actors[v].id, by.0, true);
+        let blow = Sound::Blow {
+            contact: Some(cues::Contact::Blow),
+            element,
+            outcome: if dmg > 0 { cues::Outcome::Landed } else { cues::Outcome::Armour },
+            loss: None,
+        };
+        self.cue_at(v, blow);
+        let quiet = self.unseen(v);
+        self.harm_part(v, target, element, dmg, by.1, what, quiet);
     }
 
     // ---- The player's ----

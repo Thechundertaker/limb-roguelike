@@ -70,6 +70,10 @@ impl Game {
     /// A creature rule takes the enemy's turn. Leaves `mute` set for the
     /// crow's errand (the caller clears it when this returns false).
     pub(super) fn rules_ai_act(&mut self, idx: usize) -> bool {
+        // A boss about to charge or breathe stands still for it.
+        if self.gathers_for_blow(idx) {
+            return true;
+        }
         // Creature batch 3, undead: raise dead.
         if self.undead_act(idx) {
             return true;

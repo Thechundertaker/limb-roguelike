@@ -83,6 +83,9 @@ pub struct BossFight {
     pub turns: u32,
     #[serde(default)]
     pub gimmick: boss_gimmicks::Gimmick,
+    /// The blow that falls next turn.
+    #[serde(default)]
+    pub mark: Option<boss_gimmicks::marks::Mark>,
 }
 
 pub fn is_boss_floor(depth: u32) -> bool {
@@ -204,7 +207,8 @@ impl Game {
             let full = mutate::intern(&format!("{} {}", a.type_name(), boss.given));
             a.given = Some((boss.given, full));
         }
-        self.boss = Some(BossFight { id, gate, phase: Phase::Waiting, turns: 0, gimmick: Default::default() });
+        let gimmick = Default::default();
+        self.boss = Some(BossFight { id, gate, phase: Phase::Waiting, turns: 0, gimmick, mark: None });
         self.start_gimmick(boss.kind.species);
         self.scatter_rocks();
         let own_stream = Rng::new(self.rng.next_u64());

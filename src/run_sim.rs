@@ -19,6 +19,7 @@ use crate::body::{self, Body, Category, LimbPos, PartId};
 use crate::consumables::{Item, PotionKind};
 use crate::game::{
     hit_chance, Action, Actor, ConsumableSource, Game, GearSource, RunState, Shot, Source, Species, Thing, Way,
+    DIRECTIONS,
 };
 use crate::map::{distance, Tile};
 use crate::mutate::Role;
@@ -432,6 +433,9 @@ impl Bot<'_> {
         if g.player().swallowed() {
             return self.heal_now(g).unwrap_or(Action::Move(1, 0));
         }
+        if let Some(a) = Self::dodge(g) {
+            return a;
+        }
         let hunters = self.hunters(g);
         if let Some(a) = self.fight(g, &hunters) {
             return a;
@@ -448,6 +452,22 @@ impl Bot<'_> {
             return a;
         }
         Action::Wait
+    }
+
+    /// Off the tiles a boss is about to hit, keeping as near to it as can be.
+    fn dodge(g: &Game) -> Option<Action> {
+        let (_, marked) = g.blow_marks()?;
+        let me = g.player().pos;
+        if !marked.contains(&me) {
+            return None;
+        }
+        let boss = g.boss.as_ref().and_then(|b| g.actor(b.id))?.pos;
+        let to = |d: &(i32, i32)| (me.0 + d.0, me.1 + d.1);
+        let safe = |d: &(i32, i32)| {
+            let t = to(d);
+            !marked.contains(&t) && g.map.is_walkable(t.0, t.1) && g.actor_at(t).is_none()
+        };
+        DIRECTIONS.into_iter().filter(safe).min_by_key(|d| distance(to(d), boss)).map(|d| Action::Move(d.0, d.1))
     }
 
     fn health(body: &Body) -> f64 {

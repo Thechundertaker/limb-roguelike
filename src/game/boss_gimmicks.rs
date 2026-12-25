@@ -8,12 +8,17 @@
 //! and the ones named in each gimmick's file.
 
 pub mod fury;
+pub mod marks;
 pub mod summons;
 
+use self::marks::Blow;
 use super::boss_floor::Phase;
 use super::*;
 use crate::mapgen::arenas::Arena;
 use crate::mapgen::colosseum::ARENA;
+
+/// The first turn of the fight a blow can be marked on. GUESS.
+const FIRST_BLOW: u32 = 3;
 
 /// The gimmick of the boss on the floor and what it remembers.
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -28,6 +33,9 @@ pub enum Gimmick {
     /// Mundane animals: faster and wilder with each of the `lost` parts it
     /// lost (`fury`).
     Fury { lost: u32 },
+    /// Dinosaurs, dragons and serpents, celestials: a `blow` marked one turn
+    /// ahead, the next at turn `ready` of the fight at the earliest (`marks`).
+    Marks { blow: marks::Blow, ready: u32 },
 }
 
 impl Gimmick {
@@ -39,6 +47,15 @@ impl Gimmick {
                 Some("Eggs ring the pit, and they will hatch one by one. Walk into an egg to smash it.")
             }
             Gimmick::Graveyard { .. } => Some("The dead stir under the tombs. One death will not be enough."),
+            Gimmick::Marks { blow: Blow::Charge, .. } => {
+                Some("The ground shakes. Watch for its charge, and let it run into a wall.")
+            }
+            Gimmick::Marks { blow: Blow::Breath, .. } => {
+                Some("The air smells of its breath. When it breathes in, get aside or behind something.")
+            }
+            Gimmick::Marks { blow: Blow::Stars, .. } => {
+                Some("Stars hang low over the temple. Keep off the tiles that light up.")
+            }
             Gimmick::Fury { .. } => Some("Bars all round. Every part it loses will make it faster and wilder."),
         }
     }
@@ -52,6 +69,9 @@ impl Game {
             Arena::NestPit => Gimmick::Nest { hatchling: self.roll_summoned(species) },
             Arena::Graveyard => Gimmick::Graveyard { dead: self.roll_summoned(species), left: summons::GRAVEYARD_DEAD },
             Arena::FightingPit => Gimmick::Fury { lost: 0 },
+            Arena::BoneRing => Gimmick::Marks { blow: Blow::Charge, ready: FIRST_BLOW },
+            Arena::HoardHall => Gimmick::Marks { blow: Blow::Breath, ready: FIRST_BLOW },
+            Arena::OpenTemple => Gimmick::Marks { blow: Blow::Stars, ready: FIRST_BLOW },
         };
         if let Some(boss) = &mut self.boss {
             boss.gimmick = gimmick;
@@ -78,6 +98,7 @@ impl Game {
         match boss.gimmick {
             Gimmick::Nest { hatchling } if turn.is_multiple_of(summons::HATCH_EVERY) => self.hatch_egg(hatchling),
             Gimmick::Graveyard { dead, left: 1.. } if turn.is_multiple_of(summons::DEAD_EVERY) => self.call_dead(dead),
+            Gimmick::Marks { blow, ready } => self.blow_tick(blow, ready),
             _ => {}
         }
     }
