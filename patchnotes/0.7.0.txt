@@ -1,0 +1,52 @@
+PATCH 0.7.0
+===========
+
+Boss floors
+-----------
+
+- Every fifth floor is now a boss floor. The stairs above it offer two bosses instead of two floors, with the name, kind and element of each.
+- A boss floor has a shrine, a graft room and one big arena. Step through the gate and it shuts behind you, with any allies next to you, until the boss is dead.
+- Bosses are bigger than anything else on their floor. Every head they have is tough and clever.
+- Every type of boss has its own arena and its own trick. The log says what to look out for when the gate shuts.
+- Arthropods: eggs hatch during the fight. Walk into one to smash it.
+- Mundane animals: the boss gets faster and hits harder with each part it loses.
+- Dinosaurs: the boss charges. Step aside and it smashes a pillar or stuns itself on the wall.
+- Mythic beasts: the hurt boss heals in three springs. Step into a spring to drain it first.
+- Humanoids: the boss swaps weapons at the racks. Walk into a rack to take what it holds.
+- Oddities: the boss turns to the element of whichever plate is lit.
+- Dragons and serpents: the boss breathes over a wide area. Pillars stop it.
+- Undead: the boss rises once more, and the dead climb out by the tombs.
+- Celestials: stars fall in patterns over the whole arena.
+- Charges, breath and falling stars light up their tiles a turn ahead, and a safe tile is never more than a step away.
+- A dead boss leaves its parts and a unique item (a masterwork once you have had all eight), and scores double.
+
+Feeding the floor
+-----------------
+
+- When you pick a boss you can feed its floor mulch, up to three levels. One level costs 300 mulch times the floor's number.
+- Until the next boss floor, its creatures get +4 accuracy and +80% damage a level against you and your allies.
+- In return kills score 1.25, 1.5 or 2 times as much, gear has one more affix, and you pick 1, 2 or 3 parts from the dead boss's body as it was at its best.
+- The picks open when the boss dies, and Enter opens them again. Picks you leave behind are lost when you go down.
+- The boss of a fed floor wears a strange part for each level you paid for. You can pick those too.
+- The sidebar shows how far the floor is fed, and its creatures look redder.
+
+Something strange
+-----------------
+
+- Strange parts can't be destroyed, only knocked out until they are healed, and they don't come off by normal means. An operating table can remove one. The cleverer you are, the better they work and the more you understand of them.
+- Wear enough of them and somebody notices. The stairs may lead somewhere new.
+- A run can now be won. There are four endings, and which one you get depends on how clever you are. You can also turn it down and play on.
+- A victory has its own screen and stands out in the high scores.
+
+Changed
+-------
+
+- The creatures that seal the stairs on other floors are now called guardians.
+- Clever creatures that follow you down wait while you are on a boss floor and arrive on the one below.
+- New sounds, hints and encyclopedia entries for all of the above.
+
+Fixed
+-----
+
+- Some attacks read wrong in the log, like "hurl a bone ats at".
+- Continual improvements to game stability and performance

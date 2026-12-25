@@ -257,6 +257,7 @@ needs a name no other part has, and must be in its folder's parts list.
 - Feeding: `RUN_N=96 cargo test --release sim_feeding -- --ignored
   --nocapture` plays floors 5 to 10 unfed and fed to each level (about 20
   minutes a player; `FEED_LEVELS`, `RUN_STYLES`; `docs/balance/feeding.md`).
+  Players 8 and 9 wear every alien part and go for the ending.
 - Aliens: `RUN_STYLES=0 ALIEN_FLOORS=5 cargo test --release sim_aliens --
   --ignored --nocapture` plays both alien fights with the whole-run bot's
   bodies (seconds once `BOSS_POOL` holds that floor; `docs/balance/aliens.md`).
