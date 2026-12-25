@@ -244,6 +244,7 @@ impl Game {
         let dead = |g: &Game, id: PartId| g.actors[def].body.is_spent(id);
         if !dead(self, target) && !spill.is_some_and(|(h, _)| dead(self, h)) {
             self.note_limbs(def);
+            self.shudder(def, target, spill.map(|(h, _)| h));
         }
         self.on_hit_effects(att, def, atk, target);
         // A part at 0 HP is destroyed (the player's limbs hold on longer,

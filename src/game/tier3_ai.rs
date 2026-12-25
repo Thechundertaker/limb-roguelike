@@ -90,7 +90,8 @@ impl Game {
         // A boss never avoids the player, nor breaks off to heal. GUESS.
         let boss = self.is_floor_boss(self.actors[idx].id);
         if tier3 {
-            if !boss {
+            // Nor does an alien avoid them: nobody could win its fight then.
+            if !boss && !self.actors[idx].rules.alien.sides_with_aliens {
                 self.t3ai_measure(idx);
             }
             if !self.actors[idx].rules.t3.t3ai_weak
@@ -104,7 +105,9 @@ impl Game {
                 return Some(p);
             }
         }
-        if rallied {
+        // An alien knows where its prey is: it is not to be hidden from.
+        let alien = self.actors[idx].rules.alien.is_alien();
+        if rallied || alien {
             // Called to arms: it goes for the player, ignoring its
             // temperament and leash; a creature that hit it comes first.
             let foe = self.actors[idx]

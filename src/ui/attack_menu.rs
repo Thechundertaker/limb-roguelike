@@ -74,8 +74,11 @@ fn attack_rows(game: &Game, target: &Actor, previews: &[AttackPreview]) -> Vec<A
     rows
 }
 
-/// Whether this part is the last head the creature has.
+/// Whether this part is the last head the creature has, and dies without.
 fn last_head(target: &Actor, id: PartId) -> bool {
+    if target.body.core.is_some() {
+        return false;
+    }
     let is_head = |p: &crate::body::Part| p.category() == Category::Head;
     target.body.part(id).is_some_and(is_head) && target.body.parts.iter().filter(|p| is_head(p)).count() == 1
 }
@@ -308,6 +311,8 @@ impl AttackMenu {
             let mut name = part.name().to_string();
             if last_head {
                 name.push_str(", its last head");
+            } else if part.is_readable() && target.body.is_core(row.id) {
+                name.push_str(", its core");
             } else if attached > 0 {
                 name.push_str(&format!(" (+{attached} attached)"));
             }

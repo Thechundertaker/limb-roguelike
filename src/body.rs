@@ -19,6 +19,7 @@ mod part_copies;
 pub use part_copies::*;
 mod alien;
 pub use alien::*;
+mod alien_core;
 mod alien_affixes;
 pub use alien_affixes::*;
 mod part_prices;
@@ -311,6 +312,8 @@ pub struct Body {
     /// It lost a halo and fell (`game::halo`): `FALLEN_DAMAGE` more damage
     /// for the rest of its life.
     pub fallen: bool,
+    /// The part an alien lives by (`alien_core`). None: it lives by its heads.
+    pub core: Option<PartId>,
 }
 
 /// Extra damage of a fallen body, as a share. GUESS.
@@ -388,6 +391,7 @@ impl Body {
             given_gear: None,
             limbs_hold: false,
             fallen: false,
+            core: self.core.map(|id| map[&id]),
         }
     }
 
@@ -514,7 +518,7 @@ impl Body {
     }
 
     pub fn is_alive(&self) -> bool {
-        self.parts.iter().any(Part::keeps_alive)
+        self.parts.iter().any(|p| self.lives_by(p))
     }
 
     /// Creature batch 3 (`ExtraEffect::Hollow`): a living part of the body
