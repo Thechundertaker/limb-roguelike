@@ -9,7 +9,8 @@
 //!   torso's part becomes a copy one size larger (so the size class goes
 //!   up), it heals 2, and every hit it lands deals 1 more. The grown torso
 //!   is how the game remembers it swelled, so it happens once per body.
-//! - Given weapons (`humanoids_b3::given_weapons`): a humanoid the doc
+//! - Given weapons (`humanoids_b3::given_weapons`,
+//!   `celestials_shared::given_weapon`): a creature the doc
 //!   says "holds" a weapon spawns holding that gear, like the ogre's maul,
 //!   and never drops it for its bare hands (`Body::given_gear`, first
 //!   weapon only).
@@ -143,13 +144,15 @@ impl Game {
         }
     }
 
-    /// Hook in `add_creature`: a humanoid that holds a weapon in the doc
+    /// Hook in `add_creature`: a creature that holds a weapon in the doc
     /// spawns holding it (one in each of its first `n` hands that can),
     /// whatever it was given to hold going in its pack. The first is its
     /// own (`Body::given_gear`): it never drops it for its bare hands.
     pub(super) fn hand_out_weapon(&mut self, id: u32) {
+        let weapons =
+            |s| creatures::humanoids_b3::given_weapons(s).or_else(|| creatures::celestials_shared::given_weapon(s));
         let Some(idx) = self.index_of(id) else { return };
-        let Some((def, n)) = self.actors[idx].species.and_then(crate::creatures::humanoids_b3::given_weapons) else {
+        let Some((def, n)) = self.actors[idx].species.and_then(weapons) else {
             return;
         };
         let held: Vec<GearId> = self.actors[idx].body.grips.iter().map(|g| g.gear.id).collect();

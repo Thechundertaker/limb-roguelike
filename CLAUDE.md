@@ -109,6 +109,7 @@ folder, and parallel agents can each own a folder without clashing.
 | `oddities/` | `Oddity` (elementals, constructs, oddities) |
 | `serpents/` | `Serpent` (dragons and serpents) |
 | `undead/` | `Undead` |
+| `celestials/` | `Celestial` |
 | `shared/` | used by several groups, plus the `Young` |
 
 A folder holds one file per batch of creatures (`undead_b3.rs`).
@@ -151,7 +152,7 @@ Every folder also has `<folder>_list.rs` (its species rows and parts) and
   one per group folder, never edit the same file.
 - `families.rs` (top level): `families(species)` and the tag rules
   (groups that must carry a family, only oozes untagged).
-- Every roster row has a `group`: eight counted groups kept at the same
+- Every roster row has a `group`: nine counted groups kept at the same
   size (75 today) plus `Young`; `src/tests/group_tests.rs` checks it.
 - A new creature rule (a new `ExtraEffect`) follows `docs/adding-a-rule.md`:
   its facts in `src/rules.rs` (one match, no catch-all, so the compiler
@@ -238,6 +239,9 @@ needs a name no other part has, and must be in its folder's parts list.
 - Creatures that shoot: `SIM_JUDGED=shooters cargo test --release sim_ranged
   -- --ignored --nocapture` starts them 5 tiles off and at their preferred
   range, about 5 minutes (`SIM_ONLY` narrows it; `docs/balance/ranged.md`).
+- Choirs and menders: `cargo test --release sim_friends -- --ignored
+  --nocapture` plays three of a kind with and without the rule (10 s), since
+  one on one their rules do little.
 - Whole runs: `RUN_STYLES=1 RUN_FLOORS=6 RUN_N=160 cargo test --release
   sim_runs -- --ignored --nocapture` (`src/run_sim.rs`) has a bot play
   floors 1 to 6 with healing, gear and growth. It takes 3 to 5 minutes a
@@ -286,7 +290,7 @@ the review that wrote them; they are listed under what they test.
 | Tier 3 species and the tier 3 notice | `t3_species_tests.rs`, `b4_t3_notice_tests.rs` |
 | Creature rules, batch 2 | `b2_special_tests.rs`, `b2_strike_tests.rs` (grab, swallow, sweep), `b2_gaps_tests.rs`, `review4_tests.rs` |
 | Creature rules, batch 3 | `b3_rules_tests.rs` (shared rules), `b3_corrode_tests.rs`, `b3_hex_tests.rs`, `b3_split_tests.rs`, `b3_tongue_tests.rs`, `b3_undead_tests.rs` |
-| Celestial rules (halo, choir, mending, starfall, eye for an eye) | `mod tests` in `src/game/`: `halo.rs`, `choir_and_mending.rs`, `starfall.rs`, `eye_for_an_eye.rs` |
+| Celestials: their rules (halo, choir, mending, starfall, eye for an eye), what they hold | `mod tests` in `src/game/`: `halo.rs`, `choir_and_mending.rs`, `starfall.rs`, `eye_for_an_eye.rs`; `celestials_shared.rs`, `celestials_tier5.rs` |
 | Extras and statuses | `extras_pass_tests.rs`, `extras_review_tests.rs`, `mutation_extras_tests.rs`, `status5_tests.rs` |
 | Lightning's statuses (Numbed, Static charge) | `lightning_tests.rs` |
 | Elements | `el_data_tests.rs`, `el_damage_tests.rs`, `el_status_tests.rs`, `el_mutation_tests.rs`, `el_review_tests.rs`, `el_ui_tests.rs` |

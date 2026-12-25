@@ -281,27 +281,21 @@ pub enum ExtraEffect {
     /// The body can cross chasms and water while it is no bigger than this
     /// size class. One working part is enough (`Body::moves`).
     Flies(i32),
-    // The celestials' rules. Until the celestials are in, only tests build
-    // them, hence the `allow`s.
+    // The celestials' rules.
     /// Halo: when this part is cut off or destroyed and its owner lives, the
     /// owner falls (src/game/halo.rs).
-    #[allow(dead_code)]
     Halo,
     /// Choir: this body hits harder for each other singer among its friends
     /// nearby (src/game/choir_and_mending.rs).
-    #[allow(dead_code)]
     Choir,
     /// Mending: every few turns the most hurt friend nearby, or the body
     /// itself, heals (src/game/choir_and_mending.rs).
-    #[allow(dead_code)]
     Mending,
     /// Starfall: marks a tile where a star lands two turns later
     /// (src/game/starfall.rs).
-    #[allow(dead_code)]
     Starfall,
     /// Eye for an eye: a melee blow that takes a part off this body hurts
     /// the part that struck (src/game/eye_for_an_eye.rs).
-    #[allow(dead_code)]
     EyeForAnEye,
 }
 

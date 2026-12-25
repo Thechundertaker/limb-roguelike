@@ -428,7 +428,7 @@ first 14 plus 30 new, in `src/items.rs`) with a rolled **material**,
   each floor; three affixes only from floor 4. Affix numbers scale with
   P = 1 + (floor - 1) / 3.
 - **75 affixes** (damage, elements, on-hit statuses, body and mulch,
-  ranged, defence, status wards, 15 banes) plus *borrowed extras* on
+  ranged, defence, status wards, 16 banes) plus *borrowed extras* on
   creature items ("of the cat": the item carries one of the source's
   extras). Every species carries one or more family tags
   (`family:` in each roster row: a griffin is a beast and a bird, a
@@ -1899,8 +1899,13 @@ extras.
 
 #### Halo, choir, mending, starfall and eye for an eye
 
-The celestials' rules. No creature has them yet. All five join the mutation
-pool at the rare weight, and the numbers are guesses.
+The celestials' rules. All five join the mutation pool at the rare weight,
+and the numbers are guesses. Among the celestials, the halo is the stray
+halo's and the angels' (angel, guardian angel, virtue, archangel, dominion,
+seraph); the choir is the putto, lac bird, kalavinka, pleiad, gandharva and
+seraph; the moon rabbit, aralez, hamsa, fravashi, virtue and solar barque
+mend; the comet, apkallu, watcher and living orrery call stars down; and the
+haetae, dominion, norn and throne take an eye for an eye.
 
 - **Halo.** A body that lives through losing its halo, cut off or
   destroyed, falls: +20% damage for the rest of its life ("Its halo gone,
@@ -1932,7 +1937,7 @@ it (a miss, armour, a part destroyed or cut off), pitched by the attack's
 size. A sound follows the log: creatures you can't see are silent,
 and nothing is ever told by sound alone.
 
-Each of the eight creature groups has one voice, pitched by the creature's
+Each of the nine creature groups has one voice, pitched by the creature's
 size (Chig). It is heard when a creature first comes for you in plain sight,
 when one blow takes a quarter or more off a part (GUESS), when it dies, and
 when it howls, sings or curses at someone. The young sound like what they

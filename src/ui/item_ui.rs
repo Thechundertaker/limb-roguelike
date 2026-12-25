@@ -237,6 +237,7 @@ fn family_bane(f: CreatureFamily) -> &'static str {
         CreatureFamily::Giant => "Giant-bane",
         CreatureFamily::Dragon => "Dragon-bane",
         CreatureFamily::Humanoid => "Humanoid-bane",
+        CreatureFamily::Celestial => "Celestial-bane",
     }
 }
 

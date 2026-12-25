@@ -82,6 +82,25 @@ Mean win % of the human:
 
 Less than that, with the points missed: giant spider (9), thundercloud (8), hecatoncheires (8), stymphalian bird (8), marid (8), mizuchi (7), umibozu (7), storm totem (7), skeleton archer (7), yinglong (7), orochi (7), baku (7), ya-te-veo (6), bakunawa (5), aswang (5), ryujin (5), hill giant (5), thunderbird (4), azhdaha (4), dragon (4), chimera (4), fafnir (4), qilin (2), amaru (2), peluda (1), sasquatch (1), baykok (1), skunk (1), giant pistol shrimp (1), giant bolas spider (1), manticore (under 1).
 
+## The celestials (measured on v0.6.4)
+
+Same sim, 17 more species with a ranged part. The counts and tables above
+leave them out. 11 are too hard on at least one start, about the same share:
+
+| creature | tier | band | side by side | 5 tiles | preferred range |
+|---|---|---|---|---|---|
+| kalavinka | 2 | 75-92 | 85 | 66 | 70 |
+| peri | 2 | 75-92 | 82 | 62 | 36 |
+| pleiad | 2 | 75-92 | 85 | 71 | 68 |
+| firebird | 3 | 70-90 | 78 | 54 | 58 |
+| gandharva | 3 | 70-90 | 75 | 64 | 62 |
+| apkallu | 4 | 45-70 | 57 | 21 | 50 |
+| dominion | 4 | 45-70 | 53 | 24 | 23 |
+| azure dragon | 5 | 20-45 | 30 | 11 | 12 |
+| demiurge | 5 | 20-45 | 25 | 12 | 12 |
+| minokawa | 5 | 20-45 | 41 | 19 | 17 |
+| zodiac | 5 | 20-45 | 29 | 18 | 17 |
+
 ## How far to trust it
 
 - The human has no gear, never throws or shoots back, and uses no cover. In

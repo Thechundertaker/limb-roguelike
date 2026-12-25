@@ -174,7 +174,7 @@ pub fn voice(species: Species, clever: bool) -> Voice {
     let has = |words: &[&str]| name.split([' ', '-']).any(|w| words.contains(&w)) || words.contains(&name);
     if has(DEAD_WORDS) || species.group() == Group::Undead {
         Voice::Dead
-    } else if clever {
+    } else if clever || species.group() == Group::Celestial {
         Voice::Lofty
     } else if species.group() == Group::Serpent || has(SERPENT_WORDS) {
         Voice::Serpent

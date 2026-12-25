@@ -92,6 +92,12 @@ fn menu_rows(game: &Game) -> Vec<MenuRow> {
     out
 }
 
+/// Whether the mouse points at another tile than last frame. On the first
+/// frame it hasn't: a mouse at rest must not take the mark off the enemy.
+fn mouse_moved(last: &mut Option<Option<(i32, i32)>>, hover: Option<(i32, i32)>) -> bool {
+    last.replace(hover).is_some_and(|before| before != hover)
+}
+
 /// The row the menu opens on: the shot used last, or Reload when that
 /// launcher waits on it, else the first.
 fn first_row(rows: &[MenuRow], last: Option<Shot>) -> usize {
@@ -112,7 +118,9 @@ enum Stage {
         last_hover: Option<(i32, i32)>,
     },
     /// Choosing the tile to call a star down on.
-    Star { at: (i32, i32), last_hover: Option<(i32, i32)> },
+    /// `last_hover` is the tile the mouse pointed at last frame, if there
+    /// was one yet.
+    Star { at: (i32, i32), last_hover: Option<Option<(i32, i32)>> },
 }
 
 /// The ranged-attack mode: menu, then targeting.
@@ -397,7 +405,7 @@ impl RangedScreen {
     fn aim_at_tile(
         game: &Game,
         at: &mut (i32, i32),
-        last_hover: &mut Option<(i32, i32)>,
+        last_hover: &mut Option<Option<(i32, i32)>>,
         digit: Option<u8>,
         hover: Option<(i32, i32)>,
     ) -> ScreenResult {
@@ -416,8 +424,7 @@ impl RangedScreen {
                 *at = next;
             }
         }
-        if hover != *last_hover {
-            *last_hover = hover;
+        if mouse_moved(last_hover, hover) {
             *at = hover.unwrap_or(*at);
         }
         let click = is_mouse_button_pressed(MouseButton::Left) && hover.is_some();
@@ -522,9 +529,9 @@ impl RangedScreen {
                 MenuRow::Shot(o) => o,
                 MenuRow::Star { part, wait } => {
                     let ready = *wait == 0;
-                    label(&format!("call a star down ({part})"), if ready { color } else { DIM_TEXT });
+                    label(&format!("call a star ({part})"), if ready { color } else { DIM_TEXT });
                     let note = if ready {
-                        "4-8, half next to it; any tile in sight, lands in 2 turns".to_string()
+                        "4-8, half next to it; lands in 2 turns".to_string()
                     } else {
                         format!("ready in {}", crate::game::turns_text(*wait))
                     };
@@ -674,6 +681,16 @@ impl MenuLayout {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_mouse_at_rest_leaves_the_star_on_its_enemy() {
+        let mut last = None;
+        assert!(!mouse_moved(&mut last, Some((9, 9))), "where it lay when aiming began");
+        assert!(!mouse_moved(&mut last, Some((9, 9))));
+        assert!(mouse_moved(&mut last, Some((8, 9))));
+        assert!(mouse_moved(&mut last, None), "off the map");
+        assert!(mouse_moved(&mut last, Some((8, 9))));
+    }
 
     #[test]
     fn targets_nearest_first_then_top_left() {

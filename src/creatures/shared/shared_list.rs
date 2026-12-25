@@ -16,6 +16,7 @@ macro_rules! shared_species {
         $next! { [$($rest)*] $($rows)*
             Spiderling => { tier: 1, name: "spiderling", diet: Predator, group: Young, family: [Bug], body: young::spiderling },
             Hatchling => { tier: 1, name: "hatchling", diet: Prey, group: Young, family: [Dinosaur], body: young::hatchling },
+            YoungLocust => { tier: 1, name: "young locust", key: "young-locust", diet: Predator, group: Young, family: [Bug, Celestial], body: young::young_locust },
         }
     };
 }
@@ -80,7 +81,8 @@ macro_rules! shared_parts {
             &crate::creatures::young::SPIDERLING_LEG, &crate::creatures::young::SPIDERLING_HAIRS,
             &crate::creatures::young::HATCHLING_HEAD, &crate::creatures::young::HATCHLING_BODY,
             &crate::creatures::young::HATCHLING_LEG, &crate::creatures::young::HATCHLING_EGG_TOOTH,
-            &creatures::DRAGON_WINGS,
+            &creatures::DRAGON_WINGS, &creatures::young::YOUNG_LOCUST_HEAD, &creatures::young::YOUNG_LOCUST_BODY,
+            &creatures::young::YOUNG_LOCUST_LEG, &creatures::young::YOUNG_LOCUST_WINGS,
         }
     };
 }

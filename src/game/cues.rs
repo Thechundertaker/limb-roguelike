@@ -251,7 +251,7 @@ fn contact(atk: &Attack) -> Option<Contact> {
 /// they grow into (GUESS).
 fn voice_of(species: Species) -> Group {
     match species {
-        Species::Spiderling => Group::Arthropod,
+        Species::Spiderling | Species::YoungLocust => Group::Arthropod,
         Species::Hatchling => Group::Dinosaur,
         _ => species.group(),
     }

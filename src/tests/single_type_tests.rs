@@ -377,18 +377,20 @@ fn bosses_others_kills_and_other_floors_stay_down() {
 /// player down as it was when it came.
 #[test]
 fn they_get_up_in_their_own_body() {
-    let mut g = Game::new_themed(11, Some(Theme::Battlefield));
-    g.enter_floor(3);
-    assert!(g.actors.iter().skip(1).all(|a| a.proto.is_some()));
-    let ids: Vec<u32> = g.actors.iter().skip(1).filter(|a| a.role != Some(Role::Boss)).map(|a| a.id).collect();
+    let names = |b: &body::Body| b.parts.iter().map(|p| p.def.name).collect::<Vec<_>>();
     let mut seen = 0;
-    for id in ids {
-        let names = |b: &body::Body| b.parts.iter().map(|p| p.def.name).collect::<Vec<_>>();
-        let was = names(&g.actor(id).unwrap().body);
-        kill(&mut g, id, "you");
-        if let Some(r) = g.rules.rl3.risers.iter().find(|r| r.actor.id == id) {
-            assert_eq!(names(&r.actor.body), was);
-            seen += 1;
+    for seed in 11..15 {
+        let mut g = Game::new_themed(seed, Some(Theme::Battlefield));
+        g.enter_floor(3);
+        assert!(g.actors.iter().skip(1).all(|a| a.proto.is_some()));
+        let ids: Vec<u32> = g.actors.iter().skip(1).filter(|a| a.role != Some(Role::Boss)).map(|a| a.id).collect();
+        for id in ids {
+            let was = names(&g.actor(id).unwrap().body);
+            kill(&mut g, id, "you");
+            if let Some(r) = g.rules.rl3.risers.iter().find(|r| r.actor.id == id) {
+                assert_eq!(names(&r.actor.body), was);
+                seen += 1;
+            }
         }
     }
     assert!(seen > 2, "{seen} rose");

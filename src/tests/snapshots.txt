@@ -33,6 +33,11 @@ tiyanak fangs
 chonchon fangs
 entrail lash
 pontianak long nails
+turul dive
+norn shears
+white tiger claw
+death's blade
+sword feathers
 
 [elements.element_only_attacks]
 bombardier gland
@@ -89,6 +94,20 @@ ryujin tide jewels
 dracolich frost breath
 skull fire bolt
 neck fire
+fallen star lump
+sunbeam shaft
+sunbeam flash
+pleiad starlight
+all-seeing eye
+exposing gaze
+aurora crest
+comet core
+firebird plumes
+apkallu water bucket
+dominion orb
+vermilion fire breath
+storm breath
+demiurge bolt
 
 [elements.species_affinity]
 crab water 3
@@ -466,21 +485,83 @@ tzitzimitl lightning 1
 wanyudo fire 8
 bloody bones water 1
 gjenganger metal 2
+aitvaras fire 1
+cloud lamb water 2
+fallen star fire 2
+lac bird metal 1
+moon rabbit wood 1
+moon toad water 1
+olive dove wood 1
+ratatoskr wood 1
+stray halo metal 1
+sunbeam fire 2
+wind chime metal 1
+zephyr lightning 1
+apocalypse locust fire 2
+hamsa water 2
+peri wood 2
+pleiad water 4
+sun crow fire 5
+sun dog fire 2
+swinging censer fire 2
+temple bell metal 2
+tennin water 3
+turul metal 3
+all-seeing eye lightning 3
+aurora lightning 7
+capricorn water 5
+comet fire 8
+drangue lightning 3
+einherjar metal 3
+firebird fire 4
+fravashi fire 3
+golden ram metal 5
+haetae water 4
+snow lion water 7
+ugallu lightning 3
+virtue wood 4
+wind horse lightning 4
+apkallu water 6
+archangel fire 4
+black tortoise earth 4
+black tortoise water 3
+cherub fire 4
+dominion metal 1
+fallen angel fire 3
+garuda fire 4
+girtablilu earth 4
+norn metal 2
+ophan lightning 8
+sleipnir lightning 4
+vermilion bird fire 6
+watcher metal 4
+white tiger metal 8
+winged victory earth 4
+angel of death metal 2
+azure dragon wood 6
+demiurge fire 3
+demiurge lightning 1
+living orrery metal 5
+locust king fire 4
+minokawa metal 6
+seraph fire 8
+solar barque fire 2
+throne fire 13
 
 [elements.tagged_parts]
-wood 95
-fire 104
-earth 85
-metal 98
-water 118
-lightning 55
-total 555
+wood 103
+fire 137
+earth 88
+metal 116
+water 135
+lightning 69
+total 648
 
 [fingerprint.arena]
-0xB8DED2970F7775A1
+0xCF48206722CE7B65
 
 [fingerprint.floors]
-0x84A517DAADA0BD3C
+0xE2B7200E94E2F742
 
 [parts.burst_noises]
 shriek: a shriek
@@ -508,6 +589,10 @@ blight burst: a cloud of spores
 fruiting caps: a cloud of spores
 wendigo skull: a howl
 plague bloat: a cloud of plague
+temple bell toll: a toll
+snow lion roar: a roar
+ugallu roar: a roar
+white tiger roar: a roar
 
 [parts.extra_downsides]
 gauzy wings: Fragile(2)
@@ -602,6 +687,12 @@ peach-wood bane: ElementBane(3)
 peat-soaked flesh: ElementBane(3)
 royal shroud: ElementBane(3)
 sluagh ragged wings: RangedEvasion(-1.0)
+fallen star glow: Conspicuous(3)
+sunbeam hollow: Fragile(1)
+zephyr haste: Fragile(1)
+firebird plumes: Conspicuous(3)
+hatsadiling wings: RangedEvasion(-1.0)
+minokawa bladed wings: RangedEvasion(-1.0)
 
 [parts.fire]
 fire gland
@@ -708,6 +799,39 @@ wanyudo burning wheel
 wanyudo rolling rim
 wanyudo hellfire hub
 wanyudo burning spokes
+aitvaras fiery tail
+fallen star lump
+fallen star glow
+sunbeam shaft
+sunbeam flash
+apocalypse locust torso
+sun crow torso
+sun crow talon
+sun dog torso
+censer bowl
+comet core
+comet coma
+comet omen
+comet tail
+firebird torso
+firebird plumes
+fravashi torso
+archangel burning hand
+cherub torso
+broken halo
+burnt wings
+garuda golden torso
+vermilion bird torso
+vermilion fire breath
+vermilion plumage
+demiurge lion head
+locust king thorax
+seraph burning torso
+seraph burning hand
+altar coal
+sun disc
+throne seat
+throne burning rim
 
 [parts.mutation_only_extras]
 electric organ
@@ -779,3 +903,13 @@ death knight
 barrow king
 wild huntsman
 koschei
+all-seeing eye
+apkallu
+archangel
+dominion
+fallen angel
+norn
+watcher
+angel of death
+locust king
+seraph

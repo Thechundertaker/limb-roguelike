@@ -9,7 +9,7 @@
 //!   group's parts and body builders, one file per batch: `arthropods`,
 //!   `mundane_animals`, `dinosaurs`, `mythic_beasts`, `humanoids`,
 //!   `oddities` (elementals, constructs and oddities), `serpents` (dragons
-//!   and serpents), `undead`.
+//!   and serpents), `undead`, `celestials`.
 //! - `shared`: extras and effect parts used across groups, point formulas,
 //!   the human, builders and parts that several groups share, and the
 //!   brood young.
@@ -20,6 +20,7 @@
 //! All stats are GUESS until the balance sim has run over them.
 
 pub mod arthropods;
+pub mod celestials;
 pub mod dinosaurs;
 pub mod humanoids;
 pub mod mundane_animals;
@@ -36,6 +37,9 @@ pub mod all_parts;
 pub mod families;
 
 pub use arthropods::{arthropods_b2, arthropods_b3, arthropods_b4, arthropods_first, arthropods_ranged, bugs};
+pub use celestials::{
+    celestials_shared, celestials_tier1, celestials_tier2, celestials_tier3, celestials_tier4, celestials_tier5,
+};
 pub use dinosaurs::{dinos_a, dinos_b, dinos_b3, dinos_b4};
 pub use humanoids::{humanoids_b1, humanoids_b2, humanoids_b3, humanoids_b4, humanoids_t3};
 pub use mundane_animals::{mundane, mundane_b2, mundane_b3, mundane_b4, mundane_d2, mundane_first, mundane_ranged};

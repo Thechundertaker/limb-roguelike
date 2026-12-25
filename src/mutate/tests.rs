@@ -491,12 +491,10 @@ fn templates_come_from_the_cached_points() {
             }
         }
     }
-    // Nothing is worth 30% of 110: the dearest species below it
-    // (17 before creature batch 2; the batch's big ones moved it; 110,
-    // not 100, since element prices put the stone golem at 30.5).
-    let budget = 110.0;
-    let dearest = Species::ALL.iter().map(|s| species_points(*s)).filter(|p| *p <= budget).fold(0.0, f32::max);
-    assert!(dearest < TEMPLATE_MIN_SHARE * budget);
+    // When no species reaches the smallest share of a budget, the dearest one
+    // stands in. The budget follows the roster, so new creatures don't move it.
+    let dearest = Species::ALL.iter().map(|s| species_points(*s)).fold(0.0, f32::max);
+    let budget = dearest / TEMPLATE_MIN_SHARE + 1.0;
     assert_eq!(species_points(pick_template(budget, Home::Anyone, &mut rng)), dearest);
 }
 

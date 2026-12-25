@@ -11,6 +11,7 @@ use floor_fights::*;
 mod floor_reports;
 mod extras_fit;
 use extras_fit::*;
+mod friends;
 
 use crate::body::{self, Body, Category, LimbPos, PartId, CRAB_CLAW, HUMAN_HAND};
 use crate::game::floors::{self, BossPlan};
