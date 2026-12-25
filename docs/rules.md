@@ -1087,6 +1087,41 @@ The code is `src/game/boss_floor.rs` and the layout `src/mapgen/colosseum.rs`.
   It scores double. A head of a boss that you take is an ordinary one: no
   extra HP, and the mind rots.
 
+### Feeding the floor
+
+When you have picked a boss at the stairs, you may feed its floor mulch
+(Chig, 2026-12-25). It is always optional. The code is
+`src/game/feeding.rs`, the picks are in `src/game/boss_picks.rs`.
+
+- **Three levels.** A level costs 300 mulch times the floor's number: 1500,
+  3000 or 4500 on floor 5, twice that on floor 10. It lasts for the boss floor
+  and the four after it. At the next boss floor you choose again.
+- **What it does to creatures.** Everything that belongs to the floor, the boss
+  and later arrivals too, gets +4, +8 or +12 accuracy and +80%, +160% or +240%
+  damage, but only against you and your allies. The damage is added to the roll
+  of a blow, a shot or a called star, before armour; auras, thorns, digestion
+  and statuses stay as they are (guess). No creature has more health and there
+  are no more of them. Your allies and whatever followed you down the stairs are
+  not fed, and a part you cut off is an ordinary one.
+- **What you see.** The sidebar shows the level under the floor's name, and
+  creatures look redder: a quarter of the threat scale a level (guess).
+- **Score.** Kills on a fed floor score 1.25, 1.5 or 2 times as much. A boss's
+  own double comes on top.
+- **Better gear.** Gear made on a fed floor has one affix more, whatever the
+  level, up to a masterwork: what lies there and what its creatures wear and
+  carry. A vault's prizes stay one step above the rest (guess). Uniques, rocks,
+  ammo and the weapons a species is born with stay as they are. The rooms and
+  the creatures are those you would have met unfed.
+- **Picks.** A dead boss gives one pick a level from its body as it was at its
+  best, whatever the fight did to it. You get the part fresh, at full HP, in
+  your pack, or at your feet if the pack is full. Each part can be picked once
+  (guess), and a pick takes no time (guess). Its mind is not on offer, and a
+  picked head is an ordinary one.
+- **The corpse waits** until your last pick, and then rots or drops as any
+  other, without the parts you picked (guess). You can close the screen and come
+  back to it on that floor. Picks you leave behind when you take the stairs are
+  gone (guess); the game shows them once more first.
+
 ### Special rooms
 
 Floor 1 has one special room; every later floor has one, or two of
@@ -1209,7 +1244,8 @@ Each floor has one staircase down and none up.
 - **Gear left behind** on the floor is destroyed. Mulch piles left lying
   are lost (guess).
 - **Two bosses.** Above every fifth floor the stairs offer two bosses
-  instead: see "Boss floors".
+  instead (see "Boss floors"), and then ask how far to feed the floor (see
+  "Feeding the floor").
 - **Followers.** A follower is a creature that comes down the stairs after
   you. Every creature of intelligence tier 3 that is still alive when you
   descend becomes one; nothing else follows. Each has a countdown in your
@@ -1488,6 +1524,9 @@ lists them):
 | `BOSS_FLOOR_EVERY` | 5 | Every floor this divides is a boss floor |
 | `BOSS_BUDGET_MULT` | 2 | A boss is worth this many times the floor's mutant guardian budget |
 | `BOSS_SCORE_MULT` | 2 | Killing a boss scores this many times its points |
+| `FEED_PRICE` | 300 | Mulch a feeding level costs, times the boss floor's number |
+| `FED_ACCURACY` / `FED_DAMAGE` | 4 / 80% | What a feeding level adds to creatures' accuracy and damage |
+| `FED_SCORE` | 1.25, 1.5, 2 | What kills score on a floor fed to level 1, 2 and 3, times their points |
 | `BACKFILL_TURNS` | 100 turns | A backfill creature spawns every this many of your turns |
 | `BACKFILL_MAX_PER_ROOM` | 3 | Backfill creatures alive per room at most |
 | `HEAD_HALVING` | 0.5 | Each head past the first halves the chance of rolling another (12 heads is about 1 in 2,000) |

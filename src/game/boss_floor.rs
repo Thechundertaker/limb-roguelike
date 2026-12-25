@@ -4,6 +4,7 @@
 //! again, with the stairs, once the boss is dead. Numbers marked GUESS are
 //! proposals Chig has not confirmed.
 
+use super::boss_picks::Picks;
 use super::floors::guardian_budgets;
 use super::*;
 use crate::body::BOSS_MIND;
@@ -77,6 +78,9 @@ pub struct BossFight {
     pub id: u32,
     pub gate: Vec<(i32, i32)>,
     pub phase: Phase,
+    /// What a fed boss gives from its body.
+    #[serde(default)]
+    pub picks: Option<Picks>,
 }
 
 pub fn is_boss_floor(depth: u32) -> bool {
@@ -192,7 +196,7 @@ impl Game {
             let full = mutate::intern(&format!("{} {}", a.type_name(), boss.given));
             a.given = Some((boss.given, full));
         }
-        self.boss = Some(BossFight { id, gate, phase: Phase::Waiting });
+        self.boss = Some(BossFight { id, gate, phase: Phase::Waiting, picks: self.plan_picks(id) });
         self.scatter_rocks();
         let own_stream = Rng::new(self.rng.next_u64());
         self.fill_special_rooms(own_stream);
@@ -309,6 +313,11 @@ impl Game {
         let was = std::mem::replace(&mut self.mute, false);
         self.message(format!("It leaves something behind: {name}."));
         self.message("The boss is dead: the gate and the stairs are open.".to_string());
+        match self.picks_left() {
+            0 => {}
+            1 => self.message("Take a part of its body, as it was at its best. Enter shows it again.".to_string()),
+            n => self.message(format!("Take {n} parts of its body, as it was at its best. Enter shows it again.")),
+        }
         self.cue_own(Sound::Place(Place::StairsOpen));
         self.mute = was;
     }
@@ -322,9 +331,10 @@ impl Game {
         })
     }
 
-    /// What killing a creature scores.
+    /// What killing a creature scores: more for a boss, and on a fed floor.
     pub(super) fn kill_score(&self, dead: &Actor) -> f32 {
-        dead.points * if self.is_floor_boss(dead.id) { BOSS_SCORE_MULT } else { 1.0 }
+        let boss = if self.is_floor_boss(dead.id) { BOSS_SCORE_MULT } else { 1.0 };
+        dead.points * boss * feeding::fed_score(self.fed)
     }
 
     /// With the gate shut a boss always goes for the player, seen or not

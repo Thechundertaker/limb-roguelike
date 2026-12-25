@@ -1,8 +1,10 @@
 //! The choice at the stairs (`>` or Enter on open stairs): the two floors
 //! they lead to, with what each is like and who lives there, or above a boss
-//! floor the two bosses, with what each is and its element. 1 / 2, a
-//! click, or Up / Down and Enter goes down; Esc stays, at no cost. What is
-//! not shown: special rooms, loot and how hard it is.
+//! floor the two bosses, with what each is and its element. A digit, a
+//! click, or Up / Down and Enter picks one; Esc stays, at no cost. A boss
+//! leads to a second page: how far to feed its floor (`game::feeding`), and
+//! Esc there goes back to the bosses. What is not shown: special rooms, loot
+//! and how hard it is.
 
 use macroquad::prelude::*;
 
@@ -12,10 +14,13 @@ use super::slot_menu::{step, MenuEvent, MenuInput};
 use super::*;
 use crate::game::boss_floor::Boss;
 use crate::game::capitalised;
+use crate::game::feeding::{fed_score, fed_text, fed_until, feed_price, MAX_FED};
 use crate::game::{Action, Game, Way};
 use crate::theme::Theme;
 
 const W: f32 = 610.0;
+/// The page about feeding says more.
+const FEED_W: f32 = 740.0;
 const LINE_H: f32 = 24.0;
 /// An option: two lines of text and a little air.
 const ROW_H: f32 = LINE_H * 2.0 + 10.0;
@@ -23,11 +28,26 @@ const TEXT_SIZE: f32 = 20.0;
 const PAD: f32 = 18.0;
 /// Column of what a floor or a boss is like, from the panel's left edge.
 const COL_TEXT: f32 = 200.0;
-const H: f32 = PAD + LINE_H * 1.5 + 2.0 * ROW_H + LINE_H * 1.25 + PAD;
+const FEED_COL_TEXT: f32 = 270.0;
 
-/// One way down: its name, and two lines on what it is.
+/// What picking a row does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Next {
+    Go(Way),
+    /// To the page about feeding this boss's floor.
+    AskToFeed(usize),
+    Feed {
+        boss: usize,
+        level: u32,
+    },
+    /// Nothing: the player lacks this much mulch.
+    Short(u32),
+}
+
+/// One way down, or one level to feed a floor to: its name, and two lines on
+/// what it is.
 struct Row {
-    way: Way,
+    next: Next,
     name: String,
     lines: [(String, Color); 2],
 }
@@ -35,7 +55,7 @@ struct Row {
 impl Row {
     fn floor(theme: Theme) -> Row {
         let lines = [(theme.looks().to_string(), TEXT_COLOR), (theme.dwellers().to_string(), DIM_TEXT)];
-        Row { way: Way::Floor(theme), name: theme.name().to_string(), lines }
+        Row { next: Next::Go(Way::Floor(theme)), name: theme.name().to_string(), lines }
     }
 
     fn boss(which: usize, boss: &Boss) -> Row {
@@ -44,25 +64,45 @@ impl Row {
             None => ("No element".to_string(), DIM_TEXT),
         };
         let lines = [(capitalised(boss.type_name), TEXT_COLOR), element];
-        Row { way: Way::Boss(which), name: boss.given.to_string(), lines }
+        Row { next: Next::AskToFeed(which), name: boss.given.to_string(), lines }
+    }
+
+    /// Feeding boss `boss`'s floor, number `depth`, to `level`, with `mulch`
+    /// to spend.
+    fn feed(boss: usize, depth: u32, level: u32, mulch: u32) -> Row {
+        if level == 0 {
+            let lines = [
+                ("Its creatures fight as they always do.".to_string(), TEXT_COLOR),
+                ("No picks from the boss's body.".to_string(), DIM_TEXT),
+            ];
+            return Row { next: Next::Go(Way::Boss(boss)), name: "Don't feed it".to_string(), lines };
+        }
+        let price = feed_price(depth, level);
+        let picks = if level == 1 { "1 pick" } else { &format!("{level} picks") };
+        let gain = format!("Score x{}, better gear, {picks} from the boss", fed_score(level));
+        let (next, colors) = match price.checked_sub(mulch) {
+            None | Some(0) => (Next::Feed { boss, level }, [ENEMY_COLOR, GOOD_COLOR]),
+            Some(short) => (Next::Short(short), [DIM_TEXT; 2]),
+        };
+        let lines = [(format!("Creatures get {}", fed_text(level)), colors[0]), (gain, colors[1])];
+        Row { next, name: format!("Feed it {price} mulch"), lines }
     }
 }
 
 pub struct StairsMenu {
     title: &'static str,
     rows: Vec<Row>,
+    /// The bosses, while the page about feeding is open.
+    bosses: Vec<Row>,
     /// The floor number they would be.
     depth: u32,
+    /// Mulch the player has.
+    mulch: u32,
     /// Highlighted row.
     highlight: usize,
     /// Mouse position last frame: hovering only moves the highlight when
     /// the mouse moves, so it doesn't fight the arrow keys.
     last_mouse: Option<(f32, f32)>,
-}
-
-/// The panel's top left corner.
-fn corner() -> (f32, f32) {
-    (((screen_width() - W) / 2.0).floor().max(0.0), ((screen_height() - H) / 2.0).floor().max(4.0))
 }
 
 /// The top of row `i`, for a panel at `y`.
@@ -81,29 +121,79 @@ impl StairsMenu {
         };
         let title = if bosses.is_some() { "A boss waits below" } else { "The stairs split" };
         let rows = ways.into_iter().filter_map(row).collect();
-        StairsMenu { title, rows, depth: game.depth + 1, highlight: 0, last_mouse: None }
+        StairsMenu {
+            title,
+            rows,
+            bosses: Vec::new(),
+            depth: game.depth + 1,
+            mulch: game.mulch,
+            highlight: 0,
+            last_mouse: None,
+        }
+    }
+
+    /// Whether the page about feeding is open.
+    fn feeding(&self) -> bool {
+        !self.bosses.is_empty()
+    }
+
+    /// Open the page about feeding boss `boss`'s floor.
+    fn ask_to_feed(&mut self, boss: usize) {
+        let levels = (0..=MAX_FED).map(|level| Row::feed(boss, self.depth, level, self.mulch)).collect();
+        self.bosses = std::mem::replace(&mut self.rows, levels);
+        self.highlight = 0;
+    }
+
+    /// Esc: back to the bosses, or off the stairs.
+    fn back(&mut self) -> ScreenResult {
+        if !self.feeding() {
+            return ScreenResult::Close;
+        }
+        self.rows = std::mem::take(&mut self.bosses);
+        self.highlight = 0;
+        ScreenResult::Stay
+    }
+
+    /// The panel's width and height.
+    fn size(&self) -> (f32, f32) {
+        let w = if self.feeding() { FEED_W } else { W };
+        (w, PAD + LINE_H * 1.5 + self.rows.len() as f32 * ROW_H + LINE_H * 1.25 + PAD)
+    }
+
+    /// The panel's top left corner.
+    fn corner(&self) -> (f32, f32) {
+        let (w, h) = self.size();
+        (((screen_width() - w) / 2.0).floor().max(0.0), ((screen_height() - h) / 2.0).floor().max(4.0))
     }
 
     /// What a frame's input does.
     fn handle(&mut self, input: MenuInput) -> ScreenResult {
         match step(input, &mut self.highlight, self.rows.len()) {
             MenuEvent::Stay => ScreenResult::Stay,
-            MenuEvent::Close => ScreenResult::Close,
-            MenuEvent::Pick(i) => ScreenResult::Act(Action::DescendTo(self.rows[i].way)),
+            MenuEvent::Close => self.back(),
+            MenuEvent::Pick(i) => match self.rows[i].next {
+                Next::Go(way) => ScreenResult::Act(Action::DescendTo(way)),
+                Next::Feed { boss, level } => ScreenResult::Act(Action::DescendFed { boss, level }),
+                Next::AskToFeed(boss) => {
+                    self.ask_to_feed(boss);
+                    ScreenResult::Stay
+                }
+                Next::Short(_) => ScreenResult::Stay,
+            },
         }
     }
 
     /// Where the selection is (`ui::spot`).
     pub fn spot(&self) -> String {
-        spot(self.highlight)
+        spot((self.feeding(), self.highlight))
     }
 
     pub fn update(&mut self) -> ScreenResult {
-        let (x, y) = corner();
+        let (x, y) = self.corner();
         let mouse = mouse_position();
         let moved = self.last_mouse.is_some_and(|m| m != mouse);
         self.last_mouse = Some(mouse);
-        let under = (0..self.rows.len()).find(|i| mouse_in(x + 8.0, row_top(y, *i), W - 16.0, ROW_H));
+        let under = (0..self.rows.len()).find(|i| mouse_in(x + 8.0, row_top(y, *i), self.size().0 - 16.0, ROW_H));
         self.handle(MenuInput {
             close: is_key_pressed(KeyCode::Escape),
             up: is_key_pressed(KeyCode::Up) || is_key_pressed(KeyCode::W),
@@ -116,37 +206,64 @@ impl StairsMenu {
     }
 
     pub fn draw(&self) {
-        let (x, y) = corner();
+        let (x, y) = self.corner();
+        let (w, h) = self.size();
         let tx = x + PAD;
         let text = |s: &str, x: f32, top: f32, color: Color| draw_text(s, x, top + LINE_H * 0.75, TEXT_SIZE, color);
-        panel(x, y, W, H);
-        draw_text(self.title, tx, y + PAD + 18.0, 24.0, HIGHLIGHT);
-        let floor = format!("floor {}", self.depth);
-        let width = measure_text(&floor, None, TEXT_SIZE as u16, 1.0).width;
-        draw_text(&floor, x + W - PAD - width, y + PAD + 18.0, TEXT_SIZE, DIM_TEXT);
+        panel(x, y, w, h);
+        let (title, note, col_text) = if self.feeding() {
+            let title = format!("Feed the dark? It lasts for floors {} to {}", self.depth, fed_until(self.depth));
+            (title, format!("you have {} mulch", self.mulch), FEED_COL_TEXT)
+        } else {
+            (self.title.to_string(), format!("floor {}", self.depth), COL_TEXT)
+        };
+        draw_text(&title, tx, y + PAD + 18.0, 24.0, HIGHLIGHT);
+        let width = measure_text(&note, None, TEXT_SIZE as u16, 1.0).width;
+        draw_text(&note, x + w - PAD - width, y + PAD + 18.0, TEXT_SIZE, DIM_TEXT);
         for (i, row) in self.rows.iter().enumerate() {
             let top = row_top(y, i);
             let chosen = i == self.highlight;
             if chosen {
-                draw_rectangle(x + 8.0, top, W - 16.0, ROW_H, SELECT_BG);
+                draw_rectangle(x + 8.0, top, w - 16.0, ROW_H, SELECT_BG);
             }
             let top = top + 5.0;
-            let color = if chosen { HIGHLIGHT } else { TEXT_COLOR };
+            let color = match row.next {
+                Next::Short(_) => DIM_TEXT,
+                _ if chosen => HIGHLIGHT,
+                _ => TEXT_COLOR,
+            };
             text(&format!("{})", i + 1), tx, top, color);
             text(&row.name, tx + 30.0, top, color);
+            if let Next::Short(short) = row.next {
+                text(&format!("need {short} more"), tx + 30.0, top + LINE_H, ENEMY_COLOR);
+            }
             for (n, (line, color)) in row.lines.iter().enumerate() {
-                let line = clip_text(line, W - COL_TEXT - PAD, TEXT_SIZE);
-                text(&line, x + COL_TEXT, top + n as f32 * LINE_H, *color);
+                let line = clip_text(line, w - col_text - PAD, TEXT_SIZE);
+                text(&line, x + col_text, top + n as f32 * LINE_H, *color);
             }
         }
-        let help = "1-2 / click: go down   Up/Down + Enter   Esc: stay here";
-        draw_text(help, tx, y + H - PAD, 17.0, DIM_TEXT);
+        let help = match (self.feeding(), &self.rows[..]) {
+            (true, _) => "1-4 / click: go down   Up/Down + Enter   Esc: back to the bosses",
+            (false, [Row { next: Next::AskToFeed(_), .. }, ..]) => {
+                "1-2 / click: pick one   Up/Down + Enter   Esc: stay here"
+            }
+            _ => "1-2 / click: go down   Up/Down + Enter   Esc: stay here",
+        };
+        draw_text(help, tx, y + h - PAD, 17.0, DIM_TEXT);
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const ESC: MenuInput =
+        MenuInput { close: true, up: false, down: false, confirm: false, digit: None, hover: None, click: None };
+
+    /// The key `n`.
+    fn digit(n: usize) -> MenuInput {
+        MenuInput { digit: Some(n - 1), ..Default::default() }
+    }
 
     fn picked(menu: &mut StairsMenu, input: MenuInput) -> Option<Way> {
         match menu.handle(input) {
@@ -158,19 +275,51 @@ mod tests {
     #[test]
     fn each_row_goes_its_way_and_esc_stays() {
         let mut g = Game::new(1);
-        // Above a floor to choose by its look, and above a boss floor.
-        for depth in [3, 4] {
-            g.depth = depth;
-            let two = g.ways_below().expect("a choice");
-            let goes = |input| picked(&mut StairsMenu::new(two, &g), input);
-            assert_eq!(goes(MenuInput { digit: Some(0), ..Default::default() }), Some(two[0]));
-            assert_eq!(goes(MenuInput { digit: Some(1), ..Default::default() }), Some(two[1]));
-            assert_eq!(goes(MenuInput { digit: Some(2), ..Default::default() }), None);
-            assert_eq!(goes(MenuInput { click: Some(1), ..Default::default() }), Some(two[1]));
-            assert_eq!(goes(MenuInput { down: true, confirm: true, ..Default::default() }), Some(two[1]));
-            let close = MenuInput { close: true, ..Default::default() };
-            assert!(matches!(StairsMenu::new(two, &g).handle(close), ScreenResult::Close));
+        g.depth = 3;
+        let two = g.ways_below().expect("a choice");
+        let goes = |input| picked(&mut StairsMenu::new(two, &g), input);
+        assert_eq!(goes(digit(1)), Some(two[0]));
+        assert_eq!(goes(digit(2)), Some(two[1]));
+        assert_eq!(goes(digit(3)), None);
+        assert_eq!(goes(MenuInput { click: Some(1), ..Default::default() }), Some(two[1]));
+        assert_eq!(goes(MenuInput { down: true, confirm: true, ..Default::default() }), Some(two[1]));
+        assert_eq!(StairsMenu::new(two, &g).handle(ESC), ScreenResult::Close);
+    }
+
+    /// The menu above the first boss floor, with `mulch` to spend.
+    fn boss_menu(mulch: u32) -> StairsMenu {
+        let mut g = Game::new(1);
+        g.depth = 4;
+        g.mulch = mulch;
+        StairsMenu::new(g.ways_below().expect("a choice"), &g)
+    }
+
+    #[test]
+    fn a_boss_leads_to_the_page_about_feeding() {
+        for boss in [0, 1] {
+            let mut menu = boss_menu(4500);
+            assert_eq!(menu.handle(digit(boss + 1)), ScreenResult::Stay);
+            assert_eq!(menu.rows.len(), 4);
+            assert_eq!(menu.handle(digit(1)), ScreenResult::Act(Action::DescendTo(Way::Boss(boss))));
+            for level in 1..=MAX_FED {
+                let fed = Action::DescendFed { boss, level };
+                assert_eq!(menu.handle(digit(level as usize + 1)), ScreenResult::Act(fed));
+            }
+            assert_eq!(menu.handle(ESC), ScreenResult::Stay, "back to the bosses");
+            assert_eq!(menu.rows.len(), 2);
+            assert_eq!(menu.handle(ESC), ScreenResult::Close);
         }
+    }
+
+    #[test]
+    fn a_level_you_cannot_pay_for_says_how_much_is_missing() {
+        let mut menu = boss_menu(2999);
+        menu.handle(digit(1));
+        let next: Vec<Next> = menu.rows.iter().map(|r| r.next).collect();
+        let fed = Next::Feed { boss: 0, level: 1 };
+        assert_eq!(next, [Next::Go(Way::Boss(0)), fed, Next::Short(1), Next::Short(1501)]);
+        assert_eq!(menu.handle(digit(3)), ScreenResult::Stay);
+        assert_eq!(menu.handle(digit(2)), ScreenResult::Act(Action::DescendFed { boss: 0, level: 1 }));
     }
 
     /// Chig: you see the boss's name, its element and its species.

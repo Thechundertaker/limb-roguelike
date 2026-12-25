@@ -44,17 +44,20 @@ impl Bot<'_> {
             .map(|i| (Source::Floor(i), here[i]))
             .chain((0..g.inventory.len()).map(|i| (Source::Inventory(i), &g.inventory[i])))
             .collect();
-        if spares.is_empty() {
-            // Limbs where they do most good.
-            return None;
-        }
-        let now = self.judge.power(&me.body);
+        let uses = spares.into_iter().filter_map(|(source, part)| self.best_graft(&me.body, part, source));
+        // The first of the best.
+        uses.reduce(|best, x| if x.0 > best.0 { x } else { best }).map(|b| b.1)
+    }
+
+    /// The best place on `body` for a loose part, and what it is worth there.
+    pub(super) fn best_graft(&self, body: &Body, part: &body::Part, source: Source) -> Option<(f64, Action)> {
+        let now = self.judge.power(body);
         let mut best: Option<(f64, Action)> = None;
         // What a graft is worth: how the body fights after it, or for a
         // simple player the points it adds.
         let gain_of = |b: &Body| {
             if self.style.simple {
-                1.0 + (b.total_points() - me.body.total_points()) as f64 / 10.0
+                1.0 + (b.total_points() - body.total_points()) as f64 / 10.0
             } else {
                 self.judge.power(b) / now
             }
@@ -64,34 +67,32 @@ impl Bot<'_> {
                 best = Some((gain, a));
             }
         };
-        for (source, part) in spares {
-            for h in &me.body.parts {
-                for slot in 0..h.slots.len() {
-                    if h.slots[slot].is_some() || h.slot_kinds[slot] != part.category() || h.disabled {
-                        continue;
-                    }
-                    let mut b = me.body.clone();
-                    if b.attach(h.id, slot, part.clone()).is_ok() {
-                        let gain = gain_of(&b);
-                        // Any extra is better than none.
-                        if gain > 0.995 {
-                            offer(gain.max(1.03), Action::Graft { holder: h.id, slot, source });
-                        }
+        for h in &body.parts {
+            for slot in 0..h.slots.len() {
+                if h.slots[slot].is_some() || h.slot_kinds[slot] != part.category() || h.disabled {
+                    continue;
+                }
+                let mut b = body.clone();
+                if b.attach(h.id, slot, part.clone()).is_ok() {
+                    let gain = gain_of(&b);
+                    // Any extra is better than none.
+                    if gain > 0.995 {
+                        offer(gain.max(1.03), Action::Graft { holder: h.id, slot, source });
                     }
                 }
-                // A leg is for a leg's place.
-                let fits = !self.style.simple || h.def.natural == part.def.natural;
-                if fits && h.category() == part.category() && h.armour.as_ref().is_none_or(|a| a.armour().is_none()) {
-                    if let Some(b) = me.body.preview_swap(h.id, part) {
-                        let gain = gain_of(&b);
-                        if gain > 1.06 {
-                            offer(gain, Action::Replace { part: h.id, source });
-                        }
+            }
+            // A leg is for a leg's place.
+            let fits = !self.style.simple || h.def.natural == part.def.natural;
+            if fits && h.category() == part.category() && h.armour.as_ref().is_none_or(|a| a.armour().is_none()) {
+                if let Some(b) = body.preview_swap(h.id, part) {
+                    let gain = gain_of(&b);
+                    if gain > 1.06 {
+                        offer(gain, Action::Replace { part: h.id, source });
                     }
                 }
             }
         }
-        best.map(|b| b.1)
+        best
     }
 
     /// Wear or hold what makes the body stronger.

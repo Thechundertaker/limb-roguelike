@@ -603,7 +603,8 @@ impl Game {
         self.special.iter().any(|s| s.room == room && s.kind != SpecialKind::Nest)
     }
 
-    /// A worked item `better` quality steps above what this floor rolls.
+    /// A worked item `better` quality steps above what this floor rolls, fed
+    /// or not.
     pub(super) fn roll_better_gear(&mut self, def: &'static GearDef, better: usize) -> Gear {
         let ctx = item_roll::RollCtx {
             floor: self.depth,
@@ -613,6 +614,7 @@ impl Game {
             better,
         };
         let roll = item_roll::roll_item(&mut self.rng, def, &ctx);
-        Gear::rolled(self.ids.next(), def, roll)
+        let g = Gear::rolled(self.ids.next(), def, roll);
+        self.feed_gear(g)
     }
 }

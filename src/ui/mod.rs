@@ -5,6 +5,7 @@
 pub mod abilities;
 pub mod attack_menu;
 pub mod body_screen;
+pub mod boss_picks;
 pub mod consumable_ui;
 pub mod customise;
 pub mod death;

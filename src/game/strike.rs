@@ -309,7 +309,9 @@ impl Game {
         let armor = armor - self.armour_pierced(att, atk, armor);
         let armor = self.armour_after_item_pierce(att, atk, armor); // item hits: ignore protection
         let bonus = self.item_bonus_damage(att, def, target, atk); // item hits: savage, banes...
-        let dmg = (self.rng.range(atk.damage.0, atk.damage.1) + bonus - armor).max(0);
+        let roll = self.rng.range(atk.damage.0, atk.damage.1);
+        let roll = self.fed_damage(&self.actors[att], &self.actors[def], roll);
+        let dmg = (roll + bonus - armor).max(0);
         // weakened, exposed
         let dmg = self.damage_after_statuses(att, def, atk, dmg);
         // Elements: a rotting part takes more from every hit (with Exposed,

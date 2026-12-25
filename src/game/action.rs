@@ -154,6 +154,17 @@ pub enum Action {
     Descend,
     /// `Descend` the way on offer that is this one.
     DescendTo(Way),
+    /// `DescendTo` boss number `boss` on offer, with the floor fed to `level`
+    /// (`feeding`) for its price in mulch.
+    DescendFed {
+        boss: usize,
+        level: u32,
+    },
+    /// Take a part of the dead boss, as it was at its best (`boss_picks`):
+    /// one of those its body began with, by id. Free.
+    TakePick {
+        part: PartId,
+    },
     /// A ranged attack at a creature in range and in sight. Costs
     /// `SHOOT_COST`.
     Shoot {

@@ -33,7 +33,8 @@ impl Game {
     /// lying on a floor is worked, Chig 22), made on this floor.
     pub(super) fn random_gear(&mut self) -> Gear {
         let def = item_roll::random_base(&mut self.rng);
-        self.roll_gear(def, item_roll::Make::Worked, None)
+        let g = self.roll_gear(def, item_roll::Make::Worked, None);
+        self.feed_gear(g)
     }
 
     /// Roll an item of base `def` made on this floor.
@@ -193,6 +194,7 @@ impl Game {
     /// (`arm_enemy`), and its points and threat colour come from the body.
     pub(super) fn add_creature(&mut self, species: Species, mut body: Body, pos: (i32, i32)) -> u32 {
         let mut pack = self.arm_enemy(species, &mut body);
+        self.feed_creature_gear(&mut body, &mut pack);
         // Finding 23: a weapon worse than the hand it was put in is left
         // lying under the creature instead. One that hides (burrows, or
         // passes for gear) keeps it in its pack: nothing marks its tile.

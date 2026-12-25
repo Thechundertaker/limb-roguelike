@@ -82,6 +82,10 @@ pub struct Actor {
     /// Where the run screen lists it, once the player has seen it (`journal`).
     #[serde(default)]
     pub seen: Option<journal::Seen>,
+    /// Feeding the floor gives it nothing: it followed the player down
+    /// (`feeding`).
+    #[serde(default)]
+    pub unfed: bool,
 }
 
 pub const PLAYER_ID: u32 = 0;
@@ -113,6 +117,7 @@ impl Actor {
             proto: None,
             potion: None,
             seen: None,
+            unfed: false,
         }
     }
 

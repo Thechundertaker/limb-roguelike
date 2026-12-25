@@ -39,6 +39,17 @@ pub(super) struct MapKeys {
     pub(super) stairs: bool,
 }
 
+/// The stairs were taken: the choice they give, or straight down.
+pub(super) fn go_down(game: &mut Game) -> Mode {
+    if let Some(two) = game.look_down() {
+        return Mode::Stairs(StairsMenu::new(two, game));
+    }
+    // Off the stairs or with seals left, the rules say why not. With
+    // nothing to choose (the tutorial, `--theme=`) it goes down.
+    game.player_act(Action::Descend);
+    Mode::Map
+}
+
 /// A key command on the plain map view, if one was pressed this frame:
 /// what it does is done, and the next mode returned.
 pub(super) fn map_key_command(
@@ -48,13 +59,9 @@ pub(super) fn map_key_command(
     keys: MapKeys,
 ) -> Option<Mode> {
     if keys.stairs {
-        if let Some(two) = game.look_down() {
-            return Some(Mode::Stairs(StairsMenu::new(two, game)));
-        }
-        // Off the stairs or with seals left, the rules say why not. With
-        // nothing to choose (the tutorial, `--theme=`) it goes down.
-        game.player_act(Action::Descend);
-        return Some(Mode::Map);
+        // What isn't picked from the boss stays behind, so ask first.
+        let picks = PicksScreen::open(game, true).filter(|_| game.on_stairs());
+        return Some(picks.map_or_else(|| go_down(game), Mode::Picks));
     }
     if ui::any_pressed(&[KeyCode::Enter, KeyCode::KpEnter]) {
         match game.altar_at(game.player().pos) {
@@ -66,6 +73,9 @@ pub(super) fn map_key_command(
             Some(true) => return Some(Mode::Table(TableScreen::new(game))),
             Some(false) => game.refuse(game::graft_room::TABLE_USED.to_string()),
             None => {}
+        }
+        if let Some(screen) = PicksScreen::open(game, false) {
+            return Some(Mode::Picks(screen));
         }
     }
     if is_key_pressed(KeyCode::Tab) {

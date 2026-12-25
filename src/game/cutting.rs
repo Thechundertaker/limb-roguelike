@@ -18,13 +18,13 @@ struct Fallen {
 
 /// What became of the parts that fell off.
 #[derive(Default)]
-struct Rot {
+pub(super) struct Rot {
     /// Parts that rolled to rot or drop.
     rolled: usize,
-    mulched: usize,
+    pub(super) mulched: usize,
     /// Mulch they gave.
-    amount: u32,
-    dropped: usize,
+    pub(super) amount: u32,
+    pub(super) dropped: usize,
 }
 
 impl Game {
@@ -144,6 +144,8 @@ impl Game {
         if let Some(c) = organ {
             self.drop_consumable_at(pos, c);
         }
+        let rises = heart.is_some() && !self.actors[idx].rules.d3.risen;
+        let loose = if alive || rises { loose } else { self.hold_corpse(idx, loose, &intact, organ.is_some()) };
         let Rot { rolled, mulched, amount, dropped } = self.rot_or_drop(pos, loose, &intact, barren, organ.is_some());
         let amount = self.harvested_mulch(idx, alive, amount); // item hits: Harvesting
         self.add_mulch(pos, amount);
@@ -257,7 +259,7 @@ impl Game {
 
     /// Each fallen part drops intact or rots into mulch. An organ takes the
     /// place of the first part that rots (`organ_part`).
-    fn rot_or_drop(
+    pub(super) fn rot_or_drop(
         &mut self,
         pos: (i32, i32),
         loose: Vec<Part>,
@@ -324,31 +326,24 @@ impl Game {
         no_score: bool,
         (mulched, amount, dropped): (usize, u32, usize),
     ) {
+        let left = if self.corpse_held(dead.id) {
+            "Its body holds together until you have picked from it.".to_string()
+        } else {
+            remains(mulched, amount, dropped)
+        };
+        let name = dead.name();
         // Only the player's kills score and raise the threat level
         // (Chig): a creature killed by another gives parts and mulch only.
         if no_score {
-            self.message(format!(
-                "The {} dies. {mulched} part{} rot into {amount} mulch, {dropped} drop intact.",
-                dead.name(),
-                s(mulched)
-            ));
+            self.message(format!("The {name} dies. {left}"));
         } else if !self.is_creature_name(killer) {
             let points = self.kill_score(dead);
             self.score += points;
             self.kills += 1;
             self.note_kill(dead);
-            self.message(format!(
-                "The {} dies. +{} points. {mulched} part{} rot into {amount} mulch, {dropped} drop intact.",
-                dead.name(),
-                fmt_points(points),
-                s(mulched),
-            ));
+            self.message(format!("The {name} dies. +{} points. {left}", fmt_points(points)));
         } else {
-            self.message(format!(
-                "The {} is killed by the {killer}. {mulched} part{} rot into {amount} mulch, {dropped} drop intact.",
-                dead.name(),
-                s(mulched),
-            ));
+            self.message(format!("The {name} is killed by the {killer}. {left}"));
         }
     }
 
@@ -383,6 +378,11 @@ fn cut_line(what: &str, part: PartId, how: Cut, intact: &[PartId], loose: &[Part
         line += &format!(" ({also_destroyed} more destroyed)");
     }
     line
+}
+
+/// What became of a corpse: "2 parts rot into 14 mulch, 3 drop intact."
+pub(super) fn remains(mulched: usize, amount: u32, dropped: usize) -> String {
+    format!("{mulched} part{} rot into {amount} mulch, {dropped} drop intact.", s(mulched))
 }
 
 /// "s" for any number but one.

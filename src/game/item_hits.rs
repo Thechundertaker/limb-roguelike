@@ -363,7 +363,7 @@ impl Game {
                 }
                 Some(Err(held))
             }
-            Action::Leap { .. } | Action::Descend | Action::DescendTo(_) => Some(Err(held)),
+            Action::Leap { .. } | Action::Descend | Action::DescendTo(_) | Action::DescendFed { .. } => Some(Err(held)),
             _ => None,
         }
     }

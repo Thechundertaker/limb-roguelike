@@ -312,8 +312,8 @@ impl Game {
     // ---- Stairs ----
 
     /// Take the stairs down (the caller charges the turn), the way `to`, or
-    /// the first on offer.
-    pub(super) fn descend(&mut self, to: Option<Way>) -> Result<(), String> {
+    /// the first on offer, and feed a boss floor there to `level` (`feeding`).
+    pub(super) fn descend(&mut self, to: Option<Way>, level: u32) -> Result<(), String> {
         if !self.on_stairs() {
             return Err("There are no stairs here.".to_string());
         }
@@ -337,6 +337,8 @@ impl Game {
             (Some(two), to) => to.unwrap_or(two[0]),
             (None, _) => Way::to(self.only_theme.unwrap_or_default()),
         };
+        let fed = self.feed_below(way, level)?;
+        self.settle_corpse();
         // Every loose part left on the floor, seen or not, rots into
         // half its full mulch value for the player. Gear is destroyed.
         // GUESS: mulch piles left lying are lost.
@@ -397,6 +399,7 @@ impl Game {
         // take the stairs held, but a stale grip must not cross floors).
         self.actors[0].rules.grab = Default::default();
         let depth = self.depth + 1;
+        self.fed = fed;
         self.enter_floor_as(depth, way);
         self.message(format!("You take the stairs down to floor {depth}."));
         self.cue_own(Sound::Place(Place::Descend));
@@ -467,7 +470,7 @@ impl Game {
     /// A follower steps off the stairs at the arrival point, or the
     /// nearest free tile. The player is always told. Gives the creature
     /// back if the floor has no free tile at all.
-    fn arrive(&mut self, mut a: Actor) -> Option<Actor> {
+    pub(super) fn arrive(&mut self, mut a: Actor) -> Option<Actor> {
         let dist = mapgen::walk_distances(&self.map, self.arrival);
         let mut tiles: Vec<((i32, i32), i32)> = (0..dist.len() as i32)
             .filter_map(|i| dist[i as usize].map(|d| ((i % self.map.width, i / self.map.width), d)))
@@ -500,6 +503,7 @@ impl Game {
         a.rules.alarmed = 0;
         a.rules.perched = false;
         a.rules.statue = false;
+        a.unfed = true;
         let name = a.name();
         self.actors.push(a);
         let was = std::mem::replace(&mut self.mute, false);

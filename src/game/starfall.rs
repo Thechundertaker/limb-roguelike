@@ -136,6 +136,7 @@ impl Game {
             let Some(target) = self.random_part_by_size(v) else { continue };
             let roll = self.rng.range(STAR_DAMAGE.0, STAR_DAMAGE.1);
             let roll = if away == 0 { roll } else { roll / 2 };
+            let roll = self.actor(star.owner).map_or(roll, |o| self.fed_damage(o, &self.actors[v], roll));
             let dmg = (roll - self.actors[v].body.protection(target)).max(0);
             self.provoke(id, star.owner, true);
             let element = star.element;
