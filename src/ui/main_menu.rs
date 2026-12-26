@@ -14,9 +14,11 @@ use macroquad::prelude::*;
 
 use super::scale::{draw_text, measure_text, mouse_position, screen_height, screen_width};
 
+use super::code_screen::{CodeScreen, Entry};
 use super::customise::Customise;
 use super::encyclopedia::Encyclopedia;
 use super::prefs::Prefs;
+use super::scores_screen::ScoresScreen;
 use super::sound_screen::SoundScreen;
 use super::*;
 use crate::audio::Volumes;
@@ -37,7 +39,7 @@ const COLUMN_W: f32 = 320.0;
 const TITLE_MARGIN: f32 = 16.0;
 /// Space between the Wu Xing chart and the window's right edge.
 const CHART_GAP: f32 = 40.0;
-const BUTTON_COLOR: Color = Color::new(0.14, 0.14, 0.18, 1.0);
+pub(super) const BUTTON_COLOR: Color = Color::new(0.14, 0.14, 0.18, 1.0);
 
 /// What the player picked on the main menu, for the main loop to carry
 /// out. The encyclopedia and the chart are handled inside the menu.
@@ -47,8 +49,9 @@ pub enum Choice {
     Resume,
     /// Load the saved run.
     Continue,
-    /// Start a new run (ending the paused or saved one, if any).
-    NewRun,
+    /// Start a new run (ending the paused or saved one, if any), with the
+    /// seed of the code typed in for it, if one was.
+    NewRun(Option<u64>),
     /// Delete the saved run and stay in the menu.
     DeleteSave,
     /// Save the paused run, if any, and quit.
@@ -73,8 +76,9 @@ pub enum Choice {
 /// A question that takes the menu's place until it is answered.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Prompt {
-    /// A new run would end the saved or paused one.
-    Abandon,
+    /// A new run would end the saved or paused one. With the seed of the code
+    /// typed in for it, if one was.
+    Abandon(Option<u64>),
     /// The save is from this other version.
     OtherVersion(String),
     /// The save couldn't be loaded, and why.
@@ -90,8 +94,8 @@ pub enum Prompt {
 impl Prompt {
     fn lines(&self, paused: bool) -> Vec<String> {
         match self {
-            Prompt::Abandon if paused => vec!["Abandon your run?".to_string()],
-            Prompt::Abandon => vec!["Abandon your saved run?".to_string()],
+            Prompt::Abandon(_) if paused => vec!["Abandon your run?".to_string()],
+            Prompt::Abandon(_) => vec!["Abandon your saved run?".to_string()],
             Prompt::OtherVersion(from) => {
                 vec![
                     format!("This save is from {from} and you're on {VERSION}."),
@@ -113,7 +117,7 @@ impl Prompt {
     /// The answers, each with what it does (None: back).
     pub fn answers(&self) -> Vec<(&'static str, Option<Choice>)> {
         match self {
-            Prompt::Abandon => vec![("No, keep it", None), ("Yes, abandon it", Some(Choice::NewRun))],
+            Prompt::Abandon(code) => vec![("No, keep it", None), ("Yes, abandon it", Some(Choice::NewRun(*code)))],
             Prompt::OtherVersion(_) => {
                 vec![("Load anyway", Some(Choice::Continue)), ("Delete save", Some(Choice::DeleteSave)), ("Back", None)]
             }
@@ -148,7 +152,8 @@ pub struct MenuInfo {
     pub settings: Settings,
     /// The saved run, when no run is paused.
     pub saved: Option<Saved>,
-    pub scores: Vec<Score>,
+    /// Both lists, in `ScoreList::ALL`'s order.
+    pub scores: [Vec<Score>; 2],
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -156,6 +161,7 @@ enum Button {
     Resume,
     Continue,
     NewRun,
+    EnterCode,
     Tutorial,
     LeaveTutorial,
     Encyclopedia,
@@ -170,7 +176,8 @@ enum View {
     Buttons,
     /// A question, with the selected answer.
     Prompt(Prompt, usize),
-    Scores,
+    Scores(ScoresScreen),
+    Code(CodeScreen),
     Encyclopedia(Box<Encyclopedia>),
     Customise(Box<Customise>),
     Sound(SoundScreen),
@@ -229,11 +236,12 @@ impl MainMenu {
         match &self.view {
             View::Buttons => (0, spot(self.selected)),
             View::Prompt(_, selected) => (1, spot(selected)),
-            View::Scores => (2, String::new()),
+            View::Scores(s) => (2, s.spot()),
             View::Encyclopedia(e) => (3, e.spot()),
             View::Customise(c) => (4, c.spot()),
             View::Sound(s) => (5, s.spot()),
             View::Chart => (6, String::new()),
+            View::Code(_) => (7, String::new()),
         }
     }
 
@@ -252,6 +260,7 @@ impl MainMenu {
             out.push(("Start", Button::NewRun));
         }
         if !self.info.tutorial {
+            out.push(("Enter a subject code", Button::EnterCode));
             out.push(("Tutorial", Button::Tutorial));
         }
         out.push(("Encyclopedia", Button::Encyclopedia));
@@ -277,17 +286,27 @@ impl MainMenu {
                 Some(h) if !h.is_this_version() => self.ask(Prompt::OtherVersion(h.version.clone())),
                 _ => return Some(Choice::Continue),
             },
-            Button::NewRun if self.info.keeps_run || self.info.saved.is_some() => self.ask(Prompt::Abandon),
-            Button::NewRun => return Some(Choice::NewRun),
+            Button::NewRun => return self.new_run(None),
+            Button::EnterCode => self.view = View::Code(CodeScreen::default()),
             Button::Tutorial => return Some(Choice::Tutorial),
             Button::LeaveTutorial => return Some(Choice::LeaveTutorial),
             Button::Quit => return Some(Choice::Quit),
             Button::Encyclopedia => self.view = View::Encyclopedia(Box::default()),
-            Button::Scores => self.view = View::Scores,
+            Button::Scores => self.view = View::Scores(ScoresScreen::default()),
             Button::Chart => self.view = View::Chart,
             Button::Customise => self.view = View::Customise(Box::new(Customise::new(self.info.settings))),
             Button::Sound => self.view = View::Sound(SoundScreen::new(self.info.settings.volumes)),
         }
+        None
+    }
+
+    /// Start a new run, from a typed-in code if there is one. It asks first
+    /// if that ends another.
+    fn new_run(&mut self, code: Option<u64>) -> Option<Choice> {
+        if !self.info.keeps_run && self.info.saved.is_none() {
+            return Some(Choice::NewRun(code));
+        }
+        self.ask(Prompt::Abandon(code));
         None
     }
 
@@ -433,12 +452,20 @@ impl MainMenu {
                 }
                 return None;
             }
-            View::Scores => {
-                if is_key_pressed(KeyCode::Escape) || is_mouse_button_pressed(MouseButton::Left) {
+            View::Scores(s) => {
+                if !s.update() {
                     self.view = View::Buttons;
                 }
                 return None;
             }
+            View::Code(c) => match c.update() {
+                Entry::Typing => return None,
+                Entry::Back => {
+                    self.view = View::Buttons;
+                    return None;
+                }
+                Entry::Play(seed) => return self.new_run(Some(seed)),
+            },
             View::Prompt(prompt, selected) => {
                 let (answers, mut at) = (prompt.answers(), *selected);
                 // The first launch has no menu to go back to yet.
@@ -480,7 +507,8 @@ impl MainMenu {
             View::Chart => return element_chart::draw(),
             View::Customise(c) => return c.draw(),
             View::Sound(s) => return s.draw(),
-            View::Scores => return draw_scores(&self.info.scores),
+            View::Scores(s) => return s.draw(&self.info.scores),
+            View::Code(c) => return c.draw(),
             View::Buttons | View::Prompt(..) => {}
         }
         let prompt = match &self.view {
@@ -551,53 +579,6 @@ impl MainMenu {
     }
 }
 
-/// The high scores screen: one line per run, best first.
-fn draw_scores(scores: &[Score]) {
-    let (w, h) = (screen_width(), screen_height());
-    const SIZE: f32 = 20.0;
-    let left = ((w - 960.0) / 2.0).max(16.0).floor();
-    draw_text("High scores", left, 60.0, 36.0, PLAYER_COLOR);
-    // Column places from the left edge; the cause takes what is left.
-    const COLUMNS: [f32; 7] = [0.0, 36.0, 120.0, 190.0, 270.0, 380.0, 460.0];
-    let row = |y: f32, cells: [&str; 7], color: Color| {
-        for (x, cell) in COLUMNS.iter().zip(cells) {
-            draw_text(cell, left + x, y, SIZE, color);
-        }
-    };
-    row(100.0, ["", "Score", "Floor", "Turns", "Date", "Version", "How it ended"], DIM_TEXT);
-    if scores.is_empty() {
-        draw_text("No finished runs yet.", left, 130.0, SIZE, TEXT_COLOR);
-    }
-    for (i, s) in scores.iter().enumerate() {
-        let cause = fit_text(&s.cause, w - left - COLUMNS[6] - 16.0, SIZE);
-        let (rank, score) = (format!("{}.", i + 1), crate::game::fmt_points(s.score));
-        let (floor, turns) = (s.floor.to_string(), s.turns.to_string());
-        let color = match (s.won, i) {
-            (true, _) => GOOD_COLOR,
-            (_, 0) => HIGHLIGHT,
-            _ => TEXT_COLOR,
-        };
-        row(130.0 + i as f32 * 28.0, [&rank, &score, &floor, &turns, &s.date, &s.version, &cause], color);
-    }
-    draw_text("Esc or click: back", left, h - 16.0, SIZE, DIM_TEXT);
-}
-
-/// `text`, cut with "..." if it is wider than `max_w`.
-fn fit_text(text: &str, max_w: f32, size: f32) -> String {
-    let fits = |s: &str| measure_text(s, None, size as u16, 1.0).width <= max_w;
-    if fits(text) {
-        return text.to_string();
-    }
-    let mut cut: Vec<char> = text.chars().collect();
-    while cut.pop().is_some() {
-        let s = cut.iter().collect::<String>() + "...";
-        if fits(&s) {
-            return s;
-        }
-    }
-    String::new()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -619,6 +600,7 @@ mod tests {
             [
                 "Continue",
                 "New run",
+                "Enter a subject code",
                 "Tutorial",
                 "Encyclopedia",
                 "High scores",
@@ -630,16 +612,31 @@ mod tests {
         );
         assert_eq!(m.info.saved.as_ref().unwrap().header.as_ref().unwrap().summary(), "Floor 3, score 12.5, turn 240");
         assert_eq!(m.pick(Button::NewRun), None);
-        assert!(matches!(&m.view, View::Prompt(Prompt::Abandon, 0)));
+        assert!(matches!(&m.view, View::Prompt(Prompt::Abandon(None), 0)));
         // No goes back to the menu, yes starts the run.
-        assert_eq!(Prompt::Abandon.answers()[0].1, None);
+        assert_eq!(Prompt::Abandon(None).answers()[0].1, None);
         assert_eq!(m.answer(None), None);
         assert!(matches!(m.view, View::Buttons));
-        assert_eq!(m.answer(Prompt::Abandon.answers()[1].1), Some(Choice::NewRun));
+        assert_eq!(m.answer(Prompt::Abandon(None).answers()[1].1), Some(Choice::NewRun(None)));
         assert_eq!(m.pick(Button::Continue), Some(Choice::Continue));
         m.save_deleted();
         assert_eq!(labels(&m)[0], "Start");
-        assert_eq!(m.pick(Button::NewRun), Some(Choice::NewRun));
+        assert_eq!(m.pick(Button::NewRun), Some(Choice::NewRun(None)));
+    }
+
+    #[test]
+    fn a_typed_code_asks_before_it_ends_a_run_and_is_kept_through_the_question() {
+        let mut m = MainMenu::new(MenuInfo::default(), None);
+        assert_eq!(m.new_run(Some(42)), Some(Choice::NewRun(Some(42))));
+        for info in [
+            MenuInfo { saved: saved(VERSION), ..Default::default() },
+            MenuInfo { paused: true, keeps_run: true, ..Default::default() },
+        ] {
+            let mut m = MainMenu::new(info, None);
+            assert_eq!(m.new_run(Some(42)), None);
+            let View::Prompt(p, 0) = &m.view else { panic!("no question") };
+            assert_eq!(p.answers()[1].1, Some(Choice::NewRun(Some(42))));
+        }
     }
 
     #[test]
@@ -681,14 +678,14 @@ mod tests {
         );
         assert_eq!(m.pick(Button::LeaveTutorial), Some(Choice::LeaveTutorial));
         let mut m = MainMenu::new(MenuInfo::default(), None);
-        assert_eq!(labels(&m)[..2], ["Start", "Tutorial"]);
+        assert_eq!(labels(&m)[..2], ["Start", "Enter a subject code"]);
         assert_eq!(m.pick(Button::Tutorial), Some(Choice::Tutorial));
     }
 
     #[test]
     fn a_question_asked_on_the_map_goes_back_to_the_map() {
         let info = MenuInfo { paused: true, keeps_run: true, ..Default::default() };
-        let mut m = MainMenu::new(info.clone(), Some(Prompt::Abandon));
+        let mut m = MainMenu::new(info.clone(), Some(Prompt::Abandon(None)));
         assert_eq!(m.answer(None), Some(Choice::Resume));
         // Asked from the paused menu, it goes back to that.
         let mut m = MainMenu::new(info, None);
@@ -697,6 +694,6 @@ mod tests {
         assert_eq!(m.answer(None), None);
         // A run that isn't kept (an arena fight) just restarts.
         let mut m = MainMenu::new(MenuInfo { paused: true, ..Default::default() }, None);
-        assert_eq!(m.pick(Button::NewRun), Some(Choice::NewRun));
+        assert_eq!(m.pick(Button::NewRun), Some(Choice::NewRun(None)));
     }
 }

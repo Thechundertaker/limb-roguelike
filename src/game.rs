@@ -335,6 +335,10 @@ pub use crate::creatures::roster::Species;
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct Game {
     pub seed: u64,
+    /// The seed was asked for, by its code or `--seed=`: the run goes on the
+    /// high scores for those (Chig).
+    #[serde(default)]
+    pub seeded: bool,
     pub map: Map,
     /// Index 0 is always the player.
     pub actors: Vec<Actor>,
@@ -544,6 +548,7 @@ impl Game {
         let player = Actor { energy: ACT_THRESHOLD, ..Actor::blank(PLAYER_ID, None, start, body) };
         let mut game = Game {
             seed,
+            seeded: false,
             map,
             actors: vec![player],
             floor: Vec::new(),

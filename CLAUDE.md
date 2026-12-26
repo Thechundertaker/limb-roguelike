@@ -327,7 +327,7 @@ the review that wrote them; they are listed under what they test.
 | Consumables (potions, organs) | `consumable_effects_tests.rs`, `consumable_spawn_tests.rs`, `consumable_ui_tests.rs`, `consumable_review_tests.rs` |
 | Creature data, roster, points, part rules | `group_tests.rs`, `names_tests.rs`, `part_rules_tests.rs`, `audit_price_tests.rs`, `audit_bugs_tests.rs`, `audit_dinos_tests.rs`, `audit_fantastic_tests.rs`, `audit_mundane_tests.rs` |
 | Engine fixes from the consistency audit | `audit_engine_tests.rs` |
-| Saving a run, high scores | `save_tests.rs`, `src/scores.rs`, `src/main.rs` (`mod main_tests`), `src/ui/main_menu.rs` (`mod tests`) |
+| Saving a run, high scores, subject codes | `save_tests.rs`, `src/scores.rs`, `src/subject_code.rs`, `src/ui/code_screen.rs` (`mod tests`), `src/main.rs` (`mod main_tests`), `src/ui/main_menu.rs` (`mod tests`) |
 | Tutorial, contextual hints, first launch | `tutorial_tests.rs`, `src/main.rs` (`mod main_tests`), `src/settings.rs` (`mod tests`), `src/ui/main_menu.rs` (`mod tests`) |
 | Run screen (journal), one letter per floor, seal mark | `run_info_tests.rs`, `src/ui/run_info.rs` (`mod tests`) |
 | Body screen's slot pictures | `src/ui/slot_view.rs` (`mod tests`) |

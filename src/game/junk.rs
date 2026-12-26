@@ -11,6 +11,7 @@ use super::*;
 use crate::creatures::alien_builder::aliens_of_run;
 use crate::items::GearDef;
 use crate::names::Name;
+use crate::subject_code::{code, scrambled};
 
 /// One rock in this many is junk instead. GUESS.
 const JUNK_ONE_IN: usize = 40;
@@ -21,6 +22,10 @@ const JUNK_SEED: u64 = 0x1055_EC1A_C0B0_0CA1;
 const ORDER_SEED: u64 = 0x5EA1_9E55_0DD5_C047;
 /// The same for the aliens' crimes.
 const CRIME_SEED: u64 = 0xDEAD_0C41_3E5C_819B;
+/// Sets the dice for the codes on subject tags apart.
+const TAG_SEED: u64 = 0x7A65_0FF1_5E1F_0C0D;
+/// The truth of a subject tag, before the code itself.
+const OTHER_CODE: &str = "It has somebody else's code on it.";
 /// The fewest and the most crimes on a chip. GUESS.
 const CRIMES: (usize, usize) = (2, 3);
 /// The intelligence tier that sees a purpose, and the one that sees it all.
@@ -49,12 +54,7 @@ pub static PIECES: [Piece; 12] = [
         "loose camera",
         "Number two, reported missing. Still sending.",
     ),
-    piece(
-        "looped junk",
-        "A band with writing on it, made to go round a limb.",
-        "subject tag",
-        "It has somebody else's code on it.",
-    ),
+    piece("looped junk", "A band with writing on it, made to go round a limb.", "subject tag", OTHER_CODE),
     piece(
         "bristly junk",
         "It cleaned something, round and round.",
@@ -148,6 +148,8 @@ enum Written {
         #[serde(with = "crate::save::by_name")]
         crimes: Vec<Name>,
     },
+    /// Whose tag it is: a seed that is not the run's (`subject_code`).
+    Tag(u64),
 }
 
 impl Written {
@@ -156,6 +158,7 @@ impl Written {
             Written::Chip { name, crimes } => {
                 format!("Name: {name}. Crimes: {}. Punishment: death.", crimes.join("; "))
             }
+            Written::Tag(other) => format!("It has somebody else's code on it: {}.", code(*other)),
         }
     }
 }
@@ -226,6 +229,17 @@ fn nth_piece(seed: u64, nth: u32) -> &'static Piece {
     order[nth as usize % PIECES.len()]
 }
 
+/// The seed of another subject than the run's own, for its tag number `which`.
+fn other_subject(seed: u64, which: u32) -> u64 {
+    let mut rng = dice(seed, TAG_SEED, u64::from(which));
+    let other = scrambled(rng.next_u64());
+    if other == seed {
+        scrambled(rng.next_u64())
+    } else {
+        other
+    }
+}
+
 /// What the run's alien number `which` did. No two of a run share a crime.
 fn crimes_of(seed: u64, which: usize) -> Vec<Name> {
     let mut rng = dice(seed, CRIME_SEED, 0);
@@ -253,6 +267,8 @@ impl Game {
     }
 
     fn new_junk(&self, id: PartId, piece: &'static Piece, written: Option<Written>) -> Gear {
+        let tag = || (piece.truth == OTHER_CODE).then(|| Written::Tag(other_subject(self.seed, self.junk_placed)));
+        let written = written.or_else(tag);
         let mut g = Gear::new(id, &piece.def);
         g.junk = JunkState { reader: self.player().body.intelligence_tier(), written: written.map(Box::new) };
         g
@@ -293,6 +309,20 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_subject_tag_never_shows_the_players_own_code() {
+        for seed in (0..200).map(scrambled) {
+            let other = other_subject(seed, 0);
+            assert_ne!(other, seed);
+            assert_eq!(code(other).len(), 7);
+        }
+        let mut g = Game::new(3);
+        let mut tag = g.test_junk("looped junk");
+        tag.junk.reader = SEES_ALL;
+        let note = tag.junk_note().expect("junk has a note");
+        assert!(note.starts_with("It has somebody else's code on it: ") && !note.contains(&code(3)), "{note}");
+    }
 
     #[test]
     fn all_twelve_kinds_come_up_before_one_comes_twice() {

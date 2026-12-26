@@ -27,16 +27,28 @@ The main menu opens when the game starts. Press Esc on the map to open it over y
 | Continue (at launch, with a saved run) | Go on with your saved run. The button shows its floor, score and turn. If the save is from another version of the game, you are warned first and can load it anyway, delete it or go back. |
 | Resume (over a run) | Go back to the paused run. Esc does the same. |
 | New run (over a run, or with a saved run) | End that run and start a new one. The game asks first. |
+| Enter a subject code | Play the run of a code you type in (see Subject codes below). If that ends a run, the game asks first. |
 | Tutorial | Play the tutorial: seven small rooms, a few minutes. Over a run, the run is saved first: pick it up again with Continue. |
 | Leave tutorial (over the tutorial) | Go back to the main menu. |
 | Hints: On / Off in the bottom right corner, or H | Turn contextual hints on or off: one-line tips in the message log the first time something happens. Each shows only once. |
 | Encyclopedia | Browse every part, status, element, floor look, terrain, special room and item. |
-| High scores | Show your ten best runs. Esc or a click closes it. |
+| High scores | Show your ten best runs and, on a second tab, your ten best from a subject code. Tab, Left / Right or a click on a tab changes the list. Esc or a click anywhere else closes it. |
 | Elemental chart, or C | Show the ASCII chart of the element cycles and which hits are strong or resisted. C, Esc or a click closes it. |
 | Customise UI | Choose what the screen shows and how big the text is (see Customise UI below). |
 | Sound | Change how loud the game is (see Sound below). |
 | Quit, or Save and quit (over a run) | Close the game. A run in progress is saved. |
 | Esc, when the game asks something | Go back without choosing. |
+
+### Subject codes
+
+Every run has a subject code, such as `K7Q-4MX`. The run screen (I), the death and victory screens and the high scores show it. Type it in under "Enter a subject code" to play that run: the same starting body and the same floors, but only in the same version of the game. Runs from a code have a high score list of their own.
+
+| Key / mouse | What it does |
+|---|---|
+| Letters and digits | Type the code. Capitals and dashes don't matter. |
+| Backspace | Delete the last one. |
+| Enter | Play that run. |
+| Esc | Back to the main menu. |
 
 ### First launch
 
@@ -192,7 +204,7 @@ Opened with I on the map or on the death screen. It shows what you have learned 
 
 - **Potions and organs**: every kind you know, with its look and what it does (at the strength this floor's have), then the ones you carry but don't know yet. Kinds you haven't learned are only counted, not named.
 - **Creatures**: every type you have seen this run: its letter, name, floor, how many you killed, points and what mutation changed. The deepest floor comes first. A creature in disguise is listed as what it passes for until it shows itself.
-- **Summary**: floor, score, turns, kills, mulch, your best kill (the one worth the most points), and the kills on each floor with the kind of floor it was.
+- **Summary**: the run's subject code (see Subject codes), floor, score, turns, kills, mulch, your best kill (the one worth the most points), and the kills on each floor with the kind of floor it was.
 
 | Key / mouse | What it does |
 |---|---|
@@ -467,13 +479,13 @@ They are kept in a small text file called `settings.txt`, in `$XDG_CONFIG_HOME/g
 
 Your run is saved when you quit from the menu or close the window, and each time you take the stairs. There is one save, and it is deleted as soon as you load it, when you die or win, and when you start a new run. Runs started with `--arena` are never saved.
 
-The save (`save.dat`) and your ten best runs (`scores.txt`, plain text) are kept in the same folder as the game. If that folder cannot be written, they go in the folder `settings.txt` is in.
+The save (`save.dat`) and your ten best runs (`scores.txt` and, for runs from a subject code, `scores-seeded.txt`, both plain text) are kept in the same folder as the game. If that folder cannot be written, they go in the folder `settings.txt` is in.
 
 ## Command-line flags
 
 | Flag | What it does |
 |---|---|
-| `--seed=NUMBER` | Start the first run from that seed, so the same number gives the same run. Without it the seed comes from the clock. |
+| `--seed=NUMBER` | Start the first run from that seed, so the same number gives the same run. A subject code works too. Such runs go on the high scores for subject codes. Without the flag every run gets a new code. |
 | `--arena=CREATURE` | Start in a fixed test hall instead of floor 1, alone with one creature of that kind a few steps away, for trying a fight. Use the creature's short name, for example `--arena=rat`, `--arena=cat`, `--arena=dog`, `--arena=beetle`, `--arena=hound`, `--arena=crab` or `--arena=ape`. With a name the game does not know, you get the test hall with its usual creatures. |
 | `--theme=NAME` | Give every floor of the run one look, floor 1 included: `halls`, `flooded`, `rifts`, `crypts`, `wilds`, `overgrown`, `foundry`, `caves`, `ruins`, `temple`, `undergrowth`, `windingdeep`, `battlefield`, `sacredgrove`, `menagerie`, `tarpits`, `stronghold`, `laboratory`, `hive`, `aerie`, `workshop`, `haunt`, `wolfden`, `huntinggrounds`, `giantshall`, `dragonhoard` or `colosseum` (every floor a boss floor). The stairs then offer no choice. |
 | `--gear` | Put one of every item on your starting tile, for trying them out. |

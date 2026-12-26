@@ -46,7 +46,8 @@ cargo test                     # run the rule tests (no window needed)
 ```
 
 `--seed=N` gives the same floors every time: the same rooms, creature types,
-encounters and gear on each floor, whatever you did on the floors above.
+encounters and gear on each floor, whatever you did on the floors above. It
+takes a run's subject code (`--seed=K7Q-4MX`) too.
 
 `--arena=` takes `rat`, `cat`, `dog`, `beetle`, `hound`, `crab` or `ape`, and
 can be combined with `--seed=` and `--gear`. It does not start a generated

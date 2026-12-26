@@ -332,10 +332,10 @@ fn only_a_tier_four_mind_understands_the_cameras() {
     let mut g = at(Stop::TheProof, 13);
     win(&mut g);
     let (camera, (dx, dy)) = by_a_camera(&mut g);
-    let line = "\"Subject 4,116. Still standing. Adjust the odds.\"";
+    let line = format!("\"Subject {}. Still standing. Adjust the odds.\"", crate::subject_code::code(g.seed));
     assert!(!reads_alien(&g) && !g.crossing_note(camera).expect("a line").contains("Subject"));
     wise(&mut g);
-    assert_eq!(g.crossing_note(camera).as_deref(), Some(line));
+    assert_eq!(g.crossing_note(camera), Some(line.clone()));
     let turns = g.player_turns;
     g.player_act(Action::Move(dx, dy));
     assert_eq!(g.log.last().map(String::as_str), Some(&*format!("Camera: {line}")));

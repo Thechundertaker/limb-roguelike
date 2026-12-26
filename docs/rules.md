@@ -822,6 +822,12 @@ floors differ in size (most are 55 to 90 tiles a side).
 - **The seed.** Every floor is built from the run seed, the floor number
   and the theme you picked for it, so `--seed=N` and the same choices at
   the stairs replay the same floors whatever else you did on the way down.
+- **The subject code.** What the player sees of the seed (Chig, 2026-12-26):
+  the seed in base 30, without look-alikes such as 0 and O, at least six
+  symbols long, shown as `K7Q-4MX` (the form is a guess). New runs draw a seed
+  whose code has six. It can be typed in on the main menu to play that run;
+  the choices at the stairs are still the player's own. See
+  `src/subject_code.rs`.
 - **Start room.** You arrive in the middle of a random room. It holds no
   creatures (guess), so a floor never starts in a fight.
 - **Stairs room.** The stairs down (`>`) are in the middle of the room
@@ -2218,7 +2224,11 @@ Continue on the main menu deletes the file, and so do dying, winning and
 starting a new run. Going down is permanent: only the current floor is saved.
 `--arena` fights are never saved.
 
-`save.dat` and the ten best runs (`scores.txt`, plain text) sit next to the
+The ten best runs are in `scores.txt`. A run whose seed was asked for, by its
+subject code or `--seed=` (a guess), goes on a list of its own instead (Chig),
+`scores-seeded.txt`. Both are plain text.
+
+`save.dat` and the high scores sit next to the
 game's executable, or in the settings folder if that one can't be written.
 A save from another version of the game gives a warning and can be loaded
 anyway; one that can't be read gives an error and stays until you delete

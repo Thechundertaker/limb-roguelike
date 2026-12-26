@@ -108,7 +108,7 @@ fn fit_lines(mut lines: Vec<String>, max: usize) -> Vec<String> {
     lines
 }
 
-fn draw_centered(text: &str, y: f32, size: f32, color: Color) {
+pub(super) fn draw_centered(text: &str, y: f32, size: f32, color: Color) {
     draw_centered_at(text, screen_width() / 2.0, y, size, color);
 }
 
@@ -174,6 +174,9 @@ pub fn draw_last_screen(game: &Game) {
     let stats =
         death_stats(game.depth, &crate::game::fmt_points(game.score), game.kills, game.player_turns, game.mulch);
     draw_centered(&stats, y, TEXT_SIZE, HIGHLIGHT);
+    if let Some(code) = game.subject_code() {
+        draw_centered(&format!("Subject {code}"), y + 24.0, LIST_SIZE, DIM_TEXT);
+    }
     y += 52.0;
     let footer_y = h - 36.0;
 
