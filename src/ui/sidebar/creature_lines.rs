@@ -146,7 +146,7 @@ pub(super) fn threat_texts(name: &str, ranged: &[RangedInfo]) -> Vec<(String, Op
 /// first.
 pub(super) fn threat_entries(game: &Game) -> Vec<(String, Option<String>)> {
     let mut all: Vec<(String, Option<String>)> = game
-        .visible_enemies()
+        .restless_enemies()
         .into_iter()
         .filter_map(|id| game.actor(id))
         .flat_map(|a| threat_texts(a.name(), &game.enemy_ranged(a)))
@@ -283,8 +283,15 @@ pub(super) fn enemy_mind_lines(game: &Game, a: &Actor, width: f32) -> Vec<Line> 
         ));
         return out;
     }
+    if a.is_calm() {
+        // Paradise.
+        let text = "Calm. Hurt one of its room or take their treasure, and all of them come for you.";
+        out.extend(wrapped_lines(text, width, TEXT_COLOR, usize::MAX));
+        return out;
+    }
     if a.rules.alarmed > 0 {
-        out.push(Line::new("Called by the hive: it comes for you.", WARN_COLOR));
+        let by = if game.theme == crate::theme::Theme::Paradise { "Its peace is broken" } else { "Called by the hive" };
+        out.push(Line::new(format!("{by}: it comes for you."), WARN_COLOR));
     }
     let (tier, temper) = game.shown_mind(a); // tier 3 batch: a disguise's fake mind
     out.extend(wrapped_lines(&mind_text(tier, temper), width, TEXT_COLOR, usize::MAX));
@@ -618,6 +625,11 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
         if entries.len() > shown {
             out.push(Line::new(format!("+{} more", entries.len() - shown), DIM_TEXT).indented(1));
         }
+    }
+    // Paradise: only of what the player knows is there.
+    let known = mulch > 0 || !gear.is_empty() || !consumables.is_empty();
+    if let Some(warning) = game.treasure_warning(pos).filter(|_| known) {
+        out.extend(wrapped_lines(warning, width, WARN_COLOR, usize::MAX));
     }
     let items: Vec<&Part> = game.known_parts().into_iter().filter(|(p, _)| *p == pos).map(|(_, part)| part).collect();
     if !items.is_empty() {

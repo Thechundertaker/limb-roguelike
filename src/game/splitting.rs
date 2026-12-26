@@ -78,6 +78,8 @@ impl Game {
         for s in seals {
             copy.body.destroy(s);
         }
+        // An alien part that was knocked out has 1 HP in the copy, so it works there.
+        copy.body.refresh_disabled();
         copy.id = self.next_actor_id;
         self.next_actor_id += 1;
         copy.pos = tile;

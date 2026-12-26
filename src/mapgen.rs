@@ -22,6 +22,7 @@ pub mod alien_places;
 pub mod arenas;
 pub mod battlefield;
 pub mod caves;
+pub mod charnel_house;
 pub mod colosseum;
 pub mod crypts;
 pub mod dragon_hoard;
@@ -43,6 +44,9 @@ pub mod tar_pits;
 pub mod temple;
 pub mod terrain;
 pub mod undergrowth;
+pub mod paradise;
+pub mod warren;
+pub mod webs;
 pub mod wilds;
 pub mod winding_deep;
 pub mod wolf_den;
@@ -190,6 +194,10 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::TarPits => tar_pits::build,
         Theme::Stronghold => stronghold::build,
         Theme::Laboratory => laboratory::build,
+        Theme::Webs => webs::build,
+        Theme::Warren => warren::build,
+        Theme::Paradise => paradise::build,
+        Theme::CharnelHouse => charnel_house::build,
         Theme::Hive => hive::build,
         Theme::Aerie => aerie::build,
         Theme::Workshop => workshop::build,

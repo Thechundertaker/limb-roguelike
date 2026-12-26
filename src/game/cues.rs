@@ -104,6 +104,10 @@ pub enum Ground {
     Embers,
     Tar,
     Glass,
+    /// Packed earth, all over the Warren.
+    Earth,
+    /// The squeeze through a low tunnel.
+    Tunnel,
 }
 
 /// What happens to the floor and what stands on it.
@@ -120,6 +124,13 @@ pub enum Place {
     Alarm,
     /// A boss's arena shuts behind the player.
     GateShuts,
+    /// Someone steps into a web, and tears free of it.
+    WebCatches,
+    WebTears,
+    /// A calm room of Paradise turns on the player.
+    ParadiseTurns,
+    /// A creature stitches a loose limb on.
+    Stitch,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -278,14 +289,16 @@ fn voice_of_actor(a: &Actor) -> Group {
     shown.map_or(Group::Humanoid, voice_of)
 }
 
-/// What the player hears underfoot on a tile.
-fn ground(tile: Tile) -> Ground {
+/// What the player hears underfoot on a tile of such a floor.
+fn ground(tile: Tile, theme: Theme) -> Ground {
     match tile {
         Tile::Shallow | Tile::Deep | Tile::Spring => Ground::Water,
         Tile::Plants => Ground::Plants,
         Tile::Embers => Ground::Embers,
         Tile::Tar => Ground::Tar,
         Tile::Glass => Ground::Glass,
+        Tile::Tunnel => Ground::Tunnel,
+        _ if theme == Theme::Warren => Ground::Earth,
         _ => Ground::Stone,
     }
 }
@@ -458,8 +471,8 @@ impl Game {
     /// The player took a step, onto the tile they are on now.
     pub(super) fn cue_step(&mut self) {
         let me = self.player();
-        if !self.moves(me).flies {
-            let ground = ground(self.map.tile(me.pos.0, me.pos.1));
+        let ground = ground(self.map.tile(me.pos.0, me.pos.1), self.theme);
+        if !self.moves(me).flies || ground == Ground::Tunnel {
             self.cue_own(Sound::Step(ground));
         }
     }

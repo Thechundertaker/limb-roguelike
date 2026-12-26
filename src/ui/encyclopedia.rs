@@ -326,7 +326,7 @@ fn example_power(k: StatusKind) -> i32 {
 }
 
 /// What the Floors tab says of each kind of terrain (`game::terrain`).
-const TERRAIN: [(Tile, &str); 23] = [
+const TERRAIN: [(Tile, &str); 26] = [
     (
         Tile::Shallow,
         "Anyone can wade through it, 20 slower unless they swim or fly. Stepping into water puts out Burning. It doesn't block sight or shots.",
@@ -364,6 +364,14 @@ const TERRAIN: [(Tile, &str); 23] = [
         "Anyone can wade through it, 40 slower. Swimming doesn't help, only flying does. It neither burns nor puts out fire, and creatures don't go round it.",
     ),
     (
+        Tile::Web,
+        "Strung between two pillars. It holds whoever steps in, you or a creature, flying or not: they can fight but not leave, with a 40% chance at the end of each turn to tear free, and then the web is gone. It doesn't hold a body with two or more working arthropod legs, or anyone Burning, who burns it away. Sight and shots pass. There is always a way round.",
+    ),
+    (
+        Tile::Tunnel,
+        "A hole low in the earth between two rooms. Only bodies of size 1 and 2 fit, you too. Nobody sees or shoots through it, and whoever is in it sees only the tiles next to them. Who grows too big inside can only go back to open ground. What is dropped in one lands on the nearest floor.",
+    ),
+    (
         Tile::HighAltar,
         "A block of stone with candles on it. It blocks the way, sight and shots, like a pillar. It takes no offerings: only a shrine's altar does.",
     ),
@@ -376,6 +384,7 @@ const TERRAIN: [(Tile, &str); 23] = [
         "The way into a boss's arena. Nobody sees past it. Step onto it and you are through, allies next to you too, and it shuts behind you until the boss is dead.",
     ),
     (Tile::Glass, "Floor with something broken on it. It does nothing."),
+    (Tile::Flowers, "Floor with flowers on it. They do nothing."),
     (
         Tile::Egg,
         "Eggs ring the arena of an arthropod boss. One hatches every few turns while the boss lives. Walk into one to smash it, which takes a turn. It blocks the way, sight and shots, like a pillar.",

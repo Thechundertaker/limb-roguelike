@@ -25,6 +25,8 @@ const THREAT_RED: Color = Color::new(0.95, 0.25, 0.2, 1.0);
 /// The player's allies (brood young, a stitched horror): cyan, a little
 /// bluer than the open stairs.
 pub const ALLY_COLOR: Color = Color::new(0.3, 0.85, 1.0, 1.0);
+/// A creature of Paradise that is still calm: no threat colour. GUESS.
+const CALM_COLOR: Color = Color::new(0.8, 0.74, 1.0, 1.0);
 
 /// An enemy's glyph colour from its threat (0.0 green, 0.5 yellow, 1.0
 /// red), blended linearly within each half.
@@ -98,12 +100,17 @@ const HEAP_COLOR: Color = Color::new(0.75, 0.6, 0.55, 1.0);
 const SPRING_COLOR: Color = Color::new(0.8, 1.0, 1.0, 1.0);
 const BARS_COLOR: Color = Color::new(0.72, 0.78, 0.86, 1.0);
 const TAR_COLOR: Color = Color::new(0.55, 0.4, 0.22, 1.0);
+const TUNNEL_COLOR: Color = Color::new(0.85, 0.62, 0.35, 1.0);
+const WEB_COLOR: Color = Color::new(0.88, 0.88, 0.92, 1.0);
 const HIGH_ALTAR_COLOR: Color = Color::new(1.0, 0.85, 0.45, 1.0);
 const BONE_COLOR: Color = Color::new(0.92, 0.9, 0.78, 1.0);
 const BED_COLOR: Color = Color::new(0.8, 0.5, 0.45, 1.0);
 const RACK_COLOR: Color = Color::new(0.7, 0.62, 0.45, 1.0);
 const BENCH_COLOR: Color = Color::new(0.72, 0.55, 0.35, 1.0);
 const GLASS_COLOR: Color = Color::new(0.4, 0.6, 0.6, 1.0);
+const FLOWERS_COLOR: Color = Color::new(0.95, 0.6, 0.85, 1.0);
+/// Paradise's trees are in bloom.
+const BLOSSOM_COLOR: Color = Color::new(1.0, 0.75, 0.88, 1.0);
 const EGG_COLOR: Color = Color::new(0.95, 0.9, 0.7, 1.0);
 const PILLAR_COLOR: Color = Color::new(0.78, 0.74, 0.66, 1.0);
 const STOCKED_RACK_COLOR: Color = Color::new(1.0, 0.85, 0.45, 1.0);
@@ -131,6 +138,8 @@ fn ground_color(tile: Tile) -> Option<Color> {
         Tile::Embers => Some(Color::new(0.32, 0.08, 0.02, 1.0)),
         Tile::Spring => Some(Color::new(0.12, 0.45, 0.58, 1.0)),
         Tile::Bars => Some(Color::new(0.1, 0.12, 0.16, 1.0)),
+        Tile::Tunnel => Some(Color::new(0.2, 0.13, 0.06, 1.0)),
+        Tile::Web => Some(Color::new(0.14, 0.14, 0.15, 1.0)),
         Tile::Tar => Some(Color::new(0.13, 0.08, 0.03, 1.0)),
         Tile::HighAltar => Some(Color::new(0.3, 0.29, 0.26, 1.0)),
         Tile::Wall
@@ -146,6 +155,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Rack
         | Tile::Bench
         | Tile::Glass
+        | Tile::Flowers
         | Tile::Egg
         | Tile::Pillar
         | Tile::StockedRack
@@ -165,6 +175,7 @@ fn wall_color(theme: Theme) -> Color {
         | Theme::Battlefield
         | Theme::TarPits
         | Theme::WolfDen
+        | Theme::Warren
         | Theme::DragonHoard => CAVE_WALL_COLOR,
         Theme::TheProof => CHAMBER_WALL_COLOR,
         _ => WALL_COLOR,
@@ -182,6 +193,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Gate => (GATE_COLOR, STAIRS_DIM),
         Tile::Stairs => (if sealed { STAIRS_SEALED } else { STAIRS_OPEN }, STAIRS_DIM),
         Tile::Tomb => (TOMB_COLOR, DIM),
+        Tile::Tree if theme == Theme::Paradise => (BLOSSOM_COLOR, DIM),
         Tile::Tree => (TREE_COLOR, DIM),
         Tile::Shallow => (SHALLOW_COLOR, DIM),
         Tile::Deep => (DEEP_COLOR, DIM),
@@ -195,12 +207,15 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Spring => (SPRING_COLOR, DIM),
         Tile::Bars => (BARS_COLOR, DIM),
         Tile::Tar => (TAR_COLOR, DIM),
+        Tile::Web => (WEB_COLOR, DIM),
+        Tile::Tunnel => (TUNNEL_COLOR, DIM),
         Tile::HighAltar => (HIGH_ALTAR_COLOR, DIM),
         Tile::Bone => (BONE_COLOR, DIM),
         Tile::Bed => (BED_COLOR, DIM),
         Tile::Rack => (RACK_COLOR, DIM),
         Tile::Bench => (BENCH_COLOR, DIM),
         Tile::Glass => (GLASS_COLOR, DIM),
+        Tile::Flowers => (FLOWERS_COLOR, DIM),
         Tile::Egg => (EGG_COLOR, DIM),
         Tile::Pillar => (PILLAR_COLOR, DIM),
         Tile::StockedRack => (STOCKED_RACK_COLOR, DIM),
@@ -285,6 +300,8 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
             PLAYER_COLOR
         } else if actor.allied() {
             ALLY_COLOR
+        } else if actor.is_calm() {
+            CALM_COLOR
         } else {
             threat_color(game.shown_threat(actor))
         };
@@ -439,8 +456,14 @@ fn draw_mimics(game: &Game, lay: &Layout) {
     }
 }
 
-/// A vault's prizes, each with the glyph of its kind on a gold stand.
+/// A vault's prizes and Paradise's treasures, each with the glyph of its kind
+/// on a gold stand.
 fn draw_prizes(game: &Game, lay: &Layout) {
+    for (pos, g) in game.open_treasures() {
+        let Some(by) = item_dim(game, pos).filter(|_| lay.tile_visible(pos)) else { continue };
+        lay.fill_cell(pos, dimmed(PRIZE_BG, by));
+        lay.draw_glyph(g.def.glyph, pos, dimmed(super::item_ui::gear_color(g), by));
+    }
     for (pos, prize) in game.special.iter().flat_map(|s| &s.prizes) {
         let Some(by) = item_dim(game, *pos).filter(|_| lay.tile_visible(*pos)) else { continue };
         let (glyph, color) = match prize {
@@ -558,6 +581,7 @@ mod tests {
             Tile::Rack,
             Tile::Bench,
             Tile::Glass,
+            Tile::Flowers,
             Tile::Egg,
             Tile::Pillar,
             Tile::StockedRack,
@@ -565,6 +589,8 @@ mod tests {
             Tile::Camera,
             Tile::Machine,
             Tile::Window,
+            Tile::Web,
+            Tile::Tunnel,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();

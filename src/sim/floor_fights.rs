@@ -23,7 +23,8 @@ pub(super) fn floor_player(game: &mut Game, depth: u32) -> Body {
 }
 
 /// An arena with the floor's sim player and nobody else. Of `theme` only
-/// the rules that need no terrain apply: a Battlefield's second lives.
+/// the rules that need no terrain apply: a Battlefield's second lives, and in
+/// `kind_group` a Charnel House's loose limbs.
 pub(super) fn floor_arena(seed: u64, theme: Theme, depth: u32) -> Game {
     let mut game = Game::arena(seed);
     game.theme = theme;
@@ -43,6 +44,10 @@ pub(super) fn kind_duel(seed: u64, kind: &Kind, theme: Theme, depth: u32) -> Out
     let enemy = game.spawn_kind(kind, (FAR_PLAYER_X + FAR_TILES, FAR_ROW), None);
     fight(game, enemy, Style::Careful)
 }
+
+/// Loose limbs in a Charnel House's room (`SIM_LIMBS`): a floor has about one
+/// for each of its rooms.
+const SIM_LIMBS: usize = 1;
 
 /// The room group fights happen in: 10 by 7, close to the mean generated
 /// room (9.5 by 7). One corridor, one tile wide, runs in from the west.
@@ -95,6 +100,15 @@ pub(super) fn kind_group(
         Entry::Inside => (HALL_ROOM.x, HALL_ROW),
     };
     let ids = game.spawn_group(kind, 0, copies);
+    // Paradise: the room has turned already.
+    game.turn_room(0);
+    if theme == Theme::CharnelHouse {
+        let limbs = std::env::var("SIM_LIMBS").ok().and_then(|s| s.parse().ok()).unwrap_or(SIM_LIMBS);
+        for _ in 0..limbs {
+            let n = game.actors.len() + seed as usize + game.floor.len();
+            game.lay_loose_limb(0, n);
+        }
+    }
     game.update_fov();
     (game, ids)
 }

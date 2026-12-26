@@ -247,9 +247,10 @@ impl Game {
 
     /// Whether two actors are enemies right now: the player's side (the
     /// player and allies) and any creature, or two creatures of which one
-    /// is fighting the other. The player and allies never are.
+    /// is fighting the other. The player and allies never are, and nobody is
+    /// an enemy of a calm creature (`paradise`).
     pub fn hostile(&self, a: &Actor, b: &Actor) -> bool {
-        if a.id == b.id {
+        if a.id == b.id || a.is_calm() || b.is_calm() {
             return false;
         }
         let ours = |x: &Actor| x.is_player() || x.allied();
@@ -293,6 +294,9 @@ impl Game {
             return;
         }
         let Some(v) = self.index_of(victim) else { return };
+        if let Some(room) = self.actor(attacker).and_then(|by| self.calm_room(by, &self.actors[v])) {
+            self.turn_room(room);
+        }
         if self.actors[v].rules.statue {
             self.wake_statues(self.actors[v].pos);
         }

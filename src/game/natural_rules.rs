@@ -122,13 +122,14 @@ impl Game {
     }
 
     /// Whether the creature at `idx` overlooks the one at `other` (AI
-    /// hook in `plan`): it is hidden or a statue, or they are a brood and
+    /// hook in `plan`): it is hidden, a statue or calm, or they are a brood and
     /// its young.
     pub(super) fn overlooks(&self, idx: usize, other: usize) -> bool {
         let (a, b) = (&self.actors[idx], &self.actors[other]);
         if self.is_hidden(b)
             || self.too_far_to_see(idx, other)
             || b.rules.statue
+            || b.is_calm()
             || (b.is_player() && self.player_disguise_fools(idx))
         {
             return true;
@@ -390,11 +391,12 @@ impl Game {
         true
     }
 
-    /// Hungry stitches: with no foe next to it, graft a loose limb lying
-    /// under it into an open slot (the tier 3 graft path, `Body::attach`),
-    /// or walk to the nearest one it sees.
+    /// Hungry stitches, and any undead in a Charnel House: with no foe next to
+    /// it, graft a loose limb lying under it into an open slot (the tier 3
+    /// graft path, `Body::attach`), or walk to the nearest one it sees.
     fn stitch_loose_limb(&mut self, idx: usize) -> bool {
-        if !grafts_loose_limbs(&self.actors[idx].body) {
+        let here = self.stitches_here(idx);
+        if !here && !grafts_loose_limbs(&self.actors[idx].body) {
             return false;
         }
         let me = self.actors[idx].pos;
@@ -410,16 +412,21 @@ impl Game {
             }
             place_for_part(body, None, kind)
         };
-        let here = self
+        let found = self
             .floor
             .iter()
             .enumerate()
             .find_map(|(i, (p, part))| (*p == me).then(|| slot_for(part)).flatten().map(|s| (i, s)));
-        if let Some((i, (holder, slot))) = here {
+        if let Some((i, (holder, slot))) = found {
             let (_, part) = self.floor.remove(i);
-            let part_name = part.name();
+            let (id, part_name) = (part.id, part.name());
             return match self.actors[idx].body.attach(holder, slot, part.clone()) {
                 Ok(()) => {
+                    if here {
+                        // It drops whole again (Chig).
+                        self.actors[idx].rules.ud3.stolen.push(id);
+                    }
+                    self.cue_at(idx, Sound::Place(Place::Stitch));
                     let name = self.actors[idx].name();
                     self.message(format!("The {name} stitches the {part_name} onto itself."));
                     true

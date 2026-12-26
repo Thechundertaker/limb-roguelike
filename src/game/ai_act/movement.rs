@@ -23,7 +23,7 @@ impl Game {
         let me = self.actors[idx].pos;
         let free = move |p: &(i32, i32)| self.can_step(idx, *p) && !self.occupied(*p) && self.may_enter(idx, *p);
         let steps = move || DIRECTIONS.iter().map(move |(dx, dy)| (me.0 + dx, me.1 + dy)).filter(free);
-        let caught = self.shuns(idx, me) && steps().all(|p| self.map.is_embers(p));
+        let caught = self.shuns(idx, me) && steps().all(|p| self.shuns(idx, p));
         steps().filter(move |p| caught || !self.shuns(idx, *p))
     }
 
@@ -192,7 +192,7 @@ impl Game {
 
     /// A step in a random direction, if one of a few tries is free; only
     /// onto tiles of `keep` if a room is given.
-    pub(super) fn random_step_in(&mut self, idx: usize, keep: Option<Room>) {
+    pub(in crate::game) fn random_step_in(&mut self, idx: usize, keep: Option<Room>) {
         let me = self.actors[idx].pos;
         for _ in 0..4 {
             let (dx, dy) = DIRECTIONS[self.rng.range(0, 7) as usize];

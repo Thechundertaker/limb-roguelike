@@ -29,6 +29,7 @@ pub use part::*;
 mod growth;
 mod tree_view;
 mod derived_stats;
+pub use derived_stats::TUNNEL_SIZE;
 mod gear_use;
 pub use gear_use::*;
 mod attacks;

@@ -1,0 +1,23 @@
+PATCH 0.7.6
+===========
+
+New
+---
+
+- Four new floors, each home to one kind of creature. You can meet them from floor 3 on.
+- Webs: halls strung with webs, home to arthropods. A web holds whoever steps in, creatures too, until they tear free. Two working arthropod legs walk right over them, and fire burns them away.
+- Warren: chambers in packed earth, home to ordinary animals. Low tunnels join its rooms, and only bodies of size 1 and 2 fit through. That goes for you too, so a small body has shortcuts, and so do rats.
+- Paradise: gardens in bloom, home to celestials. Nearly everyone there is calm and leaves you alone, until you hurt one of them or take what belongs to their room. Then that whole room comes for you, and the others stay calm. Four rooms have a better piece of gear lying in the open.
+- Charnel House: vaults full of bones, home to the undead. About ten loose limbs lie around, and any undead with a free slot stitches them on. Take them first, or mulch them. What it stitched on drops again when it dies.
+- New sounds for webs, tunnels, earth underfoot, stitching and a room that turns on you, and a background of its own for Paradise.
+
+Changed
+-------
+
+- Floors with only one kind of creature come up more often at the stairs. From floor 3 on, two in five floors are home to one kind of creature and one in five to one narrow family, such as wolves or ghosts. The other two in five are mixed.
+
+Fixed
+-----
+
+- A knocked-out alien part on a creature that split in two, or that an element mended, stayed switched off for a turn after it had HP again.
+- Continual improvements to game stability and performance

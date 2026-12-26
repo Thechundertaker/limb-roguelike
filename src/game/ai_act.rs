@@ -58,6 +58,14 @@ impl Game {
         if self.act_while_pinned(idx) {
             return;
         }
+        // Webs: caught in one, it fights where it stands.
+        if self.act_while_webbed(idx) {
+            return;
+        }
+        // Paradise: a calm one leaves everyone alone.
+        if self.act_while_calm(idx) {
+            return;
+        }
         self.load_quickly(idx);
         // Consistency audit, finding 23: a weapon worse than its bare
         // hands is dropped (no time taken).
@@ -155,8 +163,8 @@ impl Game {
         if let Some(p) = self.t3ai_plan(idx) {
             return p;
         }
-        // Hive: called by an alarm, it goes for the player.
-        if let Some(p) = self.hive_plan(idx) {
+        // Hive, Paradise: called by an alarm, it goes for the player.
+        if let Some(p) = self.alarm_plan(idx) {
             return p;
         }
         let temper = self.temperament_of(&self.actors[idx]);

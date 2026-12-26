@@ -109,8 +109,9 @@ impl Game {
         }
     }
 
-    /// Hook in `plan`: a called creature goes for the player.
-    pub(super) fn hive_plan(&mut self, idx: usize) -> Option<Plan> {
+    /// Hook in `plan`: a called creature goes for the player, and so does one
+    /// whose room in Paradise has turned.
+    pub(super) fn alarm_plan(&mut self, idx: usize) -> Option<Plan> {
         if self.actors[idx].rules.alarmed == 0 {
             return None;
         }

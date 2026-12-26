@@ -271,7 +271,7 @@ pub(super) fn map_input(
                 step(game, target.0 - me.0, target.1 - me.1);
             } else if let Some(path) = game.known_path(me, target) {
                 // Only over explored tiles: a click on the dark goes nowhere.
-                *walk = Some(AutoWalk { path, seen_at_start: game.visible_enemies(), next_step_at: get_time() });
+                *walk = Some(AutoWalk { path, seen_at_start: game.restless_enemies(), next_step_at: get_time() });
             }
         }
     }
@@ -287,11 +287,14 @@ pub(super) fn map_input(
             let moved = distance(me, next) == 1
                 && game.seen_actor_at(next).is_none()
                 && step(game, next.0 - me.0, next.1 - me.1);
-            let visible = game.visible_enemies();
+            let visible = game.restless_enemies();
             let new_enemy = visible.iter().any(|id| !w.seen_at_start.contains(id));
             w.seen_at_start = visible;
             let hurt = hp(game) < hp_before;
-            let threatened = game.seen_adjacent_enemies().iter().any(|id| game.actor(*id).is_some_and(|a| !a.allied()));
+            let threatened = game
+                .seen_adjacent_enemies()
+                .iter()
+                .any(|id| game.actor(*id).is_some_and(|a| !a.allied() && !a.is_calm()));
             if !moved || w.path.is_empty() || new_enemy || hurt || threatened || game.state != RunState::Playing {
                 if moved && (new_enemy || hurt || threatened) {
                     game.message("You stop walking: something is near.".to_string());

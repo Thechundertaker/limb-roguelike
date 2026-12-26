@@ -14,6 +14,10 @@
 //!   nearer to the mainland (`can_step`, GUESS).
 //! - What is dropped over deep water or a chasm goes to the nearest floor:
 //!   `settle_terrain` sweeps after every action.
+//! - A low tunnel: bodies of size 1 and 2 only. One that grows inside is
+//!   stranded like a wingless one over a chasm.
+//! - A web between pillars holds whoever steps in (`webs`), and creatures
+//!   go round it like embers unless it doesn't hold them.
 //! - Embers may set whoever is on them Burning, on stepping there and at the
 //!   end of every turn spent there, and standing still doesn't put it out.
 //!   They leave fliers alone. A creature with no fire affinity keeps off
@@ -24,6 +28,7 @@
 //! `Game::moves` (a guardian never leaves the ground, Chig).
 
 use super::*;
+use crate::body::TUNNEL_SIZE;
 use crate::element::Element;
 use crate::status::{Inflict, StatusKind};
 
@@ -66,11 +71,14 @@ impl Game {
     }
 
     /// What the actor at `idx` crosses when it can choose: `moves`, but
-    /// `wary` of embers unless it flies or has fire affinity. The player's
-    /// clicked walks are wary unless nothing sets them burning.
+    /// `wary` of embers unless it flies or has fire affinity, and of webs
+    /// that would hold it. The player's clicked walks are wary unless nothing
+    /// sets them burning or holds them.
     pub(super) fn ways(&self, idx: usize) -> Moves {
         let moves = self.moves(&self.actors[idx]);
-        if self.map.has_embers() && self.minds_embers(idx) {
+        let wary = self.map.has_embers() && self.minds_embers(idx)
+            || self.map.has_webs() && webs::holds(&self.actors[idx].body);
+        if wary {
             moves.wary()
         } else {
             moves
@@ -90,9 +98,14 @@ impl Game {
         }
     }
 
-    /// Whether `pos` has embers the actor at `idx` would rather not be on.
+    /// Whether `pos` has embers or a web the actor at `idx` would rather not
+    /// be on.
     pub(super) fn shuns(&self, idx: usize, pos: (i32, i32)) -> bool {
-        self.map.is_embers(pos) && self.minds_embers(idx)
+        match self.map.tile(pos.0, pos.1) {
+            Tile::Embers => self.minds_embers(idx),
+            Tile::Web => webs::holds(&self.actors[idx].body),
+            _ => false,
+        }
     }
 
     /// Whether the actor at `idx` is on embers that touch it.
@@ -300,16 +313,26 @@ impl Game {
     /// Speed lost to the water or tar the actor stands in.
     pub(super) fn wading(&self, who: &Actor) -> i32 {
         match self.map.tile(who.pos.0, who.pos.1) {
-            t if t.is_shallow() && who.body.moves() == Moves::ON_FOOT => SHALLOW_SPEED,
+            t if t.is_shallow() && who.body.moves().wades() => SHALLOW_SPEED,
             Tile::Tar if !who.body.moves().flies => TAR_SPEED,
             _ => 0,
         }
     }
 
+    /// Whether the player is in a low tunnel.
+    fn in_tunnel(&self) -> bool {
+        let me = self.player().pos;
+        self.map.tile(me.0, me.1) == Tile::Tunnel
+    }
+
     /// Why the player can't step onto `pos`: nothing to say about a wall.
     pub(super) fn step_refusal(&self, pos: (i32, i32)) -> String {
         if !self.map.is_solid(pos) && self.cut_off(0) {
-            return "Nothing holds you up that way: only steps back toward solid ground are left.".to_string();
+            return if self.in_tunnel() {
+                "You are too big to go on: only steps back toward open ground are left.".to_string()
+            } else {
+                "Nothing holds you up that way: only steps back toward solid ground are left.".to_string()
+            };
         }
         self.crossing_note(pos).map_or(String::new(), |note| format!("{}: {note}", self.map.tile(pos.0, pos.1).name()))
     }
@@ -337,7 +360,8 @@ impl Game {
             | Tile::Bed
             | Tile::Rack
             | Tile::Bench
-            | Tile::Glass => return None,
+            | Tile::Glass
+            | Tile::Flowers => return None,
             Tile::Camera => return self.camera_note(pos),
             Tile::Machine => "It hums to itself.".to_string(),
             Tile::Window => "Shapes move behind it.".to_string(),
@@ -349,9 +373,12 @@ impl Game {
             Tile::Tar => format!("You wade, {TAR_SPEED} slower."),
             Tile::Gate => "Step onto it to go in. It shuts behind you until the boss is dead.".to_string(),
             Tile::Plants => "You can't see or shoot through them.".to_string(),
+            Tile::Web => return Some(self.web_note()),
+            Tile::Tunnel if moves.fits_tunnels => "You are small enough to crawl through. It hides you.".to_string(),
+            Tile::Tunnel => format!("Only bodies of size {TUNNEL_SIZE} or less fit, and you are size {size}."),
             Tile::Embers if moves.flies => "You fly over them, unharmed.".to_string(),
             Tile::Embers => "They can set you Burning, and standing still there won't put it out.".to_string(),
-            Tile::Shallow if moves == Moves::ON_FOOT => format!("You wade, {SHALLOW_SPEED} slower. It puts out fire."),
+            Tile::Shallow if moves.wades() => format!("You wade, {SHALLOW_SPEED} slower. It puts out fire."),
             Tile::Shallow => "It doesn't slow you. It puts out fire.".to_string(),
             Tile::Spring => self.spring_note(),
             Tile::Deep if moves.swims => "You can swim it.".to_string(),
@@ -389,6 +416,12 @@ impl Game {
         let was = std::mem::replace(&mut self.mute, hush);
         self.inflict_scaled(idx, Inflict { chance: 100, ..i }, source, "the embers", None);
         self.mute = was;
+    }
+
+    /// Whether the actor at `idx` came to where it is in the turn it is
+    /// taking.
+    pub(super) fn just_arrived(&self, idx: usize) -> bool {
+        self.actors[idx].rules.terrain.arrived
     }
 
     /// Hook at the end of each of an actor's turns, once Burning has done
@@ -429,12 +462,15 @@ impl Game {
         }
         let stranded = !self.actors[0].swallowed() && self.is_stranded(0);
         if stranded && !self.actors[0].rules.terrain.stranded && self.state == RunState::Playing {
-            self.message(
+            let line = if self.in_tunnel() {
+                "You are too big for this tunnel now! You can only squeeze back toward open ground."
+            } else {
                 "Nothing holds you up here any more! You cling on: you can only move back toward solid ground."
-                    .to_string(),
-            );
+            };
+            self.message(line.to_string());
         }
         self.actors[0].rules.terrain.stranded = stranded;
+        self.settle_webs();
         self.sweep_gaps();
     }
 
@@ -503,7 +539,7 @@ impl Game {
     pub(super) fn is_dry(&self, pos: (i32, i32)) -> bool {
         matches!(
             self.map.tile(pos.0, pos.1),
-            Tile::Floor | Tile::Stairs | Tile::Altar | Tile::Table | Tile::Plants | Tile::Glass
+            Tile::Floor | Tile::Stairs | Tile::Altar | Tile::Table | Tile::Plants | Tile::Glass | Tile::Flowers
         )
     }
 }

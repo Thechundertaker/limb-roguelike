@@ -850,8 +850,8 @@ floor you pick one of two themes at the stairs (see "Stairs"). The two
 always differ, and neither is the theme of the floor you are on. The roll
 depends on the run's seed, the floor number and the floors you took only.
 Floor 2 is always one of the mixed themes in the first table. From floor 3
-each of the two is a mixed theme half of the time, a single-type floor (the
-second table) a quarter, and a subtype floor (the third table) a quarter
+each of the two is a mixed theme two times in five, a single-type floor (the
+second table) two in five, and a subtype floor (the third table) one in five
 (Chig). A subtype floor comes once a run at most and never right after
 another (Chig), and not before its first floor; when none is left, their
 share goes to the mixed themes. Within a set the roll is even (guess).
@@ -891,6 +891,10 @@ and the sidebar say so ("Only arthropods live here.").
 | Tar Pits | Valleys with sides 14 to 20 and rough outlines, curved rows of giant ribs (`»`, solid), 1 to 3 pools of tar (`-`, brown) in three of four | Dinosaurs | Tar slows whoever doesn't fly |
 | Stronghold | Square-cornered rooms, three of five with rows of beds (`¬`, solid) | Humanoids | Half of those with hands start with gear. One dead end is the armoury (racks, `¶`, solid) with two extra pieces of gear |
 | Laboratory | Square-cornered rooms, four of five with rows of benches (`÷`, solid), three of five with broken glass (`"`, looks only) | Elementals, constructs and oddities | Twice the usual potions, organs as usual |
+| Webs | As Halls, sides 9 to 20, a grid of pillars 4 steps apart, webs (`x`, pale) between half of those side by side where a way round is left | Arthropods | Webs hold whoever steps in, creatures too |
+| Warren | Rough outlines, sides 8 to 16, lumps of rock in the larger ones; low tunnels (`n`, brown) through the rock between rooms, most of them where there is no door | Mundane animals | Only bodies of size 1 and 2 fit the tunnels |
+| Paradise | As Halls, sides 10 to 20, 2 to 6 trees in bloom (`¥`, pink) and beds of flowers (`"`, looks only) in most, a pool in one of four | Celestials | Calm until you hurt one or take their room's treasure |
+| Charnel House | As Halls, sides 8 to 18, 2 to 6 heaps of bones (`§`, solid) in most | Undead | About ten loose limbs lie about, and any undead with a free slot stitches them on |
 
 - **Getting up again.** What you kill on a Battlefield has a 25% chance
   (Chig) to lie still for 5 turns and get up in the body its type starts
@@ -917,6 +921,36 @@ and the sidebar say so ("Only arthropods live here.").
   chance (Chig) to start with a piece of gear, on top of the weapons some
   kinds always bring, so about three in five have something. It drops
   when they die, and is never a weapon that would make them hit softer.
+- **Webs.** A web holds whoever steps in or is shoved in, fliers too: no
+  steps, leaps or stairs, but bumps, shots and everything else work. At the
+  end of each turn after that there is a 40% chance to tear free (Chig), and
+  once whoever it held is out the web is gone. A body with two or more working
+  arthropod legs crosses freely, you too (Chig), and so does one without
+  substance (guess). Whoever is Burning burns the web they step into, or are
+  held by, and isn't held (Chig). Creatures it would hold walk round.
+- **Calm.** Everyone in Paradise but the guardian, the loner and whoever
+  followed you down is calm (Chig), and drawn in pale violet: they keep to
+  their rooms, fight nobody, each other included, and nobody else attacks
+  them. A blow, shot or bad potion of yours or an ally's that hits one, even if
+  its armour takes it all (guess), or taking what belongs to their room, turns
+  everyone who belongs to that room on you. The other rooms stay calm. A calm
+  mind of tier 3 doesn't follow you down. Refill creatures are calm unless
+  their room has turned.
+- **Treasure.** Four rooms of a Paradise have one more piece of gear in the
+  middle, on a gold stand, one quality step above what the floor rolls (Chig).
+  The mulch and organs of a nest and the prizes of a vault belong to their
+  rooms in the same way, and walking over the mulch takes it. Anything else
+  that lies about is free to take (guess).
+- **Loose limbs.** Ten lie about a Charnel House (Chig: about ten): limbs,
+  hands, feet and extras of undead, a third each (guess), none in the arrival
+  room, the stairs room or a special room. Any undead with a free slot stitches
+  them on as a zombie does ("Hungry stitches", below), so one that lost an arm
+  to you looks for another. What it stitched on drops whole when it dies.
+- **Tunnels.** Only bodies of size 1 and 2 fit, you too (Chig); wings don't
+  help. Every room has a door as well, and the stairs room and two dead ends
+  have no tunnels. Sight and shots don't pass (guess). One that grows too big
+  inside can only step back toward open ground, a knockback stops at a tunnel
+  the body doesn't fit, and what is dropped in one lands on the nearest floor.
 
 **Subtype floors** (Chig) are for one narrow kind of creature, by a list of
 species or a family tag (`Theme::home`). Each comes at most once a run and
@@ -2215,7 +2249,7 @@ as you arrive, the cameras you read, their offer and what follows your
 answer (GUESS, which of these are heard).
 
 Every floor has a quiet background that repeats, chosen by the floor's theme
-alone, so it tells you nothing the map doesn't. The 25 themes share nine of
+alone, so it tells you nothing the map doesn't. The 30 themes share ten of
 them (GUESS), and the aliens' two places have one each. It fades over at the stairs, plays on under the main menu, and
 stops when you die. The game is silent while you are in another window.
 

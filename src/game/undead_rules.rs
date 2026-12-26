@@ -43,7 +43,8 @@ pub struct UndeadState {
     pub raised: bool,
     /// Its own turn count (`Actor::turns`) when it last raised the dead.
     pub raised_at: Option<u64>,
-    /// Parts it stole with Limb thief: they drop intact when it dies.
+    /// Parts it stole with Limb thief or stitched on in a Charnel House: they
+    /// drop intact when it dies.
     pub stolen: Vec<PartId>,
 }
 

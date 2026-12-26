@@ -83,6 +83,7 @@ impl Game {
         self.reveal_disguise(ids.0); // tier 3 batch: a rakshasa that attacks shows itself
         let statue = self.actors[def].rules.statue;
         let hive = self.hive_home(att, def);
+        let calm = self.calm_room(&self.actors[att], &self.actors[def]);
         let prev = self.begin_item_strike(att, def, atk); // item hits: the striking item, Loud
         let notes = self.rules_before_strike(def, atk);
         let dealt = self.resolve_strike(att, def, atk, aim, chance, rolled);
@@ -93,6 +94,10 @@ impl Game {
         // Hive: who hears it. Workshop: who wakes, also if the blow killed.
         if let Some(room) = hive.filter(|_| dealt.is_some_and(|d| d > 0)) {
             self.hive_alarm(room);
+        }
+        // Paradise: whose peace it breaks, also if the blow killed.
+        if let Some(room) = calm.filter(|_| dealt.is_some()) {
+            self.turn_room(room);
         }
         if statue && dealt.is_some() {
             self.wake_statues(at);
@@ -395,6 +400,9 @@ impl Game {
         let room = p.max_hp() - p.hp;
         let healed = amount.min(room).max(0);
         p.hp += healed;
+        if idx != 0 {
+            self.note_limbs(idx); // a knocked-out alien part works again; the player's wait for their turn's end
+        }
         if room <= 0 {
             format!("The {} mends {what}, but it is already whole.", e.name())
         } else {

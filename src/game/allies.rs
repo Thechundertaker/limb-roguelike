@@ -112,7 +112,7 @@ impl Game {
         let auto =
             self.ability_rows().into_iter().find(|r| r.kind == AbilityKind::Stitch && r.mode == AbilityMode::Auto);
         let Some(row) = auto else { return 0 };
-        if self.ally_blocked(&row).is_some() || !self.visible_enemies().is_empty() {
+        if self.ally_blocked(&row).is_some() || !self.restless_enemies().is_empty() {
             return 0;
         }
         if self.stitch_horror().is_none() {
@@ -266,7 +266,7 @@ impl Game {
                 i += 1;
                 continue;
             }
-            let stuck = a.swallowed() || !a.rules.grab.held.is_empty();
+            let stuck = a.swallowed() || !a.rules.grab.held.is_empty() || a.rules.webbed.is_some();
             if distance(a.pos, me) <= 1 && !stuck {
                 let mut a = self.actors.remove(i);
                 a.rules.grab = Default::default();
@@ -324,6 +324,7 @@ impl Game {
             && !a.is_player()
             && !a.allied()
             && !a.swallowed()
+            && !a.is_calm()
             && !self.out_of_sight(a)
             && distance(a.pos, you) <= ALLY_FIGHT_RANGE
     }
