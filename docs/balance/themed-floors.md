@@ -1,4 +1,4 @@
-# Losses by floor theme (current: v0.6.5)
+# Losses by floor theme (current: v0.7.6)
 
 `sim_themes`: 300 floors of types a row, 20 fights a type, % of fights the
 sim player loses at the floor's ordinary budgets. Budgets are the same on
@@ -6,8 +6,9 @@ every theme and stay as they are (Chig); this is here to see which themes
 play harder. Replace this file when budgets or themes change.
 
 The sim fights in its plain hall. It measures who lives on a themed floor
-a Battlefield's second lives and a Stronghold's armed creatures, not the
-pens, bars, tar, armoury, extra potions, water, chasms, embers, tombs,
+a Battlefield's second lives, a Stronghold's armed creatures, a Charnel
+House's loose limbs (one a room) and a Paradise room that has turned on you, not
+the webs, tunnels, pens, bars, tar, armoury, extra potions, water, chasms, embers, tombs,
 pillars, trees, tall plants, springs, roaming packs, rough walls, extra doors or open field, nor
 creatures that cross gaps you can't or wait for you out of sight.
 
@@ -63,6 +64,14 @@ creatures that cross gaps you can't or wait for you out of sight.
 | 5 | Wolf Den | 6.8 | 29.2 | 93.2 | 95.4 | 71.4 | 89.8 |
 | 5 | Hunting Grounds | 9.8 | 48.0 | 82.9 | 95.9 | 64.7 | 85.6 |
 | 5 | Dragon Hoard | 13.6 | 42.1 | 68.3 | 92.1 | 77.4 | 78.3 |
+| 3 | Webs | 2.1 | 17.1 | 42.8 | 67.5 | 11.3 | 32.9 |
+| 3 | Warren | 7.0 | 23.7 | 53.2 | 78.9 | 32.7 | 39.1 |
+| 3 | Paradise | 2.6 | 17.6 | 39.8 | 64.8 | 11.4 | 26.8 |
+| 3 | Charnel House | 2.1 | 10.1 | 32.5 | 51.1 | 13.0 | 20.7 |
+| 5 | Webs | 8.9 | 48.9 | 87.9 | 91.5 | 45.0 | 83.3 |
+| 5 | Warren | 17.9 | 56.3 | 83.8 | 94.7 | 72.3 | 82.8 |
+| 5 | Paradise | 13.8 | 48.7 | 78.0 | 93.7 | 54.0 | 79.5 |
+| 5 | Charnel House | 8.9 | 36.4 | 73.0 | 89.5 | 51.6 | 73.9 |
 | 8 | Halls | 29.7 | 74.1 | 92.9 | 96.4 | 87.9 | 94.4 |
 | 8 | Giants' Hall | 95.7 | 90.9 | 96.0 | 98.2 | 96.5 | 91.3 |
 
@@ -80,7 +89,7 @@ creatures that cross gaps you can't or wait for you out of sight.
 - Caves play like Halls on floor 2 and a little easier on floor 3. Ruins are
   on the easy side here, but may play harder than this says: they have about
   21 doors a floor instead of 15, so more creatures can reach you at once.
-- The eight single-type floors (from floor 3 on) are on the last rows. Winding
+- The first eight single-type floors come from floor 3 on. Winding
   Deep is easier than Halls and Battlefield a little easier, its second lives
   included. Undergrowth is about like Halls: easier low types, a harder guardian
   on floor 3 (5 points) and a harder loner on floor 5 (11 points).
@@ -99,6 +108,19 @@ creatures that cross gaps you can't or wait for you out of sight.
   floor 5, with its creatures' extra gear counted.
 - Laboratory is easier than Halls: 15 points fewer losses to the guardian on
   floor 3 and 6 on floor 5, before its extra potions.
+- **Warren is harder than Halls**, by about as much as the Menagerie, whose
+  animals it shares: 17 points more losses to the guardian on floor 3 and 4 on
+  floor 5, and 14 and 10 to a room of low types. Its tunnels aren't in the sim. Its
+  budgets are unchanged.
+- Webs are about like Halls but for a harder loner on floor 5 (11 points) and
+  easier rooms of low types. The webs aren't in the sim.
+- Paradise is about like Halls with every room turned on you, and it is up to the
+  player whether any of them is.
+- Charnel House is easier than Halls on floor 3 (13 points fewer losses to the
+  guardian), much like the Battlefield. Its rule adds little to a fight: none, one
+  and three loose limbs in the room gave 12.4, 13.0 and 13.6 to a room of low
+  types and 19.2, 20.7 and 19.8 to one of medium types (150 floors, one: 300), as few
+  undead have a free slot for one.
 - For a player who walks straight to the stairs, no more creatures are after
   them at once on a Battlefield than in Halls: at most 3.6 on average on
   floor 3 and 3.9 on floor 5, against 4.4 and 5.0 (`count_hunters`, 60
