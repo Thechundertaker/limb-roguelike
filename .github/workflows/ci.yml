@@ -89,12 +89,6 @@ jobs:
           disable-animations: true
           script: scripts/try-android.sh dist/*.apk shots
 
-      - name: Print two screens (temporary)
-        run: |
-          for f in map new-look continued; do
-            echo "SHOT $f $(base64 -w0 "shots/$f.png")"
-          done
-
       - uses: actions/upload-artifact@v4
         if: always()
         with:
