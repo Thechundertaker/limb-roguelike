@@ -405,6 +405,14 @@ its affixes are hidden until you equip it.
   weapon, but thrown it deals 1-3 blunt at range 1-5 (guess). Two lie
   in every room of a floor, and a thrown rock lands to be picked up
   again until it wears out (about ten throws).
+- **Junk.** One rock in 40 (guess) is a piece of junk instead (Chig,
+  2026-12-26). It throws just like a rock and does nothing else: it can't be
+  held or stacked, slings don't fire it, and creatures leave it alone (guess).
+  Your intelligence decides what you make of it, also for a piece you already
+  carry: junk at tiers 1 and 2, what it might have been for at tier 3, what it
+  really is at tier 4. There are twelve kinds, and none comes twice in a run
+  until all have come (guess). The code and all texts are in
+  `src/game/junk.rs`.
 - **Where gear comes from.** A third of the rooms on each floor hold one
   random piece of gear (see "Floors"), and animals sometimes spawn wearing
   or holding gear (only animals with hands get weapons). A dead animal
@@ -1061,6 +1069,8 @@ The code is `src/game/boss_floor.rs` and the layout `src/mapgen/colosseum.rs`.
   What the arena looks like depends on the boss (below), and the stairs are at
   its far end (guess). Nobody lives there but the boss and whatever it calls: no loner,
   no refill creatures. There are rocks, but no gear, potions or organs (guess).
+- **Applause.** When the boss dies you hear something like applause, far
+  above (Chig). A guardian gets none.
 - **The gate.** Nobody sees past the gate (`+`) to the arena. Step onto it and
   you are through, with every ally of yours next to you, and it shuts. It opens
   again when the boss is dead.
@@ -1229,6 +1239,10 @@ the places are in `src/mapgen/alien_places.rs`.
 - **When all of them are dead** every part of you heals to full, harmful
   statuses go, and the stairs open. What they wore and carried is yours, but
   their own parts dissolve.
+- **Criminal chips.** Each alien leaves the chip from under its skin where it
+  dies (Chig, 2026-12-26). It is junk like any other ("Junk" under
+  "Items"). At tier 4 it gives the alien's name, two or three crimes, which
+  no other alien of the run shares (guess), and the punishment, always death.
 - **Cameras and speech.** Look at a camera, or walk into it for free, to read
   what it says. Aliens talk while they fight, and what they say is always
   true: which part they strike at next, or that a blow hurt their core. All

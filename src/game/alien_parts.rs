@@ -60,7 +60,7 @@ impl Game {
         }
         let pos = self.actors[idx].pos;
         let (alien, loose): (Vec<Part>, Vec<Part>) = loose.into_iter().partition(Part::is_alien);
-        // An alien leaves nothing but its gear (Chig): one line for the lot.
+        // An alien leaves nothing but its gear and its chip (Chig): one line for the lot.
         let whole = self.actors[idx].rules.alien.is_alien();
         if whole {
             self.message(format!("What is left of {} dissolves.", self.object(idx)));
@@ -73,6 +73,9 @@ impl Game {
                 self.message(format!("The {} dissolves.", p.name()));
             }
             self.floor_gear.extend(p.take_worn().into_iter().map(|g| (pos, g)));
+        }
+        if whole && !self.actors[idx].body.is_alive() {
+            self.drop_chip(idx);
         }
         loose
     }

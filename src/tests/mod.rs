@@ -88,3 +88,4 @@ mod alien_fighter_tests;
 mod alien_fight_tests;
 mod alien_sound_tests;
 mod ending_tests;
+mod junk_tests;

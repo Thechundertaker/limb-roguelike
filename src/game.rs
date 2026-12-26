@@ -162,6 +162,7 @@ pub mod feeding;
 pub mod boss_gimmicks;
 pub mod drawn_out;
 pub mod cues;
+pub mod junk;
 mod t3_notice; // creature batch 4: the first tier 3 mind of a run
 #[cfg(test)]
 pub use ai::temperament_weights;
@@ -476,6 +477,9 @@ pub struct Game {
     pub abilities: Abilities,
     /// The player's allies: brood uses, who to fight (`allies`).
     pub allies: allies::AllyState,
+    /// Pieces of junk that lay on the run's floors so far (`junk`).
+    #[serde(default)]
+    pub junk_placed: u32,
     /// Uniques already made this run (one of each at most).
     #[serde(with = "crate::save::by_name")]
     pub uniques_found: Vec<&'static str>,
@@ -491,6 +495,10 @@ pub struct Game {
     pub tutorial: Option<tutorial::Tutorial>,
 }
 
+/// The first line of every run (Chig).
+const OPENING: &str =
+    "You awake, your form feeling vaguely different from what you were before. The feeling passes quickly.";
+
 impl Game {
     /// A new run: floor 1 of generated floors.
     #[cfg(test)]
@@ -504,8 +512,7 @@ impl Game {
         let mut game = Game::base(seed, Map::solid(3, 3), (1, 1));
         game.only_theme = only;
         game.enter_floor(1);
-        let parts = game.player().body.parts.len();
-        game.message(format!("You wake on the first floor, a body of {parts} parts. Find the stairs down."));
+        game.message(OPENING.to_string());
         game.message("Tab opens your body. Sever limbs, take them, and graft them on.".to_string());
         game.note_special_rooms();
         game.check_t3_notice();
@@ -599,6 +606,7 @@ impl Game {
             rng,
             ids,
             next_actor_id: 1,
+            junk_placed: 0,
             uniques_found: Vec::new(),
             item_def: item_defence::ItemDefState::default(),
             item_hits: ItemHits::default(),
@@ -863,7 +871,7 @@ impl Game {
     /// One of every item on the player's tile (the `--gear` run flag).
     pub fn add_test_kit(&mut self) {
         let pos = self.player().pos;
-        for def in items::ALL_GEAR.iter().copied().chain([&items::ROCK]) {
+        for def in items::ALL_GEAR.iter().copied().chain([&items::ROCK]).chain(junk::PIECES.iter().map(|p| &p.def)) {
             let g = Gear::new(self.ids.next(), def);
             self.floor_gear.push((pos, g));
         }

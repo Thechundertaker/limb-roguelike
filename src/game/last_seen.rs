@@ -47,6 +47,10 @@ impl LastSeen {
     pub(super) fn parts_mut(&mut self) -> impl Iterator<Item = &mut Part> {
         self.parts.iter_mut().map(|(_, p)| p)
     }
+
+    pub(super) fn gear_mut(&mut self) -> impl Iterator<Item = &mut Gear> {
+        self.gear.iter_mut().map(|(_, g)| g)
+    }
 }
 
 impl Game {

@@ -325,6 +325,8 @@ fn slow_a_seed_gives_the_same_floors_whatever_the_player_did_on_the_way() {
             // What the stairs offer goes by the looks of the floors above.
             fresh.theme = slow.theme;
             fresh.themes_taken = slow.themes_taken.clone();
+            // Which junk comes next goes by how much there was.
+            fresh.junk_placed = slow.junk_placed;
             fresh.enter_floor(depth);
             slow.enter_floor(depth);
             assert_eq!(layout(&fresh), layout(&slow), "seed {seed} floor {depth}");
@@ -974,7 +976,7 @@ fn every_room_on_a_floor_has_one_budget_and_low_types_three_mutation_budgets() {
 fn two_rocks_lie_in_every_room_of_a_generated_floor_and_throw() {
     for seed in 0..20u64 {
         let g = Game::new(seed);
-        let rocks: Vec<_> = g.floor_gear.iter().filter(|(_, x)| std::ptr::eq(x.def, &crate::items::ROCK)).collect();
+        let rocks: Vec<_> = g.floor_gear.iter().filter(|(_, x)| x.is_litter()).collect();
         // Two in every room (Chig: "a couple of rocks per room"), the
         // start room and the stairs room included.
         assert_eq!(rocks.len(), 2 * g.rooms.len(), "seed {seed}");
@@ -1145,11 +1147,8 @@ fn check_floor(g: &Game, what: &str) {
     // than its bare hands, which it let go of as it spawned (consistency
     // audit, finding 23). Creatures spawn before the rooms get their gear,
     // so those pieces come first.
-    let all: Vec<&((i32, i32), crate::items::Gear)> = g
-        .floor_gear
-        .iter()
-        .filter(|(p, x)| !std::ptr::eq(x.def, &crate::items::ROCK) && !g.map.islets.contains(p))
-        .collect();
+    let all: Vec<&((i32, i32), crate::items::Gear)> =
+        g.floor_gear.iter().filter(|(p, x)| !x.is_litter() && !g.map.islets.contains(p)).collect();
     // A vault's guard may let one go too, after the rooms got theirs.
     let (dropped, all): (Vec<_>, Vec<_>) =
         all.into_iter().partition(|(p, _)| g.room_at(*p).and_then(special).is_some());

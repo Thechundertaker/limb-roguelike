@@ -6,7 +6,7 @@
 use crate::fov;
 use crate::game::floors::{ROCKS_PER_ROOM, STAIRS_VISION};
 use crate::game::{Action, Game, Shot, DIRECTIONS};
-use crate::items::{RangeDef, ROCK};
+use crate::items::RangeDef;
 use crate::map::{distance, Tile};
 use crate::ui::inspect::open_target;
 use crate::ui::world::{sight, Sight};
@@ -20,7 +20,7 @@ fn all_tiles(g: &Game) -> Vec<(i32, i32)> {
 
 /// Where the rocks lie.
 fn rocks(g: &Game) -> Vec<(i32, i32)> {
-    g.floor_gear.iter().filter(|(_, x)| std::ptr::eq(x.def, &ROCK)).map(|(p, _)| *p).collect()
+    g.floor_gear.iter().filter(|(_, x)| x.is_litter()).map(|(p, _)| *p).collect()
 }
 
 /// A floor with the player and one creature only. The creature stands on
@@ -164,7 +164,7 @@ fn a_creature_by_the_stairs_is_shown_but_cannot_be_aimed_at() {
         g.actors[1].pos = pos;
         assert_eq!(g.shot_chance(&attack, id), Err("Not in sight.".to_string()), "seed {seed}");
         // A real throw at it is refused and costs no turn.
-        let rock = g.floor_gear.iter().position(|(_, x)| std::ptr::eq(x.def, &ROCK)).expect("a rock");
+        let rock = g.floor_gear.iter().position(|(_, x)| x.is_litter()).expect("a rock");
         let rock = g.floor_gear.remove(rock).1;
         g.gear.push(rock);
         if let Some(option) = g.shot_options().into_iter().find(|o| matches!(o.shot, Shot::Throw(_))) {
@@ -261,7 +261,7 @@ fn every_room_has_two_rocks_on_its_own_floor() {
             );
         }
         let other_gear: Vec<(i32, i32)> =
-            g.floor_gear.iter().filter(|(_, x)| !std::ptr::eq(x.def, &ROCK)).map(|(p, _)| *p).collect();
+            g.floor_gear.iter().filter(|(_, x)| !x.is_litter()).map(|(p, _)| *p).collect();
         for (i, p) in rocks.iter().enumerate() {
             assert_ne!(*p, stairs, "seed {seed}: never on the stairs");
             assert_eq!(g.map.tile(p.0, p.1), Tile::Floor, "seed {seed}: {p:?}");

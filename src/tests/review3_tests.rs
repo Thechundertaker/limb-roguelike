@@ -587,16 +587,12 @@ fn slow_finding_a_rock_can_lie_under_the_arriving_player() {
         let g = Game::new(seed);
         let me = g.player().pos;
         assert_eq!(me, g.arrival);
-        if g.floor_gear.iter().any(|(p, gear)| *p == me && std::ptr::eq(gear.def, &crate::items::ROCK)) {
+        if g.floor_gear.iter().any(|(p, gear)| *p == me && gear.is_litter()) {
             under.push(seed);
         }
         // Still two rocks in the start room.
         let room = g.rooms[g.arrival_room.unwrap()];
-        let rocks = g
-            .floor_gear
-            .iter()
-            .filter(|(p, gear)| room.contains(*p) && std::ptr::eq(gear.def, &crate::items::ROCK))
-            .count();
+        let rocks = g.floor_gear.iter().filter(|(p, gear)| room.contains(*p) && gear.is_litter()).count();
         assert_eq!(rocks, crate::game::floors::ROCKS_PER_ROOM, "seed {seed}");
     }
     assert!(under.is_empty(), "the player starts on a rock on seeds {under:?}");

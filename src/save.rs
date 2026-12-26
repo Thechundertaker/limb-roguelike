@@ -67,9 +67,11 @@ static PARTS: LazyLock<HashMap<&'static str, &'static PartDef>> = LazyLock::new(
     ALL_PARTS.iter().copied().chain(others).map(|d| (d.name, d)).collect()
 });
 
-/// Every gear base by name: the rolled ones, ammo and the rock.
-static GEAR: LazyLock<HashMap<&'static str, &'static GearDef>> =
-    LazyLock::new(|| items::ALL_GEAR.iter().copied().chain([&items::ROCK]).map(|d| (d.name, d)).collect());
+/// Every gear base by name: the rolled ones, ammo, the rock and junk.
+static GEAR: LazyLock<HashMap<&'static str, &'static GearDef>> = LazyLock::new(|| {
+    let others = [&items::ROCK].into_iter().chain(crate::game::junk::all_defs());
+    items::ALL_GEAR.iter().copied().chain(others).map(|d| (d.name, d)).collect()
+});
 
 fn named_part(name: &str) -> Result<&'static PartDef, String> {
     PARTS.get(name).copied().ok_or_else(|| format!("no part is called \"{name}\""))

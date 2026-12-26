@@ -34,7 +34,7 @@ impl Game {
         // grafting is slow, and most of the floor's litter is out of view.
         let wanted = |p: &(i32, i32)| *p != me && self.sees(idx, *p) && !self.occupied(*p);
         let parts = self.floor.iter().filter(|(pos, p)| wanted(pos) && worth(p)).map(|(pos, _)| *pos);
-        let gear = self.floor_gear.iter().filter(|_| room).map(|(pos, _)| *pos);
+        let gear = self.floor_gear.iter().filter(|(_, g)| room && !g.is_junk()).map(|(pos, _)| *pos);
         let mulch = self.mulch_piles.iter().map(|(pos, _)| *pos);
         let goal = parts.chain(gear).chain(mulch).filter(wanted).min_by_key(|p| distance(me, *p));
         goal.is_some_and(|g| self.step_toward(idx, g))
@@ -236,7 +236,8 @@ impl Game {
         }
         let pos = a.pos;
         // Item generation (Chig 33): the one worth the most item points.
-        let here = (0..self.floor_gear.len()).filter(|i| self.floor_gear[*i].0 == pos);
+        let here =
+            (0..self.floor_gear.len()).filter(|i| self.floor_gear[*i].0 == pos && !self.floor_gear[*i].1.is_junk());
         let Some(i) = here.max_by(|x, y| self.floor_gear[*x].1.points().total_cmp(&self.floor_gear[*y].1.points()))
         else {
             return false;

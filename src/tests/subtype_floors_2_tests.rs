@@ -175,17 +175,12 @@ fn one_dragon_guards_three_pieces_of_gear() {
                 guardians[0].name()
             );
             let room = g.rooms[g.stairs_room.unwrap()];
-            let finds: Vec<(i32, i32)> = g
-                .floor_gear
-                .iter()
-                .filter(|(p, x)| room.contains(*p) && !std::ptr::eq(x.def, &crate::items::ROCK))
-                .map(|(p, _)| *p)
-                .collect();
+            let finds: Vec<(i32, i32)> =
+                g.floor_gear.iter().filter(|(p, x)| room.contains(*p) && !x.is_litter()).map(|(p, _)| *p).collect();
             // The floor's own gear may add a piece, and the guardian one it let
             // go of, a weapon worse than its bare claws.
             assert!((HOARD_GEAR..=HOARD_GEAR + 2).contains(&finds.len()), "{what}: {}", finds.len());
-            let normal =
-                g.floor_gear.iter().filter(|(_, x)| !std::ptr::eq(x.def, &crate::items::ROCK)).count() - HOARD_GEAR;
+            let normal = g.floor_gear.iter().filter(|(_, x)| !x.is_litter()).count() - HOARD_GEAR;
             assert!(normal >= g.rooms.len() / floors::GEAR_ROOM_SHARE, "{what}: the rest of the gear is as usual");
             assert!(finds.iter().filter(|p| g.in_view(**p)).count() >= HOARD_GEAR, "{what}: the stairs show the hoard");
         }
