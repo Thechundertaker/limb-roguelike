@@ -8,6 +8,10 @@ impl Game {
         let me = self.player().pos;
         let target = (me.0 + dx, me.1 + dy);
         if let Some(enemy) = self.actor_at(target).map(|a| a.id) {
+            // Prison: the chains of a prisoner.
+            if let Some(r) = self.work_on_chains(enemy) {
+                return r;
+            }
             // Allies: bumping one swaps places.
             if let Some(r) = self.ally_swap(enemy) {
                 return r;

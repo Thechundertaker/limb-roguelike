@@ -109,6 +109,11 @@ pub enum Tile {
     /// A low tunnel through the rock between two rooms (Warren): only small
     /// bodies fit. Nobody sees or shoots through it.
     Tunnel,
+    /// Tall plants that something big walked down (Jungle): open ground until
+    /// they stand up again (`game::jungle`).
+    Trampled,
+    /// The door of a cell (Prison), standing open: floor, but for its looks.
+    CellDoor,
 }
 
 /// What a body can cross besides plain ground (`Body::moves`).
@@ -158,7 +163,7 @@ impl Tile {
             Tile::Wall => '#',
             Tile::Floor => '.',
             Tile::Stairs => '>',
-            Tile::Door | Tile::Gate => '+',
+            Tile::Door | Tile::Gate | Tile::CellDoor => '+',
             // Not letters, which are creatures: a cross on its base, and
             // a trunk with branches.
             Tile::Tomb => '\u{b1}',
@@ -193,6 +198,7 @@ impl Tile {
             // Threads that cross, and a low arch.
             Tile::Web => 'x',
             Tile::Tunnel => 'n',
+            Tile::Trampled => ',',
         }
     }
 
@@ -233,6 +239,8 @@ impl Tile {
             Tile::Window => "Dark glass",
             Tile::Web => "Web",
             Tile::Tunnel => "Low tunnel",
+            Tile::Trampled => "Flattened plants",
+            Tile::CellDoor => "Cell door",
         }
     }
 
@@ -283,6 +291,8 @@ impl Tile {
             | Tile::Tar
             | Tile::Glass
             | Tile::Flowers
+            | Tile::Trampled
+            | Tile::CellDoor
             | Tile::Gate => true,
             Tile::Embers | Tile::Web => !moves.wary,
             Tile::Deep => moves.swims || moves.flies,
@@ -330,6 +340,8 @@ impl Tile {
             | Tile::Flowers
             | Tile::Web
             | Tile::Tunnel
+            | Tile::Trampled
+            | Tile::CellDoor
             | Tile::Gate => false,
         }
     }

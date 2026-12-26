@@ -1,4 +1,4 @@
-# Losses by floor theme (current: v0.7.6)
+# Losses by floor theme (current: v0.7.7)
 
 `sim_themes`: 300 floors of types a row, 20 fights a type, % of fights the
 sim player loses at the floor's ordinary budgets. Budgets are the same on
@@ -7,9 +7,10 @@ play harder. Replace this file when budgets or themes change.
 
 The sim fights in its plain hall. It measures who lives on a themed floor
 a Battlefield's second lives, a Stronghold's armed creatures, a Charnel
-House's loose limbs (one a room) and a Paradise room that has turned on you, not
-the webs, tunnels, pens, bars, tar, armoury, extra potions, water, chasms, embers, tombs,
-pillars, trees, tall plants, springs, roaming packs, rough walls, extra doors or open field, nor
+House's loose limbs (one a room), a Paradise room that has turned on you and the
+elements of a Confluence's rooms (all six in turn), not
+the webs, tunnels, pens, bars, cells, tar, armoury, extra potions, water, chasms, embers, tombs,
+pillars, trees, tall plants, trails, springs, roaming packs, rough walls, extra doors or open field, nor
 creatures that cross gaps you can't or wait for you out of sight.
 
 | floor | theme | low type | medium type | loner | guardian | room, second low type | room, a medium type |
@@ -72,6 +73,12 @@ creatures that cross gaps you can't or wait for you out of sight.
 | 5 | Warren | 17.9 | 56.3 | 83.8 | 94.7 | 72.3 | 82.8 |
 | 5 | Paradise | 13.8 | 48.7 | 78.0 | 93.7 | 54.0 | 79.5 |
 | 5 | Charnel House | 8.9 | 36.4 | 73.0 | 89.5 | 51.6 | 73.9 |
+| 3 | Jungle | 3.0 | 17.0 | 42.9 | 72.5 | 23.2 | 29.3 |
+| 3 | Prison | 0.4 | 11.5 | 45.6 | 56.5 | 5.5 | 21.9 |
+| 3 | Confluence | 3.4 | 15.4 | 28.5 | 50.1 | 17.0 | 24.1 |
+| 5 | Jungle | 12.8 | 47.2 | 84.3 | 96.5 | 71.7 | 85.2 |
+| 5 | Prison | 9.4 | 45.4 | 82.8 | 92.7 | 64.2 | 82.3 |
+| 5 | Confluence | 13.5 | 33.7 | 56.8 | 80.5 | 56.3 | 64.5 |
 | 8 | Halls | 29.7 | 74.1 | 92.9 | 96.4 | 87.9 | 94.4 |
 | 8 | Giants' Hall | 95.7 | 90.9 | 96.0 | 98.2 | 96.5 | 91.3 |
 
@@ -121,6 +128,29 @@ creatures that cross gaps you can't or wait for you out of sight.
   and three loose limbs in the room gave 12.4, 13.0 and 13.6 to a room of low
   types and 19.2, 20.7 and 19.8 to one of medium types (150 floors, one: 300), as few
   undead have a free slot for one.
+- Jungle is about like the Tar Pits, whose dinosaurs it shares: the guardian is
+  harder than Halls' (10 points on floor 3, 5 on floor 5), and on floor 5 so are
+  the loner and the rooms (6 to 8). Its plants and trails aren't in the sim.
+- Prison is a little easier than Halls on floor 3 and about like it on floor 5,
+  with nobody freed.
+- **A freed prisoner is a strong ally.** Fights in a corridor three wide, so that
+  an ally can reach (60 floors of types, 20 fights a type), with none, one and
+  two of them freed and still at half health:
+
+  | floor | freed | guardian | room, second low type | room, a medium type |
+  |---|---|---|---|---|
+  | 3 | 0 | 59.3 | 5.3 | 19.2 |
+  | 3 | 1 | 49.0 | 3.4 | 11.0 |
+  | 3 | 2 | 36.0 | 2.6 | 5.4 |
+  | 5 | 0 | 91.8 | 70.1 | 85.1 |
+  | 5 | 1 | 79.2 | 48.3 | 63.2 |
+  | 5 | 2 | 65.0 | 27.8 | 38.4 |
+
+  One takes 10 to 13 points off the guardian, two 23 to 27, which is the
+  prize for working three turns in sight of the guards (`SIM_PRISONERS`).
+- Confluence is about as easy as the Laboratory, whose creatures it shares: up to
+  5 points easier on floor 3 and up to 10 on floor 5, so the rooms' elements help the player a little
+  more than they help the creatures.
 - For a player who walks straight to the stairs, no more creatures are after
   them at once on a Battlefield than in Halls: at most 3.6 on average on
   floor 3 and 3.9 on floor 5, against 4.4 and 5.0 (`count_hunters`, 60

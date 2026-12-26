@@ -203,7 +203,7 @@ pub fn line_tiles(from: (i32, i32), to: (i32, i32)) -> Vec<(i32, i32)> {
 /// breath, "2-4 sharp + fire" for a fire-tipped spine).
 fn shot_stats(game: &Game, o: &ShotOption) -> (String, String) {
     let a = &o.attack;
-    let el = crate::game::attack_element_of(&game.player().body, a);
+    let el = game.strike_element(game.player(), a);
     let dmg = format!("{}-{} {}", a.damage.0, a.damage.1, super::element_ui::attack_kind_text(a.damage_type, el));
     let dmg = game.player().body.attack_text(a, &dmg);
     let range = match a.range {

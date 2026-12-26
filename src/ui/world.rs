@@ -25,7 +25,7 @@ const THREAT_RED: Color = Color::new(0.95, 0.25, 0.2, 1.0);
 /// The player's allies (brood young, a stitched horror): cyan, a little
 /// bluer than the open stairs.
 pub const ALLY_COLOR: Color = Color::new(0.3, 0.85, 1.0, 1.0);
-/// A creature of Paradise that is still calm: no threat colour. GUESS.
+/// A creature of Paradise that is still calm, or a prisoner in chains: no threat colour. GUESS.
 const CALM_COLOR: Color = Color::new(0.8, 0.74, 1.0, 1.0);
 
 /// An enemy's glyph colour from its threat (0.0 green, 0.5 yellow, 1.0
@@ -95,10 +95,12 @@ const CHASM_COLOR: Color = Color::new(0.5, 0.3, 0.5, 1.0);
 const ALTAR_COLOR: Color = Color::new(1.0, 0.7, 0.95, 1.0);
 const TABLE_COLOR: Color = Color::new(0.75, 1.0, 0.85, 1.0);
 const PLANTS_COLOR: Color = Color::new(0.45, 0.8, 0.25, 1.0);
+const TRAMPLED_COLOR: Color = Color::new(0.5, 0.62, 0.32, 1.0);
 const STEM_COLOR: Color = Color::new(0.6, 0.9, 0.35, 1.0);
 const HEAP_COLOR: Color = Color::new(0.75, 0.6, 0.55, 1.0);
 const SPRING_COLOR: Color = Color::new(0.8, 1.0, 1.0, 1.0);
 const BARS_COLOR: Color = Color::new(0.72, 0.78, 0.86, 1.0);
+const CELL_DOOR_COLOR: Color = Color::new(0.85, 0.72, 0.5, 1.0);
 const TAR_COLOR: Color = Color::new(0.55, 0.4, 0.22, 1.0);
 const TUNNEL_COLOR: Color = Color::new(0.85, 0.62, 0.35, 1.0);
 const WEB_COLOR: Color = Color::new(0.88, 0.88, 0.92, 1.0);
@@ -135,6 +137,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         Tile::Altar => Some(Color::new(0.32, 0.1, 0.3, 1.0)),
         Tile::Table => Some(Color::new(0.06, 0.3, 0.22, 1.0)),
         Tile::Plants => Some(Color::new(0.05, 0.2, 0.05, 1.0)),
+        Tile::Trampled => Some(Color::new(0.07, 0.1, 0.04, 1.0)),
         Tile::Embers => Some(Color::new(0.32, 0.08, 0.02, 1.0)),
         Tile::Spring => Some(Color::new(0.12, 0.45, 0.58, 1.0)),
         Tile::Bars => Some(Color::new(0.1, 0.12, 0.16, 1.0)),
@@ -156,6 +159,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Bench
         | Tile::Glass
         | Tile::Flowers
+        | Tile::CellDoor
         | Tile::Egg
         | Tile::Pillar
         | Tile::StockedRack
@@ -165,6 +169,15 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Window => None,
         Tile::Gate => Some(Color::new(0.36, 0.1, 0.04, 1.0)),
     }
+}
+
+/// How much of an element's colour its room's floor has (Confluence). GUESS.
+const ROOM_TINT: f32 = 0.2;
+
+/// What lies behind the glyph of a thing or a creature on bare floor, `by` as
+/// dim as the tile is drawn: black, or in a Confluence the room's colour.
+fn bare_ground(game: &Game, pos: (i32, i32), by: f32) -> Color {
+    game.floor_element(pos).map_or(BLACK, |e| dimmed(super::element_color(e), ROOM_TINT * by))
 }
 
 /// The colour of a floor's walls.
@@ -201,6 +214,8 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Altar => (ALTAR_COLOR, STAIRS_DIM),
         Tile::Table => (TABLE_COLOR, STAIRS_DIM),
         Tile::Plants => (PLANTS_COLOR, DIM),
+        Tile::Trampled => (TRAMPLED_COLOR, DIM),
+        Tile::CellDoor => (CELL_DOOR_COLOR, DIM),
         Tile::Embers => (EMBERS_COLOR, DIM),
         Tile::Stem => (STEM_COLOR, DIM),
         Tile::Heap => (HEAP_COLOR, DIM),
@@ -243,7 +258,7 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
             if !lay.tile_visible((x, y)) {
                 continue;
             }
-            let tile = game.map.tile(x, y);
+            let tile = game.known_tile((x, y));
             let Some(color) = tile_color(tile, sight(game, (x, y)), sealed, game.theme) else { continue };
             if tile == Tile::Stairs {
                 // A tinted cell behind the '>' so the stairs stand out
@@ -255,6 +270,8 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
                 let spent = game.altar_at((x, y)) == Some(None) || game.table_at((x, y)) == Some(false);
                 if let Some(ground) = ground_color(tile).filter(|_| !spent) {
                     lay.fill_cell((x, y), dimmed(ground, if game.in_view((x, y)) { 1.0 } else { DIM }));
+                } else if game.floor_element((x, y)).is_some() {
+                    lay.fill_cell((x, y), bare_ground(game, (x, y), if game.in_view((x, y)) { 1.0 } else { DIM }));
                 }
                 if matches!(tile, Tile::Altar | Tile::Table) && !spent {
                     lay.draw_glyph_bold(tile.glyph(), (x, y), color);
@@ -288,7 +305,8 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
         if game.out_of_sight(actor) && !actor.is_player() {
             continue;
         }
-        lay.fill_cell(actor.pos, ground_color(game.map.tile(actor.pos.0, actor.pos.1)).unwrap_or(BLACK));
+        let ground = ground_color(game.map.tile(actor.pos.0, actor.pos.1));
+        lay.fill_cell(actor.pos, ground.unwrap_or_else(|| bare_ground(game, actor.pos, 1.0)));
         if game.map.tile(actor.pos.0, actor.pos.1) == Tile::Stairs {
             // Whoever stands on the stairs hides the '>': keep the tint,
             // so the player can tell they are on them.
@@ -300,7 +318,7 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
             PLAYER_COLOR
         } else if actor.allied() {
             ALLY_COLOR
-        } else if actor.is_calm() {
+        } else if actor.is_at_peace() {
             CALM_COLOR
         } else {
             threat_color(game.shown_threat(actor))
@@ -441,7 +459,10 @@ fn draw_floor_items(game: &Game, lay: &Layout) {
             (None, Some(g), None) => (g.def.glyph, super::item_ui::gear_color(g)),
             _ => ('%', if n_gear > 0 { MIXED_PILE } else { ITEM_COLOR }),
         };
-        lay.fill_cell(pos, if mulch.iter().any(|(p, _)| *p == pos) { dimmed(MULCH_BG, by) } else { BLACK });
+        lay.fill_cell(
+            pos,
+            if mulch.iter().any(|(p, _)| *p == pos) { dimmed(MULCH_BG, by) } else { bare_ground(game, pos, by) },
+        );
         lay.draw_glyph(glyph, pos, dimmed(color, by));
     }
 }
@@ -451,7 +472,7 @@ fn draw_floor_items(game: &Game, lay: &Layout) {
 fn draw_mimics(game: &Game, lay: &Layout) {
     for (pos, d) in game.known_mimics() {
         let Some(by) = item_dim(game, pos).filter(|_| lay.tile_visible(pos)) else { continue };
-        lay.fill_cell(pos, BLACK);
+        lay.fill_cell(pos, bare_ground(game, pos, by));
         lay.draw_glyph(d.def.glyph, pos, dimmed(GEAR_COLOR, by));
     }
 }
@@ -481,7 +502,7 @@ fn draw_prizes(game: &Game, lay: &Layout) {
 fn draw_mulch_piles(game: &Game, lay: &Layout) {
     for (pos, _) in game.known_mulch() {
         let Some(by) = item_dim(game, pos).filter(|_| lay.tile_visible(pos)) else { continue };
-        lay.fill_cell(pos, BLACK);
+        lay.fill_cell(pos, bare_ground(game, pos, by));
         lay.draw_glyph('*', pos, dimmed(MULCH_COLOR, by));
     }
 }
@@ -492,7 +513,7 @@ fn draw_mulch_piles(game: &Game, lay: &Layout) {
 fn draw_risers(game: &Game, lay: &Layout) {
     for (pos, glyph) in game.known_corpses() {
         let Some(by) = item_dim(game, pos).filter(|_| lay.tile_visible(pos)) else { continue };
-        lay.fill_cell(pos, BLACK);
+        lay.fill_cell(pos, bare_ground(game, pos, by));
         lay.draw_glyph(glyph, pos, dimmed(CORPSE_COLOR, by));
     }
 }
@@ -591,6 +612,8 @@ mod tests {
             Tile::Window,
             Tile::Web,
             Tile::Tunnel,
+            Tile::Trampled,
+            Tile::CellDoor,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();

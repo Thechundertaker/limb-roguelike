@@ -207,6 +207,7 @@ pub(super) fn role_text(role: Option<Role>, has_seal: bool) -> Option<&'static s
         (Some(Role::FloorBoss), false) => Some("Boss: the stairs open when it dies"),
         (Some(Role::Loner), false) => Some("Loner: hunts alone"),
         (Some(Role::Guard), false) => Some("Guard: watches over a vault"),
+        (Some(Role::Prisoner), false) => Some("Prisoner"),
         _ => None,
     }
 }
@@ -283,6 +284,14 @@ pub(super) fn enemy_mind_lines(game: &Game, a: &Actor, width: f32) -> Vec<Line> 
         ));
         return out;
     }
+    if a.in_chains() {
+        // Prison.
+        let left = crate::game::turns_text(a.rules.chains);
+        let text =
+            format!("In chains, and no danger to you. Walk into it for {left} to break them: then it is your ally.");
+        out.extend(wrapped_lines(&text, width, super::super::world::ALLY_COLOR, usize::MAX));
+        return out;
+    }
     if a.is_calm() {
         // Paradise.
         let text = "Calm. Hurt one of its room or take their treasure, and all of them come for you.";
@@ -290,7 +299,11 @@ pub(super) fn enemy_mind_lines(game: &Game, a: &Actor, width: f32) -> Vec<Line> 
         return out;
     }
     if a.rules.alarmed > 0 {
-        let by = if game.theme == crate::theme::Theme::Paradise { "Its peace is broken" } else { "Called by the hive" };
+        let by = match game.theme {
+            crate::theme::Theme::Paradise => "Its peace is broken",
+            crate::theme::Theme::Prison => "It saw you at the chains",
+            _ => "Called by the hive",
+        };
         out.push(Line::new(format!("{by}: it comes for you."), WARN_COLOR));
     }
     let (tier, temper) = game.shown_mind(a); // tier 3 batch: a disguise's fake mind
@@ -556,7 +569,7 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
             out.extend(wrap_items(&parts, width, 1));
         }
         None => {
-            let t = game.map.tile(pos.0, pos.1);
+            let t = game.known_tile(pos);
             // Out of view, what follows is what the player remembers.
             let note = if in_view { format!("{away} away") } else { format!("{away} away, not in view") };
             // Plain floor goes by its room's name where that says more.
@@ -567,6 +580,9 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
             if t == Tile::Stairs {
                 let state = game.stairs_state();
                 out.push(Line::new(stairs_hover_text(state), stairs_color(state)));
+            }
+            if let Some(e) = game.floor_element(pos) {
+                out.push(Line::new(format!("A room of {}", e.name()), super::super::element_color(e)));
             }
             if let Some(note) = game.crossing_note(pos) {
                 out.extend(wrapped_lines(&note, width, DIM_TEXT, 3));

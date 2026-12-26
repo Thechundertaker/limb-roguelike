@@ -10,12 +10,12 @@ use crate::game::{Action, Game, RunState, Species, DIRECTIONS};
 use crate::item_roll::CreatureFamily;
 use crate::map::{Moves, Tile};
 use crate::mapgen::caves::CAVE_SIDES;
-use crate::mapgen::hunting_grounds;
 use crate::mapgen::overgrown::PLANT_COVER;
 use crate::mapgen::ruins::STUB_ROOM_AREA;
 use crate::mapgen::terrain::{LUMPS, LUMP_TILES, PLAIN_ARRIVAL};
 use crate::mapgen::undergrowth::LITTER_COVER;
 use crate::mapgen::{dead_ends, generate, shaped_room, Layout, Shape, DOOR_MAX, DOOR_MIN, PILLAR_ROOM_AREA};
+use crate::mapgen::{hunting_grounds, jungle};
 use crate::mutate::Role;
 use crate::rng::Rng;
 use crate::test_util::{extra_with, graft, par_seeds, temp_store, toughen};
@@ -96,6 +96,7 @@ fn slow_every_themed_floor_is_whole_on_foot() {
                 Theme::Overgrown => PLANT_COVER,
                 Theme::Undergrowth => LITTER_COVER,
                 Theme::HuntingGrounds => hunting_grounds::PLANT_COVER,
+                Theme::Jungle => jungle::PLANT_COVER,
                 _ => (0, 0),
             };
             assert_eq!(plants > 0, cover.1 > 0, "{what}");
@@ -134,7 +135,7 @@ fn slow_nobody_spawns_stranded_and_loot_lies_on_the_ground() {
                 for a in g.actors.iter().filter(|a| !(a.rules.perched && a.body.moves().flies)) {
                     let tile = g.map.tile(a.pos.0, a.pos.1);
                     assert!(
-                        matches!(tile, Tile::Floor | Tile::Stairs | Tile::Plants),
+                        matches!(tile, Tile::Floor | Tile::Stairs | Tile::Plants | Tile::Trampled),
                         "{what}: {} on {tile:?}",
                         a.name()
                     );

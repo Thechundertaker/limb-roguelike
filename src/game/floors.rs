@@ -193,6 +193,8 @@ impl Game {
         self.mulch_piles.clear();
         self.rules.rl3.risers.clear(); // creature batch 3: the risers stay behind
         self.rules.stars.clear();
+        self.rules.trails.clear();
+        self.rules.room_elements.clear();
         self.left_arrival = false;
         self.floor_turns = 0;
         self.hunting_packs.clear();
@@ -200,7 +202,7 @@ impl Game {
         self.alien_fights.now = None;
         self.floor_effectiveness = self.player().body.total_effectiveness();
         match way {
-            Way::Floor(_) => self.fill_floor(&layout.doors, layout.armoury),
+            Way::Floor(_) => self.fill_floor(&layout.doors, layout.armoury, &layout.prisoners),
             Way::Boss(which) => self.fill_boss_floor(which),
             Way::Stop(stop) => self.fill_alien_place(stop, layout.stairs),
         }
@@ -216,9 +218,11 @@ impl Game {
     }
 
     /// Everything that lives and lies on a new floor.
-    fn fill_floor(&mut self, doors: &[mapgen::Door], armoury: Option<usize>) {
+    fn fill_floor(&mut self, doors: &[mapgen::Door], armoury: Option<usize>, prisoners: &[(i32, i32)]) {
+        self.charge_rooms(doors);
         self.kinds = roll_kinds(self.theme, self.depth, &mut self.rng);
         let special = self.plan_special_rooms(doors, armoury);
+        self.lock_up(prisoners);
         self.populate(doors);
         if let Some(r) = armoury {
             self.stock_armoury(r);
@@ -302,6 +306,7 @@ impl Game {
                 .collect();
             self.own_view = self.visible.clone();
             self.explored = vec![true; size];
+            self.note_trails();
             return;
         }
         // What happened in view since the last look (a shove or a lost head
@@ -324,6 +329,7 @@ impl Game {
             *e |= *v;
         }
         self.show_sensed();
+        self.note_trails();
         self.note_last_seen();
     }
 
@@ -399,7 +405,7 @@ impl Game {
             // or anything but the player, can't take the stairs: it stays.
             let gripped = a.rules.grab.held.iter().any(|g| g.by != PLAYER_ID);
             let stuck = a.swallowed() || gripped || a.rules.webbed.is_some();
-            if a.is_player() || a.body.intelligence_tier() < 3 || stuck || a.is_calm() {
+            if a.is_player() || a.body.intelligence_tier() < 3 || stuck || a.is_at_peace() {
                 rest.push(a);
                 continue;
             }
@@ -468,13 +474,14 @@ impl Game {
 
     // ---- Things that happen as turns pass on a floor ----
 
-    /// Once per player turn: called stars land, followers come closer, and every
+    /// Once per player turn: called stars land, trails grow over, followers come closer, and every
     /// `BACKFILL_TURNS` a backfill creature spawns.
     pub(super) fn tick_floor(&mut self) {
         self.land_stars();
         if self.state != RunState::Playing {
             return;
         }
+        self.tick_trails();
         if self.arena || self.tutorial.is_some() {
             return;
         }

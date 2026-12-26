@@ -116,7 +116,7 @@ impl Game {
         if !is_incorporeal(body) {
             return false;
         }
-        let element = attack_element_of(&self.actors[att].body, atk);
+        let element = self.strike_element(&self.actors[att], atk);
         if !element_may_pass_through(body, element) || !self.rng.percent(PASS_THROUGH_CHANCE) {
             return false;
         }

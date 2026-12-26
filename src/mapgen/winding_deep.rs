@@ -91,7 +91,18 @@ pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
     }
     let (start, stairs) = (rooms[0].center(), rooms[last].center());
     map.set(stairs.0, stairs.1, Tile::Stairs);
-    let mut lay = Layout { map, rooms, shapes, doors, start, start_room: 0, stairs, stairs_room: last, armoury: None };
+    let mut lay = Layout {
+        map,
+        rooms,
+        shapes,
+        doors,
+        start,
+        start_room: 0,
+        stairs,
+        stairs_room: last,
+        armoury: None,
+        prisoners: Vec::new(),
+    };
     add_gaps(&mut lay, rng, Tile::Deep).then_some(lay)
 }
 

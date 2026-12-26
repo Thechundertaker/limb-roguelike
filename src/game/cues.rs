@@ -131,6 +131,11 @@ pub enum Place {
     ParadiseTurns,
     /// A creature stitches a loose limb on.
     Stitch,
+    /// Something big flattens the Jungle's plants.
+    PlantsCrushed,
+    /// The player works on a prisoner's chains, and breaks them.
+    ChainWorked,
+    ChainBreaks,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -293,7 +298,7 @@ fn voice_of_actor(a: &Actor) -> Group {
 fn ground(tile: Tile, theme: Theme) -> Ground {
     match tile {
         Tile::Shallow | Tile::Deep | Tile::Spring => Ground::Water,
-        Tile::Plants => Ground::Plants,
+        Tile::Plants | Tile::Trampled => Ground::Plants,
         Tile::Embers => Ground::Embers,
         Tile::Tar => Ground::Tar,
         Tile::Glass => Ground::Glass,

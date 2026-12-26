@@ -1,0 +1,17 @@
+PATCH 0.7.7
+===========
+
+New
+---
+
+- Three new floors, each home to one kind of creature. You can meet them from floor 3 on.
+- Jungle: tall plants nearly everywhere and trees as thick as houses, home to dinosaurs. Whoever is of size 4 or 5 flattens the plants they walk through, and everyone can see and shoot along the trail until the plants stand up again 20 turns later. That goes for you too.
+- Prison: rows of barred cells, home to humanoids. Two cells hold a prisoner in chains, at half health. Walk into one for three turns to break its chains, and it fights for you and follows you down the stairs. Any guard who sees you at it comes for you.
+- Confluence: every room has one of the six elements and glows in its colour, home to elementals and oddities. A blow or a shot with no element of its own takes the element of the room its attacker stands in, yours and theirs. The sidebar and the attack menu show which.
+- New sounds for plants being flattened and for a prisoner's chains, and each of the three floors has a background of its own.
+
+Changed
+-------
+
+- A walk you start with a click now goes through your allies, swapping places with them, instead of stopping at one in a doorway.
+- Continual improvements to game stability and performance

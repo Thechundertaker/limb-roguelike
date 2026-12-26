@@ -283,9 +283,10 @@ pub(super) fn map_input(
             let hp = |game: &Game| game.player().body.parts.iter().map(|p| p.hp).sum::<i32>();
             let hp_before = hp(game);
             let next = w.path.remove(0);
-            // Stop rather than attack if something steps into the path.
+            // Stop rather than attack if something steps into the path. An
+            // ally there swaps places.
             let moved = distance(me, next) == 1
-                && game.seen_actor_at(next).is_none()
+                && game.seen_actor_at(next).is_none_or(|a| a.allied())
                 && step(game, next.0 - me.0, next.1 - me.1);
             let visible = game.restless_enemies();
             let new_enemy = visible.iter().any(|id| !w.seen_at_start.contains(id));
@@ -294,7 +295,7 @@ pub(super) fn map_input(
             let threatened = game
                 .seen_adjacent_enemies()
                 .iter()
-                .any(|id| game.actor(*id).is_some_and(|a| !a.allied() && !a.is_calm()));
+                .any(|id| game.actor(*id).is_some_and(|a| !a.allied() && !a.is_at_peace()));
             if !moved || w.path.is_empty() || new_enemy || hurt || threatened || game.state != RunState::Playing {
                 if moved && (new_enemy || hurt || threatened) {
                     game.message("You stop walking: something is near.".to_string());

@@ -8,6 +8,7 @@
 //! up here without touching the sim.
 
 use super::*;
+use crate::element::Element;
 
 /// The sim player for a floor: a basic human on floor 1; from floor 2 a
 /// human whose every part is half accepted, at its new full HP.
@@ -24,7 +25,8 @@ pub(super) fn floor_player(game: &mut Game, depth: u32) -> Body {
 
 /// An arena with the floor's sim player and nobody else. Of `theme` only
 /// the rules that need no terrain apply: a Battlefield's second lives, and in
-/// `kind_group` a Charnel House's loose limbs.
+/// `kind_group` a Charnel House's loose limbs and a Prison's freed prisoners.
+/// A Confluence's room has an element, its corridor none, like a door.
 pub(super) fn floor_arena(seed: u64, theme: Theme, depth: u32) -> Game {
     let mut game = Game::arena(seed);
     game.theme = theme;
@@ -41,8 +43,20 @@ pub(super) fn floor_arena(seed: u64, theme: Theme, depth: u32) -> Game {
 pub(super) fn kind_duel(seed: u64, kind: &Kind, theme: Theme, depth: u32) -> Outcome {
     let mut game = floor_arena(seed, theme, depth);
     game.actors[0].pos = (FAR_PLAYER_X, FAR_ROW);
+    if theme == Theme::Confluence {
+        game.rooms = vec![Room::rect(0, 0, game.map.width, game.map.height)];
+        charge_room(&mut game, theme, seed);
+    }
     let enemy = game.spawn_kind(kind, (FAR_PLAYER_X + FAR_TILES, FAR_ROW), None);
     fight(game, enemy, Style::Careful)
+}
+
+/// The one room of a sim fight in a Confluence has each element in turn.
+fn charge_room(game: &mut Game, theme: Theme, seed: u64) {
+    if theme == Theme::Confluence {
+        let e = Element::ALL[(seed % Element::ALL.len() as u64) as usize];
+        game.rules.room_elements = vec![e; game.rooms.len()];
+    }
 }
 
 /// Loose limbs in a Charnel House's room (`SIM_LIMBS`): a floor has about one
@@ -95,6 +109,7 @@ pub(super) fn kind_group(
     game.mulch_piles.clear();
     game.map = hall();
     game.rooms = vec![HALL_ROOM];
+    charge_room(&mut game, theme, seed);
     game.actors[0].pos = match entry {
         Entry::Corridor => (HALL_ROOM.x - FAR_TILES, HALL_ROW),
         Entry::Inside => (HALL_ROOM.x, HALL_ROW),
@@ -109,8 +124,32 @@ pub(super) fn kind_group(
             game.lay_loose_limb(0, n);
         }
     }
+    if theme == Theme::Prison {
+        free_prisoners(&mut game, depth, seed);
+    }
     game.update_fov();
     (game, ids)
+}
+
+/// Prisoners the player freed in a Prison before this fight, as many as
+/// `SIM_PRISONERS` says, next to them. The corridor is three wide then, like a
+/// door, or an ally could do nothing but stand behind them: compare with
+/// `SIM_PRISONERS=0`, not with the runs that leave it out.
+fn free_prisoners(game: &mut Game, depth: u32, seed: u64) {
+    let Some(freed) = std::env::var("SIM_PRISONERS").ok().and_then(|s| s.parse::<usize>().ok()) else { return };
+    let me = game.player().pos;
+    for side in [-1, 1] {
+        for x in 2..HALL_ROOM.x {
+            game.map.set(x, HALL_ROW + side, Tile::Floor);
+        }
+    }
+    for (n, side) in [-1, 1].into_iter().enumerate().take(freed) {
+        let kind = crate::game::prison::prisoner_kind(depth, &[], &mut roll_rng(n, 991 ^ seed ^ depth as u64));
+        let id = game.spawn_prisoner(&kind, (me.0, me.1 + side));
+        if let Some(idx) = game.actors.iter().position(|a| a.id == id) {
+            game.free_prisoner(idx);
+        }
+    }
 }
 
 /// `fight` with `Style::Careful`, against a group. The player deals with
