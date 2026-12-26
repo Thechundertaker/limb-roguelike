@@ -89,7 +89,7 @@ impl Settings {
 
     pub fn serialize(&self) -> String {
         format!(
-            "# Roguelike settings (delete this file to reset)\nzoom={:.3}\nsidebar_w={:.0}\nlog_h={:.0}\nwindow_w={:.0}\nwindow_h={:.0}\ntutorial_offered={}\nhints={}\nhints_seen={}\nvolume={}\nvolume_effects={}\nvolume_background={}\n{}",
+            "# Settings (delete this file to reset)\nzoom={:.3}\nsidebar_w={:.0}\nlog_h={:.0}\nwindow_w={:.0}\nwindow_h={:.0}\ntutorial_offered={}\nhints={}\nhints_seen={}\nvolume={}\nvolume_effects={}\nvolume_background={}\n{}",
             self.zoom,
             self.sidebar_w,
             self.log_h,
@@ -140,25 +140,37 @@ fn candidate_paths() -> Vec<PathBuf> {
     out
 }
 
+/// The name of the per-user folder: the game's first name. It stays when the
+/// game is renamed, or players would lose their settings, and the save and
+/// high scores that are kept there.
+const USER_FOLDER: &str = "game";
+
 /// The game's per-user folder (it may not exist yet).
 pub fn user_dir() -> Option<PathBuf> {
-    let name = env!("CARGO_PKG_NAME");
     let env_dir = |var: &str| std::env::var_os(var).filter(|v| !v.is_empty()).map(PathBuf::from);
     if cfg!(windows) {
-        return env_dir("APPDATA").map(|d| d.join(name));
+        return env_dir("APPDATA").map(|d| d.join(USER_FOLDER));
     }
     if let Some(d) = env_dir("XDG_CONFIG_HOME") {
-        return Some(d.join(name));
+        return Some(d.join(USER_FOLDER));
     }
     let home = env_dir("HOME")?;
     let base =
         if cfg!(target_os = "macos") { home.join("Library").join("Application Support") } else { home.join(".config") };
-    Some(base.join(name))
+    Some(base.join(USER_FOLDER))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_folder_keeps_the_name_players_have_files_under() {
+        // None only where the machine has no home folder.
+        if let Some(dir) = user_dir() {
+            assert!(dir.ends_with("game"), "{}", dir.display());
+        }
+    }
 
     #[test]
     fn round_trips() {

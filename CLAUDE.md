@@ -1,8 +1,8 @@
 # Working on this repo
 
-A grid-based ASCII roguelike in Rust (macroquad). Chig owns the design and
-decides what the game should do. `docs/rules.md` has the full rules and
-`docs/code-layout.md` says what each file holds.
+Proteusamphitheātrum, a grid-based ASCII roguelike in Rust (macroquad). Chig
+owns the design and decides what the game should do. `docs/rules.md` has the
+full rules and `docs/code-layout.md` says what each file holds.
 
 ## How far to go on your own
 

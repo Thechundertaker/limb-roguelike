@@ -84,7 +84,7 @@ fn window_conf() -> Conf {
     // The window opens at the size it had last time.
     let s = Settings::load();
     Conf {
-        window_title: "Roguelike prototype".to_owned(),
+        window_title: ui::title::NAME.to_owned(),
         window_width: s.window_w.clamp(640.0, 4000.0) as i32,
         window_height: s.window_h.clamp(480.0, 3000.0) as i32,
         window_resizable: true,

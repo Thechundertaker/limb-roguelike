@@ -3,9 +3,9 @@
 #
 #   package-windows.sh <repo-dir> <version> [out-dir]
 #
-# Produces <out-dir>/game-<version>-windows.zip (out-dir defaults to the
-# current directory) holding one folder, game-<version>-windows/, with
-# game.exe, README.md, and CONTROLS.md / LICENSE / THIRD-PARTY-NOTICES.txt
+# Produces <out-dir>/proteusamphitheatrum-<version>-windows.zip (out-dir defaults to the
+# current directory) holding one folder, proteusamphitheatrum-<version>-windows/, with
+# proteusamphitheatrum.exe, README.md, and CONTROLS.md / LICENSE / THIRD-PARTY-NOTICES.txt
 # when the repo has them.
 #
 # Needs: rustup target x86_64-pc-windows-gnu, gcc-mingw-w64-x86-64, zip.
@@ -37,24 +37,24 @@ export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$repo/target}
 export CARGO_INCREMENTAL=0
 
 cargo build --release --locked --target "$target" --manifest-path "$repo/Cargo.toml"
-exe=$CARGO_TARGET_DIR/$target/release/game.exe
+exe=$CARGO_TARGET_DIR/$target/release/proteusamphitheatrum.exe
 
 # Refuse to ship an exe that needs DLLs a stock Windows install lacks.
 if command -v x86_64-w64-mingw32-objdump >/dev/null; then
     bad=$(x86_64-w64-mingw32-objdump -p "$exe" | grep "DLL Name" |
         grep -iE 'libgcc|libwinpthread|libstdc\+\+' || true)
     if [ -n "$bad" ]; then
-        echo "game.exe imports non-system DLLs:" >&2
+        echo "proteusamphitheatrum.exe imports non-system DLLs:" >&2
         echo "$bad" >&2
         exit 1
     fi
 fi
 
-name=game-$version-windows
+name=proteusamphitheatrum-$version-windows
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/$name"
-cp "$exe" "$stage/$name/game.exe"
+cp "$exe" "$stage/$name/proteusamphitheatrum.exe"
 cp "$repo/README.md" "$stage/$name/"
 for optional in CONTROLS.md LICENSE THIRD-PARTY-NOTICES.txt; do
     if [ -f "$repo/$optional" ]; then

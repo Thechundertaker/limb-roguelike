@@ -224,7 +224,7 @@ declares the files in the folder of its own name (`src/game/`).
   log, attack kinds, affinity and weak / resists text), `consumable_ui.rs`
   (potion and organ colours, hover lines and the Use steps; tests in
   `src/tests/consumable_ui_tests.rs`), `main_menu.rs` (the menu at launch and
-  on Esc), `encyclopedia.rs` (browse every part, status and element),
+  on Esc), `title.rs` (the game's name, and drawing it large), `encyclopedia.rs` (browse every part, status and element),
   `element_chart.rs` (the ASCII elemental chart), `wuxing.rs` (the ASCII Wu
   Xing pentagon on the main menu), `keywords.rs` (hover tooltips for game
   words such as "slithering", "bleeding" or "fire", and the glossary behind

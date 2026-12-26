@@ -24,7 +24,6 @@ use crate::save::{Header, Saved, VERSION};
 use crate::scores::Score;
 use crate::settings::Settings;
 
-const TITLE: &str = "ROGUELIKE";
 const TITLE_SIZE: f32 = 72.0;
 const TEXT_SIZE: f32 = 24.0;
 const BUTTON_W: f32 = 240.0;
@@ -32,9 +31,10 @@ const BUTTON_H: f32 = 40.0;
 const BUTTON_GAP: f32 = 10.0;
 /// The highest the first button goes, leaving room for the title.
 const MENU_TOP: f32 = 110.0;
-/// Width the title and buttons need beside the chart (the title is the
-/// widest).
+/// Width the title and buttons need beside the chart.
 const COLUMN_W: f32 = 320.0;
+/// Space left free on each side of the title.
+const TITLE_MARGIN: f32 = 16.0;
 /// Space between the Wu Xing chart and the window's right edge.
 const CHART_GAP: f32 = 40.0;
 const BUTTON_COLOR: Color = Color::new(0.14, 0.14, 0.18, 1.0);
@@ -509,7 +509,7 @@ impl MainMenu {
                 centred(line, TEXT_SIZE, first_y - 30.0 - (lines.len() - 1 - i) as f32 * 28.0, TEXT_COLOR);
             }
         } else {
-            centred(TITLE, TITLE_SIZE, title_y, PLAYER_COLOR);
+            title::draw(column, title_y, TITLE_SIZE, 2.0 * (column - TITLE_MARGIN), PLAYER_COLOR);
             let sub = if self.info.paused { "paused".to_string() } else { format!("version {VERSION}") };
             centred(&sub, 20.0, title_y + 30.0, DIM_TEXT);
         }

@@ -32,6 +32,7 @@ pub mod graft_table;
 pub mod special_ui;
 pub mod stairs_menu;
 pub mod swap_compare;
+pub mod title;
 pub mod tutorial_box;
 pub mod world;
 pub mod wuxing;

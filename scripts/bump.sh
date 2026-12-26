@@ -33,19 +33,19 @@ fi
 
 # Cargo.toml: the first version line is the package's own.
 sed -i "0,/^version = \".*\"/s//version = \"$version\"/" "$repo/Cargo.toml"
-# Cargo.lock: the version line right after the game package's name.
+# Cargo.lock: the version line right after the proteusamphitheatrum package's name.
 if [ -f "$repo/Cargo.lock" ]; then
-    sed -i "/^name = \"game\"$/{n;s/^version = \".*\"/version = \"$version\"/}" "$repo/Cargo.lock"
+    sed -i "/^name = \"proteusamphitheatrum\"$/{n;s/^version = \".*\"/version = \"$version\"/}" "$repo/Cargo.lock"
 fi
 
 out=$repo/docs/release-notes/v$version.md
 mkdir -p "$(dirname "$out")"
 {
-    echo "Windows 10 / 11 and Linux, 64-bit."
+    echo "Proteusamphitheātrum for Windows 10 / 11 and Linux, 64-bit."
     echo
-    echo "**To play on Windows:** download \`game-$version-windows.zip\` below, unzip it anywhere and run \`game.exe\`. Windows may show a \"Windows protected your PC\" notice because the exe is unsigned: choose \"More info\", then \"Run anyway\"."
+    echo "**To play on Windows:** download \`proteusamphitheatrum-$version-windows.zip\` below, unzip it anywhere and run \`proteusamphitheatrum.exe\`. Windows may show a \"Windows protected your PC\" notice because the exe is unsigned: choose \"More info\", then \"Run anyway\"."
     echo
-    echo "**To play on Linux:** download \`game-$version-linux.tar.gz\` below, then run \`tar xzf game-$version-linux.tar.gz\`, \`cd game-$version-linux\` and \`./game\`. It needs a desktop with OpenGL and glibc 2.34 or newer (Ubuntu 22.04+, Debian 12+, Fedora 35+, Mint 21+, SteamOS)."
+    echo "**To play on Linux:** download \`proteusamphitheatrum-$version-linux.tar.gz\` below, then run \`tar xzf proteusamphitheatrum-$version-linux.tar.gz\`, \`cd proteusamphitheatrum-$version-linux\` and \`./proteusamphitheatrum\`. It needs a desktop with OpenGL and glibc 2.34 or newer (Ubuntu 22.04+, Debian 12+, Fedora 35+, Mint 21+, SteamOS)."
     echo
     echo "Every key and mouse action is listed in \`CONTROLS.md\` inside the download."
     echo
