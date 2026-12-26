@@ -24,14 +24,16 @@ pub const WORSE_EVERY: u32 = 10;
 /// Turns of booing before armour gives way (Chig).
 pub const JEERING_TURNS: u32 = 5;
 /// Who is heard booing, and what they shout in their own script: one a turn.
+/// They all sit behind one-way glass (Chig): heard, never seen, and nothing
+/// of theirs gets through.
 const JEERS: [(&str, &str); 10] = [
-    ("Booing breaks out somewhere above you", "Boo! Are they fighting or dancing?"),
-    ("A chorus of jeers rolls down from the dark", "Hit it! Hit it! It has a face, hit that!"),
-    ("Something wet splats beside you, and a voice howls", "I gave up a feeding for this!"),
+    ("Booing breaks out behind the dark glass above you", "Boo! Are they fighting or dancing?"),
+    ("A chorus of jeers comes muffled through the glass", "Hit it! Hit it! It has a face, hit that!"),
+    ("Something wet splats against the far side of the glass, and a voice howls", "I gave up a feeding for this!"),
     ("Hundreds of feet start to stamp", "Blood! Blood! Blood!"),
     ("A shrill voice cuts through the booing", "Mist! Give them the mist!"),
     ("Slow, mocking applause comes from every side", "Wake me when a limb comes off!"),
-    ("Someone up there blows a very long raspberry", "My larva hits harder than that!"),
+    ("Someone behind the glass blows a very long raspberry", "My larva hits harder than that!"),
     ("The booing swells until the walls hum", "Refund! Refund!"),
     ("A bored voice carries over all the others", "The last subject at least had the manners to die."),
     ("The crowd takes up a chant", "Soften them up! Soften them up!"),
