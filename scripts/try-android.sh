@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Install the app on a connected phone (or a virtual one), start it, tap around
+# and leave it and come back. Fails if it isn't running at the end.
+#
+#   try-android.sh <apk> [screenshots-dir]
+#
+# Needs: adb, with one phone connected. It removes the app first, and with it
+#        any run saved there.
+set -euo pipefail
+
+if [ $# -lt 1 ]; then
+    echo "usage: $0 <apk> [screenshots-dir]" >&2
+    exit 2
+fi
+apk=$1
+shots=${2:-shots}
+app=io.github.thechundertaker.proteusamphitheatrum
+mkdir -p "$shots"
+
+shot() {
+    sleep 2
+    adb exec-out screencap -p >"$shots/$1.png"
+}
+start() {
+    adb shell am start -W -n "$app/.MainActivity"
+}
+# Tap at a share of the screen's width and height, in thousandths.
+tap() {
+    local size w h
+    size=$(adb shell dumpsys window displays | grep -oE 'cur=[0-9]+x[0-9]+' | head -n 1)
+    size=${size#cur=}
+    w=${size%x*} h=${size#*x}
+    adb shell input tap $((w * $1 / 1000)) $((h * $2 / 1000))
+    sleep 1
+}
+fail() {
+    echo "$1" >&2
+    adb logcat -d -t 300 >&2
+    exit 1
+}
+running() { adb shell pidof "$app"; }
+
+adb uninstall "$app" >/dev/null 2>&1 || true
+adb install "$apk"
+adb logcat -c
+start
+sleep 5
+first=$(running) || fail "The game didn't start."
+shot first-launch
+# "Skip tutorial", the second of three buttons, then walk around.
+adb shell input keyevent KEYCODE_DPAD_DOWN
+adb shell input keyevent KEYCODE_ENTER
+sleep 1
+shot menu
+adb shell input keyevent KEYCODE_ENTER
+sleep 1
+for _ in 1 2 3; do tap 100 930; done
+shot map
+adb shell input keyevent KEYCODE_BACK
+shot paused
+adb shell input keyevent KEYCODE_BACK
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+# Asleep behind the home screen: hardly any work in two seconds.
+used() { adb shell cat "/proc/$first/stat" | awk '{ print $14 + $15 }'; }
+before=$(used)
+sleep 2
+after=$(used)
+echo "Work behind another app: $((after - before)) hundredths of a second in 2 s"
+[ $((after - before)) -lt 40 ] || fail "The game keeps working behind another app."
+start
+shot back-again
+[ "$(running)" = "$first" ] || fail "The game stopped on the way."
+
+# Ended while away, as Android does when memory is short: the run is kept.
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+adb shell am kill "$app"
+sleep 1
+if running; then fail "The game wasn't ended."; fi
+start
+sleep 3
+shot started-again
+running >/dev/null || fail "The game didn't start again."
+adb shell run-as "$app" ls files 2>/dev/null || true
+if adb logcat -d | grep -E "FATAL EXCEPTION|panicked at"; then fail "It crashed."; fi
+echo "It runs."

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The @ you play, with the green health bar under it. Launchers cut the
+     icon to a shape and show at least the middle 66 of its 108 units. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FFE95C"
+        android:strokeWidth="5"
+        android:strokeLineCap="square"
+        android:pathData="M66,64 C62,67 58,68 54,68 C43,68 35,60 35,49 C35,38 43,30 54,30 C65,30 73,38 73,48 C73,55 70,58 67,58 C64,58 62,56 62,53 L62,41" />
+    <path
+        android:strokeColor="#FFE95C"
+        android:strokeWidth="5"
+        android:pathData="M62,49 A8,8 0 1 1 46,49 A8,8 0 1 1 62,49 Z" />
+    <path
+        android:fillColor="#6FD96F"
+        android:pathData="M37,75 H71 V79 H37 Z" />
+</vector>
