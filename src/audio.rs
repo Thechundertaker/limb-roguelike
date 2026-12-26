@@ -98,6 +98,8 @@ clips! {
     StepEmbers: "step-embers-1" "step-embers-2" "step-embers-3" "step-embers-4" "step-embers-5";
     StepTar: "step-tar-1" "step-tar-2" "step-tar-3" "step-tar-4";
     StepGlass: "step-glass-1" "step-glass-2" "step-glass-3" "step-glass-4" "step-glass-5";
+    StepEarth: "step-earth-1" "step-earth-2" "step-earth-3" "step-earth-4";
+    Tunnel: "tunnel-1" "tunnel-2" "tunnel-3";
     Seal: "seal-1" "seal-2" "seal-3";
     StairsOpen: "stairs-open-1" "stairs-open-2";
     Descend: "descend-1" "descend-2";
@@ -315,6 +317,8 @@ fn layers(sound: Sound) -> Vec<(Clip, f32)> {
             Ground::Embers => (Clip::StepEmbers, -5.0),
             Ground::Tar => (Clip::StepTar, -10.0),
             Ground::Glass => (Clip::StepGlass, -5.0),
+            Ground::Earth => (Clip::StepEarth, -5.0),
+            Ground::Tunnel => (Clip::Tunnel, -5.0),
         }],
         Sound::Place(p) => vec![match p {
             Place::SealBreaks => (Clip::Seal, 0.0),

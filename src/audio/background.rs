@@ -62,7 +62,7 @@ fn floor_loop(theme: Theme) -> Loop {
         Theme::Foundry | Theme::DragonHoard | Theme::TarPits => Loop::Fire,
         Theme::Flooded | Theme::WindingDeep => Loop::Water,
         Theme::Rifts | Theme::Aerie => Loop::Depth,
-        Theme::Caves | Theme::WolfDen => Loop::Caves,
+        Theme::Caves | Theme::WolfDen | Theme::Warren => Loop::Caves,
         Theme::Undergrowth | Theme::Hive | Theme::Webs => Loop::Insects,
         Theme::Workshop | Theme::Laboratory => Loop::Machines,
         Theme::TheProof => Loop::Chamber,

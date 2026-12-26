@@ -2,10 +2,13 @@
 
 use super::*;
 
+/// The biggest size class that fits through a Warren's low tunnels (Chig).
+pub const TUNNEL_SIZE: i32 = 2;
+
 impl Body {
     /// What the body can cross: it swims with any working part that does,
     /// and flies with any working one that carries its size. Stilts cross
-    /// what wings do.
+    /// what wings do. Small bodies fit through low tunnels.
     pub fn moves(&self) -> Moves {
         let mut moves = Moves::ON_FOOT;
         let mut carried = 0;
@@ -17,7 +20,9 @@ impl Body {
                 _ => {}
             }
         }
-        moves.flies |= carried > 0 && self.size_class() <= carried;
+        let size = self.size_class();
+        moves.flies |= carried > 0 && size <= carried;
+        moves.fits_tunnels = size <= TUNNEL_SIZE;
         moves
     }
 

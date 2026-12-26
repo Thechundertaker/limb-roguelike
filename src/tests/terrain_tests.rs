@@ -248,7 +248,8 @@ fn aquatic_species_swim() {
 #[test]
 fn beetles_and_stubs_do_not_fly() {
     for s in [Species::GiantBeetle, Species::Ostrich, Species::Cassowary, Species::Shrieker] {
-        assert_eq!(s.body(&mut IdGen::default()).moves(), Moves::ON_FOOT, "{}", s.name());
+        let moves = s.body(&mut IdGen::default()).moves();
+        assert!(!moves.flies && !moves.swims, "{}", s.name());
     }
 }
 

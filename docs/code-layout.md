@@ -154,7 +154,9 @@ declares the files in the folder of its own name (`src/game/`).
   Menagerie's pens, and the Stronghold's armed creatures and armoury; tests in
   `src/tests/single_type2_tests.rs`.
 - `src/game/webs.rs`: the webs of the Webs floor; tests in
-  `src/tests/webs_tests.rs`.
+  `src/tests/webs_tests.rs`. The Warren's tunnels are tiles that hold small
+  bodies only (`map::Moves`), dug in `src/mapgen/warren.rs`; tests in
+  `src/tests/warren_tests.rs`.
 - `src/game/hive.rs`, `src/game/aerie.rs` and `src/game/statues.rs`: the
   special rules of the Hive, the Aerie and the Workshop; tests in
   `src/tests/subtype_tests.rs`.

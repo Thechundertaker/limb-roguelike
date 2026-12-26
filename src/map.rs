@@ -104,6 +104,9 @@ pub enum Tile {
     /// A web between two pillars (Webs): holds whoever steps in but for those
     /// on arthropod legs (`game::webs`), so most walk round (`Moves::wary`).
     Web,
+    /// A low tunnel through the rock between two rooms (Warren): only small
+    /// bodies fit. Nobody sees or shoots through it.
+    Tunnel,
 }
 
 /// What a body can cross besides plain ground (`Body::moves`).
@@ -111,13 +114,20 @@ pub enum Tile {
 pub struct Moves {
     pub swims: bool,
     pub flies: bool,
+    /// It is small enough for a low tunnel.
+    pub fits_tunnels: bool,
     /// It keeps off embers and webs. Not something a body can or can't do, but how
     /// it picks its way: only `Game::ways` sets it, for path searches.
     pub wary: bool,
 }
 
 impl Moves {
-    pub const ON_FOOT: Moves = Moves { swims: false, flies: false, wary: false };
+    pub const ON_FOOT: Moves = Moves { swims: false, flies: false, fits_tunnels: false, wary: false };
+
+    /// Whether it wades through shallow water like anyone on foot.
+    pub fn wades(self) -> bool {
+        !self.swims && !self.flies
+    }
 
     /// The same body picking its way round embers and webs.
     pub fn wary(self) -> Moves {
@@ -131,7 +141,12 @@ impl Moves {
 
     /// What either of two bodies can cross.
     pub fn or(self, other: Moves) -> Moves {
-        Moves { swims: self.swims || other.swims, flies: self.flies || other.flies, wary: self.wary && other.wary }
+        Moves {
+            swims: self.swims || other.swims,
+            flies: self.flies || other.flies,
+            fits_tunnels: self.fits_tunnels || other.fits_tunnels,
+            wary: self.wary && other.wary,
+        }
     }
 }
 
@@ -173,8 +188,9 @@ impl Tile {
             Tile::Camera => '\u{a9}',
             Tile::Machine => '\u{d7}',
             Tile::Window => '#',
-            // Threads that cross.
+            // Threads that cross, and a low arch.
             Tile::Web => 'x',
+            Tile::Tunnel => 'n',
         }
     }
 
@@ -213,6 +229,7 @@ impl Tile {
             Tile::Machine => "Strange machine",
             Tile::Window => "Dark glass",
             Tile::Web => "Web",
+            Tile::Tunnel => "Low tunnel",
         }
     }
 
@@ -225,9 +242,10 @@ impl Tile {
         matches!(self, Tile::Shallow | Tile::Spring)
     }
 
-    /// Whether it is a gap: open, but not for walkers.
+    /// Whether it is a gap: not solid, but not for just any walker. Nothing
+    /// stays lying on one.
     pub fn is_gap(self) -> bool {
-        matches!(self, Tile::Deep | Tile::Chasm)
+        matches!(self, Tile::Deep | Tile::Chasm | Tile::Tunnel)
     }
 
     /// Whether a body that moves like this can be on the tile.
@@ -265,6 +283,7 @@ impl Tile {
             Tile::Embers | Tile::Web => !moves.wary,
             Tile::Deep => moves.swims || moves.flies,
             Tile::Chasm => moves.flies,
+            Tile::Tunnel => moves.fits_tunnels,
         }
     }
 
@@ -305,13 +324,14 @@ impl Tile {
             | Tile::Tar
             | Tile::Glass
             | Tile::Web
+            | Tile::Tunnel
             | Tile::Gate => false,
         }
     }
 
     /// Whether sight and shots pass over it.
     pub fn is_open(self) -> bool {
-        self == Tile::Bars || !self.is_solid() && !matches!(self, Tile::Plants | Tile::Gate)
+        self == Tile::Bars || !self.is_solid() && !matches!(self, Tile::Plants | Tile::Gate | Tile::Tunnel)
     }
 }
 

@@ -93,6 +93,8 @@ themes! {
     Laboratory, "Laboratory", Single;
     /// Halls with webs strung between their pillars.
     Webs, "Webs", Single;
+    /// Chambers in the earth, with low tunnels that only small bodies fit.
+    Warren, "Warren", Single;
     /// Many small round cells, whose creatures call the next rooms.
     Hive, "Hive", Subtype;
     /// Chasms in nearly every room, the loner over one of them.
@@ -301,6 +303,7 @@ impl Theme {
             Theme::Stronghold => "Stronghold: beds, racks and boots on stone. Half of those with hands are armed.",
             Theme::Laboratory => "Laboratory: rows of benches, broken glass, and potions all over.",
             Theme::Webs => "Webs: threads as thick as rope between the pillars. They hold whoever steps in.",
+            Theme::Warren => "Warren: chambers in packed earth, and tunnels too low for anyone but the small.",
             Theme::Hive => "The walls hum. This is a hive: hurt one, and the next rooms come running.",
             Theme::Aerie => "Wind blows up from below. This is an aerie: ledges over chasms, and birds.",
             Theme::Workshop => "Rows of pillars, rows of statues. This is a workshop, and they are not all statues.",
@@ -341,6 +344,7 @@ impl Theme {
             Theme::Stronghold => "A fort where half of them are armed.",
             Theme::Laboratory => "Benches, glass, twice the potions.",
             Theme::Webs => "Webs between pillars that hold you.",
+            Theme::Warren => "Earth chambers, tunnels for the small.",
             Theme::Hive => "Small round cells. Hurt one, and more come.",
             Theme::Aerie => "Ledges over chasms in nearly every room.",
             Theme::Workshop => "Rows of pillars, statues that wake.",
@@ -378,6 +382,7 @@ impl Theme {
             Theme::Stronghold => "Only humanoids live here.",
             Theme::Laboratory => "Only elementals and oddities live here.",
             Theme::Webs => "Only arthropods live here.",
+            Theme::Warren => "Only mundane animals live here.",
             Theme::Hive => "Ants, bees, wasps and termites.",
             Theme::Aerie => "Birds of every sort live here.",
             Theme::Workshop => "Constructs live here.",
@@ -426,6 +431,7 @@ impl Theme {
             Theme::Stronghold => Home::Only(Group::Humanoid),
             Theme::Laboratory => Home::Only(Group::Oddity),
             Theme::Webs => Home::Only(Group::Arthropod),
+            Theme::Warren => Home::Only(Group::Mundane),
             Theme::Hive => Home::Kin(Kin::Species(HIVE_KIN), Group::Arthropod),
             Theme::Aerie => Home::Kin(Kin::Family(CreatureFamily::Bird), Group::MythicBeast),
             Theme::Workshop => Home::Kin(Kin::Family(CreatureFamily::Construct), Group::Oddity),
@@ -449,6 +455,7 @@ impl Theme {
             Theme::Stronghold => Some("Half of the creatures with hands start with gear, on top of the weapons some kinds always bring, and drop it when they die. One room at a dead end is the armoury, with two extra pieces of gear."),
             Theme::Laboratory => Some("Twice as many potions lie about as on other floors. Organs are as common as anywhere."),
             Theme::Webs => Some("A web holds whoever steps in, creatures too, with a 40% chance a turn to tear free. Two working arthropod legs walk over them. Fire burns them: whoever is Burning passes."),
+            Theme::Warren => Some("Low tunnels join its rooms, and only bodies of size 1 and 2 fit through, yours included. Doors still lead to every room."),
             Theme::Hive => Some("Hurt one, and everything that belongs to its room and the rooms next door comes for you. Those who come call nobody else. The guardian is a queen or a king with a swarm of workers, who all carry seals. They stay by the stairs, but hurting one of them calls the rooms next door."),
             Theme::Aerie => Some("The creature that hunts alone starts out over a chasm, where you can't reach it on foot, and comes for you once it sees you."),
             Theme::Workshop => Some("Its constructs stand still as statues until you are within 3 tiles in plain sight, or something hits one. A hit also wakes those within 3 tiles of it. The guardian, a vault's guard and the creature that hunts alone are awake."),
@@ -588,7 +595,7 @@ mod tests {
             // Ten more are on their way (Chig, 2026-12-26), a second one for each.
             let want = match g {
                 Group::Celestial => 0,
-                Group::Arthropod => 2,
+                Group::Arthropod | Group::Mundane => 2,
                 _ => 1,
             };
             assert_eq!(own, want, "{}", g.name());

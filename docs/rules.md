@@ -892,6 +892,7 @@ and the sidebar say so ("Only arthropods live here.").
 | Stronghold | Square-cornered rooms, three of five with rows of beds (`¬`, solid) | Humanoids | Half of those with hands start with gear. One dead end is the armoury (racks, `¶`, solid) with two extra pieces of gear |
 | Laboratory | Square-cornered rooms, four of five with rows of benches (`÷`, solid), three of five with broken glass (`"`, looks only) | Elementals, constructs and oddities | Twice the usual potions, organs as usual |
 | Webs | As Halls, sides 9 to 20, a grid of pillars 4 steps apart, webs (`x`, pale) between half of those side by side where a way round is left | Arthropods | Webs hold whoever steps in, creatures too |
+| Warren | Rough outlines, sides 8 to 16, lumps of rock in the larger ones; low tunnels (`n`, brown) through the rock between rooms, most of them where there is no door | Mundane animals | Only bodies of size 1 and 2 fit the tunnels |
 
 - **Getting up again.** What you kill on a Battlefield has a 25% chance
   (Chig) to lie still for 5 turns and get up in the body its type starts
@@ -925,6 +926,11 @@ and the sidebar say so ("Only arthropods live here.").
   arthropod legs crosses freely, you too (Chig), and so does one without
   substance (guess). Whoever is Burning burns the web they step into, or are
   held by, and isn't held (Chig). Creatures it would hold walk round.
+- **Tunnels.** Only bodies of size 1 and 2 fit, you too (Chig); wings don't
+  help. Every room has a door as well, and the stairs room and two dead ends
+  have no tunnels. Sight and shots don't pass (guess). One that grows too big
+  inside can only step back toward open ground, a knockback stops at a tunnel
+  the body doesn't fit, and what is dropped in one lands on the nearest floor.
 
 **Subtype floors** (Chig) are for one narrow kind of creature, by a list of
 species or a family tag (`Theme::home`). Each comes at most once a run and
