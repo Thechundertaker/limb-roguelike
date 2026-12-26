@@ -232,6 +232,9 @@ pub(in crate::ui) fn gear_stats_lines(gear: &Gear, targets: &[&str]) -> Vec<Line
         chunk(format!("   durability {}/{}", gear.durability, gear.max_durability()), durability_color(gear)),
     ]);
     lines.extend(super::super::item_ui::roll_panel_lines(gear));
+    if let Some(note) = gear.junk_note() {
+        lines.push(note.split_inclusive(' ').map(|w| chunk(w, HIGHLIGHT)).collect());
+    }
     if d.holdable() {
         let n = hands_needed(gear.size(), HUMAN_HAND.grip);
         let text = format!("Needs {n} human hand{}", if n == 1 { "" } else { "s" });

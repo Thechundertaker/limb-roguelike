@@ -413,14 +413,14 @@ Opened with Enter while you stand on a graft room's table that hasn't been used.
 | N, when it asks if you are sure | Go back one step. |
 | Esc | Go back one step, or close the screen. |
 
-## The aliens' offer
+## The offer
 
-Opens by itself once you have won Freedom, and stays until you answer. No answer is highlighted at first, so that a key still held down or a click too many from the fight can't pick one.
+Opens by itself when a certain fight is won, and stays until you answer. No answer is highlighted at first, so that a key still held down or a click too many from the fight can't pick one.
 
 | Key / mouse | What it does |
 |---|---|
 | 1 / 2, or Up / Down | Highlight an answer. |
-| Enter or numpad Enter, or left-click it | Give the highlighted answer. The first ends the run as a victory; the second opens the stairs. |
+| Enter or numpad Enter, or left-click it | Give the highlighted answer. The first ends the run; with the second it goes on. |
 | Esc | Open the main menu. The offer waits, also in a saved run. |
 
 ## Death screen

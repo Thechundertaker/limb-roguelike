@@ -595,6 +595,9 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
                     .with_right(g.def.kind_name(), DIM_TEXT),
             );
             out.extend(gear_warning_lines(g, width));
+            if let Some(note) = g.junk_note() {
+                out.extend(wrapped_lines(&note, width - 2.0 * INDENT, DIM_TEXT, 8).map(|l| l.indented(2)));
+            }
         }
         if gear.len() > shown {
             out.push(Line::new(format!("+{} more", gear.len() - shown), DIM_TEXT).indented(1));

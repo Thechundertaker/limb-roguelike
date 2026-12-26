@@ -4,6 +4,7 @@
 use crate::body::{self, Category, PartDef, PartId, ALL_PARTS, SEAL};
 use crate::consumables::{Consumable, OrganKind, PotionKind};
 use crate::element::Element;
+use crate::game::junk;
 use crate::game::{Action, ConsumableSource, Game, GearSource, RunState, Source, Species};
 use crate::item_roll::{Affix, AffixRoll, Roll};
 use crate::items::{self, Gear};
@@ -255,7 +256,12 @@ fn part_and_gear_names_are_unique() {
     names.sort_unstable();
     names.dedup();
     assert_eq!(names.len(), all, "a save names parts, so each needs its own name");
-    let mut gear: Vec<&str> = items::ALL_GEAR.iter().map(|d| d.name).chain([items::ROCK.name]).collect();
+    let mut gear: Vec<&str> = items::ALL_GEAR
+        .iter()
+        .map(|d| d.name)
+        .chain([items::ROCK.name])
+        .chain(junk::all_defs().map(|d| d.name))
+        .collect();
     let all = gear.len();
     gear.sort_unstable();
     gear.dedup();

@@ -157,10 +157,7 @@ impl HintWatch {
             Hint::LoosePart => game.floor.iter().any(|(pos, _)| game.player_sees(*pos)),
             Hint::Mulch => game.mulch_piles.iter().any(|(pos, _)| game.player_sees(*pos)),
             // Rocks lie in every room and say little about gear.
-            Hint::Gear => game
-                .floor_gear
-                .iter()
-                .any(|(pos, g)| !std::ptr::eq(g.def, &crate::items::ROCK) && game.player_sees(*pos)),
+            Hint::Gear => game.floor_gear.iter().any(|(pos, g)| !g.is_litter() && game.player_sees(*pos)),
             Hint::Consumable => game.floor_consumables.iter().any(|(pos, _)| game.player_sees(*pos)),
             Hint::Seal => {
                 let seen = game.visible_enemies();

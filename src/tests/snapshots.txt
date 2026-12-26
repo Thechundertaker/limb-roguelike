@@ -561,7 +561,7 @@ total 648
 0xD3F8048F9533497A
 
 [fingerprint.floors]
-0xE2B7200E94E2F742
+0xEF39CA6D19B45187
 
 [parts.burst_noises]
 shriek: a shriek

@@ -156,7 +156,7 @@ impl Game {
             self.actors[idx].pos = p;
             return true;
         }
-        if let Some(i) = self.floor_gear.iter().position(|(p, _)| *p == me) {
+        if let Some(i) = self.floor_gear.iter().position(|(p, g)| *p == me && !g.is_junk()) {
             let (_, g) = self.floor_gear.remove(i);
             self.message(format!("The {} snatches up the {}!", self.actors[idx].name(), g.label()));
             self.actors[idx].rules.d3.carrying = Some(g);
@@ -165,6 +165,7 @@ impl Game {
         let goal = self
             .floor_gear
             .iter()
+            .filter(|(_, g)| !g.is_junk())
             .map(|(p, _)| *p)
             .filter(|p| distance(me, *p) <= vision && !self.occupied(*p) && self.map.line_of_sight(me, *p))
             .min_by_key(|p| distance(me, *p));

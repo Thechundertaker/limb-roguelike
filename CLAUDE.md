@@ -185,6 +185,8 @@ Creature data holds no rules.
 - `Part::name()` is what the player reads: symbols for an alien part they
   can't read (`src/alien_script.rs`). Show an attack's verb and damage through
   `Body::attack_text`, or it gives such a part away. Code that looks a part up by name uses `part.def.name`.
+- `Gear::name()` is what the player reads too: junk (`src/game/junk.rs`) has
+  another name for a clever mind. Use `Gear::base_name()` for the bare kind.
 - Code that destroys parts tests `Body::is_spent`, not `hp <= 0`, and calls
   `Game::note_limbs(idx)` after changing the player's part HP: the player's
   limbs are only disabled below 1 HP and hold on until -2x their max HP.
@@ -321,6 +323,7 @@ the review that wrote them; they are listed under what they test.
 | Elements | `el_data_tests.rs`, `el_damage_tests.rs`, `el_status_tests.rs`, `el_mutation_tests.rs`, `el_review_tests.rs`, `el_ui_tests.rs` |
 | Player use of creature rules, allies | `pcr_combat_tests.rs`, `pcr_stealth_tests.rs`, `pcr_allies_tests.rs`, `pcr_ui_tests.rs`, `pcr_review_tests.rs` |
 | Items and gear | `gear_tests.rs`, `item_curse_tests.rs` |
+| Junk and criminal chips | `junk_tests.rs`, `src/game/junk.rs` (`mod tests`) |
 | Consumables (potions, organs) | `consumable_effects_tests.rs`, `consumable_spawn_tests.rs`, `consumable_ui_tests.rs`, `consumable_review_tests.rs` |
 | Creature data, roster, points, part rules | `group_tests.rs`, `names_tests.rs`, `part_rules_tests.rs`, `audit_price_tests.rs`, `audit_bugs_tests.rs`, `audit_dinos_tests.rs`, `audit_fantastic_tests.rs`, `audit_mundane_tests.rs` |
 | Engine fixes from the consistency audit | `audit_engine_tests.rs` |

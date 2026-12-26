@@ -112,8 +112,9 @@ impl Game {
 
     /// Rocks: `ROCKS_PER_ROOM` in every room, each on a floor tile of its own
     /// (never the stairs, never the tile the player arrives on), away from
-    /// the room's gear.
+    /// the room's gear. A few are junk instead (`junk`).
     pub(in crate::game) fn scatter_rocks(&mut self) {
+        let mut junk_dice = self.junk_dice();
         for r in 0..self.rooms.len() {
             let mut tiles: Vec<(i32, i32)> = self
                 .floor_tiles(r)
@@ -121,7 +122,7 @@ impl Game {
                 .collect();
             for _ in 0..ROCKS_PER_ROOM.min(tiles.len()) {
                 let pos = tiles.remove(self.rng.index(tiles.len()));
-                let rock = Gear::new(self.ids.next(), &crate::items::ROCK);
+                let rock = self.rock_or_junk(&mut junk_dice);
                 self.floor_gear.push((pos, rock));
             }
         }

@@ -4,7 +4,9 @@
 
 use crate::body::{Body, Category, ExtraEffect, Part, BOSS_INTELLIGENCE, BOSS_MIND};
 use crate::creatures::alien_parts::{BULB_SKULL, PHASE_LEG};
+use crate::game::alien_sounds::Strange;
 use crate::game::boss_floor::{boss_budget, boss_head_hp, bosses_on_offer, is_boss_floor, Phase, BOSS_SCORE_MULT};
+use crate::game::cues::Sound;
 use crate::game::floors::ROCKS_PER_ROOM;
 use crate::game::special_rooms::SpecialKind;
 use crate::game::{Action, Cut, Game, Species, Way, DIRECTIONS, PLAYER_ID};
@@ -175,7 +177,7 @@ fn a_boss_floor_has_its_five_rooms_and_nobody_but_the_boss() {
         // Rocks, and what the boss would not hold, but no loot.
         assert!(g.floor_consumables.is_empty() && g.floor.is_empty());
         let loose = g.floor_gear.iter().filter(|(p, _)| *p != g.actors[1].pos);
-        assert!(loose.clone().all(|(_, x)| std::ptr::eq(x.def, &crate::items::ROCK)));
+        assert!(loose.clone().all(|(_, x)| x.is_litter()));
         assert!(loose.count() >= ROCKS_PER_ROOM * 5 - 1);
         // The arena is by far the largest, and its gate the only way in.
         let size = |r: usize| g.rooms[r].tiles().len();
@@ -441,6 +443,8 @@ fn a_dead_boss_opens_the_gate_and_the_stairs_scores_double_and_leaves_a_unique()
         assert_eq!(phase(&g), Phase::Over, "seed {seed}");
         assert!(gate_is(&g, Tile::Floor));
         assert!(g.stairs_open() && logged(&g, "The boss is dead: the gate and the stairs are open."));
+        assert!(logged(&g, "Far above, something like applause."));
+        assert!(g.cues.iter().any(|c| c.sound == Sound::Alien(Strange::FarApplause)), "seed {seed}");
         assert!((g.score - score - BOSS_SCORE_MULT * points).abs() < 0.01, "seed {seed}");
         assert_eq!(g.uniques_found.len(), 1);
         let uniques = g.floor_gear.iter().filter(|(_, x)| x.name().contains(g.uniques_found[0])).count();

@@ -918,5 +918,6 @@ mod tests {
         assert!(!thrown_only(&Gear::new(0, &CROSSBOW)));
         assert!(fits_launcher(&Gear::new(0, &ROCK), AmmoKind::Stone));
         assert!(!fits_launcher(&Gear::new(0, &ROCK), AmmoKind::Arrow));
+        assert!(!fits_launcher(&Gear::new(0, &junk::PIECES[0].def), AmmoKind::Stone), "junk is no ammo");
     }
 }

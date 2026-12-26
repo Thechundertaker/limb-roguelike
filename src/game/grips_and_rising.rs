@@ -386,7 +386,7 @@ impl Game {
             .floor_gear
             .iter()
             .enumerate()
-            .filter(|(_, (p, _))| near(*p))
+            .filter(|(_, (p, g))| near(*p) && (self.actors[idx].is_player() || !g.is_junk()))
             .map(|(i, (p, _))| (FlungItem::Gear(i), *p));
         let mut best: Option<(f32, i32, FlungItem)> = None;
         for (item, pos) in parts.chain(gear) {
@@ -431,7 +431,15 @@ impl Game {
                 let g = &self.floor_gear[i].1;
                 let (damage, kind) = g.def.thrown_damage();
                 let size = g.def.melee.map_or(g.def.size, |m| m.size);
-                (g.def.name, damage, kind, size, g.throw_range().falloff, None, g.def.melee.map_or(0, |m| m.accuracy))
+                (
+                    g.base_name(),
+                    damage,
+                    kind,
+                    size,
+                    g.throw_range().falloff,
+                    None,
+                    g.def.melee.map_or(0, |m| m.accuracy),
+                )
             }
         };
         Attack {
@@ -563,7 +571,7 @@ impl Game {
             .floor
             .iter()
             .map(|(p, _)| *p)
-            .chain(self.floor_gear.iter().map(|(p, _)| *p))
+            .chain(self.floor_gear.iter().filter(|(_, g)| !g.is_junk()).map(|(p, _)| *p))
             .filter(|p| self.sees_within(idx, vision, *p))
             .min_by_key(|p| (distance(me, *p), p.1, p.0));
         let next = spot.and_then(|s| self.next_step(idx, s));

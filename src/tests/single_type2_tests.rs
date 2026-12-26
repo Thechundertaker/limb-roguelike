@@ -10,7 +10,6 @@ use crate::creatures::humanoids_b3::given_weapons;
 use crate::creatures::FEATHERED_WINGS;
 use crate::game::garrison::ARMOURY_GEAR;
 use crate::game::{Action, Actor, Game, Species, DIRECTIONS, PLAYER_ID};
-use crate::items::ROCK;
 use crate::map::{distance, Map, Moves, Tile};
 use crate::mapgen::{generate, Layout, Shape, WALL};
 use crate::rng::Rng;
@@ -349,7 +348,7 @@ fn half_of_the_garrison_is_armed() {
 #[test]
 fn an_armoury_holds_two_more_pieces_of_gear_at_a_dead_end() {
     let gear = |g: &Game, room: usize| {
-        g.floor_gear.iter().filter(|(p, x)| g.rooms[room].contains(*p) && !std::ptr::eq(x.def, &ROCK)).count()
+        g.floor_gear.iter().filter(|(p, x)| g.rooms[room].contains(*p) && !x.is_litter()).count()
     };
     let doors = |lay: &Layout, r: usize| lay.doors.iter().filter(|d| d.a == r || d.b == r).count();
     par_seeds(0..100, |seed| {
