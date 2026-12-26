@@ -372,7 +372,7 @@ fn every_gift_reaches_its_part_and_never_takes_away() {
 fn saving_keeps_prizes_gifts_and_used_shrines() {
     let show = |g: &Game| format!("{:?}", g.special);
     let mut kinds = std::collections::BTreeSet::new();
-    for seed in 0..12 {
+    for seed in 0..24 {
         let mut g = Game::new(seed);
         g.enter_floor(2 + seed as u32 % 4);
         for s in g.special.iter_mut() {

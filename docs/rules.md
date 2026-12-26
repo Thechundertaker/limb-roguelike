@@ -894,6 +894,7 @@ and the sidebar say so ("Only arthropods live here.").
 | Webs | As Halls, sides 9 to 20, a grid of pillars 4 steps apart, webs (`x`, pale) between half of those side by side where a way round is left | Arthropods | Webs hold whoever steps in, creatures too |
 | Warren | Rough outlines, sides 8 to 16, lumps of rock in the larger ones; low tunnels (`n`, brown) through the rock between rooms, most of them where there is no door | Mundane animals | Only bodies of size 1 and 2 fit the tunnels |
 | Paradise | As Halls, sides 10 to 20, 2 to 6 trees in bloom (`¥`, pink) and beds of flowers (`"`, looks only) in most, a pool in one of four | Celestials | Calm until you hurt one or take their room's treasure |
+| Charnel House | As Halls, sides 8 to 18, 2 to 6 heaps of bones (`§`, solid) in most | Undead | About ten loose limbs lie about, and any undead with a free slot stitches them on |
 
 - **Getting up again.** What you kill on a Battlefield has a 25% chance
   (Chig) to lie still for 5 turns and get up in the body its type starts
@@ -940,6 +941,11 @@ and the sidebar say so ("Only arthropods live here.").
   The mulch and organs of a nest and the prizes of a vault belong to their
   rooms in the same way, and walking over the mulch takes it. Anything else
   that lies about is free to take (guess).
+- **Loose limbs.** Ten lie about a Charnel House (Chig: about ten): limbs,
+  hands, feet and extras of undead, a third each (guess), none in the arrival
+  room, the stairs room or a special room. Any undead with a free slot stitches
+  them on as a zombie does ("Hungry stitches", below), so one that lost an arm
+  to you looks for another. What it stitched on drops whole when it dies.
 - **Tunnels.** Only bodies of size 1 and 2 fit, you too (Chig); wings don't
   help. Every room has a door as well, and the stairs room and two dead ends
   have no tunnels. Sight and shots don't pass (guess). One that grows too big
@@ -2243,7 +2249,7 @@ as you arrive, the cameras you read, their offer and what follows your
 answer (GUESS, which of these are heard).
 
 Every floor has a quiet background that repeats, chosen by the floor's theme
-alone, so it tells you nothing the map doesn't. The 25 themes share nine of
+alone, so it tells you nothing the map doesn't. The 30 themes share ten of
 them (GUESS), and the aliens' two places have one each. It fades over at the stairs, plays on under the main menu, and
 stops when you die. The game is silent while you are in another window.
 

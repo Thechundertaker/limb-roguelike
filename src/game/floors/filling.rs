@@ -110,6 +110,7 @@ impl Game {
         self.place_consumables();
         self.place_islet_find();
         self.place_treasures();
+        self.scatter_loose_limbs();
     }
 
     /// Rocks: `ROCKS_PER_ROOM` in every room, each on a floor tile of its own
@@ -184,7 +185,7 @@ impl Game {
 
     /// A random floor tile of a room for a find, never the one the player
     /// arrives on.
-    pub(super) fn find_tile(&mut self, room: usize) -> Option<(i32, i32)> {
+    pub(in crate::game) fn find_tile(&mut self, room: usize) -> Option<(i32, i32)> {
         let tiles: Vec<(i32, i32)> = self.floor_tiles(room).filter(|t| *t != self.arrival).collect();
         (!tiles.is_empty()).then(|| self.pick(&tiles))
     }

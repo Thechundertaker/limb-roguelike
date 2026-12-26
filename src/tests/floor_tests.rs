@@ -12,6 +12,8 @@ use crate::game::floors::{
     LOW_MUTATION_SHARES, ROOM_BUDGET_GROWTH, ROOM_BUDGET_MULT,
 };
 use crate::game::garrison::ARMOURY_GEAR;
+use crate::game::loose_limbs::LOOSE_LIMBS;
+use crate::game::paradise::TREASURES;
 use crate::game::special_rooms::SpecialKind;
 use crate::game::{Action, Cut, Game, RunState, Species, Temperament, DIRECTIONS, PLAYER_ID};
 use crate::items::{Gear, HELMET, KNIFE};
@@ -1170,6 +1172,12 @@ fn check_floor(g: &Game, what: &str) {
             "{what}: the hoard is in the guardian's room"
         );
     }
+    // Paradise's treasures come last, each in the open on its own floor tile.
+    if g.theme == Theme::Paradise {
+        let own: Vec<_> = g.open_treasures().map(|(_, x)| x.id).collect();
+        let extra = all.split_off(all.len() - own.len());
+        assert!(own.len() <= TREASURES && extra.iter().all(|(_, x)| own.contains(&x.id)), "{what}: treasures");
+    }
     let (shed, gear) = all.split_at(all.len().saturating_sub(want));
     for (p, x) in shed {
         assert!(
@@ -1186,7 +1194,8 @@ fn check_floor(g: &Game, what: &str) {
     // What a creature let go of lies where it stands, in tall plants too.
     let under = |p: &(i32, i32)| g.map.tile(p.0, p.1) == Tile::Plants && shed.iter().any(|(s, _)| s == p);
     assert!(g.floor_gear.iter().all(|(p, _)| g.map.tile(p.0, p.1) == Tile::Floor || under(p)), "{what}");
-    assert!(g.floor.is_empty(), "{what}");
+    let loose = if g.theme == Theme::CharnelHouse { LOOSE_LIMBS } else { 0 };
+    assert_eq!(g.floor.len(), loose, "{what}: loose parts");
     assert!(
         g.mulch_piles.iter().all(|(p, _)| g.room_at(*p).and_then(special) == Some(SpecialKind::Nest)),
         "{what}: mulch only in a nest"
@@ -1218,6 +1227,8 @@ fn slow_every_floor_has_its_types_one_encounter_per_room_a_lone_loner_and_a_seal
         Theme::HuntingGrounds,
         Theme::GiantsHall,
         Theme::DragonHoard,
+        Theme::Paradise,
+        Theme::CharnelHouse,
     ] {
         for seed in 0..8 {
             let mut g = Game::new_themed(seed, Some(theme));

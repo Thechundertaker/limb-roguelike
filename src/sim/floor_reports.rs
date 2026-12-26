@@ -79,8 +79,8 @@ pub(super) const THEME_SEEDS: u64 = 20;
 /// a letter. `SIM_THEMES=Rifts,Wilds` runs only those, `SIM_ROLLS=60` rolls
 /// fewer floors of types, and `SIM_BUDGET=0.9` tries every budget at nine
 /// tenths. The fights are in the sim's plain hall:
-/// this measures who lives on a themed floor and a Battlefield's second
-/// lives, not water, chasms, tombs, trees or springs.
+/// this measures who lives on a themed floor, a Battlefield's second lives and
+/// a Charnel House's loose limbs, not water, chasms, tombs, trees or springs.
 #[test]
 #[ignore]
 pub(super) fn sim_themes() {

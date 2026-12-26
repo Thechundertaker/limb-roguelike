@@ -22,6 +22,7 @@ pub mod alien_places;
 pub mod arenas;
 pub mod battlefield;
 pub mod caves;
+pub mod charnel_house;
 pub mod colosseum;
 pub mod crypts;
 pub mod dragon_hoard;
@@ -196,6 +197,7 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::Webs => webs::build,
         Theme::Warren => warren::build,
         Theme::Paradise => paradise::build,
+        Theme::CharnelHouse => charnel_house::build,
         Theme::Hive => hive::build,
         Theme::Aerie => aerie::build,
         Theme::Workshop => workshop::build,
