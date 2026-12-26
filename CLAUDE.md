@@ -299,6 +299,7 @@ the review that wrote them; they are listed under what they test.
 | Themes, water, chasms, tall plants and embers, swimming and flying | `terrain_tests.rs`, `src/theme.rs`, `src/mapgen/temple.rs` (`mod tests`) |
 | Single-type floors: who lives there, second lives, springs | `single_type_tests.rs` |
 | Single-type floors 2: bars and pens, tar, armed creatures, potions | `single_type2_tests.rs` |
+| Webs: what they hold, burning them, walking over them | `webs_tests.rs` |
 | Subtype floors: who lives there, the Hive's alarm, statues, the dark | `subtype_tests.rs` |
 | Subtype floors 2: Wolf Den, roaming packs, Giants' Hall, Dragon Hoard | `subtype_floors_2_tests.rs` |
 | The choice between two floors at the stairs | `stairs_choice_tests.rs`, `src/theme.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |

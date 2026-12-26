@@ -14,6 +14,8 @@
 //!   nearer to the mainland (`can_step`, GUESS).
 //! - What is dropped over deep water or a chasm goes to the nearest floor:
 //!   `settle_terrain` sweeps after every action.
+//! - A web between pillars holds whoever steps in (`webs`), and creatures
+//!   go round it like embers unless it doesn't hold them.
 //! - Embers may set whoever is on them Burning, on stepping there and at the
 //!   end of every turn spent there, and standing still doesn't put it out.
 //!   They leave fliers alone. A creature with no fire affinity keeps off
@@ -66,11 +68,14 @@ impl Game {
     }
 
     /// What the actor at `idx` crosses when it can choose: `moves`, but
-    /// `wary` of embers unless it flies or has fire affinity. The player's
-    /// clicked walks are wary unless nothing sets them burning.
+    /// `wary` of embers unless it flies or has fire affinity, and of webs
+    /// that would hold it. The player's clicked walks are wary unless nothing
+    /// sets them burning or holds them.
     pub(super) fn ways(&self, idx: usize) -> Moves {
         let moves = self.moves(&self.actors[idx]);
-        if self.map.has_embers() && self.minds_embers(idx) {
+        let wary = self.map.has_embers() && self.minds_embers(idx)
+            || self.map.has_webs() && webs::holds(&self.actors[idx].body);
+        if wary {
             moves.wary()
         } else {
             moves
@@ -90,9 +95,14 @@ impl Game {
         }
     }
 
-    /// Whether `pos` has embers the actor at `idx` would rather not be on.
+    /// Whether `pos` has embers or a web the actor at `idx` would rather not
+    /// be on.
     pub(super) fn shuns(&self, idx: usize, pos: (i32, i32)) -> bool {
-        self.map.is_embers(pos) && self.minds_embers(idx)
+        match self.map.tile(pos.0, pos.1) {
+            Tile::Embers => self.minds_embers(idx),
+            Tile::Web => webs::holds(&self.actors[idx].body),
+            _ => false,
+        }
     }
 
     /// Whether the actor at `idx` is on embers that touch it.
@@ -349,6 +359,7 @@ impl Game {
             Tile::Tar => format!("You wade, {TAR_SPEED} slower."),
             Tile::Gate => "Step onto it to go in. It shuts behind you until the boss is dead.".to_string(),
             Tile::Plants => "You can't see or shoot through them.".to_string(),
+            Tile::Web => return Some(self.web_note()),
             Tile::Embers if moves.flies => "You fly over them, unharmed.".to_string(),
             Tile::Embers => "They can set you Burning, and standing still there won't put it out.".to_string(),
             Tile::Shallow if moves == Moves::ON_FOOT => format!("You wade, {SHALLOW_SPEED} slower. It puts out fire."),
@@ -389,6 +400,12 @@ impl Game {
         let was = std::mem::replace(&mut self.mute, hush);
         self.inflict_scaled(idx, Inflict { chance: 100, ..i }, source, "the embers", None);
         self.mute = was;
+    }
+
+    /// Whether the actor at `idx` came to where it is in the turn it is
+    /// taking.
+    pub(super) fn just_arrived(&self, idx: usize) -> bool {
+        self.actors[idx].rules.terrain.arrived
     }
 
     /// Hook at the end of each of an actor's turns, once Burning has done
@@ -435,6 +452,7 @@ impl Game {
             );
         }
         self.actors[0].rules.terrain.stranded = stranded;
+        self.settle_webs();
         self.sweep_gaps();
     }
 

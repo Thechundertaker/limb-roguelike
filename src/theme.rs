@@ -91,6 +91,8 @@ themes! {
     Stronghold, "Stronghold", Single;
     /// Rows of benches and broken glass, and twice the usual potions.
     Laboratory, "Laboratory", Single;
+    /// Halls with webs strung between their pillars.
+    Webs, "Webs", Single;
     /// Many small round cells, whose creatures call the next rooms.
     Hive, "Hive", Subtype;
     /// Chasms in nearly every room, the loner over one of them.
@@ -169,9 +171,9 @@ pub enum Set {
 }
 
 impl Set {
-    /// How often each comes up (Chig: half mixed, a quarter each of the
-    /// others). One with nothing to offer gives its share to `Mixed`.
-    pub const SHARES: [(Set, usize); 3] = [(Set::Mixed, 2), (Set::Single, 1), (Set::Subtype, 1)];
+    /// How often each comes up (Chig: two in five mixed, two in five
+    /// single-type, one in five subtype). One with nothing to offer gives its share to `Mixed`.
+    pub const SHARES: [(Set, usize); 3] = [(Set::Mixed, 2), (Set::Single, 2), (Set::Subtype, 1)];
 }
 
 /// Creatures at home in a theme's terrain, who come up more often there.
@@ -298,6 +300,7 @@ impl Theme {
             Theme::TarPits => "Tar Pits: giant bones in wide valleys. The tar slows whoever wades in.",
             Theme::Stronghold => "Stronghold: beds, racks and boots on stone. Half of those with hands are armed.",
             Theme::Laboratory => "Laboratory: rows of benches, broken glass, and potions all over.",
+            Theme::Webs => "Webs: threads as thick as rope between the pillars. They hold whoever steps in.",
             Theme::Hive => "The walls hum. This is a hive: hurt one, and the next rooms come running.",
             Theme::Aerie => "Wind blows up from below. This is an aerie: ledges over chasms, and birds.",
             Theme::Workshop => "Rows of pillars, rows of statues. This is a workshop, and they are not all statues.",
@@ -337,6 +340,7 @@ impl Theme {
             Theme::TarPits => "Giant bones, tar that slows you.",
             Theme::Stronghold => "A fort where half of them are armed.",
             Theme::Laboratory => "Benches, glass, twice the potions.",
+            Theme::Webs => "Webs between pillars that hold you.",
             Theme::Hive => "Small round cells. Hurt one, and more come.",
             Theme::Aerie => "Ledges over chasms in nearly every room.",
             Theme::Workshop => "Rows of pillars, statues that wake.",
@@ -373,6 +377,7 @@ impl Theme {
             Theme::TarPits => "Only dinosaurs live here.",
             Theme::Stronghold => "Only humanoids live here.",
             Theme::Laboratory => "Only elementals and oddities live here.",
+            Theme::Webs => "Only arthropods live here.",
             Theme::Hive => "Ants, bees, wasps and termites.",
             Theme::Aerie => "Birds of every sort live here.",
             Theme::Workshop => "Constructs live here.",
@@ -420,6 +425,7 @@ impl Theme {
             Theme::TarPits => Home::Only(Group::Dinosaur),
             Theme::Stronghold => Home::Only(Group::Humanoid),
             Theme::Laboratory => Home::Only(Group::Oddity),
+            Theme::Webs => Home::Only(Group::Arthropod),
             Theme::Hive => Home::Kin(Kin::Species(HIVE_KIN), Group::Arthropod),
             Theme::Aerie => Home::Kin(Kin::Family(CreatureFamily::Bird), Group::MythicBeast),
             Theme::Workshop => Home::Kin(Kin::Family(CreatureFamily::Construct), Group::Oddity),
@@ -442,6 +448,7 @@ impl Theme {
             Theme::TarPits => Some("Whoever wades in tar is 40 slower, swimmers too. Only fliers aren't. There is always a way round it."),
             Theme::Stronghold => Some("Half of the creatures with hands start with gear, on top of the weapons some kinds always bring, and drop it when they die. One room at a dead end is the armoury, with two extra pieces of gear."),
             Theme::Laboratory => Some("Twice as many potions lie about as on other floors. Organs are as common as anywhere."),
+            Theme::Webs => Some("A web holds whoever steps in, creatures too, with a 40% chance a turn to tear free. Two working arthropod legs walk over them. Fire burns them: whoever is Burning passes."),
             Theme::Hive => Some("Hurt one, and everything that belongs to its room and the rooms next door comes for you. Those who come call nobody else. The guardian is a queen or a king with a swarm of workers, who all carry seals. They stay by the stairs, but hurting one of them calls the rooms next door."),
             Theme::Aerie => Some("The creature that hunts alone starts out over a chasm, where you can't reach it on foot, and comes for you once it sees you."),
             Theme::Workshop => Some("Its constructs stand still as statues until you are within 3 tiles in plain sight, or something hits one. A hit also wakes those within 3 tiles of it. The guardian, a vault's guard and the creature that hunts alone are awake."),
@@ -538,11 +545,13 @@ mod tests {
         }
     }
 
-    /// Chig: floor 2 mixed only, then half mixed, a quarter single-type and
-    /// a quarter subtype. The second floor on offer is rolled among the
+    /// Chig: floor 2 mixed only, then two in five mixed, two in five
+    /// single-type and one in five subtype. The second floor on offer is rolled among the
     /// rest, evenly too.
     #[test]
     fn each_set_comes_up_as_often_as_decided() {
+        // Rolls in 12,000 for each share of the set.
+        let rolls = 12_000 / Set::SHARES.iter().map(|(_, share)| share).sum::<usize>();
         for place in 0..2 {
             let mut sets = [0; 3];
             let mut each = [0; Theme::ALL.len()];
@@ -553,11 +562,12 @@ mod tests {
                 each[Theme::ALL.iter().position(|x| *x == t).unwrap()] += 1;
             }
             for ((set, share), n) in Set::SHARES.into_iter().zip(sets) {
-                assert!((share * 2700..share * 3300).contains(&n), "{set:?}: {n} of 12000");
+                assert!((share * rolls * 9 / 10..share * rolls * 11 / 10).contains(&n), "{set:?}: {n} of 12000");
             }
             for (t, n) in Theme::ALL.into_iter().zip(each) {
                 let of_set = Theme::ALL.into_iter().filter(|x| *x != Theme::Halls && x.set() == t.set()).count();
-                let want = if t.set() == Set::Mixed { 6000 } else { 3000 } / of_set;
+                let share = Set::SHARES.iter().find(|(set, _)| *set == t.set()).unwrap().1;
+                let want = share * rolls / of_set;
                 assert!(
                     t == Theme::Halls || (want * 8 / 10..want * 12 / 10).contains(&n),
                     "{}: {n}, not {want}",
@@ -575,8 +585,13 @@ mod tests {
             let fits = |t: &Theme| matches!(t.home(), Home::Half(two, _) if two.contains(&g));
             assert_eq!(Theme::ALL.iter().filter(|t| fits(t)).count(), 2, "{}", g.name());
             let own = Theme::ALL.iter().filter(|t| t.set() == Set::Single && t.home() == Home::Only(g)).count();
-            // The celestials' own floor is designed later (Chig).
-            assert_eq!(own, usize::from(g != Group::Celestial), "{}", g.name());
+            // Ten more are on their way (Chig, 2026-12-26), a second one for each.
+            let want = match g {
+                Group::Celestial => 0,
+                Group::Arthropod => 2,
+                _ => 1,
+            };
+            assert_eq!(own, want, "{}", g.name());
         }
         for t in Theme::ALL {
             let fits = match t.set() {

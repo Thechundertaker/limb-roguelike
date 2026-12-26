@@ -75,6 +75,7 @@ mod pens;
 mod springs;
 pub mod statues;
 mod terrain;
+pub mod webs;
 mod grab;
 pub use grab::GrabState;
 #[cfg(test)]

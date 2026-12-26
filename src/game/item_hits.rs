@@ -354,22 +354,7 @@ impl Game {
             return None;
         }
         let held = format!("You are caught in a net ({turns} turns).");
-        match *action {
-            Action::Move(dx, dy) => {
-                let me = self.player().pos;
-                let to = (me.0 + dx, me.1 + dy);
-                if self.actor_at(to).is_some() || !self.can_step(0, to) {
-                    return None;
-                }
-                Some(Err(held))
-            }
-            Action::Leap { .. }
-            | Action::WallStep { .. }
-            | Action::Descend
-            | Action::DescendTo(_)
-            | Action::DescendFed { .. } => Some(Err(held)),
-            _ => None,
-        }
+        self.refuse_to_leave(action, held)
     }
 
     /// Hook in `enemy_act`: a netted creature fights where it stands (a
@@ -379,6 +364,13 @@ impl Game {
         if self.net_turns_left(self.actors[idx].id) <= 0 {
             return false;
         }
+        self.fight_in_place(idx);
+        true
+    }
+
+    /// The turn of a creature that something holds where it stands: a melee
+    /// or ranged attack on its target, if it has one in reach.
+    pub(super) fn fight_in_place(&mut self, idx: usize) {
         self.mute = !self.sees(0, self.actors[idx].pos);
         if let super::ai_act::Plan::Fight(t) = self.plan(idx) {
             if !self.actors[t].swallowed() {
@@ -391,7 +383,6 @@ impl Game {
                 }
             }
         }
-        true
     }
 
     // ---- Kills and cuts ----

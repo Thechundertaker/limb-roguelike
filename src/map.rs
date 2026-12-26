@@ -101,6 +101,9 @@ pub enum Tile {
     /// The glass the aliens watch Freedom through, all round the hall. The
     /// player doesn't see past it.
     Window,
+    /// A web between two pillars (Webs): holds whoever steps in but for those
+    /// on arthropod legs (`game::webs`), so most walk round (`Moves::wary`).
+    Web,
 }
 
 /// What a body can cross besides plain ground (`Body::moves`).
@@ -108,7 +111,7 @@ pub enum Tile {
 pub struct Moves {
     pub swims: bool,
     pub flies: bool,
-    /// It keeps off embers. Not something a body can or can't do, but how
+    /// It keeps off embers and webs. Not something a body can or can't do, but how
     /// it picks its way: only `Game::ways` sets it, for path searches.
     pub wary: bool,
 }
@@ -116,12 +119,12 @@ pub struct Moves {
 impl Moves {
     pub const ON_FOOT: Moves = Moves { swims: false, flies: false, wary: false };
 
-    /// The same body picking its way round embers.
+    /// The same body picking its way round embers and webs.
     pub fn wary(self) -> Moves {
         Moves { wary: true, ..self }
     }
 
-    /// The same body not minding embers.
+    /// The same body not minding embers or webs.
     pub fn bold(self) -> Moves {
         Moves { wary: false, ..self }
     }
@@ -170,6 +173,8 @@ impl Tile {
             Tile::Camera => '\u{a9}',
             Tile::Machine => '\u{d7}',
             Tile::Window => '#',
+            // Threads that cross.
+            Tile::Web => 'x',
         }
     }
 
@@ -207,6 +212,7 @@ impl Tile {
             Tile::Camera => "Camera",
             Tile::Machine => "Strange machine",
             Tile::Window => "Dark glass",
+            Tile::Web => "Web",
         }
     }
 
@@ -256,7 +262,7 @@ impl Tile {
             | Tile::Tar
             | Tile::Glass
             | Tile::Gate => true,
-            Tile::Embers => !moves.wary,
+            Tile::Embers | Tile::Web => !moves.wary,
             Tile::Deep => moves.swims || moves.flies,
             Tile::Chasm => moves.flies,
         }
@@ -298,6 +304,7 @@ impl Tile {
             | Tile::Spring
             | Tile::Tar
             | Tile::Glass
+            | Tile::Web
             | Tile::Gate => false,
         }
     }
@@ -563,6 +570,11 @@ impl Map {
     /// Whether anything on the map is closed to walkers but not solid.
     pub fn has_gaps(&self) -> bool {
         self.tiles.iter().any(|t| t.is_gap())
+    }
+
+    /// Whether there are webs anywhere on the map.
+    pub fn has_webs(&self) -> bool {
+        self.tiles.contains(&Tile::Web)
     }
 
     /// Whether there are embers anywhere on the map.

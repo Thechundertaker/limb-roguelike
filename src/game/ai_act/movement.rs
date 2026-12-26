@@ -23,7 +23,7 @@ impl Game {
         let me = self.actors[idx].pos;
         let free = move |p: &(i32, i32)| self.can_step(idx, *p) && !self.occupied(*p) && self.may_enter(idx, *p);
         let steps = move || DIRECTIONS.iter().map(move |(dx, dy)| (me.0 + dx, me.1 + dy)).filter(free);
-        let caught = self.shuns(idx, me) && steps().all(|p| self.map.is_embers(p));
+        let caught = self.shuns(idx, me) && steps().all(|p| self.shuns(idx, p));
         steps().filter(move |p| caught || !self.shuns(idx, *p))
     }
 

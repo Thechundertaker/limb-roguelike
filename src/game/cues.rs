@@ -120,6 +120,9 @@ pub enum Place {
     Alarm,
     /// A boss's arena shuts behind the player.
     GateShuts,
+    /// Someone steps into a web, and tears free of it.
+    WebCatches,
+    WebTears,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

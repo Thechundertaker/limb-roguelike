@@ -402,22 +402,7 @@ impl Game {
         let g = self.actors[0].rules.grab.held.first()?.clone();
         let held =
             format!("You are held by {}! ({}% a turn to break free)", g.holder_text(), self.grip_break_chance(&g).0);
-        match *action {
-            Action::Move(dx, dy) => {
-                let me = self.player().pos;
-                let to = (me.0 + dx, me.1 + dy);
-                if self.actor_at(to).is_some() || !self.can_step(0, to) {
-                    return None;
-                }
-                Some(Err(held))
-            }
-            Action::Leap { .. }
-            | Action::WallStep { .. }
-            | Action::Descend
-            | Action::DescendTo(_)
-            | Action::DescendFed { .. } => Some(Err(held)),
-            _ => None,
-        }
+        self.refuse_to_leave(action, held)
     }
 
     /// Every bump attack of the actor at `idx`, made from inside its worm
@@ -502,6 +487,7 @@ impl Game {
             };
             out.push(format!("Held by {}{tail}", g.holder_text()));
         }
+        out.extend(self.web_line(a));
         for other in &self.actors {
             if let Some(g) = other.rules.grab.swallowed.as_ref().filter(|g| g.by == a.id) {
                 let who = if other.is_player() { "you".to_string() } else { format!("a {}", other.name()) };

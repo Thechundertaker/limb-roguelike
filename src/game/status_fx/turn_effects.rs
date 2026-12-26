@@ -127,6 +127,7 @@ impl Game {
         }
         let Some(idx) = self.index_of(id) else { return };
         if self.state == RunState::Playing {
+            self.web_turn(idx); // Webs: a chance to tear free
             self.ember_turn(idx); // themed floors: standing on embers
         }
         // Recharge before bursts, so a cooldown of N fires again N turns

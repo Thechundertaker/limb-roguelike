@@ -136,7 +136,8 @@ impl Game {
         let held = stuck
             || self.grab_refuses_player(&go).is_some()
             || self.net_refuses_player(&go).is_some()
-            || self.pin_refuses_player(&go).is_some();
+            || self.pin_refuses_player(&go).is_some()
+            || self.web_refuses_player(&go).is_some();
         !held
     }
 
@@ -392,9 +393,10 @@ impl Game {
         let actors = std::mem::take(&mut self.actors);
         let mut rest = Vec::new();
         for mut a in actors {
-            // Creature batch 2 (rulesa): one inside a worm, or held by
-            // anything but the player, can't take the stairs: it stays.
-            let stuck = a.swallowed() || a.rules.grab.held.iter().any(|g| g.by != PLAYER_ID);
+            // Creature batch 2 (rulesa): one inside a worm, or held by a web
+            // or anything but the player, can't take the stairs: it stays.
+            let gripped = a.rules.grab.held.iter().any(|g| g.by != PLAYER_ID);
+            let stuck = a.swallowed() || gripped || a.rules.webbed.is_some();
             if a.is_player() || a.body.intelligence_tier() < 3 || stuck {
                 rest.push(a);
                 continue;
@@ -545,6 +547,7 @@ impl Game {
         a.rules.alarmed = 0;
         a.rules.perched = false;
         a.rules.statue = false;
+        a.rules.webbed = None;
         a.unfed = true;
         let name = a.name();
         self.actors.push(a);

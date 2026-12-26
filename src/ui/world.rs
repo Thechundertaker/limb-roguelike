@@ -98,6 +98,7 @@ const HEAP_COLOR: Color = Color::new(0.75, 0.6, 0.55, 1.0);
 const SPRING_COLOR: Color = Color::new(0.8, 1.0, 1.0, 1.0);
 const BARS_COLOR: Color = Color::new(0.72, 0.78, 0.86, 1.0);
 const TAR_COLOR: Color = Color::new(0.55, 0.4, 0.22, 1.0);
+const WEB_COLOR: Color = Color::new(0.88, 0.88, 0.92, 1.0);
 const HIGH_ALTAR_COLOR: Color = Color::new(1.0, 0.85, 0.45, 1.0);
 const BONE_COLOR: Color = Color::new(0.92, 0.9, 0.78, 1.0);
 const BED_COLOR: Color = Color::new(0.8, 0.5, 0.45, 1.0);
@@ -131,6 +132,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         Tile::Embers => Some(Color::new(0.32, 0.08, 0.02, 1.0)),
         Tile::Spring => Some(Color::new(0.12, 0.45, 0.58, 1.0)),
         Tile::Bars => Some(Color::new(0.1, 0.12, 0.16, 1.0)),
+        Tile::Web => Some(Color::new(0.14, 0.14, 0.15, 1.0)),
         Tile::Tar => Some(Color::new(0.13, 0.08, 0.03, 1.0)),
         Tile::HighAltar => Some(Color::new(0.3, 0.29, 0.26, 1.0)),
         Tile::Wall
@@ -195,6 +197,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Spring => (SPRING_COLOR, DIM),
         Tile::Bars => (BARS_COLOR, DIM),
         Tile::Tar => (TAR_COLOR, DIM),
+        Tile::Web => (WEB_COLOR, DIM),
         Tile::HighAltar => (HIGH_ALTAR_COLOR, DIM),
         Tile::Bone => (BONE_COLOR, DIM),
         Tile::Bed => (BED_COLOR, DIM),
@@ -565,6 +568,7 @@ mod tests {
             Tile::Camera,
             Tile::Machine,
             Tile::Window,
+            Tile::Web,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();

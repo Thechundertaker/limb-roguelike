@@ -394,22 +394,7 @@ impl Game {
             return None;
         }
         let pinned = "You are pinned in place this turn!".to_string();
-        match *action {
-            Action::Move(dx, dy) => {
-                let me = self.player().pos;
-                let to = (me.0 + dx, me.1 + dy);
-                if self.actor_at(to).is_some() || !self.can_step(0, to) {
-                    return None;
-                }
-                Some(Err(pinned))
-            }
-            Action::Leap { .. }
-            | Action::WallStep { .. }
-            | Action::Descend
-            | Action::DescendTo(_)
-            | Action::DescendFed { .. } => Some(Err(pinned)),
-            _ => None,
-        }
+        self.refuse_to_leave(action, pinned)
     }
 
     /// Hook at the top of `enemy_act`: a pinned creature fights its

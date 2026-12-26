@@ -136,6 +136,10 @@ impl Game {
         if let Some(r) = self.pin_refuses_player(&action) {
             return r;
         }
+        // Webs: caught in one, no steps.
+        if let Some(r) = self.web_refuses_player(&action) {
+            return r;
+        }
         // Item generation: nothing takes a cursed item off.
         if let Some(why) = self.curse_refusal(&action) {
             return Err(why);
@@ -183,6 +187,26 @@ impl Game {
 }
 
 impl Game {
+    /// What comes of an action while something holds the player where they
+    /// stand (a grip, a net, a pin, a web): `why` for a step, a leap or the
+    /// stairs, None for anything else, which works as usual.
+    pub(super) fn refuse_to_leave(&self, action: &Action, why: String) -> Option<Result<Option<i32>, String>> {
+        match *action {
+            Action::Move(dx, dy) => {
+                let me = self.player().pos;
+                let to = (me.0 + dx, me.1 + dy);
+                // A bump, or a wall that says so itself.
+                (self.actor_at(to).is_none() && self.can_step(0, to)).then_some(Err(why))
+            }
+            Action::Leap { .. }
+            | Action::WallStep { .. }
+            | Action::Descend
+            | Action::DescendTo(_)
+            | Action::DescendFed { .. } => Some(Err(why)),
+            _ => None,
+        }
+    }
+
     /// The player-facing refusal if `part` does not fit the type of the
     /// player's slot (`holder`, `slot`), or None if it fits (or there is no
     /// such slot, which `attach` reports).

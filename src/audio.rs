@@ -105,6 +105,8 @@ clips! {
     Shrine: "shrine-1" "shrine-2";
     Crumble: "crumble-1" "crumble-2" "crumble-3";
     Alarm: "alarm-1" "alarm-2" "alarm-3";
+    WebCatch: "web-catch-1" "web-catch-2" "web-catch-3";
+    WebTear: "web-tear-1" "web-tear-2" "web-tear-3";
     ArthropodCall: "voice-arthropod-notice-1" "voice-arthropod-notice-2";
     ArthropodHurt: "voice-arthropod-hurt-1" "voice-arthropod-hurt-2" "voice-arthropod-hurt-3" "voice-arthropod-hurt-4";
     ArthropodDie: "voice-arthropod-die-1" "voice-arthropod-die-2" "voice-arthropod-die-3";
@@ -322,6 +324,8 @@ fn layers(sound: Sound) -> Vec<(Clip, f32)> {
             Place::Shrine => (Clip::Shrine, 0.0),
             Place::Crumble | Place::GateShuts => (Clip::Crumble, 0.0),
             Place::Alarm => (Clip::Alarm, 0.0),
+            Place::WebCatches => (Clip::WebCatch, 0.0),
+            Place::WebTears => (Clip::WebTear, 0.0),
         }],
         Sound::Refused => vec![(Clip::MenuRefused, 0.0)],
     }

@@ -43,6 +43,7 @@ pub mod tar_pits;
 pub mod temple;
 pub mod terrain;
 pub mod undergrowth;
+pub mod webs;
 pub mod wilds;
 pub mod winding_deep;
 pub mod wolf_den;
@@ -190,6 +191,7 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::TarPits => tar_pits::build,
         Theme::Stronghold => stronghold::build,
         Theme::Laboratory => laboratory::build,
+        Theme::Webs => webs::build,
         Theme::Hive => hive::build,
         Theme::Aerie => aerie::build,
         Theme::Workshop => workshop::build,

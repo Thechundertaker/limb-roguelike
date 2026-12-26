@@ -326,7 +326,7 @@ fn example_power(k: StatusKind) -> i32 {
 }
 
 /// What the Floors tab says of each kind of terrain (`game::terrain`).
-const TERRAIN: [(Tile, &str); 23] = [
+const TERRAIN: [(Tile, &str); 24] = [
     (
         Tile::Shallow,
         "Anyone can wade through it, 20 slower unless they swim or fly. Stepping into water puts out Burning. It doesn't block sight or shots.",
@@ -362,6 +362,10 @@ const TERRAIN: [(Tile, &str); 23] = [
     (
         Tile::Tar,
         "Anyone can wade through it, 40 slower. Swimming doesn't help, only flying does. It neither burns nor puts out fire, and creatures don't go round it.",
+    ),
+    (
+        Tile::Web,
+        "Strung between two pillars. It holds whoever steps in, you or a creature, flying or not: they can fight but not leave, with a 40% chance at the end of each turn to tear free, and then the web is gone. It doesn't hold a body with two or more working arthropod legs, or anyone Burning, who burns it away. Sight and shots pass. There is always a way round.",
     ),
     (
         Tile::HighAltar,

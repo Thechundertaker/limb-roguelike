@@ -38,14 +38,14 @@ fn themed() -> impl Iterator<Item = Theme> {
     Theme::ALL.into_iter().filter(|t| *t != Theme::Halls)
 }
 
-/// Every tile reached on foot from `from` without touching embers.
+/// Every tile reached on foot from `from` without touching embers or webs.
 fn on_foot(map: &crate::map::Map, from: (i32, i32)) -> HashSet<(i32, i32)> {
     let mut seen = HashSet::from([from]);
     let mut queue = VecDeque::from([from]);
     while let Some(at) = queue.pop_front() {
         for (dx, dy) in DIRECTIONS {
             let next = (at.0 + dx, at.1 + dy);
-            if map.is_walkable(next.0, next.1) && !map.is_embers(next) && seen.insert(next) {
+            if map.holds(next, Moves::ON_FOOT.wary()) && seen.insert(next) {
                 queue.push_back(next);
             }
         }
@@ -72,13 +72,16 @@ fn slow_every_themed_floor_is_whole_on_foot() {
                     gaps += tile.is_gap() as usize;
                     plants += (tile == Tile::Plants) as usize;
                     embers += (tile == Tile::Embers) as usize;
+                    let kept_off = matches!(tile, Tile::Embers | Tile::Web);
                     assert!(
-                        reached.contains(&t) || tile.is_gap() || tile == Tile::Embers || lay.map.islets.contains(&t),
+                        reached.contains(&t) || tile.is_gap() || kept_off || lay.map.islets.contains(&t),
                         "{what}: {t:?} is cut off"
                     );
                     if r == lay.stairs_room {
                         assert!(
-                            !tile.is_water() && !tile.is_gap() && !matches!(tile, Tile::Plants | Tile::Embers),
+                            !tile.is_water()
+                                && !tile.is_gap()
+                                && !matches!(tile, Tile::Plants | Tile::Embers | Tile::Web),
                             "{what}: the stairs room is plain"
                         );
                     }

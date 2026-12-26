@@ -266,7 +266,7 @@ impl Game {
                 i += 1;
                 continue;
             }
-            let stuck = a.swallowed() || !a.rules.grab.held.is_empty();
+            let stuck = a.swallowed() || !a.rules.grab.held.is_empty() || a.rules.webbed.is_some();
             if distance(a.pos, me) <= 1 && !stuck {
                 let mut a = self.actors.remove(i);
                 a.rules.grab = Default::default();

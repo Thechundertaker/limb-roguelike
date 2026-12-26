@@ -23,6 +23,7 @@ mod lightning_tests;
 mod limb_tests;
 mod single_type_tests;
 mod single_type2_tests;
+mod webs_tests;
 mod subtype_tests;
 mod terrain_tests;
 mod stairs_choice_tests; // the two floors on offer at the stairs

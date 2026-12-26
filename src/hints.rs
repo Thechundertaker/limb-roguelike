@@ -64,6 +64,7 @@ hints! {
     Spring, "spring", "A spring. It heals the first hurt one to step in, you or a creature, then runs dry.";
     Bars, "bars", "Bars stop everyone, but not sight or shots: yours or theirs. Every pen has a door somewhere.";
     Tar, "tar", "Tar makes you 40 slower while you stand in it, and creatures too, unless they fly.";
+    Web, "web", "Webs hold whoever steps in, creatures too. Arthropod legs cross them, and fire burns them.";
     Riser, "riser", "A grey corpse will get up again where it lies, at half health. Be ready, or be gone.";
     Hive, "hive", "Hurt one here and the rooms next door come too. Pick where you fight, or strike and fall back.";
     Statue, "statue", "Those statues are creatures. They wake within 3 tiles, or at a hit: pick them off one by one.";
@@ -181,6 +182,7 @@ impl HintWatch {
             Hint::Spring => sees_tile(game, |t| t == Tile::Spring),
             Hint::Bars => sees_tile(game, |t| t == Tile::Bars),
             Hint::Tar => sees_tile(game, |t| t == Tile::Tar),
+            Hint::Web => sees_tile(game, |t| t == Tile::Web),
             Hint::Riser => game.rules.rl3.risers.iter().any(|r| game.player_sees(r.pos)),
             Hint::Hive => game.actors.iter().any(|a| game.hive_dweller(a) && game.player_sees(a.pos)),
             Hint::Statue => game.actors.iter().any(|a| a.rules.statue && game.player_sees(a.pos)),

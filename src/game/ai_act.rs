@@ -58,6 +58,10 @@ impl Game {
         if self.act_while_pinned(idx) {
             return;
         }
+        // Webs: caught in one, it fights where it stands.
+        if self.act_while_webbed(idx) {
+            return;
+        }
         self.load_quickly(idx);
         // Consistency audit, finding 23: a weapon worse than its bare
         // hands is dropped (no time taken).

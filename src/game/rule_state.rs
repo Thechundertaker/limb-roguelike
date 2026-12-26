@@ -42,6 +42,8 @@ pub struct ActorRules {
     pub statue: bool,
     /// Aerie: it waits over a chasm until it sees someone (`aerie`).
     pub perched: bool,
+    /// Webs: the web that holds it (`webs`).
+    pub webbed: Option<(i32, i32)>,
     /// Its own turn count when it last called a star down (`starfall`).
     pub last_star: Option<u64>,
     /// Its own turn count when it last shook a young loose (`strange_flesh`).

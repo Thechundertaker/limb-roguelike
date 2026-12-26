@@ -850,8 +850,8 @@ floor you pick one of two themes at the stairs (see "Stairs"). The two
 always differ, and neither is the theme of the floor you are on. The roll
 depends on the run's seed, the floor number and the floors you took only.
 Floor 2 is always one of the mixed themes in the first table. From floor 3
-each of the two is a mixed theme half of the time, a single-type floor (the
-second table) a quarter, and a subtype floor (the third table) a quarter
+each of the two is a mixed theme two times in five, a single-type floor (the
+second table) two in five, and a subtype floor (the third table) one in five
 (Chig). A subtype floor comes once a run at most and never right after
 another (Chig), and not before its first floor; when none is left, their
 share goes to the mixed themes. Within a set the roll is even (guess).
@@ -891,6 +891,7 @@ and the sidebar say so ("Only arthropods live here.").
 | Tar Pits | Valleys with sides 14 to 20 and rough outlines, curved rows of giant ribs (`»`, solid), 1 to 3 pools of tar (`-`, brown) in three of four | Dinosaurs | Tar slows whoever doesn't fly |
 | Stronghold | Square-cornered rooms, three of five with rows of beds (`¬`, solid) | Humanoids | Half of those with hands start with gear. One dead end is the armoury (racks, `¶`, solid) with two extra pieces of gear |
 | Laboratory | Square-cornered rooms, four of five with rows of benches (`÷`, solid), three of five with broken glass (`"`, looks only) | Elementals, constructs and oddities | Twice the usual potions, organs as usual |
+| Webs | As Halls, sides 9 to 20, a grid of pillars 4 steps apart, webs (`x`, pale) between half of those side by side where a way round is left | Arthropods | Webs hold whoever steps in, creatures too |
 
 - **Getting up again.** What you kill on a Battlefield has a 25% chance
   (Chig) to lie still for 5 turns and get up in the body its type starts
@@ -917,6 +918,13 @@ and the sidebar say so ("Only arthropods live here.").
   chance (Chig) to start with a piece of gear, on top of the weapons some
   kinds always bring, so about three in five have something. It drops
   when they die, and is never a weapon that would make them hit softer.
+- **Webs.** A web holds whoever steps in or is shoved in, fliers too: no
+  steps, leaps or stairs, but bumps, shots and everything else work. At the
+  end of each turn after that there is a 40% chance to tear free (Chig), and
+  once whoever it held is out the web is gone. A body with two or more working
+  arthropod legs crosses freely, you too (Chig), and so does one without
+  substance (guess). Whoever is Burning burns the web they step into, or are
+  held by, and isn't held (Chig). Creatures it would hold walk round.
 
 **Subtype floors** (Chig) are for one narrow kind of creature, by a list of
 species or a family tag (`Theme::home`). Each comes at most once a run and
