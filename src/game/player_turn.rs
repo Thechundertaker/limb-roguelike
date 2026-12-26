@@ -78,6 +78,7 @@ impl Game {
             self.track_motion(0, before);
             self.strike_leavers(PLAYER_ID, before);
         }
+        self.notice_theft(); // Paradise: whose treasure was that
         self.actors[0].energy -= cost;
         // A turn of the player's own: they may be frozen solid again.
         self.actors[0].status.recovering = false;

@@ -224,6 +224,7 @@ impl Game {
             self.stock_armoury(r);
         }
         self.fill_special_rooms(special);
+        self.claim_special_goods();
     }
 
     /// Whether the player stands on the stairs.
@@ -379,7 +380,8 @@ impl Game {
         }
         let rot = rot.round() as u32;
         self.mulch += rot;
-        // Every tier 3 creature left alive follows the player down.
+        // Every tier 3 creature left alive follows the player down, unless it
+        // is calm.
         let stairs = self.player().pos;
         let steps = mapgen::walk_distances(&self.map, stairs);
         let arrival_steps = self.map.index(self.arrival).and_then(|i| steps[i]).unwrap_or(0);
@@ -397,7 +399,7 @@ impl Game {
             // or anything but the player, can't take the stairs: it stays.
             let gripped = a.rules.grab.held.iter().any(|g| g.by != PLAYER_ID);
             let stuck = a.swallowed() || gripped || a.rules.webbed.is_some();
-            if a.is_player() || a.body.intelligence_tier() < 3 || stuck {
+            if a.is_player() || a.body.intelligence_tier() < 3 || stuck || a.is_calm() {
                 rest.push(a);
                 continue;
             }
@@ -548,6 +550,7 @@ impl Game {
         a.rules.perched = false;
         a.rules.statue = false;
         a.rules.webbed = None;
+        a.rules.calm = false;
         a.unfed = true;
         let name = a.name();
         self.actors.push(a);

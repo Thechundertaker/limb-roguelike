@@ -301,6 +301,7 @@ the review that wrote them; they are listed under what they test.
 | Single-type floors 2: bars and pens, tar, armed creatures, potions | `single_type2_tests.rs` |
 | Webs: what they hold, burning them, walking over them | `webs_tests.rs` |
 | Warren: who fits its tunnels, growing too big inside | `warren_tests.rs` |
+| Paradise: who is calm, what turns a room, its treasures | `paradise_tests.rs` |
 | Subtype floors: who lives there, the Hive's alarm, statues, the dark | `subtype_tests.rs` |
 | Subtype floors 2: Wolf Den, roaming packs, Giants' Hall, Dragon Hoard | `subtype_floors_2_tests.rs` |
 | The choice between two floors at the stairs | `stairs_choice_tests.rs`, `src/theme.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |

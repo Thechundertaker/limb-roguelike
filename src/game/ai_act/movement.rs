@@ -192,7 +192,7 @@ impl Game {
 
     /// A step in a random direction, if one of a few tries is free; only
     /// onto tiles of `keep` if a room is given.
-    pub(super) fn random_step_in(&mut self, idx: usize, keep: Option<Room>) {
+    pub(in crate::game) fn random_step_in(&mut self, idx: usize, keep: Option<Room>) {
         let me = self.actors[idx].pos;
         for _ in 0..4 {
             let (dx, dy) = DIRECTIONS[self.rng.range(0, 7) as usize];

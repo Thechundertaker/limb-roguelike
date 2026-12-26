@@ -17,6 +17,7 @@ impl Game {
     pub(super) fn populate(&mut self, doors: &[mapgen::Door]) {
         let budget = self.group_budget();
         self.rules.hive_doors.clear();
+        self.rules.calm = Default::default();
         if self.theme == Theme::Hive {
             self.rules.hive_doors = doors.iter().map(|d| (d.a, d.b)).collect();
         }
@@ -108,6 +109,7 @@ impl Game {
         self.scatter_rocks();
         self.place_consumables();
         self.place_islet_find();
+        self.place_treasures();
     }
 
     /// Rocks: `ROCKS_PER_ROOM` in every room, each on a floor tile of its own
@@ -336,8 +338,10 @@ impl Game {
         let id = self.add_creature(kind.species, body, pos);
         let second_lives = self.has_second_lives();
         let statue = self.starts_as_statue(kind.species, kind.role);
+        let calm = self.starts_calm(kind.role, room);
         let a = self.actors.last_mut().expect("just added");
         a.rules.statue = statue;
+        a.rules.calm = calm;
         // The seal is not part of what the creature is worth.
         a.points = kind.points + picked.as_ref().map_or(0.0, |p| p.2);
         let name = picked.as_ref().map_or(kind.name, |p| p.1);
@@ -355,7 +359,11 @@ impl Game {
             a.proto = Some(std::sync::Arc::new(boss_proto.unwrap_or_else(|| proto.clone())));
         }
         a.mind.room = room;
-        self.start_dug_in(id); // creature batch 2: burrowers start dug in (GUESS)
+        // Creature batch 2: burrowers start dug in (GUESS), but a calm one has
+        // no reason to hide, and the player would walk into it.
+        if !calm {
+            self.start_dug_in(id);
+        }
         let a = self.actors.last_mut().expect("just added");
         a.mind.fixed = fixed_temperament(kind.role);
         a.mind.bound = matches!(kind.role, Role::Backfill | Role::FloorBoss);

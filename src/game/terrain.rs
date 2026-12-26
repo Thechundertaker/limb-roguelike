@@ -360,7 +360,8 @@ impl Game {
             | Tile::Bed
             | Tile::Rack
             | Tile::Bench
-            | Tile::Glass => return None,
+            | Tile::Glass
+            | Tile::Flowers => return None,
             Tile::Camera => return self.camera_note(pos),
             Tile::Machine => "It hums to itself.".to_string(),
             Tile::Window => "Shapes move behind it.".to_string(),
@@ -538,7 +539,7 @@ impl Game {
     pub(super) fn is_dry(&self, pos: (i32, i32)) -> bool {
         matches!(
             self.map.tile(pos.0, pos.1),
-            Tile::Floor | Tile::Stairs | Tile::Altar | Tile::Table | Tile::Plants | Tile::Glass
+            Tile::Floor | Tile::Stairs | Tile::Altar | Tile::Table | Tile::Plants | Tile::Glass | Tile::Flowers
         )
     }
 }

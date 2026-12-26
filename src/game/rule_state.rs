@@ -44,6 +44,9 @@ pub struct ActorRules {
     pub perched: bool,
     /// Webs: the web that holds it (`webs`).
     pub webbed: Option<(i32, i32)>,
+    /// Paradise: it leaves everyone alone until its room turns (`paradise`).
+    /// Ask `Actor::is_calm`.
+    pub calm: bool,
     /// Its own turn count when it last called a star down (`starfall`).
     pub last_star: Option<u64>,
     /// Its own turn count when it last shook a young loose (`strange_flesh`).
@@ -73,6 +76,8 @@ pub struct WorldRules {
     /// Hive: the pairs of rooms with a door between them (`hive`). Empty on
     /// other floors.
     pub hive_doors: Vec<(usize, usize)>,
+    /// Paradise: the treasures and the rooms that have turned (`paradise`).
+    pub calm: super::paradise::CalmWorld,
     /// Stars on their way down (`starfall`).
     pub stars: Vec<Star>,
 }

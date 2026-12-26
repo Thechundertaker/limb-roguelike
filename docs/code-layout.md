@@ -157,6 +157,8 @@ declares the files in the folder of its own name (`src/game/`).
   `src/tests/webs_tests.rs`. The Warren's tunnels are tiles that hold small
   bodies only (`map::Moves`), dug in `src/mapgen/warren.rs`; tests in
   `src/tests/warren_tests.rs`.
+- `src/game/paradise.rs`: Paradise's calm creatures and its treasures; tests in
+  `src/tests/paradise_tests.rs`.
 - `src/game/hive.rs`, `src/game/aerie.rs` and `src/game/statues.rs`: the
   special rules of the Hive, the Aerie and the Workshop; tests in
   `src/tests/subtype_tests.rs`.

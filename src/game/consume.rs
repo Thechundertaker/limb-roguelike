@@ -162,6 +162,10 @@ impl Game {
                     break;
                 }
                 seen |= !self.unseen(v);
+                let by = self.actors.get(thrower).filter(|_| !kind.good());
+                if let Some(room) = by.and_then(|by| self.calm_room(by, &self.actors[v])) {
+                    self.turn_room(room);
+                }
                 self.potion_effect(v, kind, c.potency, source, &cause);
             }
         }

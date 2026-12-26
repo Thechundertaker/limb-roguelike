@@ -66,15 +66,16 @@ impl Game {
         let Some(opt) = self.shot_options().into_iter().find(|o| o.shot == Shot::Natural(part)) else {
             return Vec::new();
         };
-        let mut v: Vec<(i32, i32, i32, u32)> = self
+        // A calm creature comes last: nobody means to break its peace.
+        let mut v: Vec<(bool, i32, i32, i32, u32)> = self
             .visible_enemies()
             .into_iter()
             .filter_map(|id| self.actor(id))
             .filter(|a| !a.allied() && self.shot_chance(&opt.attack, a.id).is_ok())
-            .map(|a| (distance(me, a.pos), a.pos.1, a.pos.0, a.id))
+            .map(|a| (a.is_calm(), distance(me, a.pos), a.pos.1, a.pos.0, a.id))
             .collect();
         v.sort();
-        v.into_iter().map(|t| t.3).collect()
+        v.into_iter().map(|t| t.4).collect()
     }
 
     /// Why the player can't act with any ability right now (held inside a
@@ -195,6 +196,9 @@ impl Game {
                 continue;
             }
             let Some(t) = self.natural_shot_targets(p.id).first().and_then(|&t| self.actor(t)) else { continue };
+            if t.is_calm() {
+                continue;
+            }
             let key = (distance(me.pos, t.pos), (t.pos.1, t.pos.0), p.id, t.id);
             if best.is_none_or(|b| key < b) {
                 best = Some(key);

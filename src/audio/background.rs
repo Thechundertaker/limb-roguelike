@@ -45,6 +45,7 @@ loops! {
     Machines: "floor-machines";
     Chamber: "floor-chamber";
     Saucer: "floor-saucer";
+    Garden: "floor-garden";
 }
 
 /// Which loop a floor has. GUESS: which themes share one.
@@ -65,6 +66,7 @@ fn floor_loop(theme: Theme) -> Loop {
         Theme::Caves | Theme::WolfDen | Theme::Warren => Loop::Caves,
         Theme::Undergrowth | Theme::Hive | Theme::Webs => Loop::Insects,
         Theme::Workshop | Theme::Laboratory => Loop::Machines,
+        Theme::Paradise => Loop::Garden,
         Theme::TheProof => Loop::Chamber,
         Theme::Freedom => Loop::Saucer,
     }

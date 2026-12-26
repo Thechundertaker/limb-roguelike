@@ -83,6 +83,8 @@ pub enum Tile {
     Bench,
     /// Broken glass (Laboratory): floor, but for its looks.
     Glass,
+    /// A bed of flowers (Paradise): floor, but for its looks.
+    Flowers,
     /// An egg in an arthropod boss's arena: solid until it hatches or the
     /// player smashes it (`game::boss_gimmicks`).
     Egg,
@@ -180,7 +182,7 @@ impl Tile {
             Tile::Bed => '\u{ac}',
             Tile::Rack => '\u{b6}',
             Tile::Bench => '\u{f7}',
-            Tile::Glass => '"',
+            Tile::Glass | Tile::Flowers => '"',
             Tile::Egg => '0',
             Tile::Pillar => '#',
             Tile::StockedRack => '\u{b6}',
@@ -221,6 +223,7 @@ impl Tile {
             Tile::Rack => "Weapon rack",
             Tile::Bench => "Workbench",
             Tile::Glass => "Broken glass",
+            Tile::Flowers => "Flowers",
             Tile::Egg => "Egg",
             Tile::Pillar => "Stone pillar",
             Tile::StockedRack => "Stocked weapon rack",
@@ -279,6 +282,7 @@ impl Tile {
             | Tile::Spring
             | Tile::Tar
             | Tile::Glass
+            | Tile::Flowers
             | Tile::Gate => true,
             Tile::Embers | Tile::Web => !moves.wary,
             Tile::Deep => moves.swims || moves.flies,
@@ -323,6 +327,7 @@ impl Tile {
             | Tile::Spring
             | Tile::Tar
             | Tile::Glass
+            | Tile::Flowers
             | Tile::Web
             | Tile::Tunnel
             | Tile::Gate => false,

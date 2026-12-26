@@ -112,7 +112,7 @@ impl Game {
         let auto =
             self.ability_rows().into_iter().find(|r| r.kind == AbilityKind::Stitch && r.mode == AbilityMode::Auto);
         let Some(row) = auto else { return 0 };
-        if self.ally_blocked(&row).is_some() || !self.visible_enemies().is_empty() {
+        if self.ally_blocked(&row).is_some() || !self.restless_enemies().is_empty() {
             return 0;
         }
         if self.stitch_horror().is_none() {
@@ -324,6 +324,7 @@ impl Game {
             && !a.is_player()
             && !a.allied()
             && !a.swallowed()
+            && !a.is_calm()
             && !self.out_of_sight(a)
             && distance(a.pos, you) <= ALLY_FIGHT_RANGE
     }

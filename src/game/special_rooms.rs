@@ -466,6 +466,9 @@ impl Game {
     pub(super) fn special_step(&mut self) {
         self.boss_gate_step();
         let pos = self.player().pos;
+        if let Some(warning) = self.treasure_warning(pos) {
+            self.message(warning.to_string());
+        }
         let line = match (self.known_prize_at(pos), self.altar_at(pos)) {
             (Some((_, prize)), _) => {
                 format!("A prize: {}. G takes it, and the others crumble. V compares them.", prize.name())

@@ -127,6 +127,8 @@ pub enum Place {
     /// Someone steps into a web, and tears free of it.
     WebCatches,
     WebTears,
+    /// A calm room of Paradise turns on the player.
+    ParadiseTurns,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

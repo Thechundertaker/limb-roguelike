@@ -89,7 +89,8 @@ fn slow_every_themed_floor_is_whole_on_foot() {
                     assert!(!near || tile == Tile::Floor || tile == Tile::Stairs, "{what}: the arrival is plain");
                 }
             }
-            let wet = [Theme::Flooded, Theme::Rifts, Theme::Aerie, Theme::WindingDeep, Theme::SacredGrove];
+            let wet =
+                [Theme::Flooded, Theme::Rifts, Theme::Aerie, Theme::WindingDeep, Theme::SacredGrove, Theme::Paradise];
             assert_eq!(gaps > 0, wet.contains(&theme), "{what}");
             let cover = match theme {
                 Theme::Overgrown => PLANT_COVER,
