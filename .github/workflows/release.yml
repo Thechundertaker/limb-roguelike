@@ -71,7 +71,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: dist/game-${{ needs.version.outputs.version }}-windows.zip
+          path: dist/proteusamphitheatrum-${{ needs.version.outputs.version }}-windows.zip
           if-no-files-found: error
 
   linux:
@@ -96,10 +96,10 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           mkdir smoke
-          tar -C smoke -xzf "dist/game-$VERSION-linux.tar.gz"
-          cd "smoke/game-$VERSION-linux"
+          tar -C smoke -xzf "dist/proteusamphitheatrum-$VERSION-linux.tar.gz"
+          cd "smoke/proteusamphitheatrum-$VERSION-linux"
           set +e
-          timeout 8 xvfb-run -a -s "-screen 0 1280x800x24" ./game
+          timeout 8 xvfb-run -a -s "-screen 0 1280x800x24" ./proteusamphitheatrum
           status=$?
           set -e
           # 124: still running when timeout stopped it, which is the pass.
@@ -111,7 +111,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: dist/game-${{ needs.version.outputs.version }}-linux.tar.gz
+          path: dist/proteusamphitheatrum-${{ needs.version.outputs.version }}-linux.tar.gz
           if-no-files-found: error
 
   publish:
@@ -138,6 +138,6 @@ jobs:
             set -- --generate-notes
           fi
           gh release create "$tag" \
-            "dist/game-$VERSION-windows.zip" \
-            "dist/game-$VERSION-linux.tar.gz" \
-            --target "$GITHUB_SHA" --title "Patch $VERSION" "$@"
+            "dist/proteusamphitheatrum-$VERSION-windows.zip" \
+            "dist/proteusamphitheatrum-$VERSION-linux.tar.gz" \
+            --target "$GITHUB_SHA" --title "Proteusamphitheātrum $VERSION" "$@"

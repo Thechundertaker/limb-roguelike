@@ -3,9 +3,9 @@
 #
 #   package-linux.sh <repo-dir> <version> [out-dir]
 #
-# Produces <out-dir>/game-<version>-linux.tar.gz (out-dir defaults to the
-# current directory) holding one folder, game-<version>-linux/, with the
-# stripped `game` binary, README.md, and CONTROLS.md / LICENSE /
+# Produces <out-dir>/proteusamphitheatrum-<version>-linux.tar.gz (out-dir defaults to the
+# current directory) holding one folder, proteusamphitheatrum-<version>-linux/, with the
+# stripped `proteusamphitheatrum` binary, README.md, and CONTROLS.md / LICENSE /
 # THIRD-PARTY-NOTICES.txt when the repo
 # has them. A tarball, not a zip, so the binary keeps its executable bit.
 #
@@ -36,15 +36,15 @@ export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$repo/target}
 export CARGO_INCREMENTAL=0
 
 cargo build --release --locked --manifest-path "$repo/Cargo.toml"
-bin=$CARGO_TARGET_DIR/release/game
+bin=$CARGO_TARGET_DIR/release/proteusamphitheatrum
 
-name=game-$version-linux
+name=proteusamphitheatrum-$version-linux
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/$name"
-cp "$bin" "$stage/$name/game"
-strip "$stage/$name/game"
-chmod 755 "$stage/$name/game"
+cp "$bin" "$stage/$name/proteusamphitheatrum"
+strip "$stage/$name/proteusamphitheatrum"
+chmod 755 "$stage/$name/proteusamphitheatrum"
 cp "$repo/README.md" "$stage/$name/"
 for optional in CONTROLS.md LICENSE THIRD-PARTY-NOTICES.txt; do
     if [ -f "$repo/$optional" ]; then

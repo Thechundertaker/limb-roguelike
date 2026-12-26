@@ -272,16 +272,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "game"
-version = "0.7.1"
-dependencies = [
- "kira",
- "macroquad",
- "rmp-serde",
- "serde",
-]
-
-[[package]]
 name = "glam"
 version = "0.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -756,6 +746,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "proteusamphitheatrum"
+version = "0.7.2"
+dependencies = [
+ "kira",
+ "macroquad",
+ "rmp-serde",
+ "serde",
 ]
 
 [[package]]

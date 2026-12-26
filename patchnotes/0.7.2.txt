@@ -1,0 +1,10 @@
+PATCH 0.7.2
+===========
+
+Changed
+-------
+
+- The game has a name: Proteusamphitheātrum. The menu and the window show it, and the downloads are named after it.
+- The program you start is now called proteusamphitheatrum.exe on Windows and proteusamphitheatrum on Linux, instead of game. If you have a shortcut to the old one, point it at the new one.
+- Your settings are found where they were. A saved run and high scores are kept beside the program, so to take them along, copy save.dat and scores.txt from the old folder into the new one.
+- Continual improvements to game stability and performance

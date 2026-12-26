@@ -1,4 +1,4 @@
-# game
+# Proteusamphitheātrum
 
 A desktop, grid-based, turn-based roguelike drawn in ASCII, where your body is
 your build. You start as a random handful of parts, and everything you fight
@@ -23,9 +23,11 @@ end a fight with is rarely the one you started it with. Written in Rust with
 
 On Windows or Linux you can skip the build: download the latest release
 from the [releases page](https://github.com/Thechundertaker/limb-roguelike/releases).
-On Windows, unzip `game-<version>-windows.zip` and run `game.exe`. On Linux,
-run `tar xzf game-<version>-linux.tar.gz`, `cd game-<version>-linux` and
-`./game` (needs glibc 2.34 or newer: Ubuntu 22.04+, Debian 12+, Fedora 35+).
+On Windows, unzip `proteusamphitheatrum-<version>-windows.zip` and run
+`proteusamphitheatrum.exe`. On Linux, run
+`tar xzf proteusamphitheatrum-<version>-linux.tar.gz`,
+`cd proteusamphitheatrum-<version>-linux` and `./proteusamphitheatrum` (needs glibc
+2.34 or newer: Ubuntu 22.04+, Debian 12+, Fedora 35+).
 
 To build it yourself:
 
@@ -59,7 +61,8 @@ remembered between runs and launches in a small `key=value` file:
 `$XDG_CONFIG_HOME/game/settings.txt` or `~/.config/game/settings.txt` on
 Linux, `~/Library/Application Support/game/settings.txt` on macOS,
 `%APPDATA%\game\settings.txt` on Windows (or `settings.txt` in the current
-folder if those can't be written). Delete it to reset.
+folder if those can't be written; `game` is the game's first name). Delete it
+to reset.
 
 ## More to read
 
