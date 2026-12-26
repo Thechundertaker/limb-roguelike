@@ -131,6 +131,20 @@ pub enum Place {
     ParadiseTurns,
     /// A creature stitches a loose limb on.
     Stitch,
+    /// The Coils are about to move, and move.
+    CoilsTense,
+    CoilsShift,
+    /// The hunter of a Bramble Maze, out of sight.
+    MazeRoar(Nearness),
+}
+
+/// How near something heard is, the farthest first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+pub enum Nearness {
+    Far,
+    Nearing,
+    Near,
+    Close,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

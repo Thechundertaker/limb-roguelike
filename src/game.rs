@@ -69,6 +69,9 @@ pub mod aerie; // subtype floors: the three special rules
 pub mod hive;
 pub mod loose_limbs;
 pub mod paradise;
+mod clouds;
+mod maze_hunter;
+mod coils;
 pub mod hunting_packs;
 pub mod second_life;
 pub mod garrison;

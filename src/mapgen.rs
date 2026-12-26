@@ -23,6 +23,9 @@ pub mod arenas;
 pub mod battlefield;
 pub mod caves;
 pub mod charnel_house;
+pub mod cloudtops;
+pub mod bramble_maze;
+pub mod coils;
 pub mod colosseum;
 pub mod crypts;
 pub mod dragon_hoard;
@@ -129,7 +132,8 @@ pub enum Outlines {
 /// A door: a gap dug through the rock between two neighbouring rooms.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Door {
-    /// The two rooms it joins (indices into `Layout::rooms`).
+    /// The two rooms it joins (indices into `Layout::rooms`). The same one
+    /// twice where it opens into the lanes of a Bramble Maze.
     pub a: usize,
     pub b: usize,
     /// How many tiles wide it is (2-4).
@@ -146,6 +150,8 @@ pub struct Layout {
     #[cfg_attr(not(test), allow(dead_code))]
     pub shapes: Vec<Shape>,
     pub doors: Vec<Door>,
+    /// Ways between rooms that are still solid (Coils).
+    pub shut: Vec<Door>,
     /// Where the player arrives, and the room it is in.
     pub start: (i32, i32),
     pub start_room: usize,
@@ -198,6 +204,9 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::Warren => warren::build,
         Theme::Paradise => paradise::build,
         Theme::CharnelHouse => charnel_house::build,
+        Theme::Cloudtops => cloudtops::build,
+        Theme::BrambleMaze => bramble_maze::build,
+        Theme::Coils => coils::build,
         Theme::Hive => hive::build,
         Theme::Aerie => aerie::build,
         Theme::Workshop => workshop::build,
@@ -512,49 +521,63 @@ pub fn cluster(rng: &mut Rng, plan: &ClusterPlan) -> Layout {
         if rooms.len() < count.0 {
             continue;
         }
-        let mut map = dig_rooms(&mut rooms);
-        // Doors along a random spanning tree of the neighbour graph, so
-        // every room is reachable, then a few more for loops.
-        let mut pairs: Vec<(usize, usize)> = Vec::new();
-        for i in 0..rooms.len() {
-            for j in i + 1..rooms.len() {
-                if facing(&rooms[i], &rooms[j]).len() >= FACING_MIN {
-                    pairs.push((i, j));
-                }
+        if let Some(lay) = join_rooms(rng, rooms, shapes, widths, pillars) {
+            return lay;
+        }
+    }
+}
+
+/// Rooms already placed made into a floor: dug, joined by doors of these
+/// `widths`, and given `pillars` if they are to have some, the arrival and
+/// the stairs. None if they don't all hang together.
+fn join_rooms(
+    rng: &mut Rng,
+    mut rooms: Vec<Room>,
+    shapes: Vec<Shape>,
+    widths: (usize, usize),
+    pillars: bool,
+) -> Option<Layout> {
+    let mut map = dig_rooms(&mut rooms);
+    // Doors along a random spanning tree of the neighbour graph, so
+    // every room is reachable, then a few more for loops.
+    let mut pairs: Vec<(usize, usize)> = Vec::new();
+    for i in 0..rooms.len() {
+        for j in i + 1..rooms.len() {
+            if facing(&rooms[i], &rooms[j]).len() >= FACING_MIN {
+                pairs.push((i, j));
             }
         }
-        for i in (1..pairs.len()).rev() {
-            pairs.swap(i, rng.range(0, i as i32) as usize);
-        }
-        let mut group: Vec<usize> = (0..rooms.len()).collect();
-        let mut doors = Vec::new();
-        for (i, j) in pairs {
-            let (gi, gj) = (group[i], group[j]);
-            if gi != gj {
-                for g in group.iter_mut().filter(|g| **g == gj) {
-                    *g = gi;
-                }
-            } else if !rng.percent(LOOP_DOOR_CHANCE) {
-                continue;
+    }
+    for i in (1..pairs.len()).rev() {
+        pairs.swap(i, rng.range(0, i as i32) as usize);
+    }
+    let mut group: Vec<usize> = (0..rooms.len()).collect();
+    let mut doors = Vec::new();
+    for (i, j) in pairs {
+        let (gi, gj) = (group[i], group[j]);
+        if gi != gj {
+            for g in group.iter_mut().filter(|g| **g == gj) {
+                *g = gi;
             }
-            doors.extend(dig_door_of(&mut map, rng, &facing(&rooms[i], &rooms[j]), (i, j), &[], widths));
-        }
-        if group.iter().any(|g| *g != group[0]) {
+        } else if !rng.percent(LOOP_DOOR_CHANCE) {
             continue;
         }
-        for r in rooms.iter_mut().filter(|_| pillars) {
-            add_pillars(&mut map, rng, r);
-        }
-        let start_room = rng.index(rooms.len());
-        let start = rooms[start_room].center();
-        let steps = walk_distances(&map, start);
-        let far = |r: &Room| map.index(r.center()).and_then(|i| steps[i]).unwrap_or(0);
-        let stairs_room =
-            (0..rooms.len()).filter(|i| *i != start_room).max_by_key(|i| far(&rooms[*i])).expect("two rooms");
-        let stairs = rooms[stairs_room].center();
-        map.set(stairs.0, stairs.1, Tile::Stairs);
-        return Layout { map, rooms, shapes, doors, start, start_room, stairs, stairs_room, armoury: None };
+        doors.extend(dig_door_of(&mut map, rng, &facing(&rooms[i], &rooms[j]), (i, j), &[], widths));
     }
+    if group.iter().any(|g| *g != group[0]) {
+        return None;
+    }
+    for r in rooms.iter_mut().filter(|_| pillars) {
+        add_pillars(&mut map, rng, r);
+    }
+    let start_room = rng.index(rooms.len());
+    let start = rooms[start_room].center();
+    let steps = walk_distances(&map, start);
+    let far = |r: &Room| map.index(r.center()).and_then(|i| steps[i]).unwrap_or(0);
+    let stairs_room = (0..rooms.len()).filter(|i| *i != start_room).max_by_key(|i| far(&rooms[*i])).expect("two rooms");
+    let stairs = rooms[stairs_room].center();
+    map.set(stairs.0, stairs.1, Tile::Stairs);
+    Some(Layout { map, rooms, shapes, doors, shut: Vec::new(), start, start_room, stairs, stairs_room, armoury: None })
 }
 
 /// 8-directional walking distance, on foot, from a tile to every tile it can

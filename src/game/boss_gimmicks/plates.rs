@@ -28,7 +28,7 @@ impl Game {
         Gimmick::Plates { plates: at.into_iter().zip(elements).collect(), next: 0 }
     }
 
-    fn shuffled<T>(&mut self, mut from: Vec<T>) -> Vec<T> {
+    pub(in crate::game) fn shuffled<T>(&mut self, mut from: Vec<T>) -> Vec<T> {
         let mut out = Vec::new();
         while !from.is_empty() {
             out.push(from.swap_remove(self.rng.index(from.len())));

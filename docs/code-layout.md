@@ -139,8 +139,9 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game/floor_ui.rs`: what the screens may know about a floor (the stairs'
   state, creatures in view, click-to-walk over explored tiles), so the UI
   cannot show what is hidden.
-- `src/game/last_seen.rs`: what the player last saw lying on each tile, which
-  is what remembered tiles show (tests in `src/tests/last_seen_tests.rs`).
+- `src/game/last_seen.rs`: what the player last saw lying on each tile, and
+  the tile itself where it has changed since (`known_tile`), which is what
+  remembered tiles show (tests in `src/tests/last_seen_tests.rs`).
 - `src/theme.rs`: the floor themes: which two the stairs offer, their names
   and who lives there (`Home`).
 - `src/mapgen.rs`: floor generation: room clusters, doors, pillars, the start
@@ -162,6 +163,9 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game/loose_limbs.rs`: the Charnel House's loose limbs, which its undead
   stitch on as a zombie does (`src/game/natural_rules.rs`); tests in
   `src/tests/charnel_house_tests.rs`.
+- `src/game/clouds.rs`, `src/game/maze_hunter.rs` and `src/game/coils.rs`: the
+  drifting clouds of Cloudtops, the loner that hunts you through the Bramble
+  Maze, and the ways that close and open in the Coils, each with its tests.
 - `src/game/hive.rs`, `src/game/aerie.rs` and `src/game/statues.rs`: the
   special rules of the Hive, the Aerie and the Workshop; tests in
   `src/tests/subtype_tests.rs`.

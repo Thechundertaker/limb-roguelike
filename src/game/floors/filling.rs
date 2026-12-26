@@ -38,6 +38,9 @@ impl Game {
         if over_chasm {
             aside = self.rooms_with_chasm(&open);
         }
+        if self.theme == Theme::BrambleMaze {
+            aside = self.longest_walk_to(&open).into_iter().collect();
+        }
         let aside = if aside.is_empty() { &open } else { &aside };
         let loner_room = (!aside.is_empty()).then(|| self.pick(aside));
         let pool: Vec<usize> =
@@ -52,6 +55,7 @@ impl Game {
                 let ids = out.map_or_else(|| self.spawn_group(&loner, r, 1), |id| vec![id]);
                 for id in &ids {
                     self.give_name(*id, 0);
+                    self.loose_hunter(*id);
                 }
                 self.form_pack(ids);
                 continue;
@@ -234,11 +238,11 @@ impl Game {
             .filter(|t| self.map.tile(t.0, t.1) == Tile::Floor && !self.map.islets.contains(t))
     }
 
-    /// Tiles of a room a creature may start on: free floor (not the stairs)
-    /// and tall plants.
+    /// Tiles of a room a creature may start on: free floor (not the stairs),
+    /// tall plants and clouds.
     pub(super) fn free_tiles(&self, room: usize) -> Vec<(i32, i32)> {
         let ground = |t: &(i32, i32)| {
-            matches!(self.map.tile(t.0, t.1), Tile::Floor | Tile::Plants) && !self.map.islets.contains(t)
+            matches!(self.map.tile(t.0, t.1), Tile::Floor | Tile::Plants | Tile::Cloud) && !self.map.islets.contains(t)
         };
         self.hiding_tiles(self.rooms[room].tiles().into_iter().filter(|t| ground(t) && !self.occupied(*t)).collect())
     }

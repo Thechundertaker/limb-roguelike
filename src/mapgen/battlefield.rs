@@ -101,7 +101,8 @@ pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
     let (start, stairs) = (rooms[start_room].center(), rooms[stairs_room].center());
     map.set(stairs.0, stairs.1, Tile::Stairs);
     let shapes = vec![Shape::Rect; rooms.len()];
-    let mut lay = Layout { map, rooms, shapes, doors, start, start_room, stairs, stairs_room, armoury: None };
+    let mut lay =
+        Layout { map, rooms, shapes, doors, shut: Vec::new(), start, start_room, stairs, stairs_room, armoury: None };
     // The walled rooms can cut the field in two.
     if !walkable_whole(&lay) {
         return None;

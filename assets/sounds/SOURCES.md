@@ -14,7 +14,7 @@ uses which is in `src/audio/background.rs`. They end where they begin. None need
 | `voice-*`, `step-water-*`, `step-tar-*`, `drink-*`, `eat-*`, `flesh-*`, `spring-*`, `alarm-*`, `grow-*`, `evolve-*`, `heal-*`, `accept-*` | Generated the same way | Model and code Apache 2.0 |
 | `alien-*` | Generated the same way, most of them mixed from two recordings | Model and code Apache 2.0 |
 | `floor-*` | Generated the same way | Model and code Apache 2.0 |
-| `paradise-*`, `web-*`, `tunnel-*`, `step-earth-*`, `stitch-*` | Generated the same way, then cut and mixed | Model and code Apache 2.0 |
+| `paradise-*`, `web-*`, `tunnel-*`, `step-earth-*`, `stitch-*`, `coils-*`, `maze-roar-*` | Generated the same way, then cut and mixed | Model and code Apache 2.0 |
 | `handle-*`, `equip-*`, `reload-*`, `stairs-open-*` | Kenney, RPG Audio: `handleSmallLeather`, `dropLeather`, `drawKnife`, `clothBelt`, `cloth3`, `metalLatch`, `metalClick`, `doorOpen` | CC0 |
 | `step-stone-*`, `step-plants-*`, `step-embers-*`, `step-glass-*`, `shatter-*` | Kenney, Impact Sounds: `footstep_concrete`, `footstep_grass`, `footstep_snow`, `impactGlass_light`, `impactGlass_medium` | CC0 |
 | `seal-*`, `crumble-*`, `shrine-*`, `descend-*` | Mixed for this game from Kenney, Impact Sounds: `impactMining`, `impactBell_heavy`, `footstep_concrete` | CC0 |

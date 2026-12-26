@@ -109,6 +109,14 @@ pub enum Tile {
     /// A low tunnel through the rock between two rooms (Warren): only small
     /// bodies fit. Nobody sees or shoots through it.
     Tunnel,
+    /// A cloud that drifts across a hall (Cloudtops, `game::clouds`): anyone
+    /// walks through it, but sight and shots don't pass.
+    Cloud,
+    /// What the Bramble Maze has for walls: solid.
+    Hedge,
+    /// What the Coils have for walls: solid until the coils shift
+    /// (`game::coils`).
+    Coil,
 }
 
 /// What a body can cross besides plain ground (`Body::moves`).
@@ -193,6 +201,10 @@ impl Tile {
             // Threads that cross, and a low arch.
             Tile::Web => 'x',
             Tile::Tunnel => 'n',
+            // A puff, thorns as thick as a wall, and a scale.
+            Tile::Cloud => '\u{ba}',
+            Tile::Hedge => '#',
+            Tile::Coil => '(',
         }
     }
 
@@ -233,6 +245,9 @@ impl Tile {
             Tile::Window => "Dark glass",
             Tile::Web => "Web",
             Tile::Tunnel => "Low tunnel",
+            Tile::Cloud => "Cloud",
+            Tile::Hedge => "Thorn hedge",
+            Tile::Coil => "Wall of scales",
         }
     }
 
@@ -271,7 +286,9 @@ impl Tile {
             | Tile::StockedRack
             | Tile::Camera
             | Tile::Machine
-            | Tile::Window => false,
+            | Tile::Window
+            | Tile::Hedge
+            | Tile::Coil => false,
             Tile::Floor
             | Tile::Plate
             | Tile::Stairs
@@ -283,6 +300,7 @@ impl Tile {
             | Tile::Tar
             | Tile::Glass
             | Tile::Flowers
+            | Tile::Cloud
             | Tile::Gate => true,
             Tile::Embers | Tile::Web => !moves.wary,
             Tile::Deep => moves.swims || moves.flies,
@@ -313,7 +331,9 @@ impl Tile {
             | Tile::StockedRack
             | Tile::Camera
             | Tile::Machine
-            | Tile::Window => true,
+            | Tile::Window
+            | Tile::Hedge
+            | Tile::Coil => true,
             Tile::Floor
             | Tile::Plate
             | Tile::Stairs
@@ -330,13 +350,15 @@ impl Tile {
             | Tile::Flowers
             | Tile::Web
             | Tile::Tunnel
+            | Tile::Cloud
             | Tile::Gate => false,
         }
     }
 
     /// Whether sight and shots pass over it.
     pub fn is_open(self) -> bool {
-        self == Tile::Bars || !self.is_solid() && !matches!(self, Tile::Plants | Tile::Gate | Tile::Tunnel)
+        self == Tile::Bars
+            || !self.is_solid() && !matches!(self, Tile::Plants | Tile::Cloud | Tile::Gate | Tile::Tunnel)
     }
 }
 
@@ -508,6 +530,14 @@ impl Map {
     pub fn set(&mut self, x: i32, y: i32, tile: Tile) {
         if x > 0 && y > 0 && x < self.width - 1 && y < self.height - 1 {
             self.tiles[(y * self.width + x) as usize] = tile;
+        }
+    }
+
+    /// Turn all the rock into another solid tile, the outer edge too.
+    pub fn rewall(&mut self, tile: Tile) {
+        debug_assert!(tile.is_solid(), "the edge must stay closed");
+        for t in self.tiles.iter_mut().filter(|t| **t == Tile::Wall) {
+            *t = tile;
         }
     }
 

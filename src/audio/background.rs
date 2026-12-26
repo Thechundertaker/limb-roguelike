@@ -46,6 +46,8 @@ loops! {
     Chamber: "floor-chamber";
     Saucer: "floor-saucer";
     Garden: "floor-garden";
+    Sky: "floor-sky";
+    Coils: "floor-coils";
 }
 
 /// Which loop a floor has. GUESS: which themes share one.
@@ -58,7 +60,9 @@ fn floor_loop(theme: Theme) -> Loop {
         | Theme::Stronghold
         | Theme::Menagerie
         | Theme::GiantsHall => Loop::Halls,
-        Theme::Wilds | Theme::Overgrown | Theme::SacredGrove | Theme::HuntingGrounds => Loop::Woods,
+        Theme::Wilds | Theme::Overgrown | Theme::SacredGrove | Theme::HuntingGrounds | Theme::BrambleMaze => {
+            Loop::Woods
+        }
         Theme::Crypts | Theme::Haunt | Theme::Battlefield | Theme::CharnelHouse => Loop::Tombs,
         Theme::Foundry | Theme::DragonHoard | Theme::TarPits => Loop::Fire,
         Theme::Flooded | Theme::WindingDeep => Loop::Water,
@@ -67,6 +71,8 @@ fn floor_loop(theme: Theme) -> Loop {
         Theme::Undergrowth | Theme::Hive | Theme::Webs => Loop::Insects,
         Theme::Workshop | Theme::Laboratory => Loop::Machines,
         Theme::Paradise => Loop::Garden,
+        Theme::Cloudtops => Loop::Sky,
+        Theme::Coils => Loop::Coils,
         Theme::TheProof => Loop::Chamber,
         Theme::Freedom => Loop::Saucer,
     }

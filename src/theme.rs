@@ -99,6 +99,12 @@ themes! {
     Paradise, "Paradise", Single;
     /// Heaps of bones and loose limbs, which the undead stitch on.
     CharnelHouse, "Charnel House", Single;
+    /// Wide halls open to the sky, with clouds that drift through them.
+    Cloudtops, "Cloudtops", Single;
+    /// A maze of thorns, where the creature that hunts alone comes for you.
+    BrambleMaze, "Bramble Maze", Single;
+    /// Rooms with walls of scales, whose doors close and open.
+    Coils, "Coils", Single;
     /// Many small round cells, whose creatures call the next rooms.
     Hive, "Hive", Subtype;
     /// Chasms in nearly every room, the loner over one of them.
@@ -312,6 +318,11 @@ impl Theme {
                 "Paradise: gardens in bloom, and nobody minds you. Hurt one, or take their treasure, and they will."
             }
             Theme::CharnelHouse => "Charnel House: heaps of bones, and loose limbs that the dead stitch on.",
+            Theme::Cloudtops => {
+                "Cloudtops: wide halls open to the sky. Clouds drift through, and hide what is in them."
+            }
+            Theme::BrambleMaze => "Bramble Maze: thorns on every side. Something in here already knows where you are.",
+            Theme::Coils => "Coils: the walls are scales, and warm. They move: a way in may not be a way out.",
             Theme::Hive => "The walls hum. This is a hive: hurt one, and the next rooms come running.",
             Theme::Aerie => "Wind blows up from below. This is an aerie: ledges over chasms, and birds.",
             Theme::Workshop => "Rows of pillars, rows of statues. This is a workshop, and they are not all statues.",
@@ -355,6 +366,9 @@ impl Theme {
             Theme::Warren => "Earth chambers, tunnels for the small.",
             Theme::Paradise => "Gardens, treasure, and calm creatures.",
             Theme::CharnelHouse => "Bone heaps, loose limbs, undead who use them.",
+            Theme::Cloudtops => "Wide halls, clouds that drift and hide.",
+            Theme::BrambleMaze => "A maze of thorns, and one hunter after you.",
+            Theme::Coils => "Walls of scales that move every 40 turns.",
             Theme::Hive => "Small round cells. Hurt one, and more come.",
             Theme::Aerie => "Ledges over chasms in nearly every room.",
             Theme::Workshop => "Rows of pillars, statues that wake.",
@@ -395,6 +409,9 @@ impl Theme {
             Theme::Warren => "Only mundane animals live here.",
             Theme::Paradise => "Only celestials live here.",
             Theme::CharnelHouse => "Only undead live here.",
+            Theme::Cloudtops => "Only celestials live here.",
+            Theme::BrambleMaze => "Only mythic beasts live here.",
+            Theme::Coils => "Only dragons and serpents live here.",
             Theme::Hive => "Ants, bees, wasps and termites.",
             Theme::Aerie => "Birds of every sort live here.",
             Theme::Workshop => "Constructs live here.",
@@ -446,6 +463,9 @@ impl Theme {
             Theme::Warren => Home::Only(Group::Mundane),
             Theme::Paradise => Home::Only(Group::Celestial),
             Theme::CharnelHouse => Home::Only(Group::Undead),
+            Theme::Cloudtops => Home::Only(Group::Celestial),
+            Theme::BrambleMaze => Home::Only(Group::MythicBeast),
+            Theme::Coils => Home::Only(Group::Serpent),
             Theme::Hive => Home::Kin(Kin::Species(HIVE_KIN), Group::Arthropod),
             Theme::Aerie => Home::Kin(Kin::Family(CreatureFamily::Bird), Group::MythicBeast),
             Theme::Workshop => Home::Kin(Kin::Family(CreatureFamily::Construct), Group::Oddity),
@@ -472,6 +492,9 @@ impl Theme {
             Theme::Warren => Some("Low tunnels join its rooms, and only bodies of size 1 and 2 fit through, yours included. Doors still lead to every room."),
             Theme::Paradise => Some("Its creatures are calm, and fight nobody, until you hurt one or take the treasure of their room. Then everyone who belongs to that room comes for you, and the other rooms stay calm. Four rooms have a piece of gear lying in the open, better than what lies about elsewhere. What lies in a nest or a vault is their room's treasure too. The guardian and the creature that hunts alone are never calm."),
             Theme::CharnelHouse => Some("About ten loose limbs, hands, feet and extras lie about. Any undead with a free slot goes for one it sees within 6 tiles and stitches it on, unless somebody it fights stands next to it. One you cut a limb off can do the same. What it stitched on drops whole when it dies. Take them first, or mulch them."),
+            Theme::Cloudtops => Some("Clouds hide what is in them, as tall plants do, and nobody shoots through one. They all drift the same way, a tile every 2 turns, and come back in at the other side of their room. Walk along with one and you stay hidden. The room with the stairs has none."),
+            Theme::BrambleMaze => Some("The creature that hunts alone always knows where you are. It starts far off and comes for you from your first turn, however weak or strong you are. You hear it roar, and the log tells how near it is. The other creatures let it pass."),
+            Theme::Coils => Some("Every 40 turns the coils shift: about a third of the ways between rooms close, and as many open elsewhere. The log warns you 3 turns ahead. Every room can still be reached, and nothing closes on anyone standing in the way. The first ways into the room you arrive in and the room with the stairs never close, and a special room keeps its one way in."),
             Theme::Hive => Some("Hurt one, and everything that belongs to its room and the rooms next door comes for you. Those who come call nobody else. The guardian is a queen or a king with a swarm of workers, who all carry seals. They stay by the stairs, but hurting one of them calls the rooms next door."),
             Theme::Aerie => Some("The creature that hunts alone starts out over a chasm, where you can't reach it on foot, and comes for you once it sees you."),
             Theme::Workshop => Some("Its constructs stand still as statues until you are within 3 tiles in plain sight, or something hits one. A hit also wakes those within 3 tiles of it. The guardian, a vault's guard and the creature that hunts alone are awake."),
@@ -610,7 +633,12 @@ mod tests {
             let own = Theme::ALL.iter().filter(|t| t.set() == Set::Single && t.home() == Home::Only(g)).count();
             // Ten more are on their way (Chig, 2026-12-26), a second one for each.
             let want = match g {
-                Group::Arthropod | Group::Mundane | Group::Undead => 2,
+                Group::Arthropod
+                | Group::Mundane
+                | Group::Undead
+                | Group::Celestial
+                | Group::MythicBeast
+                | Group::Serpent => 2,
                 _ => 1,
             };
             assert_eq!(own, want, "{}", g.name());

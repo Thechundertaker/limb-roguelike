@@ -66,6 +66,9 @@ hints! {
     Tar, "tar", "Tar makes you 40 slower while you stand in it, and creatures too, unless they fly.";
     Web, "web", "Webs hold whoever steps in, creatures too. Arthropod legs cross them, and fire burns them.";
     Tunnel, "tunnel", "A low tunnel. Only bodies of size 1 and 2 fit through, and they can come out behind you.";
+    Cloud, "cloud", "Clouds hide what stands deep in them, you too, and drift. Walk along to stay hidden.";
+    MazeHunter, "maze_hunter", "The roar is a creature that always knows where you are. The log tells how near it is.";
+    Coils, "coils", "Ways here close and open every 40 turns. You are warned first. All rooms stay in reach.";
     Calm, "calm", "Pale ones are calm until you hurt one or take their treasure. Then their room attacks.";
     Charnel, "charnel", "Undead here stitch on the loose limbs they find. Take or mulch them before they do.";
     Riser, "riser", "A grey corpse will get up again where it lies, at half health. Be ready, or be gone.";
@@ -187,6 +190,9 @@ impl HintWatch {
             Hint::Tar => sees_tile(game, |t| t == Tile::Tar),
             Hint::Web => sees_tile(game, |t| t == Tile::Web),
             Hint::Tunnel => sees_tile(game, |t| t == Tile::Tunnel),
+            Hint::Cloud => sees_tile(game, |t| t == Tile::Cloud),
+            Hint::MazeHunter => game.has_heard_hunter(),
+            Hint::Coils => game.theme == Theme::Coils,
             Hint::Calm => game.actors.iter().any(|a| a.is_calm() && game.player_sees(a.pos)),
             Hint::Charnel => {
                 game.theme == Theme::CharnelHouse && game.floor.iter().any(|(pos, _)| game.player_sees(*pos))

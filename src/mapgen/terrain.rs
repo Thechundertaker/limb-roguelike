@@ -193,14 +193,22 @@ pub(super) fn add_plants(
         if placed >= want {
             break;
         }
-        placed += plant_room(lay, rng, r, plain, cover) as usize;
+        placed += patch_room(lay, rng, r, plain, cover, Tile::Plants) as usize;
     }
     placed > 0
 }
 
-/// Patches in one room until they cover the share of it that was rolled,
-/// never more than the most. True if it took at least the least.
-pub(super) fn plant_room(lay: &mut Layout, rng: &mut Rng, room: usize, plain: &[bool], cover: (i32, i32)) -> bool {
+/// Patches of a tile that can be walked through, in one room, until they cover
+/// the share of it that was rolled, never more than the most. True if it took
+/// at least the least.
+pub(super) fn patch_room(
+    lay: &mut Layout,
+    rng: &mut Rng,
+    room: usize,
+    plain: &[bool],
+    cover: (i32, i32),
+    tile: Tile,
+) -> bool {
     let r = lay.rooms[room];
     let share = |percent: i32| (r.area() * percent / 100) as usize;
     let want = share(rng.range(cover.0, cover.1));
@@ -219,7 +227,7 @@ pub(super) fn plant_room(lay: &mut Layout, rng: &mut Rng, room: usize, plain: &[
         return false;
     }
     for t in grown {
-        lay.map.set(t.0, t.1, Tile::Plants);
+        lay.map.set(t.0, t.1, tile);
     }
     true
 }

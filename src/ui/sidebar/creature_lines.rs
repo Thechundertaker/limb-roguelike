@@ -289,6 +289,10 @@ pub(super) fn enemy_mind_lines(game: &Game, a: &Actor, width: f32) -> Vec<Line> 
         out.extend(wrapped_lines(text, width, TEXT_COLOR, usize::MAX));
         return out;
     }
+    if game.is_maze_hunter(a) {
+        let text = "Hunts you, and always knows where you are.";
+        out.extend(wrapped_lines(text, width, WARN_COLOR, usize::MAX));
+    }
     if a.rules.alarmed > 0 {
         let by = if game.theme == crate::theme::Theme::Paradise { "Its peace is broken" } else { "Called by the hive" };
         out.push(Line::new(format!("{by}: it comes for you."), WARN_COLOR));
@@ -556,7 +560,7 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
             out.extend(wrap_items(&parts, width, 1));
         }
         None => {
-            let t = game.map.tile(pos.0, pos.1);
+            let t = game.known_tile(pos);
             // Out of view, what follows is what the player remembers.
             let note = if in_view { format!("{away} away") } else { format!("{away} away, not in view") };
             // Plain floor goes by its room's name where that says more.

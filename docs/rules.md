@@ -895,6 +895,9 @@ and the sidebar say so ("Only arthropods live here.").
 | Warren | Rough outlines, sides 8 to 16, lumps of rock in the larger ones; low tunnels (`n`, brown) through the rock between rooms, most of them where there is no door | Mundane animals | Only bodies of size 1 and 2 fit the tunnels |
 | Paradise | As Halls, sides 10 to 20, 2 to 6 trees in bloom (`¥`, pink) and beds of flowers (`"`, looks only) in most, a pool in one of four | Celestials | Calm until you hurt one or take their room's treasure |
 | Charnel House | As Halls, sides 8 to 18, 2 to 6 heaps of bones (`§`, solid) in most | Undead | About ten loose limbs lie about, and any undead with a free slot stitches them on |
+| Cloudtops | As Halls, sides 13 to 20, clouds (`º`, pale) over 20 to 32% of most rooms, none in the stairs room and two dead ends | Celestials | The clouds drift, and hide what is in them |
+| Bramble Maze | 12 to 15 square-cornered clearings, sides 8 or 13, in a maze of lanes 3 wide with many loops between thorn hedges (`#`, green) | Mythic beasts | The loner starts far off, always knows where you are and comes for you |
+| Coils | 14 to 18 round rooms in rows, 10 to 17 wide and 8 to 13 high, with walls of scales (`(`, green) | Dragons and serpents | Every 40 turns some ways between rooms close and others open |
 
 - **Getting up again.** What you kill on a Battlefield has a 25% chance
   (Chig) to lie still for 5 turns and get up in the body its type starts
@@ -951,6 +954,26 @@ and the sidebar say so ("Only arthropods live here.").
   have no tunnels. Sight and shots don't pass (guess). One that grows too big
   inside can only step back toward open ground, a knockback stops at a tunnel
   the body doesn't fit, and what is dropped in one lands on the nearest floor.
+- **Clouds.** They block sight and shots as tall plants do, and anyone walks
+  through (Chig). All of them drift the same way, along a row or a column, one
+  tile every 2 turns, and come back in at the other side of their room (Chig).
+  They cover plain floor only and never leave their room (guess). You don't
+  remember where they were.
+- **The hunter in the maze.** A Bramble Maze's loner starts in the clearing that
+  is the longest walk from you. From your first turn it comes for you, wherever
+  you are and however strong (Chig), and doesn't dig in or pose as gear on the way. A
+  creature that hits it comes first, but the others let it pass (guess). It roars on your first turn, whenever it has
+  come nearer, and every 20 turns, but not while you see it, and the log says
+  whether it is far off (over 60 steps), has your scent (over 30), is not far
+  off (over 12) or is just behind the hedges (guess, all of these). This is the
+  one creature you hear before you see it.
+- **Shifting coils.** Every 40 turns on the floor about a third of the ways
+  between rooms close and as many open elsewhere; the log warns 3 turns ahead
+  (Chig). Every room can always be reached and no way closes on anyone (Chig).
+  The first ways into the arrival room and the stairs room never close, and a
+  special room keeps its only one. What lies in a way that closes lands on
+  the nearest floor. A way that changed out of your sight looks as you
+  last saw it, and a clicked walk stops there.
 
 **Subtype floors** (Chig) are for one narrow kind of creature, by a list of
 species or a family tag (`Theme::home`). Each comes at most once a run and
@@ -2249,7 +2272,7 @@ as you arrive, the cameras you read, their offer and what follows your
 answer (GUESS, which of these are heard).
 
 Every floor has a quiet background that repeats, chosen by the floor's theme
-alone, so it tells you nothing the map doesn't. The 30 themes share ten of
+alone, so it tells you nothing the map doesn't. The 33 themes share twelve of
 them (GUESS), and the aliens' two places have one each. It fades over at the stairs, plays on under the main menu, and
 stops when you die. The game is silent while you are in another window.
 
