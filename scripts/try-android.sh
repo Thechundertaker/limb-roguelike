@@ -42,6 +42,8 @@ running() { adb shell pidof "$app"; }
 
 adb uninstall "$app" >/dev/null 2>&1 || true
 adb install "$apk"
+# Android's own "Viewing full screen" note would take the first taps.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 start
 sleep 5
@@ -52,6 +54,7 @@ adb shell input keyevent KEYCODE_DPAD_DOWN
 adb shell input keyevent KEYCODE_ENTER
 sleep 1
 shot menu
+# "Start" is chosen already.
 adb shell input keyevent KEYCODE_ENTER
 sleep 1
 for _ in 1 2 3; do tap 100 930; done
@@ -78,10 +81,16 @@ sleep 2
 adb shell am kill "$app"
 sleep 1
 if running; then fail "The game wasn't ended."; fi
+# Only a virtual phone lets anyone look into an app's folder.
+if adb root >/dev/null 2>&1 && adb wait-for-device && [ "$(adb shell id -u)" = 0 ]; then
+    adb shell ls -l "/data/data/$app/files/.config/game/save.dat" || fail "The run wasn't saved."
+fi
 start
 sleep 3
 shot started-again
 running >/dev/null || fail "The game didn't start again."
-adb shell run-as "$app" ls files 2>/dev/null || true
+# "Continue" is chosen when there is a saved run.
+adb shell input keyevent KEYCODE_ENTER
+shot continued
 if adb logcat -d | grep -E "FATAL EXCEPTION|panicked at"; then fail "It crashed."; fi
 echo "It runs."
