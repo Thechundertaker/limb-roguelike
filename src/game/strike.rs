@@ -400,6 +400,9 @@ impl Game {
         let room = p.max_hp() - p.hp;
         let healed = amount.min(room).max(0);
         p.hp += healed;
+        if idx != 0 {
+            self.note_limbs(idx); // a knocked-out alien part works again; the player's wait for their turn's end
+        }
         if room <= 0 {
             format!("The {} mends {what}, but it is already whole.", e.name())
         } else {

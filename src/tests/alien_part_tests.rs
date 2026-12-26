@@ -4,6 +4,7 @@
 
 use crate::body::*;
 use crate::creatures::alien_parts::*;
+use crate::element::Element;
 use crate::game::special_rooms::{SpecialKind, SpecialRoom};
 use crate::game::{AbilityKind, AbilityMode, Action, Cut, Game, Operation, Source, Species, PLAYER_ID};
 use crate::map::{Room, Tile};
@@ -129,6 +130,18 @@ fn no_damage_destroys_one_on_the_player_or_a_creature() {
         let p = g.actors[idx].body.part(vents).unwrap();
         assert_eq!((p.hp, p.disabled), (p.max_hp(), false), "a heal brings it back");
     }
+}
+
+#[test]
+fn an_element_that_mends_a_creatures_part_switches_it_back_on_at_once() {
+    let mut g = arena();
+    let rat = spawn(&mut g, Species::Rat, (5, 4));
+    let vents = graft(&mut g, rat, &SPORE_VENTS, None);
+    hurt(&mut g, rat, vents, 500);
+    assert!(g.actors[rat].body.part(vents).unwrap().disabled);
+    g.elem_mend(rat, vents, Element::Fire, 2, "its spore vents");
+    let p = g.actors[rat].body.part(vents).unwrap();
+    assert_eq!((p.hp, p.disabled), (2, false));
 }
 
 #[test]

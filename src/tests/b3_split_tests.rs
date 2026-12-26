@@ -2,10 +2,11 @@
 //! spot (src/game/splitting.rs).
 
 use crate::body::{Body, PartId, HUMAN_HAND};
+use crate::creatures::alien_parts::SPORE_VENTS;
 use crate::creatures::oddities_b3::{self as od3, DANCING_SWORD_BLADE, HEEL_VEIN, QUICKSILVER_BODY};
 use crate::game::{Action, Game, Species};
 use crate::map::Tile;
-use crate::test_util::{all_of, human_game, index, logged, player_attack, toughen};
+use crate::test_util::{all_of, graft, human_game, index, logged, player_attack, toughen};
 
 const ME: (i32, i32) = (3, 4);
 const THERE: (i32, i32) = (4, 4);
@@ -23,6 +24,25 @@ fn vs(seed: u64, species: Species, me: impl FnOnce(&mut Game) -> Option<Body>) -
     g.actors[1].energy = -1_000_000_000;
     g.log.clear();
     (g, id)
+}
+
+#[test]
+fn a_knocked_out_alien_part_works_in_the_copy_that_revives_it() {
+    let (mut g, ooze) = vs(1, Species::QuicksilverOoze, |g| Some(od3::dancing_sword(g.ids())));
+    let vents = graft(&mut g, 1, &SPORE_VENTS, None);
+    g.actors[1].body.damage(vents, 500);
+    g.note_limbs(1);
+    let state = |g: &Game, idx: usize| {
+        let p = g.actors[idx].body.parts.iter().find(|p| p.is_alien()).expect("nothing destroys it");
+        (p.hp, p.disabled)
+    };
+    assert_eq!(state(&g, 1), (0, true));
+    let body_part = all_of(&g.actors[1].body, &QUICKSILVER_BODY)[0];
+    let atk = player_attack(&g, &DANCING_SWORD_BLADE);
+    assert!(strike_until_hit(&mut g, ooze, atk, body_part, 200));
+    assert_eq!(g.actors.len(), 3, "it split: {:#?}", g.log);
+    assert_eq!(state(&g, 1), (0, true), "the original's stays out");
+    assert_eq!(state(&g, 2), (1, false), "the copy's has HP, so it works");
 }
 
 /// Attacks `target` (aimed at `part`) until a hit lands or `tries` run
