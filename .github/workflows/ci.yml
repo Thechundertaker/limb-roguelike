@@ -55,10 +55,6 @@ jobs:
   # The app is built like the released one, plus the virtual phone's processor,
   # and must still be running after a few taps.
   android:
-    strategy:
-      fail-fast: false
-      matrix:
-        try: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -94,15 +90,13 @@ jobs:
           script: scripts/try-android.sh dist/*.apk shots
 
       - name: Print two screens (temporary)
-        if: matrix.try == 1
         run: |
           for f in map new-look continued; do
-            convert "shots/$f.png" -resize 800x -colors 32 "$f.gif"
-            echo "SHOT $f $(base64 -w0 "$f.gif")"
+            echo "SHOT $f $(base64 -w0 "shots/$f.png")"
           done
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-screens-${{ matrix.try }}
+          name: android-screens
           path: shots
