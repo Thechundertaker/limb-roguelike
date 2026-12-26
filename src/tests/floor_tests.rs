@@ -1240,6 +1240,7 @@ fn slow_every_floor_has_its_types_one_encounter_per_room_a_lone_loner_and_a_seal
         Theme::Paradise,
         Theme::CharnelHouse,
         Theme::Prison,
+        Theme::Confluence,
     ] {
         for seed in 0..8 {
             let mut g = Game::new_themed(seed, Some(theme));

@@ -232,11 +232,11 @@ impl Game {
     }
 
     /// Whether `atk`, made by the actor at `att`, is a fire attack
-    /// (`attack_element_of` is Fire). A fire gland or fox fire on a head
+    /// (`strike_element` is Fire). A fire gland or fox fire on a head
     /// makes its own shots fire, not the head's bites (review 3).
     #[cfg_attr(not(test), allow(dead_code))]
     pub fn attack_is_fire(&self, att: usize, atk: &Attack) -> bool {
-        attack_element_of(&self.actors[att].body, atk) == Some(Element::Fire)
+        self.strike_element(&self.actors[att], atk) == Some(Element::Fire)
     }
 
     /// Hook in `strike_with` once an attack has landed (even for 0 or a
@@ -244,7 +244,7 @@ impl Game {
     /// for whoever it landed on.
     pub(super) fn elements_after_strike(&mut self, att_id: u32, def_id: u32, atk: &Attack) {
         let (Some(a), Some(d)) = (self.index_of(att_id), self.index_of(def_id)) else { return };
-        if let Some(e) = attack_element_of(&self.actors[a].body, atk) {
+        if let Some(e) = self.strike_element(&self.actors[a], atk) {
             self.element_contact(d, e);
         }
     }

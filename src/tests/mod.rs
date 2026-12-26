@@ -95,3 +95,4 @@ mod alien_sound_tests;
 mod ending_tests;
 mod junk_tests;
 mod prison_tests;
+mod confluence_tests;

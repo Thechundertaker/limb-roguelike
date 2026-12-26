@@ -194,6 +194,7 @@ impl Game {
         self.rules.rl3.risers.clear(); // creature batch 3: the risers stay behind
         self.rules.stars.clear();
         self.rules.trails.clear();
+        self.rules.room_elements.clear();
         self.left_arrival = false;
         self.floor_turns = 0;
         self.hunting_packs.clear();
@@ -218,6 +219,7 @@ impl Game {
 
     /// Everything that lives and lies on a new floor.
     fn fill_floor(&mut self, doors: &[mapgen::Door], armoury: Option<usize>, prisoners: &[(i32, i32)]) {
+        self.charge_rooms(doors);
         self.kinds = roll_kinds(self.theme, self.depth, &mut self.rng);
         let special = self.plan_special_rooms(doors, armoury);
         self.lock_up(prisoners);

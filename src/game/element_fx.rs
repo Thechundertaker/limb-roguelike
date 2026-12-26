@@ -55,7 +55,7 @@ impl Game {
     /// missed roll is quiet, so the log doesn't fill
     /// with near misses.
     pub(crate) fn element_status_on_hit(&mut self, att: usize, def: usize, atk: &Attack, target: PartId) {
-        let Some(e) = super::extras_pass::attack_element_of(&self.actors[att].body, atk) else { return };
+        let Some(e) = self.strike_element(&self.actors[att], atk) else { return };
         let i = element_hit_status(e);
         if self.attack_carries(att, atk, i.kind) {
             return;

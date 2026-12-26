@@ -52,7 +52,7 @@ impl Game {
     /// helper, so creatures pick their better element.
     pub fn damage_vs(&self, attacker: &Actor, defender: &Actor, atk: &Attack) -> f32 {
         let avg = atk.average_damage();
-        let hit = match attack_element_of(&attacker.body, atk) {
+        let hit = match self.strike_element(attacker, atk) {
             Some(e) => avg * defender.body.net_affinity().damage_multiplier(e),
             None => avg,
         };

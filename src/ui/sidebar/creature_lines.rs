@@ -581,6 +581,9 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
                 let state = game.stairs_state();
                 out.push(Line::new(stairs_hover_text(state), stairs_color(state)));
             }
+            if let Some(e) = game.floor_element(pos) {
+                out.push(Line::new(format!("A room of {}", e.name()), super::super::element_color(e)));
+            }
             if let Some(note) = game.crossing_note(pos) {
                 out.extend(wrapped_lines(&note, width, DIM_TEXT, 3));
             }

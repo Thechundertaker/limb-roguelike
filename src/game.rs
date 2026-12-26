@@ -71,6 +71,7 @@ pub mod loose_limbs;
 pub mod jungle;
 pub mod paradise;
 pub mod prison;
+pub mod confluence;
 pub mod hunting_packs;
 pub mod second_life;
 pub mod garrison;

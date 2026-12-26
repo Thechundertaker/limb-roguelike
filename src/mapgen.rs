@@ -24,6 +24,7 @@ pub mod battlefield;
 pub mod caves;
 pub mod charnel_house;
 pub mod colosseum;
+pub mod confluence;
 pub mod crypts;
 pub mod dragon_hoard;
 pub mod flooded;
@@ -204,6 +205,7 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::CharnelHouse => charnel_house::build,
         Theme::Jungle => jungle::build,
         Theme::Prison => prison::build,
+        Theme::Confluence => confluence::build,
         Theme::Hive => hive::build,
         Theme::Aerie => aerie::build,
         Theme::Workshop => workshop::build,

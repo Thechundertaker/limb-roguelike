@@ -87,4 +87,7 @@ pub struct WorldRules {
     pub stars: Vec<Star>,
     /// Jungle: the plants flattened by big bodies (`jungle`).
     pub trails: Vec<super::jungle::Trail>,
+    /// Confluence: each room's element, in step with `Game::rooms`
+    /// (`confluence`). Empty on other floors.
+    pub room_elements: Vec<crate::element::Element>,
 }
