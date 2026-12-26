@@ -13,4 +13,5 @@ New
 Changed
 -------
 
+- A walk you start with a click now goes through your allies, swapping places with them, instead of stopping at one in a doorway.
 - Continual improvements to game stability and performance
