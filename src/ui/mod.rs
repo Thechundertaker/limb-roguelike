@@ -5,6 +5,7 @@
 pub mod abilities;
 pub mod attack_menu;
 pub mod body_screen;
+pub mod code_screen;
 pub mod boss_picks;
 pub mod consumable_ui;
 pub mod customise;
@@ -24,6 +25,7 @@ pub mod prefs;
 pub mod ranged;
 pub mod run_info;
 pub mod scale;
+pub mod scores_screen;
 pub mod sidebar;
 pub mod slot_menu;
 pub mod slot_view;

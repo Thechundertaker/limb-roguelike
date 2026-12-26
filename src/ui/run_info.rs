@@ -172,6 +172,9 @@ fn summary_rows(game: &Game) -> Vec<Row> {
     let best = j.best.as_ref().map_or("none yet".to_string(), |b| {
         format!("{}, {} points, on floor {}", b.name, fmt_points(b.points), b.floor)
     });
+    // Which of the two high score lists it goes on, too.
+    let typed = if game.seeded { " (entered by you)" } else { "" };
+    out.extend(game.subject_code().map(|code| line("Subject", code + typed)));
     out.extend([
         line("Floor", game.depth.to_string()),
         line("Score", fmt_points(game.score)),

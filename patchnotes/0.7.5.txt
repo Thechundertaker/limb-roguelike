@@ -1,0 +1,15 @@
+PATCH 0.7.5
+===========
+
+New
+---
+
+- Every run has a subject code, such as K7Q-4MX. The run screen (I), the last screen and the high scores show it.
+- "Enter a subject code" on the main menu plays the run of a code you type in: the same starting body and the same floors. A code only gives the same run in the same version of the game.
+- Runs from a subject code have a high score list of their own, on a second tab of the high scores.
+
+Changed
+-------
+
+- --seed= takes a subject code as well as a number, and its runs go on the high scores for subject codes.
+- Continual improvements to game stability and performance

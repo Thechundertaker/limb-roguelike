@@ -30,6 +30,7 @@ mod scores;
 mod settings;
 mod rules;
 mod status;
+mod subject_code;
 mod theme;
 mod consumables;
 mod window_focus;
@@ -52,7 +53,7 @@ use macroquad::miniquad::{window::set_mouse_cursor, CursorIcon};
 use map::distance;
 use map_keys::*;
 use save::Store;
-use scores::Score;
+use scores::{Score, ScoreList};
 use settings::Settings;
 use theme::Theme;
 use ui::abilities::AbilitiesScreen;
@@ -307,11 +308,15 @@ impl Mode {
     }
 }
 
-fn seed_from_args_or_time() -> u64 {
-    std::env::args()
-        .skip(1)
-        .find_map(|a| a.strip_prefix("--seed=").and_then(|s| s.parse().ok()))
-        .unwrap_or_else(|| (macroquad::miniquad::date::now() * 1000.0) as u64)
+/// The seed of a new run, and whether it was asked for: by a typed-in code,
+/// else by `--seed=`, else one nobody chose. The flag's first run has its own
+/// seed and the ones after it (`last` is the run before) others that follow.
+fn pick_seed(typed: Option<u64>, flag: Option<u64>, last: Option<u64>) -> (u64, bool) {
+    match (typed, flag) {
+        (Some(seed), _) => (seed, true),
+        (None, Some(seed)) => (last.map_or(seed, |l| seed.wrapping_add(l).wrapping_add(1)), true),
+        (None, None) => (subject_code::scrambled((macroquad::miniquad::date::now() * 1000.0) as u64), false),
+    }
 }
 
 /// A new game; `--arena=rat|cat|dog|beetle|hound|crab|ape` starts with only that creature,
@@ -339,7 +344,8 @@ fn new_game(seed: u64) -> Game {
 /// What the main menu ended in.
 enum Next {
     Resume,
-    NewRun,
+    /// With the seed of the code typed in, if one was.
+    NewRun(Option<u64>),
     /// The saved run, loaded.
     Loaded(Box<Game>),
     Tutorial,
@@ -389,7 +395,7 @@ async fn run_menu(store: &Store, settings: &mut Settings, run: Option<&Game>, pr
         hints: settings.hints,
         settings: *settings,
         saved: if paused { None } else { store.saved() },
-        scores: store.scores(),
+        scores: ScoreList::ALL.map(|list| store.scores(list)),
     };
     let mut menu = MainMenu::new(info, prompt);
     // The Esc that opened it is still "pressed" this frame: read input
@@ -425,7 +431,7 @@ async fn run_menu(store: &Store, settings: &mut Settings, run: Option<&Game>, pr
         match choice {
             None => {}
             Some(Choice::Resume) => return Next::Resume,
-            Some(Choice::NewRun) => return Next::NewRun,
+            Some(Choice::NewRun(code)) => return Next::NewRun(code),
             Some(Choice::QuitUnsaved) => return Next::Quit,
             Some(Choice::Quit) => match to_save.map_or(Ok(()), |g| store.save(g)) {
                 Ok(()) => return Next::Quit,
@@ -476,9 +482,12 @@ async fn run_menu(store: &Store, settings: &mut Settings, run: Option<&Game>, pr
     }
 }
 
-/// A new run in place of any saved one.
-fn start_run(store: &Store, seed: u64) -> Game {
-    let game = new_game(seed);
+/// A new run in place of any saved one: the run of the code typed in, if one
+/// was. `last` is the seed of the run before it.
+fn start_run(store: &Store, typed: Option<u64>, last: Option<u64>) -> Game {
+    let (seed, seeded) = pick_seed(typed, subject_code::from_args(std::env::args()), last);
+    let mut game = new_game(seed);
+    game.seeded = seeded;
     if keeps_run(&game) {
         store.delete();
     }
@@ -495,7 +504,7 @@ async fn main() {
     // The main menu comes first; `--arena` (for quick test fights) skips it.
     // The first launch ever asks about the tutorial.
     let next = if std::env::args().any(|a| a.starts_with("--arena=")) {
-        Next::NewRun
+        Next::NewRun(None)
     } else {
         let first = (!ui_state.settings.tutorial_offered).then_some(Prompt::FirstLaunch);
         run_menu(&store, &mut ui_state.settings, None, first).await
@@ -504,7 +513,8 @@ async fn main() {
         Next::Quit => return,
         Next::Loaded(game) => *game,
         Next::Tutorial => Game::new_tutorial(),
-        Next::Resume | Next::NewRun | Next::LeaveTutorial => start_run(&store, seed_from_args_or_time()),
+        Next::NewRun(code) => start_run(&store, code, None),
+        Next::Resume | Next::LeaveTutorial => start_run(&store, None, None),
     };
     let mut hints = HintWatch::new(&game);
     let mut walk: Option<AutoWalk> = None;
@@ -538,9 +548,9 @@ async fn main() {
         } else if is_key_pressed(KeyCode::R) && !in_menu && (shift || game.state != RunState::Playing) {
             // Ending a living run asks first.
             next = Some(if keeps_run(&game) {
-                run_menu(&store, &mut ui_state.settings, Some(&game), Some(Prompt::Abandon)).await
+                run_menu(&store, &mut ui_state.settings, Some(&game), Some(Prompt::Abandon(None))).await
             } else {
-                Next::NewRun
+                Next::NewRun(None)
             });
         } else if (!in_menu || matches!(mode, Mode::Ending(_))) && is_key_pressed(KeyCode::Escape) {
             // Esc on the map (or once the run is over) opens the main menu; the
@@ -558,9 +568,8 @@ async fn main() {
                 Next::Quit => return,
                 Next::Loaded(loaded) => game = *loaded,
                 Next::Tutorial => game = Game::new_tutorial(),
-                Next::NewRun | Next::LeaveTutorial => {
-                    game = start_run(&store, seed_from_args_or_time().wrapping_add(game.seed).wrapping_add(1))
-                }
+                Next::NewRun(code) => game = start_run(&store, code, Some(game.seed)),
+                Next::LeaveTutorial => game = start_run(&store, None, Some(game.seed)),
             }
             restart = true;
             hits.clear();
@@ -850,7 +859,7 @@ fn keep_files(store: &Store, game: &mut Game, before: (Place, RunState)) {
         if before.1 == RunState::Playing {
             store.delete();
             // A list that can't be written is not worth a crash.
-            let _ = store.add_score(&Score::of(game));
+            let _ = store.add_score(ScoreList::of(game), &Score::of(game));
         }
     } else if place(game) != before.0 {
         if let Err(why) = store.save(game) {
@@ -916,7 +925,7 @@ mod main_tests {
         assert!(store.saved().is_none(), "death is final");
         // Later frames on the death screen don't score it again.
         keep_files(&store, &mut game, (last, RunState::Dead));
-        let scores = store.scores();
+        let scores = store.scores(ScoreList::Drawn);
         assert_eq!(scores.len(), 1);
         assert_eq!(
             (scores[0].score, scores[0].floor, scores[0].cause.as_str()),
@@ -939,8 +948,51 @@ mod main_tests {
     fn a_new_run_drops_the_saved_one() {
         let (store, _dir) = temp_store("new-run");
         store.save(&Game::new(5)).unwrap();
-        start_run(&store, 6);
+        start_run(&store, Some(6), None);
         assert!(store.saved().is_none());
+    }
+
+    #[test]
+    fn a_typed_code_gives_the_same_body_and_first_floor() {
+        let (store, _dir) = temp_store("typed-code");
+        let first = start_run(&store, None, None);
+        assert!(!first.seeded);
+        let code = first.subject_code().expect("a run has a code");
+        assert_eq!(code.len(), 7, "{code}");
+        let again = start_run(&store, subject_code::seed_of(&code), Some(first.seed));
+        assert!(again.seeded);
+        let body = |g: &Game| ui::death::body_diagram(&g.player().body);
+        assert_eq!(body(&first), body(&again));
+        let (width, height) = (first.map.width, first.map.height);
+        assert_eq!((width, height), (again.map.width, again.map.height));
+        let same = |x: i32, y: i32| first.map.tile(x, y) == again.map.tile(x, y);
+        assert!((0..height).all(|y| (0..width).all(|x| same(x, y))));
+        assert_eq!(first.theme, again.theme);
+        let others = |g: &Game| g.actors.iter().map(|a| (a.species, a.pos)).collect::<Vec<_>>();
+        assert_eq!(others(&first), others(&again));
+        let gear = |g: &Game| g.floor_gear.iter().map(|(at, g)| (*at, g.label())).collect::<Vec<_>>();
+        assert_eq!(gear(&first), gear(&again));
+    }
+
+    #[test]
+    fn a_run_from_a_code_is_scored_on_the_list_of_its_own() {
+        let (store, _dir) = temp_store("seeded-score");
+        store.save(&start_run(&store, Some(42), None)).expect("a folder to save in");
+        // Saved and loaded, it is still one.
+        let mut game = store.load().expect("the save");
+        let at = place(&game);
+        game.state = RunState::Dead;
+        keep_files(&store, &mut game, (at, RunState::Playing));
+        assert!(store.scores(ScoreList::Drawn).is_empty());
+        assert_eq!(store.scores(ScoreList::Seeded)[0].code, subject_code::code(42));
+    }
+
+    #[test]
+    fn a_typed_code_wins_over_the_flag_and_the_next_run_is_drawn() {
+        assert_eq!(pick_seed(Some(7), Some(42), Some(9)), (7, true));
+        assert_eq!(pick_seed(None, Some(42), None), (42, true));
+        assert_eq!(pick_seed(None, Some(42), Some(42)), (85, true));
+        assert!(!pick_seed(None, None, Some(7)).1);
     }
 
     #[test]

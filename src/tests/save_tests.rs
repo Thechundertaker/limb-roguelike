@@ -12,7 +12,7 @@ use crate::map::distance;
 use crate::mutate::Role;
 use crate::rng::Rng;
 use crate::save::{decode, encode, ByName, Store, VERSION};
-use crate::scores::{Score, KEPT};
+use crate::scores::{Score, ScoreList, KEPT};
 use crate::status::StatusKind;
 use crate::test_util::*;
 
@@ -363,7 +363,7 @@ fn the_save_falls_back_to_the_second_folder() {
 #[test]
 fn high_scores_keep_the_best_ten_in_order() {
     let (store, _dir) = temp_store("scores");
-    assert!(store.scores().is_empty());
+    assert!(store.scores(ScoreList::Drawn).is_empty());
     for (i, score) in [5.0, 1.0, 12.5, 7.0, 3.0, 9.0, 2.0, 8.0, 4.0, 6.0, 11.0, 0.5].into_iter().enumerate() {
         let s = Score {
             score,
@@ -373,10 +373,12 @@ fn high_scores_keep_the_best_ten_in_order() {
             version: VERSION.to_string(),
             cause: "Lost your last head to a rat".to_string(),
             won: false,
+            code: "K7Q-4MX".to_string(),
         };
-        store.add_score(&s).unwrap();
+        store.add_score(ScoreList::Drawn, &s).unwrap();
     }
-    let list = store.scores();
+    assert!(store.scores(ScoreList::Seeded).is_empty(), "each list has a file of its own");
+    let list = store.scores(ScoreList::Drawn);
     assert_eq!(list.len(), KEPT);
     assert_eq!(list.iter().map(|s| s.score).collect::<Vec<_>>(), [12.5, 11.0, 9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0]);
     assert_eq!((list[0].floor, list[0].cause.as_str()), (2, "Lost your last head to a rat"));

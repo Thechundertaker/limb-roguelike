@@ -1,5 +1,6 @@
 //! The local high scores: the ten best runs, in `scores.txt` beside the
-//! save (`save::Store`). Plain text, one run a line, so it can be read
+//! save (`save::Store`), and the ten best of those whose seed the player
+//! asked for, in `scores-seeded.txt` (Chig). Plain text, one run a line, so it can be read
 //! outside the game; lines that make no sense are skipped.
 
 use crate::alien_script::SHIFTING;
@@ -8,11 +9,40 @@ use crate::save::{Store, VERSION};
 
 /// How many runs the list keeps.
 pub const KEPT: usize = 10;
-const SCORES_FILE: &str = "scores.txt";
-const TITLE: &str = "# Roguelike high scores: score, floor, turns, date (UTC), version, how it ended, victory";
+const TITLE: &str =
+    "# Roguelike high scores: score, floor, turns, date (UTC), version, how it ended, victory, subject code";
 
-/// What the line of a victory ends in.
-const VICTORY: &str = "\tvictory";
+/// What the line of a victory has after how it ended.
+const VICTORY: &str = "victory";
+
+/// Which high scores.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScoreList {
+    /// Runs whose seed nobody chose.
+    Drawn,
+    /// Runs from a typed-in code or `--seed=`.
+    Seeded,
+}
+
+impl ScoreList {
+    pub const ALL: [ScoreList; 2] = [ScoreList::Drawn, ScoreList::Seeded];
+
+    /// The list a run goes on.
+    pub fn of(game: &Game) -> ScoreList {
+        if game.seeded {
+            ScoreList::Seeded
+        } else {
+            ScoreList::Drawn
+        }
+    }
+
+    fn file(self) -> &'static str {
+        match self {
+            ScoreList::Drawn => "scores.txt",
+            ScoreList::Seeded => "scores-seeded.txt",
+        }
+    }
+}
 
 /// One finished run.
 #[derive(Clone, Debug, PartialEq)]
@@ -26,6 +56,8 @@ pub struct Score {
     /// How it ended.
     pub cause: String,
     pub won: bool,
+    /// The run's subject code; empty for a run from before 0.7.5.
+    pub code: String,
 }
 
 impl Score {
@@ -41,19 +73,21 @@ impl Score {
             // The list is read outside the game too, where nothing shifts.
             cause: game.cause_of_death.as_deref().unwrap_or("You died.").replace(SHIFTING, "?"),
             won: game.state == RunState::Won,
+            code: game.subject_code().unwrap_or_default(),
         }
     }
 
     fn line(&self) -> String {
         let cause = self.cause.replace(['\t', '\n', '\r'], " ");
-        // Last, and only on a victory: older versions wrote and read six fields.
         let won = if self.won { VICTORY } else { "" };
-        let Score { floor, turns, date, version, .. } = self;
-        format!("{}\t{floor}\t{turns}\t{date}\t{version}\t{cause}{won}", fmt_points(self.score))
+        let Score { floor, turns, date, version, code, .. } = self;
+        // Older versions wrote six fields, and a seventh on a victory only.
+        let line = format!("{}\t{floor}\t{turns}\t{date}\t{version}\t{cause}\t{won}\t{code}", fmt_points(self.score));
+        line.trim_end().to_string()
     }
 
     fn parse(line: &str) -> Option<Score> {
-        let mut f = line.splitn(7, '\t').map(str::trim);
+        let mut f = line.splitn(8, '\t').map(str::trim);
         Some(Score {
             score: f.next()?.parse().ok().filter(|s: &f32| s.is_finite())?,
             floor: f.next()?.parse().ok()?,
@@ -61,7 +95,8 @@ impl Score {
             date: f.next()?.to_string(),
             version: f.next()?.to_string(),
             cause: f.next()?.to_string(),
-            won: f.next().is_some_and(|x| x == VICTORY.trim()),
+            won: f.next() == Some(VICTORY),
+            code: f.next().unwrap_or_default().to_string(),
         })
     }
 }
@@ -91,16 +126,16 @@ fn parse(text: &str) -> Vec<Score> {
 }
 
 impl Store {
-    /// The high scores, best first.
-    pub fn scores(&self) -> Vec<Score> {
-        self.read(SCORES_FILE).map(|b| parse(&String::from_utf8_lossy(&b))).unwrap_or_default()
+    /// The high scores of a list, best first.
+    pub fn scores(&self, list: ScoreList) -> Vec<Score> {
+        self.read(list.file()).map(|b| parse(&String::from_utf8_lossy(&b))).unwrap_or_default()
     }
 
-    /// Put a finished run on the list if it is good enough.
-    pub fn add_score(&self, score: &Score) -> Result<(), String> {
+    /// Put a finished run on a list if it is good enough.
+    pub fn add_score(&self, list: ScoreList, score: &Score) -> Result<(), String> {
         let lines = |list: &[Score]| list.iter().map(|s| s.line() + "\n").collect::<String>();
-        let list = parse(&(lines(&self.scores()) + &score.line()));
-        self.write(SCORES_FILE, format!("{TITLE}\n{}", lines(&list)).as_bytes())
+        let best = parse(&(lines(&self.scores(list)) + &score.line()));
+        self.write(list.file(), format!("{TITLE}\n{}", lines(&best)).as_bytes())
     }
 }
 
@@ -138,5 +173,20 @@ mod tests {
         let score = Score::parse(line).expect("a run");
         assert!(score.won && score.cause == "Victory: one of them");
         assert_eq!(score.line(), line);
+    }
+
+    #[test]
+    fn the_code_comes_last_whether_the_run_was_won_or_not() {
+        for won in ["", VICTORY] {
+            let line = format!("80\t11\t2400\t2026-12-26\t0.7.4\tHow it ended\t{won}\tK7Q-4MX");
+            let score = Score::parse(&line).expect("a run");
+            assert_eq!((score.won, score.code.as_str()), (!won.is_empty(), "K7Q-4MX"));
+            assert_eq!(score.line(), line);
+        }
+        let mut g = crate::test_util::human_game(3);
+        g.arena = false;
+        assert_eq!(Score::of(&g).code, "222-225");
+        g.arena = true;
+        assert_eq!(Score::of(&g).code, "", "no code gives the test hall");
     }
 }

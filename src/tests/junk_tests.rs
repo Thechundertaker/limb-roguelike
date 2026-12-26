@@ -242,5 +242,6 @@ fn a_saved_run_keeps_its_junk_and_whose_chip_it_is() {
     let mut back = decode(&encode(&g).expect("it saves")).expect("it loads");
     assert_eq!(back.junk_placed, g.junk_placed);
     assert_eq!(back.gear.last().map(Gear::name), Some("subject tag".to_string()));
+    assert_eq!(back.gear.last().and_then(Gear::junk_note), g.gear.last().and_then(Gear::junk_note));
     assert_eq!((before.len(), chips(&mut back)), (2, before));
 }

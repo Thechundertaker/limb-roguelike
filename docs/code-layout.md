@@ -195,6 +195,8 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/element.rs`: elements, the two cycles, affinity, cancelling and the
   damage multiplier; `src/game/element_fx.rs` hooks them into the game.
 - `src/rng.rs`: a small seeded RNG so runs are replayable.
+- `src/subject_code.rs`: the run's seed as the code a player sees and types;
+  `src/ui/code_screen.rs` is the screen to type it on.
 - `src/main.rs`: window and the main loop, plus zoom and panel dragging.
   `src/key_input.rs` reads the keys and mouse, and `src/map_keys.rs` acts on
   them on the map.
@@ -202,7 +204,8 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game/tutorial.rs`: the tutorial's rooms and steps; `src/hints.rs`: the
   contextual hints; tests in `src/tests/tutorial_tests.rs`.
 - `src/save.rs`: the save file (format, names for static data, where it
-  lives); `src/scores.rs`: the high score list; tests in
+  lives); `src/scores.rs`: the two high score lists
+  (`src/ui/scores_screen.rs` shows them); tests in
   `src/tests/save_tests.rs`.
 - `src/game/cues.rs`: what a turn sounds like, noted for `src/audio.rs` to
   play; not saved. Also which contact sound each attack verb has.

@@ -5,10 +5,11 @@
 
 use super::alien_sounds::Strange;
 use super::*;
+use crate::subject_code::code;
 
 /// What the cameras of The proof say, one each (Chig approved the lines).
 const CAMERA_LINES: [&str; 5] = [
-    "Subject 4,116. Still standing. Adjust the odds.",
+    "Subject {code}. Still standing. Adjust the odds.",
     "The conquerors want this one. The bored want it to last longer.",
     "Camera six is for the children. Keep it clean.",
     "If it wins, mend it and send it back down. The next part is better.",
@@ -33,7 +34,8 @@ impl Game {
     /// What the camera at `pos` says to whoever looks at it.
     pub(super) fn camera_note(&self, pos: (i32, i32)) -> Option<String> {
         let which = self.map.tiles_of(Tile::Camera).iter().position(|t| *t == pos)?;
-        Some(format!("\"{}\"", self.in_alien_script(CAMERA_LINES[which % CAMERA_LINES.len()])))
+        let line = CAMERA_LINES[which % CAMERA_LINES.len()].replace("{code}", &code(self.seed));
+        Some(format!("\"{}\"", self.in_alien_script(&line)))
     }
 
     /// The player walks into a camera and reads it, which is free. False if
