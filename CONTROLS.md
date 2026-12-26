@@ -15,6 +15,23 @@ Every key and mouse action in the game, screen by screen.
 | Down-left | | 1 | Z |
 | Down-right | | 3 | C |
 
+## Touch (Android)
+
+On a phone or tablet every key a screen needs is a button beside the game, with the key's name on it: directions on the left, the rest on the right. A hint that says "press H" means the button that says H. The buttons change with the screen, and some show only when they do something, such as Enter on the stairs. The phone's back button or gesture is Esc.
+
+| Finger | What it does |
+|---|---|
+| Tap a tile | Walk there, or attack what is next to you: a left-click. |
+| Hold a finger on a tile | See what is there in the sidebar, without going. Press V then to look closely at a creature. |
+| Two fingers apart or together on the map | Zoom in or out. |
+| Drag the edge of the sidebar or the message log | Make it bigger or smaller. |
+| Tap a row, tab or button | Choose it. In a menu over the map you can also slide to a row and lift your finger there. |
+| Drag up or down on a full screen | Scroll. |
+| Hold a finger on an underlined word | See what it means. |
+| ABC (in the encyclopedia) | Show letters to search with. |
+
+The run is saved whenever you pause for a second and when you leave the app. A keyboard connected to the phone works too.
+
 ## Main menu
 
 The main menu opens when the game starts. Press Esc on the map to open it over your run: the run is paused, not ended. When the window is wide enough, an ASCII Wu Xing (feng shui) chart of the five elements sits to the right of the buttons.
@@ -477,7 +494,7 @@ They are kept in a small text file called `settings.txt`, in `$XDG_CONFIG_HOME/g
 
 ## Saved runs
 
-Your run is saved when you quit from the menu or close the window, and each time you take the stairs. There is one save, and it is deleted as soon as you load it, when you die or win, and when you start a new run. Runs started with `--arena` are never saved.
+Your run is saved when you quit from the menu or close the window, and each time you take the stairs. There is one save, and it is deleted as soon as you load it, when you die or win, and when you start a new run. Runs started with `--arena` are never saved. On a phone the run is also saved whenever you pause for a second and when you leave the app.
 
 The save (`save.dat`) and your ten best runs (`scores.txt` and, for runs from a subject code, `scores-seeded.txt`, both plain text) are kept in the same folder as the game. If that folder cannot be written, they go in the folder `settings.txt` is in.
 
@@ -485,6 +502,7 @@ The save (`save.dat`) and your ten best runs (`scores.txt` and, for runs from a 
 
 | Flag | What it does |
 |---|---|
+| `--touch` | Play with the buttons and gestures of a phone (see Touch above). The mouse is the finger. |
 | `--seed=NUMBER` | Start the first run from that seed, so the same number gives the same run. A subject code works too. Such runs go on the high scores for subject codes. Without the flag every run gets a new code. |
 | `--arena=CREATURE` | Start in a fixed test hall instead of floor 1, alone with one creature of that kind a few steps away, for trying a fight. Use the creature's short name, for example `--arena=rat`, `--arena=cat`, `--arena=dog`, `--arena=beetle`, `--arena=hound`, `--arena=crab` or `--arena=ape`. With a name the game does not know, you get the test hall with its usual creatures. |
 | `--theme=NAME` | Give every floor of the run one look, floor 1 included: `halls`, `flooded`, `rifts`, `crypts`, `wilds`, `overgrown`, `foundry`, `caves`, `ruins`, `temple`, `undergrowth`, `windingdeep`, `battlefield`, `sacredgrove`, `menagerie`, `tarpits`, `stronghold`, `laboratory`, `webs`, `warren`, `paradise`, `charnelhouse`, `jungle`, `prison`, `confluence`, `cloudtops`, `bramblemaze`, `coils`, `hive`, `aerie`, `workshop`, `haunt`, `wolfden`, `huntinggrounds`, `giantshall`, `dragonhoard` or `colosseum` (every floor a boss floor). The stairs then offer no choice. |

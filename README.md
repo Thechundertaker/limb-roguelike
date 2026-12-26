@@ -1,6 +1,6 @@
 # Proteusamphitheātrum
 
-A desktop, grid-based, turn-based roguelike drawn in ASCII, where your body is
+A grid-based, turn-based roguelike for Windows, Linux and Android, drawn in ASCII, where your body is
 your build. You start as a random handful of parts, and everything you fight
 is made of parts too: cut a claw off a crab, pick it up, and graft it onto
 your own arm. Limbs are gained, swapped, grafted and lost, and the body you
@@ -21,13 +21,16 @@ end a fight with is rarely the one you started it with. Written in Rust with
 
 ## Playing it
 
-On Windows or Linux you can skip the build: download the latest release
+On Windows, Linux or Android you can skip the build: download the latest release
 from the [releases page](https://github.com/Thechundertaker/limb-roguelike/releases).
 On Windows, unzip `proteusamphitheatrum-<version>-windows.zip` and run
 `proteusamphitheatrum.exe`. On Linux, run
 `tar xzf proteusamphitheatrum-<version>-linux.tar.gz`,
 `cd proteusamphitheatrum-<version>-linux` and `./proteusamphitheatrum` (needs glibc
-2.34 or newer: Ubuntu 22.04+, Debian 12+, Fedora 35+).
+2.34 or newer: Ubuntu 22.04+, Debian 12+, Fedora 35+). On an Android phone or
+tablet (Android 8 or newer), open `proteusamphitheatrum-<version>-android.apk`
+and allow your browser or file app to install it when Android asks. A newer
+version installs over the old one and keeps your run.
 
 To build it yourself:
 
@@ -42,6 +45,7 @@ cargo run --release            # random seed
 cargo run --release -- --seed=42   # replay the same floors
 cargo run --release -- --arena=crab   # the fixed test hall with just you and one creature
 cargo run --release -- --gear  # one of every item at your feet, for trying them out
+cargo run --release -- --touch # the phone's screen, with the mouse as the finger
 cargo test                     # run the rule tests (no window needed)
 ```
 
@@ -80,7 +84,12 @@ to reset.
 Set the version with `scripts/bump.sh <version>` (it needs
 `patchnotes/<version>.txt`) and merge. Then open the Actions tab on GitHub,
 pick "Release", press "Run workflow" and type the version. The workflow runs
-the tests, builds the Windows zip and the Linux tarball, and publishes both.
+the tests, builds the Windows zip, the Linux tarball and the Android app, and
+publishes them. The app is signed with the repository secret
+`ANDROID_SIGNING_KEY`; without it the release goes out without the app.
+
+`scripts/package-android.sh` builds the app on your own computer; its first
+lines say what it needs.
 
 ## Licence
 
