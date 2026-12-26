@@ -31,6 +31,9 @@ fi
 repo=$(cd "$1" && pwd)
 version=$2
 outdir=$(mkdir -p "${3:-.}" && cd "${3:-.}" && pwd)
+# Nothing the build runs needs to see the key.
+signing_key=${ANDROID_SIGNING_KEY:-}
+unset ANDROID_SIGNING_KEY
 min_sdk=26
 target_sdk=35
 
@@ -109,8 +112,8 @@ cp "$repo/LICENSE" "$repo/THIRD-PARTY-NOTICES.txt" "$stage/assets/"
 (cd "$stage" && zip -q app.apk classes.dex && zip -q -0 -r app.apk lib)
 "$tools/zipalign" -P 16 -f 4 "$stage/app.apk" "$stage/aligned.apk"
 
-if [ -n "${ANDROID_SIGNING_KEY:-}" ]; then
-    base64 -d <<<"$ANDROID_SIGNING_KEY" >"$stage/key.pk8"
+if [ -n "$signing_key" ]; then
+    base64 -d <<<"$signing_key" >"$stage/key.pk8"
     cert=$repo/android/signing-cert.pem
 else
     echo "No ANDROID_SIGNING_KEY: signing with a key that is thrown away." >&2

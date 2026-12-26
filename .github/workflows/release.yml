@@ -117,13 +117,13 @@ jobs:
   android:
     needs: version
     runs-on: ubuntu-latest
-    env:
+    steps:
       # Android installs an update only over an app signed with the same key,
       # so an app signed with any other must never be published.
-      ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
-    steps:
       - name: Is there a key to sign with?
         id: key
+        env:
+          ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
         run: |
           if [ -n "$ANDROID_SIGNING_KEY" ]; then
             echo "here=true" >> "$GITHUB_OUTPUT"
@@ -136,6 +136,8 @@ jobs:
 
       - name: Build the app
         if: steps.key.outputs.here
+        env:
+          ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
         run: |
           rustup target add aarch64-linux-android
           scripts/package-android.sh . "${{ needs.version.outputs.version }}" dist
