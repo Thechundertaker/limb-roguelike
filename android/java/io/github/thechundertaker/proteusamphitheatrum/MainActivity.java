@@ -109,6 +109,13 @@ public final class MainActivity extends Activity {
         System.exit(0);
     }
 
+    /** miniquad asks for this when the game starts and each time it is back. */
+    public void setFullScreen(boolean full) {
+        if (full) {
+            runOnUiThread(this::hideBars);
+        }
+    }
+
     /** The player quit from the menu. The game calls this (src/platform.rs). */
     public void quit() {
         runOnUiThread(this::finishAndRemoveTask);

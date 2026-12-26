@@ -15,6 +15,9 @@ pub enum Press {
     Char(char),
     /// Show or hide the letters.
     Letters,
+    /// No button, only its place: the others then stay where the thumb knows
+    /// them.
+    Nothing,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -33,6 +36,11 @@ impl Button {
 
     pub fn shifted(key: KeyCode, cap: impl Into<String>, name: impl Into<String>) -> Button {
         Button { press: Press::Key(key, true), cap: cap.into(), name: name.into() }
+    }
+
+    /// The place of a button that does nothing now.
+    pub fn blank() -> Button {
+        Button { press: Press::Nothing, cap: String::new(), name: String::new() }
     }
 
     /// The way a direction button points.
@@ -214,9 +222,7 @@ fn map(game: &Game) -> Sheet {
         Button::new(T, "T", "throw"),
         Button::new(F, "F", "attack"),
     ];
-    if let Some(what) = enter_does(game) {
-        right.push(enter(what));
-    }
+    right.push(enter_does(game).map_or_else(Button::blank, enter));
     if game.leap_wait(game.player()).is_some() {
         right.push(Button::new(J, "J", "leap"));
     }

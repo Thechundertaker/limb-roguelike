@@ -52,8 +52,11 @@ pub fn fitting(percent: u32, window: (f32, f32), room: Room) -> f32 {
 /// The factor on a phone, whose window can't be made bigger: as big as fits,
 /// or as small as it takes, whatever text size is asked for.
 fn filling(window: (f32, f32), room: Room) -> f32 {
+    // A phone is low, and at the least height the body screen shows only two
+    // loose parts at a time. GUESS.
+    let more = if room == Room::Body { 80.0 } else { 0.0 };
     let least = room.least();
-    (window.0 / least.0).min(window.1 / least.1).max(0.1)
+    (window.0 / least.0).min(window.1 / (least.1 + more)).max(0.1)
 }
 
 /// The factor in use this frame.

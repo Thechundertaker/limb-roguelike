@@ -302,6 +302,7 @@ fn press(press: Press, frame: &mut Frame) {
         Press::Key(key, _) => frame.pressed.push(key),
         Press::Char(c) => frame.typed.push(c),
         Press::Letters => frame.letters = true,
+        Press::Nothing => {}
     }
 }
 

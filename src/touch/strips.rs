@@ -59,7 +59,7 @@ pub fn widths(window: (f32, f32), sheet: &Sheet) -> (f32, f32) {
 
 /// Put `buttons` in rows of `columns` from (x, y) on.
 fn grid(out: &mut Vec<Placed>, buttons: &[Button], (x, y): (f32, f32), columns: usize, (w, h): (f32, f32)) {
-    for (i, button) in buttons.iter().enumerate() {
+    for (i, button) in buttons.iter().enumerate().filter(|(_, b)| b.press != Press::Nothing) {
         let (col, row) = ((i % columns) as f32, (i / columns) as f32);
         let gap = w.min(h) * GAP;
         let rect = (x + col * w + gap, y + row * h + gap, w - 2.0 * gap, h - 2.0 * gap);
