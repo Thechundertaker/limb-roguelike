@@ -193,7 +193,7 @@ impl Game {
     /// Ids of the creatures in the player's sight that aren't calm.
     pub fn restless_enemies(&self) -> Vec<u32> {
         let mut seen = self.visible_enemies();
-        seen.retain(|id| self.actor(*id).is_some_and(|a| !a.is_calm()));
+        seen.retain(|id| self.actor(*id).is_some_and(|a| !a.is_at_peace()));
         seen
     }
 }

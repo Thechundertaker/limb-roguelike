@@ -303,6 +303,9 @@ the review that wrote them; they are listed under what they test.
 | Warren: who fits its tunnels, growing too big inside | `warren_tests.rs` |
 | Paradise: who is calm, what turns a room, its treasures | `paradise_tests.rs` |
 | Charnel House: who stitches what on, what drops again | `charnel_house_tests.rs` |
+| Jungle: who flattens plants, how long a trail stays | `jungle_tests.rs` |
+| Prison: its cells, breaking chains, who minds, freed prisoners | `prison_tests.rs` |
+| Confluence: which element a room has, which blows take it | `confluence_tests.rs` |
 | Cloudtops' clouds, the Bramble Maze's hunter, the Coils' shifts | `mod tests` in `src/game/`: `clouds.rs`, `maze_hunter.rs`, `coils.rs`; in `src/mapgen/`: `bramble_maze.rs`, `coils.rs` |
 | Subtype floors: who lives there, the Hive's alarm, statues, the dark | `subtype_tests.rs` |
 | Subtype floors 2: Wolf Den, roaming packs, Giants' Hall, Dragon Hoard | `subtype_floors_2_tests.rs` |

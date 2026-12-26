@@ -45,6 +45,10 @@ impl Game {
         if self.statue_act(idx) {
             return;
         }
+        // Prison: one in chains does nothing.
+        if self.act_in_chains(idx) {
+            return;
+        }
         // creature batch 2 (rulesa): held or swallowed, it fights where it is.
         if self.act_while_held(idx) {
             return;

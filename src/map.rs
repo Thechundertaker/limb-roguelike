@@ -109,6 +109,11 @@ pub enum Tile {
     /// A low tunnel through the rock between two rooms (Warren): only small
     /// bodies fit. Nobody sees or shoots through it.
     Tunnel,
+    /// Tall plants that something big walked down (Jungle): open ground until
+    /// they stand up again (`game::jungle`).
+    Trampled,
+    /// The door of a cell (Prison), standing open: floor, but for its looks.
+    CellDoor,
     /// A cloud that drifts across a hall (Cloudtops, `game::clouds`): anyone
     /// walks through it, but sight and shots don't pass.
     Cloud,
@@ -166,7 +171,7 @@ impl Tile {
             Tile::Wall => '#',
             Tile::Floor => '.',
             Tile::Stairs => '>',
-            Tile::Door | Tile::Gate => '+',
+            Tile::Door | Tile::Gate | Tile::CellDoor => '+',
             // Not letters, which are creatures: a cross on its base, and
             // a trunk with branches.
             Tile::Tomb => '\u{b1}',
@@ -201,6 +206,7 @@ impl Tile {
             // Threads that cross, and a low arch.
             Tile::Web => 'x',
             Tile::Tunnel => 'n',
+            Tile::Trampled => ',',
             // A puff, thorns as thick as a wall, and a scale.
             Tile::Cloud => '\u{ba}',
             Tile::Hedge => '#',
@@ -245,6 +251,8 @@ impl Tile {
             Tile::Window => "Dark glass",
             Tile::Web => "Web",
             Tile::Tunnel => "Low tunnel",
+            Tile::Trampled => "Flattened plants",
+            Tile::CellDoor => "Cell door",
             Tile::Cloud => "Cloud",
             Tile::Hedge => "Thorn hedge",
             Tile::Coil => "Wall of scales",
@@ -300,6 +308,8 @@ impl Tile {
             | Tile::Tar
             | Tile::Glass
             | Tile::Flowers
+            | Tile::Trampled
+            | Tile::CellDoor
             | Tile::Cloud
             | Tile::Gate => true,
             Tile::Embers | Tile::Web => !moves.wary,
@@ -350,6 +360,8 @@ impl Tile {
             | Tile::Flowers
             | Tile::Web
             | Tile::Tunnel
+            | Tile::Trampled
+            | Tile::CellDoor
             | Tile::Cloud
             | Tile::Gate => false,
         }

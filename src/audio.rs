@@ -111,6 +111,9 @@ clips! {
     WebTear: "web-tear-1" "web-tear-2" "web-tear-3";
     ParadiseTurns: "paradise-turns-1" "paradise-turns-2";
     Stitch: "stitch-1" "stitch-2" "stitch-3";
+    PlantsCrush: "plants-crush-1" "plants-crush-2" "plants-crush-3";
+    ChainWork: "chain-work-1" "chain-work-2";
+    ChainBreak: "chain-break-1" "chain-break-2";
     CoilsTense: "coils-warn-1" "coils-warn-2";
     CoilsShift: "coils-shift-1" "coils-shift-2";
     MazeRoar: "maze-roar-1" "maze-roar-2" "maze-roar-3";
@@ -337,6 +340,9 @@ fn layers(sound: Sound) -> Vec<(Clip, f32)> {
             Place::WebTears => (Clip::WebTear, 0.0),
             Place::ParadiseTurns => (Clip::ParadiseTurns, 0.0),
             Place::Stitch => (Clip::Stitch, 0.0),
+            Place::PlantsCrushed => (Clip::PlantsCrush, 0.0),
+            Place::ChainWorked => (Clip::ChainWork, 0.0),
+            Place::ChainBreaks => (Clip::ChainBreak, 0.0),
             Place::CoilsTense => (Clip::CoilsTense, 0.0),
             Place::CoilsShift => (Clip::CoilsShift, 0.0),
             Place::MazeRoar(near) => (Clip::MazeRoar, roar_volume(near)),

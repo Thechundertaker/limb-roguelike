@@ -71,6 +71,9 @@ hints! {
     Coils, "coils", "Ways here close and open every 40 turns. You are warned first. All rooms stay in reach.";
     Calm, "calm", "Pale ones are calm until you hurt one or take their treasure. Then their room attacks.";
     Charnel, "charnel", "Undead here stitch on the loose limbs they find. Take or mulch them before they do.";
+    Trail, "trail", "Something big flattened these plants. You can see along its trail until they grow back.";
+    Prisoner, "prisoner", "A prisoner. Walk into it for 3 turns to break its chains, and it will fight for you.";
+    RoomElement, "room_element", "This room has an element. Blows that have none of their own take it, yours and theirs.";
     Riser, "riser", "A grey corpse will get up again where it lies, at half health. Be ready, or be gone.";
     Hive, "hive", "Hurt one here and the rooms next door come too. Pick where you fight, or strike and fall back.";
     Statue, "statue", "Those statues are creatures. They wake within 3 tiles, or at a hit: pick them off one by one.";
@@ -197,6 +200,9 @@ impl HintWatch {
             Hint::Charnel => {
                 game.theme == Theme::CharnelHouse && game.floor.iter().any(|(pos, _)| game.player_sees(*pos))
             }
+            Hint::Trail => sees_tile(game, |t| t == Tile::Trampled),
+            Hint::RoomElement => game.room_element(game.player().pos).is_some(),
+            Hint::Prisoner => game.actors.iter().any(|a| a.in_chains() && game.player_sees(a.pos)),
             Hint::Riser => game.rules.rl3.risers.iter().any(|r| game.player_sees(r.pos)),
             Hint::Hive => game.actors.iter().any(|a| game.hive_dweller(a) && game.player_sees(a.pos)),
             Hint::Statue => game.actors.iter().any(|a| a.rules.statue && game.player_sees(a.pos)),

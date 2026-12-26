@@ -27,6 +27,7 @@ pub mod cloudtops;
 pub mod bramble_maze;
 pub mod coils;
 pub mod colosseum;
+pub mod confluence;
 pub mod crypts;
 pub mod dragon_hoard;
 pub mod flooded;
@@ -36,9 +37,11 @@ pub mod halls;
 pub mod haunt;
 pub mod hive;
 pub mod hunting_grounds;
+pub mod jungle;
 pub mod laboratory;
 pub mod menagerie;
 pub mod overgrown;
+pub mod prison;
 pub mod rifts;
 pub mod ruins;
 pub mod sacred_grove;
@@ -161,6 +164,8 @@ pub struct Layout {
     pub stairs_room: usize,
     /// The Stronghold's armoury, where extra gear lies.
     pub armoury: Option<usize>,
+    /// Where the Prison's prisoners sit.
+    pub prisoners: Vec<(i32, i32)>,
 }
 
 /// How far a side of a rough room wanders into its box, and how far where
@@ -204,6 +209,9 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::Warren => warren::build,
         Theme::Paradise => paradise::build,
         Theme::CharnelHouse => charnel_house::build,
+        Theme::Jungle => jungle::build,
+        Theme::Prison => prison::build,
+        Theme::Confluence => confluence::build,
         Theme::Cloudtops => cloudtops::build,
         Theme::BrambleMaze => bramble_maze::build,
         Theme::Coils => coils::build,
@@ -577,7 +585,19 @@ fn join_rooms(
     let stairs_room = (0..rooms.len()).filter(|i| *i != start_room).max_by_key(|i| far(&rooms[*i])).expect("two rooms");
     let stairs = rooms[stairs_room].center();
     map.set(stairs.0, stairs.1, Tile::Stairs);
-    Some(Layout { map, rooms, shapes, doors, shut: Vec::new(), start, start_room, stairs, stairs_room, armoury: None })
+    Some(Layout {
+        map,
+        rooms,
+        shapes,
+        doors,
+        shut: Vec::new(),
+        start,
+        start_room,
+        stairs,
+        stairs_room,
+        armoury: None,
+        prisoners: Vec::new(),
+    })
 }
 
 /// 8-directional walking distance, on foot, from a tile to every tile it can

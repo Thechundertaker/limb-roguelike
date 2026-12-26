@@ -122,7 +122,7 @@ impl Game {
     }
 
     /// Whether the creature at `idx` overlooks the one at `other` (AI
-    /// hook in `plan`): it is hidden, a statue, calm or a maze's hunter, who the
+    /// hook in `plan`): it is hidden, a statue, calm, in chains or a maze's hunter, who the
     /// other creatures let pass (GUESS: a third of them died on the way
     /// otherwise), or they are a brood and its young.
     pub(super) fn overlooks(&self, idx: usize, other: usize) -> bool {
@@ -130,7 +130,7 @@ impl Game {
         if self.is_hidden(b)
             || self.too_far_to_see(idx, other)
             || b.rules.statue
-            || b.is_calm()
+            || b.is_at_peace()
             || (self.is_maze_hunter(b) && !a.allied())
             || (b.is_player() && self.player_disguise_fools(idx))
         {

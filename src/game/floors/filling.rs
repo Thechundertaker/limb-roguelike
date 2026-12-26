@@ -10,7 +10,7 @@ impl Game {
     }
 
     /// Fill the floor: one encounter per room (none in the start room,
-    /// GUESS), the loner alone in one, the guardian in the stairs room, and
+    /// GUESS, nor in one with a prisoner), the loner alone in one, the guardian in the stairs room, and
     /// gear in a third of the rooms. Special rooms get only their rocks
     /// here (`special_rooms` fills them), and what they would have held of
     /// the floor's loot goes to other rooms (Chig: normal loot unchanged).
@@ -24,7 +24,7 @@ impl Game {
         let mut open: Vec<usize> = self
             .plain_rooms()
             .into_iter()
-            .filter(|i| Some(*i) != self.arrival_room && Some(*i) != self.stairs_room)
+            .filter(|i| Some(*i) != self.arrival_room && Some(*i) != self.stairs_room && !self.holds_prisoner(*i))
             .collect();
         // In a Winding Deep it keeps to a side room, so that you may pass it
         // by (Chig).
@@ -239,10 +239,11 @@ impl Game {
     }
 
     /// Tiles of a room a creature may start on: free floor (not the stairs),
-    /// tall plants and clouds.
+    /// clouds, and tall plants, standing or not.
     pub(super) fn free_tiles(&self, room: usize) -> Vec<(i32, i32)> {
         let ground = |t: &(i32, i32)| {
-            matches!(self.map.tile(t.0, t.1), Tile::Floor | Tile::Plants | Tile::Cloud) && !self.map.islets.contains(t)
+            matches!(self.map.tile(t.0, t.1), Tile::Floor | Tile::Plants | Tile::Trampled | Tile::Cloud)
+                && !self.map.islets.contains(t)
         };
         self.hiding_tiles(self.rooms[room].tiles().into_iter().filter(|t| ground(t) && !self.occupied(*t)).collect())
     }

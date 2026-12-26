@@ -163,6 +163,13 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game/loose_limbs.rs`: the Charnel House's loose limbs, which its undead
   stitch on as a zombie does (`src/game/natural_rules.rs`); tests in
   `src/tests/charnel_house_tests.rs`.
+- `src/game/jungle.rs`: the trails big bodies cut through the Jungle's plants;
+  tests in `src/tests/jungle_tests.rs`.
+- `src/game/prison.rs`: the Prison's prisoners, their chains and who minds; tests
+  in `src/tests/prison_tests.rs`.
+- `src/game/confluence.rs`: the elements of the Confluence's rooms, and
+  `Game::strike_element`, the one to ask for the element of a blow; tests in
+  `src/tests/confluence_tests.rs`.
 - `src/game/clouds.rs`, `src/game/maze_hunter.rs` and `src/game/coils.rs`: the
   drifting clouds of Cloudtops, the loner that hunts you through the Bramble
   Maze, and the ways that close and open in the Coils, each with its tests.

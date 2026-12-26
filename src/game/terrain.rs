@@ -362,6 +362,7 @@ impl Game {
             | Tile::Bench
             | Tile::Glass
             | Tile::Flowers
+            | Tile::CellDoor
             | Tile::Hedge
             | Tile::Coil => return None,
             Tile::Camera => return self.camera_note(pos),
@@ -375,6 +376,7 @@ impl Game {
             Tile::Tar => format!("You wade, {TAR_SPEED} slower."),
             Tile::Gate => "Step onto it to go in. It shuts behind you until the boss is dead.".to_string(),
             Tile::Plants => "You can't see or shoot through them.".to_string(),
+            Tile::Trampled => "Something big came through. You can see and shoot over them.".to_string(),
             Tile::Cloud => "You can't see or shoot through it. It drifts.".to_string(),
             Tile::Web => return Some(self.web_note()),
             Tile::Tunnel if moves.fits_tunnels => "You are small enough to crawl through. It hides you.".to_string(),
@@ -474,6 +476,7 @@ impl Game {
         }
         self.actors[0].rules.terrain.stranded = stranded;
         self.settle_webs();
+        self.settle_trails();
         self.sweep_gaps();
     }
 
@@ -547,9 +550,11 @@ impl Game {
                 | Tile::Altar
                 | Tile::Table
                 | Tile::Plants
+                | Tile::Trampled
                 | Tile::Cloud
                 | Tile::Glass
                 | Tile::Flowers
+                | Tile::CellDoor
         )
     }
 }

@@ -47,6 +47,11 @@ pub struct ActorRules {
     /// Paradise: it leaves everyone alone until its room turns (`paradise`).
     /// Ask `Actor::is_calm`.
     pub calm: bool,
+    /// Prison: turns of work left on its chains (`prison`). Ask
+    /// `Actor::in_chains`.
+    pub chains: u32,
+    /// Prison: the player broke its chains, so it is their ally.
+    pub freed: bool,
     /// Its own turn count when it last called a star down (`starfall`).
     pub last_star: Option<u64>,
     /// Its own turn count when it last shook a young loose (`strange_flesh`).
@@ -86,4 +91,9 @@ pub struct WorldRules {
     pub coils: super::coils::CoilWorld,
     /// Stars on their way down (`starfall`).
     pub stars: Vec<Star>,
+    /// Jungle: the plants flattened by big bodies (`jungle`).
+    pub trails: Vec<super::jungle::Trail>,
+    /// Confluence: each room's element, in step with `Game::rooms`
+    /// (`confluence`). Empty on other floors.
+    pub room_elements: Vec<crate::element::Element>,
 }

@@ -27,6 +27,7 @@ mod charnel_house_tests;
 mod paradise_tests;
 mod warren_tests;
 mod webs_tests;
+mod jungle_tests;
 mod subtype_tests;
 mod terrain_tests;
 mod stairs_choice_tests; // the two floors on offer at the stairs
@@ -93,3 +94,5 @@ mod alien_fight_tests;
 mod alien_sound_tests;
 mod ending_tests;
 mod junk_tests;
+mod prison_tests;
+mod confluence_tests;

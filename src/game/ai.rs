@@ -248,9 +248,9 @@ impl Game {
     /// Whether two actors are enemies right now: the player's side (the
     /// player and allies) and any creature, or two creatures of which one
     /// is fighting the other. The player and allies never are, and nobody is
-    /// an enemy of a calm creature (`paradise`).
+    /// an enemy of a calm creature (`paradise`) or a prisoner (`prison`).
     pub fn hostile(&self, a: &Actor, b: &Actor) -> bool {
-        if a.id == b.id || a.is_calm() || b.is_calm() {
+        if a.id == b.id || a.is_at_peace() || b.is_at_peace() {
             return false;
         }
         let ours = |x: &Actor| x.is_player() || x.allied();

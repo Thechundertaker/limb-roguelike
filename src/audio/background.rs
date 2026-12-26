@@ -46,6 +46,9 @@ loops! {
     Chamber: "floor-chamber";
     Saucer: "floor-saucer";
     Garden: "floor-garden";
+    Jungle: "floor-jungle";
+    Prison: "floor-prison";
+    Confluence: "floor-confluence";
     Sky: "floor-sky";
     Coils: "floor-coils";
 }
@@ -71,6 +74,9 @@ fn floor_loop(theme: Theme) -> Loop {
         Theme::Undergrowth | Theme::Hive | Theme::Webs => Loop::Insects,
         Theme::Workshop | Theme::Laboratory => Loop::Machines,
         Theme::Paradise => Loop::Garden,
+        Theme::Jungle => Loop::Jungle,
+        Theme::Prison => Loop::Prison,
+        Theme::Confluence => Loop::Confluence,
         Theme::Cloudtops => Loop::Sky,
         Theme::Coils => Loop::Coils,
         Theme::TheProof => Loop::Chamber,

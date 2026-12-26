@@ -408,6 +408,9 @@ fn floor_notes(game: &Game, width: f32) -> Vec<Line> {
         (Home::Only(_) | Home::Kin(..), false) => vec![Line::new(game.theme.dwellers(), DIM_TEXT)],
         _ => Vec::new(),
     };
+    if let Some((e, text)) = game.room_element_note() {
+        out.extend(wrapped_lines(&text, width, super::element_color(e), 2));
+    }
     // Aliens don't mind it, so it says nothing about a fight with them.
     if game.fed > 0 && game.alien_fights.now.is_none() {
         let text = format!("Fed to level {}: {}", game.fed, fed_text(game.fed));

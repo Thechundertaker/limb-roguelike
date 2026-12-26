@@ -18,6 +18,7 @@ use crate::game::special_rooms::SpecialKind;
 use crate::game::{Action, Cut, Game, RunState, Species, Temperament, DIRECTIONS, PLAYER_ID};
 use crate::items::{Gear, HELMET, KNIFE};
 use crate::map::{distance, Tile};
+use crate::mapgen::prison::PRISONERS;
 use crate::mapgen::{self, CANVAS, ROOMS_MAX, ROOMS_MIN};
 use crate::mutate::{self, Kind, Role};
 use crate::rng::Rng;
@@ -117,7 +118,8 @@ fn gear_of(a: &crate::game::Actor) -> Vec<String> {
 fn layout(g: &Game) -> String {
     let tiles: String = (0..g.map.height)
         .flat_map(|y| (0..g.map.width).map(move |x| (x, y)))
-        .map(|p| g.map.tile(p.0, p.1).glyph())
+        // A Jungle's plants, whoever has walked on them since.
+        .map(|p| Some(g.map.tile(p.0, p.1)).filter(|t| *t != Tile::Trampled).unwrap_or(Tile::Plants).glyph())
         .collect();
     format!("{tiles} {:?} {:?} {:?} {:?} {:?}", g.rooms, g.arrival, g.arrival_room, g.stairs, g.stairs_room)
 }
@@ -1033,7 +1035,11 @@ fn check_floor(g: &Game, what: &str) {
         .take_while(|k| g.theme == Theme::Menagerie && matches!(k.role, Role::Low | Role::Medium))
         .count();
     let types: Vec<_> = g.kinds[..5].iter().chain(&g.kinds[7..7 + more]).collect();
-    assert_eq!(roles[7 + more..], rest, "{what}");
+    // A Prison's prisoners have types of their own, known apart from the rest.
+    let of_floor: Vec<Role> = roles[7 + more..].iter().copied().filter(|r| *r != Role::Prisoner).collect();
+    assert_eq!(of_floor, rest, "{what}");
+    let prisoners = if g.theme == Theme::Prison { PRISONERS } else { 0 };
+    assert_eq!(roles.len() - 7 - more - rest.len(), prisoners, "{what}: prisoners");
     for k in &types {
         assert!(k.proto.intelligence_tier() < 3, "{what}: only the loner may be tier 3");
     }
@@ -1061,6 +1067,10 @@ fn check_floor(g: &Game, what: &str) {
             continue;
         }
         if special(r).is_some() || court && r == stairs {
+            continue;
+        }
+        if here.iter().any(|a| a.in_chains()) {
+            assert!(here.len() == 1 && g.theme == Theme::Prison, "{what}: a prisoner's guards live next door");
             continue;
         }
         assert!(!here.is_empty(), "{what}: room {r} has no creature");
@@ -1230,6 +1240,8 @@ fn slow_every_floor_has_its_types_one_encounter_per_room_a_lone_loner_and_a_seal
         Theme::DragonHoard,
         Theme::Paradise,
         Theme::CharnelHouse,
+        Theme::Prison,
+        Theme::Confluence,
         Theme::Cloudtops,
         Theme::BrambleMaze,
         Theme::Coils,

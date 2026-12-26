@@ -1,0 +1,17 @@
+PATCH 0.7.8
+===========
+
+New
+---
+
+- Three new floors, each home to one kind of creature. You can meet them from floor 3 on.
+- Cloudtops: wide halls open to the sky, home to celestials. Clouds hide whatever is in them and stop every shot, but anyone can walk through. They all drift the same way, one tile every 2 turns, so walk along with one to stay hidden, or wait for it to uncover what it hides.
+- Bramble Maze: lanes between thorn hedges, home to mythic beasts. The creature that hunts alone always knows where you are and comes for you from your first turn. You hear it roar, and the log tells you how near it is.
+- Coils: round rooms with walls of scales, home to dragons and serpents. Every 40 turns some of the ways between rooms close and others open. The log warns you 3 turns ahead, every room can always be reached, and nothing closes on you.
+- New sounds for the roar in the maze and for coils that tense and shift, and a background of their own for Cloudtops and the Coils.
+- Three new hints, one for each of the new floors.
+
+Fixed
+-----
+
+- Continual improvements to game stability and performance

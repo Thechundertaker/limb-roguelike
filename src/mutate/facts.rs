@@ -22,13 +22,15 @@ pub enum Role {
     /// The boss of a boss floor (`game::boss_floor`). Not called `Boss`:
     /// that is a guardian in older saves.
     FloorBoss,
+    /// One in chains in a Prison (`game::prison`), of a type of its own.
+    Prisoner,
 }
 
 impl Role {
     /// One of the floor's six main types (or the guardian made from one), or a
-    /// vault's guard: all but the backfill.
+    /// vault's guard: all but the backfill and prisoners.
     pub fn is_main(self) -> bool {
-        self != Role::Backfill
+        !matches!(self, Role::Backfill | Role::Prisoner)
     }
 }
 

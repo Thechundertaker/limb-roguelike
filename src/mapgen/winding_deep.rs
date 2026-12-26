@@ -102,6 +102,7 @@ pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
         stairs,
         stairs_room: last,
         armoury: None,
+        prisoners: Vec::new(),
     };
     add_gaps(&mut lay, rng, Tile::Deep).then_some(lay)
 }

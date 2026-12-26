@@ -68,7 +68,10 @@ pub use extras_pass::{attack_element_of, counts_as_downside};
 pub mod aerie; // subtype floors: the three special rules
 pub mod hive;
 pub mod loose_limbs;
+pub mod jungle;
 pub mod paradise;
+pub mod prison;
+pub mod confluence;
 mod clouds;
 mod maze_hunter;
 mod coils;

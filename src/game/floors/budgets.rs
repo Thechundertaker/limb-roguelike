@@ -277,7 +277,7 @@ pub(crate) fn article(name: &str) -> &'static str {
 /// Organ drop chance (percent) on a kill, by the creature's floor role
 /// (consumables handoff, section 3): the loner `DROP_LONER`, the two
 /// medium types and a vault's guard (GUESS) `DROP_MEDIUM`, the three low types `DROP_LOW`, backfill
-/// nothing. Guardian creatures (a mutant or a swarm copy) count as the loner
+/// and prisoners (GUESS) nothing. Guardian creatures (a mutant or a swarm copy) count as the loner
 /// (GUESS). Creatures with no floor role (the player, arena creatures,
 /// brood young and other mid-fight spawns) drop none.
 pub fn organ_drop_chance(role: Option<Role>) -> i32 {
@@ -286,7 +286,7 @@ pub fn organ_drop_chance(role: Option<Role>) -> i32 {
         Some(Role::Loner | Role::Guardian | Role::FloorBoss) => DROP_LONER,
         Some(Role::Medium | Role::Guard) => DROP_MEDIUM,
         Some(Role::Low) => DROP_LOW,
-        Some(Role::Backfill) | None => 0,
+        Some(Role::Backfill | Role::Prisoner) | None => 0,
     }
 }
 
@@ -295,6 +295,6 @@ pub(in crate::game) fn fixed_temperament(role: Role) -> Option<Temperament> {
     match role {
         Role::Loner | Role::FloorBoss => Some(Temperament::Aggressive),
         Role::Guardian | Role::Guard => Some(Temperament::Territorial),
-        Role::Low | Role::Medium | Role::Backfill => None,
+        Role::Low | Role::Medium | Role::Backfill | Role::Prisoner => None,
     }
 }

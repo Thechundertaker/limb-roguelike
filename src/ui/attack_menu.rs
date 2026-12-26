@@ -51,7 +51,7 @@ fn attack_rows(game: &Game, target: &Actor, previews: &[AttackPreview]) -> Vec<A
                 p.attack.damage,
                 p.attack.damage_type,
                 p.attack.range.is_some(),
-                crate::game::attack_element_of(&me.body, &p.attack),
+                game.strike_element(me, &p.attack),
             )
         };
         a.attack.weapon.is_none()
@@ -279,7 +279,7 @@ impl AttackMenu {
             let label = fit(&format!("{} with {}", as_read(a.verb), a.source_name), room);
             text(&format!("{label}{count}"), tx + 36.0, top, color);
             text(&format!("{} dmg", as_read(&format!("{}-{}", a.damage.0, a.damage.1))), c_dmg, top, color);
-            let kind = super::element_ui::attack_kind_text(a.damage_type, crate::game::attack_element_of(&me.body, a));
+            let kind = super::element_ui::attack_kind_text(a.damage_type, game.strike_element(me, a));
             text(&fit(&as_read(&kind), c_hit - c_type - 8.0), c_type, top, color);
             text(&format!("{:>3}% to hit", p.chance), c_hit, top, color);
             text(&format!("about {} a swing", as_read(&format!("{:.1}", row.value))), c_avg, top, color);

@@ -65,6 +65,7 @@ fn build_with(arena: Arena, rng: &mut Rng) -> Option<Layout> {
         stairs,
         stairs_room: ARENA,
         armoury: None,
+        prisoners: Vec::new(),
     })
 }
 

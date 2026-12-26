@@ -103,8 +103,19 @@ pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
     map.set(stairs.0, stairs.1, Tile::Stairs);
     map.rewall(Tile::Hedge);
     let shapes = vec![Shape::Rect; rooms.len()];
-    let lay =
-        Layout { map, rooms, shapes, doors, shut: Vec::new(), start, start_room, stairs, stairs_room, armoury: None };
+    let lay = Layout {
+        map,
+        rooms,
+        shapes,
+        doors,
+        shut: Vec::new(),
+        start,
+        start_room,
+        stairs,
+        stairs_room,
+        armoury: None,
+        prisoners: Vec::new(),
+    };
     terrain::walkable_whole(&lay).then_some(lay)
 }
 

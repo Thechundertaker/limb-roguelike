@@ -181,7 +181,7 @@ impl Game {
             return Some(0);
         }
         let dmg = self.strike_damage(att, def, atk, target);
-        let element = attack_element_of(&self.actors[att].body, atk);
+        let element = self.strike_element(&self.actors[att], atk);
         self.rules.rl3.blow = element; // creature batch 3: a kill by it may stop rise again
         let hit = self.elem_hit_damage(def, element, dmg);
         // Not an attack meant to do no damage (a web).
