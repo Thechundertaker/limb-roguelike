@@ -35,7 +35,11 @@ tap() {
 }
 fail() {
     echo "$1" >&2
-    adb logcat -d -t 300 >&2
+    # Why Android says it ended, then what the log has on it.
+    adb shell dumpsys activity exit-info "$app" >&2
+    local pids
+    pids=$(adb logcat -b all -d | grep -oE "Start proc [0-9]+:$app" | grep -oE '[0-9]+' | sort -u | paste -sd '|')
+    adb logcat -b all -d | grep -E "$app|SAPP|AndroidRuntime|DEBUG  |^[^ ]+ [^ ]+ +(${pids:-none}) " >&2
     exit 1
 }
 running() { adb shell pidof "$app"; }
@@ -44,7 +48,8 @@ adb uninstall "$app" >/dev/null 2>&1 || true
 adb install "$apk"
 # Android's own "Viewing full screen" note would take the first taps.
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb logcat -c
+adb logcat -G 8M
+adb logcat -b all -c
 start
 sleep 5
 first=$(running) || fail "The game didn't start."
