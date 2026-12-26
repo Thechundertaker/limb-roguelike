@@ -326,7 +326,7 @@ fn example_power(k: StatusKind) -> i32 {
 }
 
 /// What the Floors tab says of each kind of terrain (`game::terrain`).
-const TERRAIN: [(Tile, &str); 27] = [
+const TERRAIN: [(Tile, &str); 28] = [
     (
         Tile::Shallow,
         "Anyone can wade through it, 20 slower unless they swim or fly. Stepping into water puts out Burning. It doesn't block sight or shots.",
@@ -387,6 +387,7 @@ const TERRAIN: [(Tile, &str); 27] = [
         Tile::Gate,
         "The way into a boss's arena. Nobody sees past it. Step onto it and you are through, allies next to you too, and it shuts behind you until the boss is dead.",
     ),
+    (Tile::CellDoor, "The way into a cell. It stands open, and anyone can walk, see and shoot through."),
     (Tile::Glass, "Floor with something broken on it. It does nothing."),
     (Tile::Flowers, "Floor with flowers on it. They do nothing."),
     (

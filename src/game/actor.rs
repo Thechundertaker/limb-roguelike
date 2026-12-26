@@ -126,9 +126,13 @@ impl Actor {
     }
 
     /// The player's ally (build handoff section 2): brood young of the
-    /// player's own brood, or a horror the player stitched.
+    /// player's own brood, a horror the player stitched, or a prisoner they
+    /// freed.
     pub fn allied(&self) -> bool {
-        !self.is_player() && (self.rules.b2.parent == Some(PLAYER_ID) || self.rules.t3.stitched_by == Some(PLAYER_ID))
+        !self.is_player()
+            && (self.rules.b2.parent == Some(PLAYER_ID)
+                || self.rules.t3.stitched_by == Some(PLAYER_ID)
+                || self.rules.freed)
     }
     pub fn name(&self) -> &'static str {
         // Tier 3 batch: a disguised rakshasa passes for another species.

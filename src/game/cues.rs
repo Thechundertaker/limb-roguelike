@@ -133,6 +133,9 @@ pub enum Place {
     Stitch,
     /// Something big flattens the Jungle's plants.
     PlantsCrushed,
+    /// The player works on a prisoner's chains, and breaks them.
+    ChainWorked,
+    ChainBreaks,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

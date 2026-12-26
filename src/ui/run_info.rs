@@ -136,6 +136,7 @@ fn role_word(role: Option<Role>) -> Option<&'static str> {
         Some(Role::FloorBoss) => Some("Boss"),
         Some(Role::Loner) => Some("Loner"),
         Some(Role::Guard) => Some("Vault guard"),
+        Some(Role::Prisoner) => Some("Prisoner"),
         _ => None,
     }
 }

@@ -24,7 +24,7 @@ pub(super) fn floor_player(game: &mut Game, depth: u32) -> Body {
 
 /// An arena with the floor's sim player and nobody else. Of `theme` only
 /// the rules that need no terrain apply: a Battlefield's second lives, and in
-/// `kind_group` a Charnel House's loose limbs.
+/// `kind_group` a Charnel House's loose limbs and a Prison's freed prisoners.
 pub(super) fn floor_arena(seed: u64, theme: Theme, depth: u32) -> Game {
     let mut game = Game::arena(seed);
     game.theme = theme;
@@ -109,8 +109,32 @@ pub(super) fn kind_group(
             game.lay_loose_limb(0, n);
         }
     }
+    if theme == Theme::Prison {
+        free_prisoners(&mut game, depth, seed);
+    }
     game.update_fov();
     (game, ids)
+}
+
+/// Prisoners the player freed in a Prison before this fight, as many as
+/// `SIM_PRISONERS` says, next to them. The corridor is three wide then, like a
+/// door, or an ally could do nothing but stand behind them: compare with
+/// `SIM_PRISONERS=0`, not with the runs that leave it out.
+fn free_prisoners(game: &mut Game, depth: u32, seed: u64) {
+    let Some(freed) = std::env::var("SIM_PRISONERS").ok().and_then(|s| s.parse::<usize>().ok()) else { return };
+    let me = game.player().pos;
+    for side in [-1, 1] {
+        for x in 2..HALL_ROOM.x {
+            game.map.set(x, HALL_ROW + side, Tile::Floor);
+        }
+    }
+    for (n, side) in [-1, 1].into_iter().enumerate().take(freed) {
+        let kind = crate::game::prison::prisoner_kind(depth, &[], &mut roll_rng(n, 991 ^ seed ^ depth as u64));
+        let id = game.spawn_prisoner(&kind, (me.0, me.1 + side));
+        if let Some(idx) = game.actors.iter().position(|a| a.id == id) {
+            game.free_prisoner(idx);
+        }
+    }
 }
 
 /// `fight` with `Style::Careful`, against a group. The player deals with

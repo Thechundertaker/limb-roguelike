@@ -294,7 +294,7 @@ pub(super) fn map_input(
             let threatened = game
                 .seen_adjacent_enemies()
                 .iter()
-                .any(|id| game.actor(*id).is_some_and(|a| !a.allied() && !a.is_calm()));
+                .any(|id| game.actor(*id).is_some_and(|a| !a.allied() && !a.is_at_peace()));
             if !moved || w.path.is_empty() || new_enemy || hurt || threatened || game.state != RunState::Playing {
                 if moved && (new_enemy || hurt || threatened) {
                     game.message("You stop walking: something is near.".to_string());

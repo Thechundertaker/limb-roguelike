@@ -73,6 +73,7 @@ fn one_room(shape: Shape, w: i32, h: i32, rng: &mut Rng, dress: impl FnOnce(&mut
         stairs,
         stairs_room: 0,
         armoury: None,
+        prisoners: Vec::new(),
     })
 }
 

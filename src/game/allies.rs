@@ -1,6 +1,7 @@
-//! Player allies (build handoff section 2): brood young and stitched horrors.
+//! Player allies (build handoff section 2): brood young, stitched horrors and
+//! freed prisoners (`prison`).
 //!
-//! An ally is a creature whose brood parent or stitcher is the player
+//! An ally is a creature whose brood parent, stitcher or rescuer is the player
 //! (`Actor::allied`). It and the player are never hostile to each other;
 //! creatures treat it like the player. Its mind is its own (`ally_act`,
 //! asked before temperament, leash and rally): stay near the player, fight
@@ -218,11 +219,13 @@ impl Game {
     }
 
     /// Hook in `cut` as the creature at `idx` dies: no score when it is
-    /// the player's ally, or an ally is the one acting (an ally's kill).
+    /// the player's ally or a prisoner in chains, or an ally is the one
+    /// acting (an ally's kill).
     pub(super) fn ally_no_score(&self, idx: usize) -> bool {
         // Nor does anything in the tutorial.
         self.tutorial.is_some()
             || self.actors[idx].allied()
+            || self.actors[idx].in_chains()
             || self.acting.and_then(|id| self.actor(id)).is_some_and(|a| a.allied())
     }
 
@@ -280,6 +283,7 @@ impl Game {
             if a.rules.t3.stitched_by == Some(PLAYER_ID) {
                 a.rules.t3.stitched_by = None;
             }
+            a.rules.freed = false;
             i += 1;
         }
         along
@@ -324,7 +328,7 @@ impl Game {
             && !a.is_player()
             && !a.allied()
             && !a.swallowed()
-            && !a.is_calm()
+            && !a.is_at_peace()
             && !self.out_of_sight(a)
             && distance(a.pos, you) <= ALLY_FIGHT_RANGE
     }

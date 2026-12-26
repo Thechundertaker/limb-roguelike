@@ -361,7 +361,8 @@ impl Game {
             | Tile::Rack
             | Tile::Bench
             | Tile::Glass
-            | Tile::Flowers => return None,
+            | Tile::Flowers
+            | Tile::CellDoor => return None,
             Tile::Camera => return self.camera_note(pos),
             Tile::Machine => "It hums to itself.".to_string(),
             Tile::Window => "Shapes move behind it.".to_string(),
@@ -549,6 +550,7 @@ impl Game {
                 | Tile::Trampled
                 | Tile::Glass
                 | Tile::Flowers
+                | Tile::CellDoor
         )
     }
 }

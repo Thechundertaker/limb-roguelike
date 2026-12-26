@@ -201,7 +201,7 @@ impl Game {
         self.alien_fights.now = None;
         self.floor_effectiveness = self.player().body.total_effectiveness();
         match way {
-            Way::Floor(_) => self.fill_floor(&layout.doors, layout.armoury),
+            Way::Floor(_) => self.fill_floor(&layout.doors, layout.armoury, &layout.prisoners),
             Way::Boss(which) => self.fill_boss_floor(which),
             Way::Stop(stop) => self.fill_alien_place(stop, layout.stairs),
         }
@@ -217,9 +217,10 @@ impl Game {
     }
 
     /// Everything that lives and lies on a new floor.
-    fn fill_floor(&mut self, doors: &[mapgen::Door], armoury: Option<usize>) {
+    fn fill_floor(&mut self, doors: &[mapgen::Door], armoury: Option<usize>, prisoners: &[(i32, i32)]) {
         self.kinds = roll_kinds(self.theme, self.depth, &mut self.rng);
         let special = self.plan_special_rooms(doors, armoury);
+        self.lock_up(prisoners);
         self.populate(doors);
         if let Some(r) = armoury {
             self.stock_armoury(r);
@@ -402,7 +403,7 @@ impl Game {
             // or anything but the player, can't take the stairs: it stays.
             let gripped = a.rules.grab.held.iter().any(|g| g.by != PLAYER_ID);
             let stuck = a.swallowed() || gripped || a.rules.webbed.is_some();
-            if a.is_player() || a.body.intelligence_tier() < 3 || stuck || a.is_calm() {
+            if a.is_player() || a.body.intelligence_tier() < 3 || stuck || a.is_at_peace() {
                 rest.push(a);
                 continue;
             }

@@ -25,7 +25,7 @@ const THREAT_RED: Color = Color::new(0.95, 0.25, 0.2, 1.0);
 /// The player's allies (brood young, a stitched horror): cyan, a little
 /// bluer than the open stairs.
 pub const ALLY_COLOR: Color = Color::new(0.3, 0.85, 1.0, 1.0);
-/// A creature of Paradise that is still calm: no threat colour. GUESS.
+/// A creature of Paradise that is still calm, or a prisoner in chains: no threat colour. GUESS.
 const CALM_COLOR: Color = Color::new(0.8, 0.74, 1.0, 1.0);
 
 /// An enemy's glyph colour from its threat (0.0 green, 0.5 yellow, 1.0
@@ -100,6 +100,7 @@ const STEM_COLOR: Color = Color::new(0.6, 0.9, 0.35, 1.0);
 const HEAP_COLOR: Color = Color::new(0.75, 0.6, 0.55, 1.0);
 const SPRING_COLOR: Color = Color::new(0.8, 1.0, 1.0, 1.0);
 const BARS_COLOR: Color = Color::new(0.72, 0.78, 0.86, 1.0);
+const CELL_DOOR_COLOR: Color = Color::new(0.85, 0.72, 0.5, 1.0);
 const TAR_COLOR: Color = Color::new(0.55, 0.4, 0.22, 1.0);
 const TUNNEL_COLOR: Color = Color::new(0.85, 0.62, 0.35, 1.0);
 const WEB_COLOR: Color = Color::new(0.88, 0.88, 0.92, 1.0);
@@ -158,6 +159,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Bench
         | Tile::Glass
         | Tile::Flowers
+        | Tile::CellDoor
         | Tile::Egg
         | Tile::Pillar
         | Tile::StockedRack
@@ -204,6 +206,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Table => (TABLE_COLOR, STAIRS_DIM),
         Tile::Plants => (PLANTS_COLOR, DIM),
         Tile::Trampled => (TRAMPLED_COLOR, DIM),
+        Tile::CellDoor => (CELL_DOOR_COLOR, DIM),
         Tile::Embers => (EMBERS_COLOR, DIM),
         Tile::Stem => (STEM_COLOR, DIM),
         Tile::Heap => (HEAP_COLOR, DIM),
@@ -303,7 +306,7 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
             PLAYER_COLOR
         } else if actor.allied() {
             ALLY_COLOR
-        } else if actor.is_calm() {
+        } else if actor.is_at_peace() {
             CALM_COLOR
         } else {
             threat_color(game.shown_threat(actor))
@@ -595,6 +598,7 @@ mod tests {
             Tile::Web,
             Tile::Tunnel,
             Tile::Trampled,
+            Tile::CellDoor,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();

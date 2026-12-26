@@ -54,7 +54,18 @@ fn build_with(arena: Arena, rng: &mut Rng) -> Option<Layout> {
     dress(arena, &mut map, &mut rooms[ARENA], &gate, stairs, rng);
     let mut shapes = vec![Shape::Rect; ARENA];
     shapes.push(Shape::Circle);
-    Some(Layout { map, rooms, shapes, doors, start, start_room: ENTRANCE, stairs, stairs_room: ARENA, armoury: None })
+    Some(Layout {
+        map,
+        rooms,
+        shapes,
+        doors,
+        start,
+        start_room: ENTRANCE,
+        stairs,
+        stairs_room: ARENA,
+        armoury: None,
+        prisoners: Vec::new(),
+    })
 }
 
 /// The small room with the others round it, a random one on each side. None

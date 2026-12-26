@@ -122,14 +122,14 @@ impl Game {
     }
 
     /// Whether the creature at `idx` overlooks the one at `other` (AI
-    /// hook in `plan`): it is hidden, a statue or calm, or they are a brood and
+    /// hook in `plan`): it is hidden, a statue, calm or in chains, or they are a brood and
     /// its young.
     pub(super) fn overlooks(&self, idx: usize, other: usize) -> bool {
         let (a, b) = (&self.actors[idx], &self.actors[other]);
         if self.is_hidden(b)
             || self.too_far_to_see(idx, other)
             || b.rules.statue
-            || b.is_calm()
+            || b.is_at_peace()
             || (b.is_player() && self.player_disguise_fools(idx))
         {
             return true;
