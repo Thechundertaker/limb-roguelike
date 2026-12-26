@@ -89,8 +89,9 @@ impl Game {
     /// Like `path_by` for the player, but only over explored tiles, and only
     /// creatures in view block it: a clicked walk must not find its way
     /// through corridors the player has never seen, or bend round a
-    /// creature the player cannot see. It goes round embers, unless it ends
-    /// or starts on some.
+    /// creature the player cannot see. An ally doesn't: a step onto one swaps
+    /// places, or one in a cell's doorway would shut the player in. It goes
+    /// round embers, unless it ends or starts on some.
     pub fn known_path(&self, from: (i32, i32), to: (i32, i32)) -> Option<Vec<(i32, i32)>> {
         let ways = self.ways(0);
         let over = ways.wary && (self.map.is_embers(from) || self.map.is_embers(to));
@@ -127,7 +128,7 @@ impl Game {
                 if !open(next) || came_from[idx(next)].is_some() {
                     continue;
                 }
-                if next != to && self.seen_actor_at(next).is_some() {
+                if next != to && self.seen_actor_at(next).is_some_and(|a| !a.allied()) {
                     continue;
                 }
                 came_from[idx(next)] = Some(cur);

@@ -194,6 +194,24 @@ fn a_freed_prisoner_fights_beside_you_and_its_kills_score_nothing() {
 }
 
 #[test]
+fn a_clicked_walk_goes_through_an_ally_in_the_doorway_but_no_one_else() {
+    let (mut g, _) = beside_a_prisoner();
+    for y in (0..g.map.height).filter(|y| *y != 4) {
+        g.map.set(4, y, Tile::Wall);
+    }
+    g.update_fov();
+    let (me, beyond) = (g.player().pos, (7, 4));
+    assert_eq!(g.known_path(me, beyond), None, "a prisoner is in the way");
+    for _ in 0..CHAIN_TURNS {
+        work(&mut g);
+    }
+    g.actors[1].pos = (4, 4);
+    assert_eq!(g.known_path(me, beyond).and_then(|p| p.first().copied()), Some((4, 4)));
+    work(&mut g);
+    assert_eq!(g.player().pos, (4, 4), "they swap places");
+}
+
+#[test]
 fn it_comes_down_the_stairs_only_from_next_to_you() {
     for near in [true, false] {
         let (mut g, id) = beside_a_prisoner();

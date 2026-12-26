@@ -476,6 +476,11 @@ impl Bot<'_> {
         if let Some(a) = self.travel(g) {
             return a;
         }
+        // An ally in a cell's doorway shuts it in: swap places with it.
+        let allies = g.actors.iter().filter(|a| a.allied()).map(|a| a.pos);
+        if let Some((step, _)) = allies.filter_map(|to| self.way(g, to)).min_by_key(|(_, far)| *far) {
+            return Action::Move(step.0, step.1);
+        }
         Action::Wait
     }
 
@@ -557,7 +562,9 @@ impl Bot<'_> {
     fn way(&self, g: &Game, to: (i32, i32)) -> Option<((i32, i32), usize)> {
         let me = g.player().pos;
         let moves = g.player().body.moves();
-        let p = g.path_by(moves.wary(), me, to).or_else(|| g.path_by(moves.bold(), me, to))?;
+        let round = g.path_by(moves.wary(), me, to).or_else(|| g.path_by(moves.bold(), me, to));
+        // Last, a way that swaps places with allies.
+        let p = round.or_else(|| g.known_path(me, to))?;
         let s = p.first()?;
         Some(((s.0 - me.0, s.1 - me.1), p.len()))
     }
