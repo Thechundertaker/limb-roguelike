@@ -298,6 +298,10 @@ pub(super) fn enemy_mind_lines(game: &Game, a: &Actor, width: f32) -> Vec<Line> 
         out.extend(wrapped_lines(text, width, TEXT_COLOR, usize::MAX));
         return out;
     }
+    if game.is_maze_hunter(a) {
+        let text = "Hunts you, and always knows where you are.";
+        out.extend(wrapped_lines(text, width, WARN_COLOR, usize::MAX));
+    }
     if a.rules.alarmed > 0 {
         let by = match game.theme {
             crate::theme::Theme::Paradise => "Its peace is broken",

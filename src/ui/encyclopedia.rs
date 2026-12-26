@@ -326,7 +326,7 @@ fn example_power(k: StatusKind) -> i32 {
 }
 
 /// What the Floors tab says of each kind of terrain (`game::terrain`).
-const TERRAIN: [(Tile, &str); 28] = [
+const TERRAIN: [(Tile, &str); 31] = [
     (
         Tile::Shallow,
         "Anyone can wade through it, 20 slower unless they swim or fly. Stepping into water puts out Burning. It doesn't block sight or shots.",
@@ -374,6 +374,15 @@ const TERRAIN: [(Tile, &str); 28] = [
     (
         Tile::Tunnel,
         "A hole low in the earth between two rooms. Only bodies of size 1 and 2 fit, you too. Nobody sees or shoots through it, and whoever is in it sees only the tiles next to them. Who grows too big inside can only go back to open ground. What is dropped in one lands on the nearest floor.",
+    ),
+    (
+        Tile::Cloud,
+        "It hides what is in it as tall plants do: anyone walks through, but nobody sees or shoots past, and whoever stands deep in one sees only the tiles next to them. It drifts a tile every 2 turns, so whoever stands still comes out of it. You don't remember where clouds were.",
+    ),
+    (Tile::Hedge, "The walls of a Bramble Maze. They block the way, sight and shots."),
+    (
+        Tile::Coil,
+        "The walls of the Coils. They block the way, sight and shots, and every 40 turns some of them move: ways close and others open.",
     ),
     (
         Tile::HighAltar,

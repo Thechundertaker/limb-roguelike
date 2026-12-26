@@ -96,6 +96,7 @@ pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
         rooms,
         shapes,
         doors,
+        shut: Vec::new(),
         start,
         start_room: 0,
         stairs,

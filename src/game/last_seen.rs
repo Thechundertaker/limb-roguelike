@@ -25,6 +25,8 @@ pub struct LastSeen {
     corpses: Vec<(Pos, char)>,
     /// Mimics, as the gear they passed for.
     mimics: Vec<(Pos, Disguise)>,
+    /// Tiles that have changed out of sight, as they were.
+    tiles: Vec<(Pos, Tile)>,
 }
 
 impl LastSeen {
@@ -35,6 +37,7 @@ impl LastSeen {
         self.mulch.retain(|(p, _)| !gone(*p));
         self.corpses.retain(|(p, _)| !gone(*p));
         self.mimics.retain(|(p, _)| !gone(*p));
+        self.tiles.retain(|(p, _)| !gone(*p));
     }
 }
 
@@ -76,6 +79,34 @@ impl Game {
             self.actors.iter().filter(|a| look(a.pos)).filter_map(|a| Some((a.pos, a.rules.b2.disguise.clone()?))),
         );
         self.last_seen = Some(memory);
+    }
+
+    /// Change a tile. If the player knows it but doesn't see it now, they go
+    /// on taking it for what it was.
+    pub(super) fn change_tile(&mut self, pos: Pos, tile: Tile) {
+        let was = self.map.tile(pos.0, pos.1);
+        let unseen = self.has_explored(pos) && !self.in_view(pos);
+        if let Some(memory) = self.last_seen.as_mut().filter(|_| unseen) {
+            if !memory.tiles.iter().any(|(p, _)| *p == pos) {
+                memory.tiles.push((pos, was));
+            }
+        }
+        self.map.set(pos.0, pos.1, tile);
+    }
+
+    /// What the player takes a tile for: what is there if they see it, else
+    /// what they last saw. Clouds don't stay, so they remember the floor
+    /// under one.
+    pub fn known_tile(&self, pos: Pos) -> Tile {
+        let now = self.map.tile(pos.0, pos.1);
+        if self.in_view(pos) {
+            return now;
+        }
+        let then = self.last_seen.as_ref().and_then(|m| m.tiles.iter().find(|(p, _)| *p == pos)).map(|(_, t)| *t);
+        match then.unwrap_or(now) {
+            Tile::Cloud => Tile::Floor,
+            tile => tile,
+        }
     }
 
     /// `live` where the player can see, `kept` on remembered tiles.

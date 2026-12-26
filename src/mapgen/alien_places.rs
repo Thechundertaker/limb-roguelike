@@ -68,6 +68,7 @@ fn one_room(shape: Shape, w: i32, h: i32, rng: &mut Rng, dress: impl FnOnce(&mut
         rooms,
         shapes: vec![shape],
         doors: Vec::new(),
+        shut: Vec::new(),
         start,
         start_room: 0,
         stairs,

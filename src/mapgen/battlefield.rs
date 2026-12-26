@@ -106,12 +106,13 @@ pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
         rooms,
         shapes,
         doors,
+        shut: Vec::new(),
+        prisoners: Vec::new(),
         start,
         start_room,
         stairs,
         stairs_room,
         armoury: None,
-        prisoners: Vec::new(),
     };
     // The walled rooms can cut the field in two.
     if !walkable_whole(&lay) {

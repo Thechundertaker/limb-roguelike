@@ -105,6 +105,12 @@ themes! {
     Prison, "Prison", Single;
     /// Rooms that each lend their element to blows that have none.
     Confluence, "Confluence", Single;
+    /// Wide halls open to the sky, with clouds that drift through them.
+    Cloudtops, "Cloudtops", Single;
+    /// A maze of thorns, where the creature that hunts alone comes for you.
+    BrambleMaze, "Bramble Maze", Single;
+    /// Rooms with walls of scales, whose doors close and open.
+    Coils, "Coils", Single;
     /// Many small round cells, whose creatures call the next rooms.
     Hive, "Hive", Subtype;
     /// Chasms in nearly every room, the loner over one of them.
@@ -321,6 +327,11 @@ impl Theme {
             Theme::Jungle => "Jungle: you can't see past the next leaf. Something big has left trails through it.",
             Theme::Prison => "Prison: rows of barred cells. In two of them somebody rattles their chains.",
             Theme::Confluence => "Confluence: every room glows with an element of its own, and so do your fists.",
+            Theme::Cloudtops => {
+                "Cloudtops: wide halls open to the sky. Clouds drift through, and hide what is in them."
+            }
+            Theme::BrambleMaze => "Bramble Maze: thorns on every side. Something in here already knows where you are.",
+            Theme::Coils => "Coils: the walls are scales, and warm. They move: a way in may not be a way out.",
             Theme::Hive => "The walls hum. This is a hive: hurt one, and the next rooms come running.",
             Theme::Aerie => "Wind blows up from below. This is an aerie: ledges over chasms, and birds.",
             Theme::Workshop => "Rows of pillars, rows of statues. This is a workshop, and they are not all statues.",
@@ -367,6 +378,9 @@ impl Theme {
             Theme::Jungle => "Plants all over, trails where big ones went.",
             Theme::Prison => "Barred cells. Two hold someone to free.",
             Theme::Confluence => "Each room lends blows its element.",
+            Theme::Cloudtops => "Wide halls, clouds that drift and hide.",
+            Theme::BrambleMaze => "A maze of thorns, and one hunter after you.",
+            Theme::Coils => "Walls of scales that move every 40 turns.",
             Theme::Hive => "Small round cells. Hurt one, and more come.",
             Theme::Aerie => "Ledges over chasms in nearly every room.",
             Theme::Workshop => "Rows of pillars, statues that wake.",
@@ -410,6 +424,9 @@ impl Theme {
             Theme::Jungle => "Only dinosaurs live here.",
             Theme::Prison => "Only humanoids live here.",
             Theme::Confluence => "Only elementals and oddities live here.",
+            Theme::Cloudtops => "Only celestials live here.",
+            Theme::BrambleMaze => "Only mythic beasts live here.",
+            Theme::Coils => "Only dragons and serpents live here.",
             Theme::Hive => "Ants, bees, wasps and termites.",
             Theme::Aerie => "Birds of every sort live here.",
             Theme::Workshop => "Constructs live here.",
@@ -464,6 +481,9 @@ impl Theme {
             Theme::Jungle => Home::Only(Group::Dinosaur),
             Theme::Prison => Home::Only(Group::Humanoid),
             Theme::Confluence => Home::Only(Group::Oddity),
+            Theme::Cloudtops => Home::Only(Group::Celestial),
+            Theme::BrambleMaze => Home::Only(Group::MythicBeast),
+            Theme::Coils => Home::Only(Group::Serpent),
             Theme::Hive => Home::Kin(Kin::Species(HIVE_KIN), Group::Arthropod),
             Theme::Aerie => Home::Kin(Kin::Family(CreatureFamily::Bird), Group::MythicBeast),
             Theme::Workshop => Home::Kin(Kin::Family(CreatureFamily::Construct), Group::Oddity),
@@ -493,6 +513,9 @@ impl Theme {
             Theme::Jungle => Some("Whoever is of size 4 or 5 flattens the tall plants they walk through, you too. Sight and shots pass over such a trail, both ways, until the plants stand up again 20 turns later. Smaller creatures leave no trail."),
             Theme::Prison => Some("Two cells hold a prisoner in chains, at half health, and no other creature minds it. Walk into it for three turns to break its chains, and it is your ally: it follows you, fights for you, and comes down the stairs if it stands next to you. Whoever sees you at the chains comes for you. Its guards are in the rooms next door."),
             Theme::Confluence => Some("Each room has an element, and its floor the element's colour. A blow or a shot with no element of its own, from a hand, a weapon or a creature, has that of the room its attacker stands in, with all that element does. Elemental attacks keep their own. A doorway has none."),
+            Theme::Cloudtops => Some("Clouds hide what is in them, as tall plants do, and nobody shoots through one. They all drift the same way, a tile every 2 turns, and come back in at the other side of their room. Walk along with one and you stay hidden. The room with the stairs has none."),
+            Theme::BrambleMaze => Some("The creature that hunts alone always knows where you are. It starts far off and comes for you from your first turn, however weak or strong you are. You hear it roar, and the log tells how near it is. The other creatures let it pass."),
+            Theme::Coils => Some("Every 40 turns the coils shift: about a third of the ways between rooms close, and as many open elsewhere. The log warns you 3 turns ahead. Every room can still be reached, and nothing closes on anyone standing in the way. The first ways into the room you arrive in and the room with the stairs never close, and a special room keeps its one way in."),
             Theme::Hive => Some("Hurt one, and everything that belongs to its room and the rooms next door comes for you. Those who come call nobody else. The guardian is a queen or a king with a swarm of workers, who all carry seals. They stay by the stairs, but hurting one of them calls the rooms next door."),
             Theme::Aerie => Some("The creature that hunts alone starts out over a chasm, where you can't reach it on foot, and comes for you once it sees you."),
             Theme::Workshop => Some("Its constructs stand still as statues until you are within 3 tiles in plain sight, or something hits one. A hit also wakes those within 3 tiles of it. The guardian, a vault's guard and the creature that hunts alone are awake."),
@@ -629,17 +652,7 @@ mod tests {
             let fits = |t: &Theme| matches!(t.home(), Home::Half(two, _) if two.contains(&g));
             assert_eq!(Theme::ALL.iter().filter(|t| fits(t)).count(), 2, "{}", g.name());
             let own = Theme::ALL.iter().filter(|t| t.set() == Set::Single && t.home() == Home::Only(g)).count();
-            // Ten more are on their way (Chig, 2026-12-26), a second one for each.
-            let want = match g {
-                Group::Arthropod
-                | Group::Mundane
-                | Group::Undead
-                | Group::Dinosaur
-                | Group::Humanoid
-                | Group::Oddity => 2,
-                _ => 1,
-            };
-            assert_eq!(own, want, "{}", g.name());
+            assert_eq!(own, 2, "{}", g.name());
         }
         for t in Theme::ALL {
             let fits = match t.set() {

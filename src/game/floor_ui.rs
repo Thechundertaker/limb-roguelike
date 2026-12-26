@@ -99,8 +99,9 @@ impl Game {
     }
 
     fn known_path_by(&self, moves: Moves, from: (i32, i32), to: (i32, i32)) -> Option<Vec<(i32, i32)>> {
-        let open =
-            |p: (i32, i32)| self.has_explored(p) && self.map.holds(p, if p == to { moves.bold() } else { moves });
+        let open = |p: (i32, i32)| {
+            self.has_explored(p) && self.known_tile(p).holds(if p == to { moves.bold() } else { moves })
+        };
         if from == to || !open(to) || !self.map.in_bounds(from.0, from.1) {
             return None;
         }

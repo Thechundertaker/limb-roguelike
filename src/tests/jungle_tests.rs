@@ -119,7 +119,10 @@ fn a_big_player_cuts_trails_too() {
 #[test]
 fn an_unseen_trail_shows_as_the_plants_the_player_remembers() {
     let mut g = overgrown(Theme::Jungle);
-    stands(&mut g, Species::Triceratops, 9);
+    // The arena is all in plain sight and remembers nothing.
+    g.arena = false;
+    g.update_fov();
+    let big = stands(&mut g, Species::Triceratops, 9);
     wait(&mut g);
     assert_eq!(at(&g, 9), Tile::Trampled);
     assert!(!g.in_view((9, 4)));
@@ -132,6 +135,13 @@ fn an_unseen_trail_shows_as_the_plants_the_player_remembers() {
     g.update_fov();
     assert!(!g.in_view((9, 4)));
     assert_eq!(g.known_tile((9, 4)), Tile::Trampled);
+    // Nor do they see it grow over.
+    let big = index(&g, big);
+    g.actors[big].pos = (12, 4);
+    for _ in 0..TRAIL_TURNS {
+        wait(&mut g);
+    }
+    assert_eq!((at(&g, 9), g.known_tile((9, 4))), (Tile::Plants, Tile::Trampled));
 }
 
 #[test]

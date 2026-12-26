@@ -5,8 +5,8 @@
 //!   the player too, and fliers as well (GUESS). Sight and shots pass there.
 //! - They stand up again `TRAIL_TURNS` turns after the last such body left.
 //! - Only in the Jungle: other floors' plants don't mind who walks there.
-//! - A trail made out of the player's sight doesn't show on the map they
-//!   remember until they have seen it (`known_tile`).
+//! - A trail made or grown over out of the player's sight doesn't show on the
+//!   map they remember until they have seen it (`Game::change_tile`).
 
 use super::*;
 
@@ -21,8 +21,6 @@ pub struct Trail {
     at: (i32, i32),
     /// Turns until the plants stand up again.
     turns: u32,
-    /// The player has seen it.
-    seen: bool,
 }
 
 /// Whether a body leaves a trail.
@@ -42,8 +40,8 @@ impl Game {
             if self.map.tile(at.0, at.1) != Tile::Plants || a.swallowed() || !leaves_trail(&a.body) {
                 continue;
             }
-            self.map.set(at.0, at.1, Tile::Trampled);
-            self.rules.trails.push(Trail { at, turns: TRAIL_TURNS, seen: false });
+            self.change_tile(at, Tile::Trampled);
+            self.rules.trails.push(Trail { at, turns: TRAIL_TURNS });
             self.cue_at(i, Sound::Place(Place::PlantsCrushed));
         }
     }
@@ -60,29 +58,8 @@ impl Game {
         }
         let (grown, open): (Vec<Trail>, Vec<Trail>) = trails.into_iter().partition(|t| t.turns == 0);
         for t in grown {
-            self.map.set(t.at.0, t.at.1, Tile::Plants);
+            self.change_tile(t.at, Tile::Plants);
         }
         self.rules.trails = open;
-    }
-
-    /// The trails in view are known from now on.
-    pub(super) fn note_trails(&mut self) {
-        let mut trails = std::mem::take(&mut self.rules.trails);
-        for t in &mut trails {
-            t.seen |= self.in_view(t.at);
-        }
-        self.rules.trails = trails;
-    }
-
-    /// The tile at `pos` as far as the player knows: a trail they haven't
-    /// seen is still the plants they remember.
-    pub fn known_tile(&self, pos: (i32, i32)) -> Tile {
-        let tile = self.map.tile(pos.0, pos.1);
-        let unseen = || !self.in_view(pos) && self.rules.trails.iter().any(|t| t.at == pos && !t.seen);
-        if tile == Tile::Trampled && unseen() {
-            Tile::Plants
-        } else {
-            tile
-        }
     }
 }

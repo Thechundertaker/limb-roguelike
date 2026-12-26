@@ -362,7 +362,9 @@ impl Game {
             | Tile::Bench
             | Tile::Glass
             | Tile::Flowers
-            | Tile::CellDoor => return None,
+            | Tile::CellDoor
+            | Tile::Hedge
+            | Tile::Coil => return None,
             Tile::Camera => return self.camera_note(pos),
             Tile::Machine => "It hums to itself.".to_string(),
             Tile::Window => "Shapes move behind it.".to_string(),
@@ -375,6 +377,7 @@ impl Game {
             Tile::Gate => "Step onto it to go in. It shuts behind you until the boss is dead.".to_string(),
             Tile::Plants => "You can't see or shoot through them.".to_string(),
             Tile::Trampled => "Something big came through. You can see and shoot over them.".to_string(),
+            Tile::Cloud => "You can't see or shoot through it. It drifts.".to_string(),
             Tile::Web => return Some(self.web_note()),
             Tile::Tunnel if moves.fits_tunnels => "You are small enough to crawl through. It hides you.".to_string(),
             Tile::Tunnel => format!("Only bodies of size {TUNNEL_SIZE} or less fit, and you are size {size}."),
@@ -548,6 +551,7 @@ impl Game {
                 | Tile::Table
                 | Tile::Plants
                 | Tile::Trampled
+                | Tile::Cloud
                 | Tile::Glass
                 | Tile::Flowers
                 | Tile::CellDoor

@@ -81,7 +81,7 @@ fn slow_every_themed_floor_is_whole_on_foot() {
                         assert!(
                             !tile.is_water()
                                 && !tile.is_gap()
-                                && !matches!(tile, Tile::Plants | Tile::Embers | Tile::Web),
+                                && !matches!(tile, Tile::Plants | Tile::Embers | Tile::Web | Tile::Cloud),
                             "{what}: the stairs room is plain"
                         );
                     }
@@ -135,7 +135,7 @@ fn slow_nobody_spawns_stranded_and_loot_lies_on_the_ground() {
                 for a in g.actors.iter().filter(|a| !(a.rules.perched && a.body.moves().flies)) {
                     let tile = g.map.tile(a.pos.0, a.pos.1);
                     assert!(
-                        matches!(tile, Tile::Floor | Tile::Stairs | Tile::Plants | Tile::Trampled),
+                        matches!(tile, Tile::Floor | Tile::Stairs | Tile::Plants | Tile::Trampled | Tile::Cloud),
                         "{what}: {} on {tile:?}",
                         a.name()
                     );

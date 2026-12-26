@@ -195,6 +195,9 @@ impl Game {
         self.rules.stars.clear();
         self.rules.trails.clear();
         self.rules.room_elements.clear();
+        self.rules.clouds = Default::default();
+        self.rules.maze = Default::default();
+        self.rules.coils = Default::default();
         self.left_arrival = false;
         self.floor_turns = 0;
         self.hunting_packs.clear();
@@ -202,7 +205,7 @@ impl Game {
         self.alien_fights.now = None;
         self.floor_effectiveness = self.player().body.total_effectiveness();
         match way {
-            Way::Floor(_) => self.fill_floor(&layout.doors, layout.armoury, &layout.prisoners),
+            Way::Floor(_) => self.fill_floor(&layout.doors, &layout.shut, layout.armoury, &layout.prisoners),
             Way::Boss(which) => self.fill_boss_floor(which),
             Way::Stop(stop) => self.fill_alien_place(stop, layout.stairs),
         }
@@ -217,8 +220,15 @@ impl Game {
         self.note_sightings();
     }
 
-    /// Everything that lives and lies on a new floor.
-    fn fill_floor(&mut self, doors: &[mapgen::Door], armoury: Option<usize>, prisoners: &[(i32, i32)]) {
+    /// Everything that lives and lies on a new floor with these `doors` and
+    /// ways that are `shut`, where `prisoners` sit.
+    fn fill_floor(
+        &mut self,
+        doors: &[mapgen::Door],
+        shut: &[mapgen::Door],
+        armoury: Option<usize>,
+        prisoners: &[(i32, i32)],
+    ) {
         self.charge_rooms(doors);
         self.kinds = roll_kinds(self.theme, self.depth, &mut self.rng);
         let special = self.plan_special_rooms(doors, armoury);
@@ -229,6 +239,8 @@ impl Game {
         }
         self.fill_special_rooms(special);
         self.claim_special_goods();
+        self.raise_wind();
+        self.lay_coils(doors, shut);
     }
 
     /// Whether the player stands on the stairs.
@@ -306,7 +318,6 @@ impl Game {
                 .collect();
             self.own_view = self.visible.clone();
             self.explored = vec![true; size];
-            self.note_trails();
             return;
         }
         // What happened in view since the last look (a shove or a lost head
@@ -329,7 +340,6 @@ impl Game {
             *e |= *v;
         }
         self.show_sensed();
-        self.note_trails();
         self.note_last_seen();
     }
 
@@ -490,6 +500,9 @@ impl Game {
         self.check_boss_dead(None);
         self.gimmick_tick();
         self.drawn_out_tick();
+        self.drift_clouds();
+        self.coils_tick();
+        self.roar_tick();
         // Followers' countdowns start once the player has been in a room
         // other than the one they arrived in (Chig: "1 room away").
         if !self.left_arrival {

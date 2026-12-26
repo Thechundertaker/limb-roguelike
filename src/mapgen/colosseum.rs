@@ -59,6 +59,7 @@ fn build_with(arena: Arena, rng: &mut Rng) -> Option<Layout> {
         rooms,
         shapes,
         doors,
+        shut: Vec::new(),
         start,
         start_room: ENTRANCE,
         stairs,

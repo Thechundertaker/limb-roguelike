@@ -1055,7 +1055,7 @@ fn check_floor(g: &Game, what: &str) {
     for a in g.actors.iter().skip(1) {
         let room = a.mind.room.unwrap_or_else(|| panic!("{what}: every creature belongs to a room"));
         assert!(g.rooms[room].contains(a.pos), "{what}: and starts inside it");
-        let ground = matches!(g.map.tile(a.pos.0, a.pos.1), Tile::Floor | Tile::Plants)
+        let ground = matches!(g.map.tile(a.pos.0, a.pos.1), Tile::Floor | Tile::Plants | Tile::Cloud)
             || a.rules.perched && a.role == Some(Role::Loner);
         assert!(ground, "{what}: never on the stairs or embers");
         assert!(!a.mind.bound, "{what}: only backfill creatures are bound");
@@ -1201,8 +1201,9 @@ fn check_floor(g: &Game, what: &str) {
     rooms.sort();
     rooms.dedup();
     assert_eq!(rooms.len(), want, "{what}: one piece per room");
-    // What a creature let go of lies where it stands, in tall plants too.
-    let under = |p: &(i32, i32)| g.map.tile(p.0, p.1) == Tile::Plants && shed.iter().any(|(s, _)| s == p);
+    // What a creature let go of lies where it stands, in tall plants and clouds too.
+    let hides = |t: Tile| matches!(t, Tile::Plants | Tile::Cloud);
+    let under = |p: &(i32, i32)| hides(g.map.tile(p.0, p.1)) && shed.iter().any(|(s, _)| s == p);
     assert!(g.floor_gear.iter().all(|(p, _)| g.map.tile(p.0, p.1) == Tile::Floor || under(p)), "{what}");
     let loose = if g.theme == Theme::CharnelHouse { LOOSE_LIMBS } else { 0 };
     assert_eq!(g.floor.len(), loose, "{what}: loose parts");
@@ -1241,6 +1242,9 @@ fn slow_every_floor_has_its_types_one_encounter_per_room_a_lone_loner_and_a_seal
         Theme::CharnelHouse,
         Theme::Prison,
         Theme::Confluence,
+        Theme::Cloudtops,
+        Theme::BrambleMaze,
+        Theme::Coils,
     ] {
         for seed in 0..8 {
             let mut g = Game::new_themed(seed, Some(theme));

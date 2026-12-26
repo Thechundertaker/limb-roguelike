@@ -26,7 +26,7 @@ use crate::creatures::roster::Group;
 use crate::element::Element;
 use crate::game::alien_sounds::Strange;
 use crate::game::cues::{
-    Change, Contact, Cue, Ground, Handling, Loss, Moment, Outcome, Place, Release, Sound, Warning,
+    Change, Contact, Cue, Ground, Handling, Loss, Moment, Nearness, Outcome, Place, Release, Sound, Warning,
 };
 use crate::rng::Rng;
 use crate::theme::Theme;
@@ -114,6 +114,9 @@ clips! {
     PlantsCrush: "plants-crush-1" "plants-crush-2" "plants-crush-3";
     ChainWork: "chain-work-1" "chain-work-2";
     ChainBreak: "chain-break-1" "chain-break-2";
+    CoilsTense: "coils-warn-1" "coils-warn-2";
+    CoilsShift: "coils-shift-1" "coils-shift-2";
+    MazeRoar: "maze-roar-1" "maze-roar-2" "maze-roar-3";
     ArthropodCall: "voice-arthropod-notice-1" "voice-arthropod-notice-2";
     ArthropodHurt: "voice-arthropod-hurt-1" "voice-arthropod-hurt-2" "voice-arthropod-hurt-3" "voice-arthropod-hurt-4";
     ArthropodDie: "voice-arthropod-die-1" "voice-arthropod-die-2" "voice-arthropod-die-3";
@@ -340,8 +343,22 @@ fn layers(sound: Sound) -> Vec<(Clip, f32)> {
             Place::PlantsCrushed => (Clip::PlantsCrush, 0.0),
             Place::ChainWorked => (Clip::ChainWork, 0.0),
             Place::ChainBreaks => (Clip::ChainBreak, 0.0),
+            Place::CoilsTense => (Clip::CoilsTense, 0.0),
+            Place::CoilsShift => (Clip::CoilsShift, 0.0),
+            Place::MazeRoar(near) => (Clip::MazeRoar, roar_volume(near)),
         }],
         Sound::Refused => vec![(Clip::MenuRefused, 0.0)],
+    }
+}
+
+/// Decibels the roar in a Bramble Maze loses on its way: it comes from no
+/// direction, so this and the log are all that tells how near it is. GUESS.
+fn roar_volume(near: Nearness) -> f32 {
+    match near {
+        Nearness::Far => -16.0,
+        Nearness::Nearing => -10.0,
+        Nearness::Near => -5.0,
+        Nearness::Close => 0.0,
     }
 }
 
@@ -724,10 +741,10 @@ mod tests {
             for file in clip.takes() {
                 let data = decode(file).unwrap_or_else(|| panic!("{clip:?} doesn't decode"));
                 let secs = data.frames.len() as f32 / data.sample_rate as f32;
-                // The long ones come at most a few times a run.
+                // The long ones are far apart.
                 let most = match clip {
-                    Clip::AlienWatched | Clip::AlienGlass => 4.5,
-                    Clip::AlienReactor => 3.0,
+                    Clip::AlienWatched | Clip::AlienGlass | Clip::MazeRoar => 4.5,
+                    Clip::AlienReactor | Clip::CoilsTense | Clip::CoilsShift => 3.0,
                     _ => 2.6,
                 };
                 assert!((0.02..=most).contains(&secs), "{clip:?}: {secs} s");

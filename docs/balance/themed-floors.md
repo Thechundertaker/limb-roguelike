@@ -1,16 +1,17 @@
-# Losses by floor theme (current: v0.7.7)
+# Losses by floor theme (current: v0.7.8)
 
 `sim_themes`: 300 floors of types a row, 20 fights a type, % of fights the
 sim player loses at the floor's ordinary budgets. Budgets are the same on
 every theme and stay as they are (Chig); this is here to see which themes
 play harder. Replace this file when budgets or themes change.
 
-The sim fights in its plain hall. It measures who lives on a themed floor
+The sim fights in its plain hall. It measures who lives on a themed floor,
 a Battlefield's second lives, a Stronghold's armed creatures, a Charnel
 House's loose limbs (one a room), a Paradise room that has turned on you and the
 elements of a Confluence's rooms (all six in turn), not
-the webs, tunnels, pens, bars, cells, tar, armoury, extra potions, water, chasms, embers, tombs,
-pillars, trees, tall plants, trails, springs, roaming packs, rough walls, extra doors or open field, nor
+the webs, tunnels, pens, bars, cells, tar, armoury, extra potions, water,
+chasms, embers, tombs, pillars, trees, tall plants, trails, clouds, shifting
+coils, springs, roaming packs, rough walls, extra doors or open field, nor
 creatures that cross gaps you can't or wait for you out of sight.
 
 | floor | theme | low type | medium type | loner | guardian | room, second low type | room, a medium type |
@@ -79,6 +80,12 @@ creatures that cross gaps you can't or wait for you out of sight.
 | 5 | Jungle | 12.8 | 47.2 | 84.3 | 96.5 | 71.7 | 85.2 |
 | 5 | Prison | 9.4 | 45.4 | 82.8 | 92.7 | 64.2 | 82.3 |
 | 5 | Confluence | 13.5 | 33.7 | 56.8 | 80.5 | 56.3 | 64.5 |
+| 3 | Cloudtops | 2.6 | 17.6 | 39.8 | 64.8 | 17.8 | 31.0 |
+| 3 | Bramble Maze | 2.7 | 23.9 | 58.7 | 78.9 | 20.8 | 40.7 |
+| 3 | Coils | 1.3 | 8.7 | 27.8 | 38.5 | 6.6 | 16.5 |
+| 5 | Cloudtops | 13.8 | 48.7 | 78.0 | 93.7 | 64.2 | 83.2 |
+| 5 | Bramble Maze | 18.5 | 62.4 | 88.0 | 97.4 | 75.3 | 88.9 |
+| 5 | Coils | 6.1 | 33.1 | 59.8 | 71.2 | 34.5 | 61.7 |
 | 8 | Halls | 29.7 | 74.1 | 92.9 | 96.4 | 87.9 | 94.4 |
 | 8 | Giants' Hall | 95.7 | 90.9 | 96.0 | 98.2 | 96.5 | 91.3 |
 
@@ -151,6 +158,14 @@ creatures that cross gaps you can't or wait for you out of sight.
 - Confluence is about as easy as the Laboratory, whose creatures it shares: up to
   5 points easier on floor 3 and up to 10 on floor 5, so the rooms' elements help the player a little
   more than they help the creatures.
+- Cloudtops is about like Halls, its clouds aside.
+- **Bramble Maze is clearly harder than Halls**, like the Sacred Grove, whose
+  mythic beasts it shares: 15 points more losses to the loner and to the
+  guardian on floor 3, 11 and 7 on floor 5. The loner always comes, which the
+  sim doesn't show: of 40 bots with 1,140 turns on such a floor 6 died, against
+  1 of 40 in a Sacred Grove (`hunt_bots`).
+- Coils and the Winding Deep, whose serpents it shares, are the easiest floors:
+  26 points fewer losses to the guardian on floor 3, 19 on floor 5.
 - For a player who walks straight to the stairs, no more creatures are after
   them at once on a Battlefield than in Halls: at most 3.6 on average on
   floor 3 and 3.9 on floor 5, against 4.4 and 5.0 (`count_hunters`, 60

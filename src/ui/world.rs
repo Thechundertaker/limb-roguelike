@@ -104,6 +104,9 @@ const CELL_DOOR_COLOR: Color = Color::new(0.85, 0.72, 0.5, 1.0);
 const TAR_COLOR: Color = Color::new(0.55, 0.4, 0.22, 1.0);
 const TUNNEL_COLOR: Color = Color::new(0.85, 0.62, 0.35, 1.0);
 const WEB_COLOR: Color = Color::new(0.88, 0.88, 0.92, 1.0);
+const CLOUD_COLOR: Color = Color::new(0.85, 0.92, 1.0, 1.0);
+const HEDGE_COLOR: Color = Color::new(0.3, 0.55, 0.22, 1.0);
+const COIL_COLOR: Color = Color::new(0.3, 0.68, 0.55, 1.0);
 const HIGH_ALTAR_COLOR: Color = Color::new(1.0, 0.85, 0.45, 1.0);
 const BONE_COLOR: Color = Color::new(0.92, 0.9, 0.78, 1.0);
 const BED_COLOR: Color = Color::new(0.8, 0.5, 0.45, 1.0);
@@ -143,6 +146,9 @@ fn ground_color(tile: Tile) -> Option<Color> {
         Tile::Bars => Some(Color::new(0.1, 0.12, 0.16, 1.0)),
         Tile::Tunnel => Some(Color::new(0.2, 0.13, 0.06, 1.0)),
         Tile::Web => Some(Color::new(0.14, 0.14, 0.15, 1.0)),
+        Tile::Cloud => Some(Color::new(0.3, 0.35, 0.42, 1.0)),
+        Tile::Hedge => Some(Color::new(0.04, 0.12, 0.03, 1.0)),
+        Tile::Coil => Some(Color::new(0.04, 0.14, 0.12, 1.0)),
         Tile::Tar => Some(Color::new(0.13, 0.08, 0.03, 1.0)),
         Tile::HighAltar => Some(Color::new(0.3, 0.29, 0.26, 1.0)),
         Tile::Wall
@@ -224,6 +230,9 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Tar => (TAR_COLOR, DIM),
         Tile::Web => (WEB_COLOR, DIM),
         Tile::Tunnel => (TUNNEL_COLOR, DIM),
+        Tile::Cloud => (CLOUD_COLOR, DIM),
+        Tile::Hedge => (HEDGE_COLOR, DIM),
+        Tile::Coil => (COIL_COLOR, DIM),
         Tile::HighAltar => (HIGH_ALTAR_COLOR, DIM),
         Tile::Bone => (BONE_COLOR, DIM),
         Tile::Bed => (BED_COLOR, DIM),
@@ -614,6 +623,9 @@ mod tests {
             Tile::Tunnel,
             Tile::Trampled,
             Tile::CellDoor,
+            Tile::Cloud,
+            Tile::Hedge,
+            Tile::Coil,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();

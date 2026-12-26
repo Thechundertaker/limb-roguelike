@@ -83,6 +83,12 @@ pub struct WorldRules {
     pub hive_doors: Vec<(usize, usize)>,
     /// Paradise: the treasures and the rooms that have turned (`paradise`).
     pub calm: super::paradise::CalmWorld,
+    /// Cloudtops: the wind and the clouds (`clouds`).
+    pub clouds: super::clouds::CloudWorld,
+    /// Bramble Maze: the hunter and its roar (`maze_hunter`).
+    pub maze: super::maze_hunter::MazeWorld,
+    /// Coils: the ways that close and open (`coils`).
+    pub coils: super::coils::CoilWorld,
     /// Stars on their way down (`starfall`).
     pub stars: Vec<Star>,
     /// Jungle: the plants flattened by big bodies (`jungle`).
