@@ -199,12 +199,17 @@ pub fn part_tree(mut first: Vec<Button>) -> Vec<Button> {
 }
 
 fn last_screen() -> Sheet {
-    full(vec![
-        Button::new(KeyCode::R, "R", "new run"),
+    let mut right = vec![
+        esc("menu"),
+        Button::blank(),
         Button::new(KeyCode::I, "I", "this run"),
         Button::new(KeyCode::L, "L", "messages"),
-        esc("menu"),
-    ])
+    ];
+    // Below every button of the map: the taps of a fight's last turn mustn't
+    // meet it.
+    right.resize(12, Button::blank());
+    right.push(Button::new(KeyCode::R, "R", "new run"));
+    full(right)
 }
 
 fn map(game: &Game) -> Sheet {

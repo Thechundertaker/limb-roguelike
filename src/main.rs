@@ -130,6 +130,9 @@ impl UiState {
             | Mode::Picks(_)
             | Mode::Keys(..)
             | Mode::Run(_) => Room::Body,
+            // The last screen lists the body beside the last messages, and a
+            // phone is too low for one over the other.
+            Mode::Map if touch::on() && game.state != RunState::Playing => Room::Body,
             _ => Room::Map,
         };
         touch::set_sheet(|| touch::buttons::of_mode(mode, game));
@@ -582,7 +585,11 @@ async fn play() {
             });
         } else if (!in_menu || matches!(mode, Mode::Ending(_))) && is_key_pressed(KeyCode::Escape) {
             // Esc on the map (or once the run is over) opens the main menu; the
-            // run waits underneath until Resume.
+            // run waits underneath until Resume. A phone may end the game while
+            // it does, so to the autosave the player has left.
+            if keeps_run(&game) {
+                autosave.keep(&store, &game, get_time(), false);
+            }
             next = Some(run_menu(&store, &mut ui_state.settings, Some(&game), None).await);
         }
         if matches!(next, Some(Next::LeaveTutorial)) {

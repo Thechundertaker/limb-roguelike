@@ -298,6 +298,8 @@ impl Layout {
 /// Cut `text` with a trailing ".." so it fits in `max_w` pixels at font
 /// size `size`.
 pub fn clip_text(text: &str, max_w: f32, size: f32) -> String {
+    // What is said to fingers can be shorter, or longer.
+    let text = &*crate::touch::worded(text);
     let w = |s: &str| measure_text(s, None, size as u16, 1.0).width;
     if w(text) <= max_w {
         return text.to_string();
