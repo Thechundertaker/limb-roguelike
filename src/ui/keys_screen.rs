@@ -8,6 +8,7 @@ use super::scale::{measure_text, screen_height, screen_width};
 use super::body_screen::{draw_help, text_at, wrap_help, MARGIN, TEXT_SIZE};
 use super::encyclopedia::TITLE_Y;
 use super::*;
+use crate::input::is_key_pressed;
 
 const LINE_H: f32 = 21.0;
 /// Space between the columns.
@@ -103,6 +104,12 @@ const BODY: &[Group] = &[
     ),
     ("Leaving", &[("Tab, Esc", "back to the map")]),
 ];
+
+/// Every key listed, with what it does.
+#[cfg(test)]
+pub fn all_keys() -> impl Iterator<Item = &'static (&'static str, &'static str)> {
+    MAP.iter().chain(BODY).flat_map(|(_, keys)| *keys)
+}
 
 /// Which screen's keys.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

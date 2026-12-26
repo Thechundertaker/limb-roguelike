@@ -1,0 +1,19 @@
+PATCH 0.7.9
+===========
+
+New
+---
+
+- The game is on Android: phones and tablets with Android 8 or newer. Download the APK from the releases page and open it on your phone. It is the whole game, the same as on Windows and Linux.
+- Every key you need on a screen is a button beside the game, with the key's name on it. Tap a tile to walk there or attack. Hold a finger on something to see what it is, and move two fingers apart to zoom in.
+- On Android your run is saved whenever you pause for a second and when you leave the app, so a phone call can't end it.
+
+Changed
+-------
+
+- You can drag the bars on the Sound screen.
+
+Fixed
+-----
+
+- Continual improvements to game stability and performance

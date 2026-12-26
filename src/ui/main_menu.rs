@@ -22,15 +22,18 @@ use super::scores_screen::ScoresScreen;
 use super::sound_screen::SoundScreen;
 use super::*;
 use crate::audio::Volumes;
+use crate::input::{is_key_pressed, is_mouse_button_pressed};
 use crate::save::{Header, Saved, VERSION};
 use crate::scores::Score;
 use crate::settings::Settings;
+use crate::touch::{self, buttons};
 
 const TITLE_SIZE: f32 = 72.0;
 const TEXT_SIZE: f32 = 24.0;
 const BUTTON_W: f32 = 240.0;
 const BUTTON_H: f32 = 40.0;
 const BUTTON_GAP: f32 = 10.0;
+const LOW_GAP: f32 = 3.0;
 /// The highest the first button goes, leaving room for the title.
 const MENU_TOP: f32 = 110.0;
 /// Width the title and buttons need beside the chart.
@@ -353,7 +356,10 @@ impl MainMenu {
         let bottom = screen_height() - 34.0;
         let step = ((bottom - MENU_TOP) / n).floor().clamp(BUTTON_GAP + 24.0, BUTTON_H + BUTTON_GAP);
         let top = (screen_height() / 2.0 - 40.0).min(bottom - n * step).floor().max(MENU_TOP);
-        (x, top + i as f32 * step, w, step - BUTTON_GAP)
+        // In a low window the buttons move together, so that Continue keeps
+        // room for its second line.
+        let gap = if step < BUTTON_H { LOW_GAP } else { BUTTON_GAP };
+        (x, top + i as f32 * step, w, step - gap)
     }
 
     /// The hints toggle in the bottom right corner: its label, and left,
@@ -412,6 +418,26 @@ impl MainMenu {
             picked = Some(*selected);
         }
         picked
+    }
+
+    /// The buttons for fingers.
+    pub fn touch_sheet(&self) -> touch::Sheet {
+        match &self.view {
+            View::Encyclopedia(_) => return Encyclopedia::touch_sheet(),
+            View::Code(_) => return CodeScreen::touch_sheet(),
+            _ => touch::drop_letters(),
+        }
+        match &self.view {
+            View::Customise(c) => buttons::full(c.touch_buttons()),
+            View::Sound(_) => buttons::full(vec![buttons::esc("back")]),
+            View::Chart => buttons::full(vec![buttons::esc("back")]),
+            View::Scores(_) => buttons::full(vec![buttons::esc("back"), buttons::tab("list")]),
+            View::Prompt(Prompt::FirstLaunch, _) => buttons::full(buttons::choices()),
+            View::Buttons if !self.info.paused => buttons::full(buttons::choices()),
+            View::Prompt(..) => buttons::full(buttons::chooser("back")),
+            View::Buttons => buttons::full(buttons::chooser("resume")),
+            View::Encyclopedia(_) | View::Code(_) => touch::Sheet::default(),
+        }
     }
 
     /// Read this frame's input. On the buttons: Up/Down (or W/X) move the
@@ -561,10 +587,10 @@ impl MainMenu {
             let color = if selected { HIGHLIGHT } else { TEXT_COLOR };
             let w = measure_text(label, None, TEXT_SIZE as u16, 1.0).width;
             let note = run.as_ref().filter(|_| i == 0);
-            let baseline = if note.is_some() { y + bh / 2.0 - 1.0 } else { y + (bh / 2.0).floor() + 8.0 };
+            let baseline = if note.is_some() { y + bh / 2.0 } else { y + (bh / 2.0).floor() + 8.0 };
             draw_text(label, (x + (bw - w) / 2.0).floor(), baseline, TEXT_SIZE, color);
             if let Some(note) = note {
-                centred_at(x + bw / 2.0, note, 16.0, y + bh - 6.0, DIM_TEXT);
+                centred_at(x + bw / 2.0, note, 16.0, y + bh - (bh * 0.15).min(6.0), DIM_TEXT);
             }
         }
 

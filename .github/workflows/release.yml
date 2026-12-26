@@ -1,5 +1,5 @@
-# Builds the Windows zip and the Linux tarball and publishes a GitHub
-# release with both.
+# Builds the Windows zip, the Linux tarball and the Android app and publishes a
+# GitHub release with all three.
 #
 # Runs when a version tag (v0.1.1, v0.2.0, ...) is pushed, or by hand from
 # the Actions tab ("Run workflow", type the version). The version must match
@@ -114,8 +114,43 @@ jobs:
           path: dist/proteusamphitheatrum-${{ needs.version.outputs.version }}-linux.tar.gz
           if-no-files-found: error
 
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      # Android installs an update only over an app signed with the same key,
+      # so an app signed with any other must never be published.
+      - name: Is there a key to sign with?
+        id: key
+        env:
+          ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+        run: |
+          if [ -n "$ANDROID_SIGNING_KEY" ]; then
+            echo "here=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No ANDROID_SIGNING_KEY secret, so this release has no Android app"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.here
+
+      - name: Build the app
+        if: steps.key.outputs.here
+        env:
+          ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+        run: |
+          rustup target add aarch64-linux-android
+          scripts/package-android.sh . "${{ needs.version.outputs.version }}" dist
+
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.here
+        with:
+          name: android
+          path: dist/proteusamphitheatrum-${{ needs.version.outputs.version }}-android.apk
+          if-no-files-found: error
+
   publish:
-    needs: [version, windows, linux]
+    needs: [version, windows, linux, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -136,6 +171,11 @@ jobs:
             set -- --notes-file "$notes"
           else
             set -- --generate-notes
+          fi
+          # The Android app is missing when there was no key to sign it with.
+          apk="dist/proteusamphitheatrum-$VERSION-android.apk"
+          if [ -f "$apk" ]; then
+            set -- "$apk" "$@"
           fi
           gh release create "$tag" \
             "dist/proteusamphitheatrum-$VERSION-windows.zip" \

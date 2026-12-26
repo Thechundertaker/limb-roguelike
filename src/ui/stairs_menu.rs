@@ -18,6 +18,7 @@ use crate::game::boss_floor::Boss;
 use crate::game::capitalised;
 use crate::game::feeding::{fed_score, fed_text, fed_until, feed_price, MAX_FED};
 use crate::game::{Action, Game, Way};
+use crate::input::{is_key_pressed, is_mouse_button_pressed};
 use crate::theme::Theme;
 
 const W: f32 = 610.0;

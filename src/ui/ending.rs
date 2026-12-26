@@ -12,6 +12,7 @@ use super::slot_menu::MenuInput;
 use super::*;
 use crate::game::endings::Ending;
 use crate::game::{Action, Game};
+use crate::input::{is_key_pressed, is_mouse_button_pressed};
 
 const W: f32 = 760.0;
 const TEXT_SIZE: f32 = 22.0;

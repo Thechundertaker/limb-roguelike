@@ -1,6 +1,6 @@
 [package]
 name = "proteusamphitheatrum"
-version = "0.7.8"
+version = "0.7.9"
 edition = "2021"
 description = "A grid-based ASCII roguelike about a body you can rebuild limb by limb"
 license-file = "LICENSE"
@@ -13,6 +13,11 @@ serde = { version = "1", features = ["derive", "rc"] }
 rmp-serde = "1"
 # Sound (src/audio.rs). Plays on in silence where there is no sound device.
 kira = { version = "0.12", default-features = false, features = ["cpal", "ogg", "vorbis"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# Tells kira's sound library which app it plays for (src/platform.rs). It is
+# already there, as a dependency of kira's.
+ndk-context = "0.1"
 
 [profile.dev.package."*"]
 # Build dependencies with optimisations so the window stays smooth in debug builds.

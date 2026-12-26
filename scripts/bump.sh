@@ -41,13 +41,15 @@ fi
 out=$repo/docs/release-notes/v$version.md
 mkdir -p "$(dirname "$out")"
 {
-    echo "Proteusamphitheātrum for Windows 10 / 11 and Linux, 64-bit."
+    echo "Proteusamphitheātrum for Windows 10 / 11, Linux and Android, 64-bit."
     echo
     echo "**To play on Windows:** download \`proteusamphitheatrum-$version-windows.zip\` below, unzip it anywhere and run \`proteusamphitheatrum.exe\`. Windows may show a \"Windows protected your PC\" notice because the exe is unsigned: choose \"More info\", then \"Run anyway\"."
     echo
     echo "**To play on Linux:** download \`proteusamphitheatrum-$version-linux.tar.gz\` below, then run \`tar xzf proteusamphitheatrum-$version-linux.tar.gz\`, \`cd proteusamphitheatrum-$version-linux\` and \`./proteusamphitheatrum\`. It needs a desktop with OpenGL and glibc 2.34 or newer (Ubuntu 22.04+, Debian 12+, Fedora 35+, Mint 21+, SteamOS)."
     echo
-    echo "Every key and mouse action is listed in \`CONTROLS.md\` inside the download."
+    echo "**To play on Android (8 or newer):** download \`proteusamphitheatrum-$version-android.apk\` below on the phone or tablet, open it and allow the install when Android asks. A newer version installs over an older one and keeps your run."
+    echo
+    echo "Every key, mouse and touch action is listed in \`CONTROLS.md\` inside the Windows and Linux downloads, and \`?\` shows the keys in the game."
     echo
     awk '
         NR == 1 && /^PATCH / { skip_rule = 1; next }

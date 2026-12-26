@@ -8,7 +8,9 @@ use super::scale::{measure_text, screen_height, screen_width};
 
 use super::sidebar::wrap_words;
 use super::*;
+use crate::input::{get_char_pressed, is_key_pressed};
 use crate::subject_code::{grouped, seed_of, symbol, LONGEST};
+use crate::touch::{buttons, Sheet};
 
 const TEXT_SIZE: f32 = 24.0;
 const CODE_SIZE: f32 = 48.0;
@@ -42,6 +44,12 @@ pub struct CodeScreen {
 }
 
 impl CodeScreen {
+    /// The buttons for fingers: those a code can have.
+    pub fn touch_sheet() -> Sheet {
+        let right = vec![buttons::esc("back"), buttons::enter("play"), buttons::backspace()];
+        Sheet { letters: buttons::letters(|c| symbol(c).is_some()), ..buttons::full(right) }
+    }
+
     /// Read this frame's input.
     pub fn update(&mut self) -> Entry {
         while let Some(c) = get_char_pressed() {

@@ -12,6 +12,7 @@ use super::scale::{draw_text, measure_text, screen_height, screen_width};
 
 use super::*;
 use crate::game::{Action, Game, Shot, ShotOption};
+use crate::input::{is_key_pressed, is_mouse_button_pressed, mouse_wheel};
 use crate::map::distance;
 
 const PANEL_W: f32 = 760.0;
@@ -286,6 +287,11 @@ impl RangedScreen {
             Stage::Aim { target, .. } => spot(target),
             Stage::Star { at, .. } => spot(at),
         }
+    }
+
+    /// Whether a target is being chosen, and no longer what to throw or fire.
+    pub fn is_aiming(&self) -> bool {
+        !matches!(self.stage, Stage::Pick { .. })
     }
 
     /// Handle a frame of input. `hover` is the map tile under the mouse.

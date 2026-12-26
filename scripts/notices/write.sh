@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Write THIRD-PARTY-NOTICES.txt: the licences of everything built into the
 # shipped game. Run it after a change to the dependencies (Cargo.lock) and
-# commit the result; both package scripts put it in the download.
+# commit the result; every package script puts it in the download.
 #
 #   scripts/notices/write.sh
 #

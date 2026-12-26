@@ -20,7 +20,9 @@ use super::*;
 use crate::consumables::{potency, trait_summary, Item, OrganKind, PotionKind};
 use crate::game::journal::Sighting;
 use crate::game::{fmt_points, Actor, Game, RunState};
+use crate::input::{is_key_pressed, is_mouse_button_pressed, mouse_wheel};
 use crate::mutate::Role;
+use crate::touch::buttons::{self, Button};
 
 const TABS: [&str; 3] = ["Potions and organs", "Creatures", "Summary"];
 const CREATURES: usize = 1;
@@ -284,6 +286,20 @@ impl RunInfo {
     /// Where the selection is (`ui::spot`).
     pub fn spot(&self) -> String {
         spot((self.tab, self.selected, self.body.as_ref().map(|b| b.tree.spot())))
+    }
+
+    /// The buttons for fingers.
+    pub fn touch_buttons(&self) -> Vec<Button> {
+        if self.body.is_some() {
+            return buttons::part_tree(vec![buttons::esc("back")]);
+        }
+        let mut out = vec![buttons::esc("close"), buttons::tab("section")];
+        if self.tab == CREATURES {
+            out.push(buttons::enter("look"));
+        }
+        out.extend(buttons::up_down());
+        out.extend(buttons::pages());
+        out
     }
 
     /// One frame of input. Returns false when the screen should close.

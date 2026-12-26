@@ -13,7 +13,9 @@ use super::prefs::{Prefs, Section, Show, TEXT_SIZES};
 use super::sidebar::wrap_words;
 use super::*;
 use crate::game::{Game, Hit, HitKind, Species};
+use crate::input::{is_key_pressed, is_mouse_button_down, is_mouse_button_pressed};
 use crate::settings::Settings;
+use crate::touch::buttons::{self, Button};
 
 const TABS: [&str; 5] = ["Sidebar", "Map", "Messages", "Body screen", "Text size"];
 /// Width of the panel; the sample shows beside it.
@@ -163,6 +165,15 @@ impl Customise {
     /// Where the selection is (`ui::spot`).
     pub fn spot(&self) -> String {
         spot((self.tab, self.selected, self.prefs))
+    }
+
+    /// The buttons for fingers.
+    pub fn touch_buttons(&self) -> Vec<Button> {
+        let mut out = vec![buttons::esc("back"), buttons::tab("section")];
+        out.push(buttons::enter("change"));
+        out.push(Button::new(KeyCode::R, "R", "reset"));
+        out.extend(buttons::up_down());
+        out
     }
 
     /// Read this frame's input. Returns false when the screen should close.

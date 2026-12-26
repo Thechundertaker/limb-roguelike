@@ -13,6 +13,7 @@ use super::*;
 use crate::body::{Body, BodyRow, Category, Part, PartId, BUYABLE_SLOTS};
 use crate::game::graft_room::OPERATION_COST;
 use crate::game::{turns_text, Action, Game, Operation, Source, TURN};
+use crate::input::is_key_pressed;
 
 /// Where a row's note starts, from the panel's left edge.
 const NOTE_X: f32 = 330.0;

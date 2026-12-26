@@ -12,7 +12,7 @@ the PR, merge it, release it. These need no further question:
 - Merging your own build PR once its CI check has passed, and raising the
   version by 0.0.1 unless the task says otherwise (Chig, 2026-12-16).
 - Running the Release workflow for the new version (every version ships for
-  Windows and Linux; see "Version bumps").
+  Windows, Linux and Android; see "Version bumps").
 - Re-pinning snapshots for a change that was meant to alter play or data.
 - Choosing a number the design leaves open: mark it `GUESS` in the code and
   list it in the PR.
@@ -194,6 +194,11 @@ Creature data holds no rules.
   `draw_text` and `measure_text` from `src/ui/scale.rs`, never macroquad's
   own, or the text size setting won't reach it. New keys also go in
   `src/ui/keys_screen.rs`.
+- Input comes from `src/input.rs` (`is_key_pressed`, `mouse_wheel`, ...), never
+  from macroquad, or a phone can't use it. A new key needs a button in
+  `src/touch/buttons.rs` (`src/ui/body_screen/touch_buttons.rs` for the body
+  screen), and a text that says "click", "wheel" or "Shift" a line in
+  `src/touch/wording.rs`. Try it with `cargo run --release -- --touch`.
 - A new attack verb needs a contact sound in `verb_contact`
   (`src/game/cues.rs`); a test lists the verbs without one. A new action
   or event worth hearing calls `cue_own` or `cue_at` next to its log line.
@@ -280,7 +285,8 @@ needs a name no other part has, and must be in its folder's parts list.
   `scripts/list-guesses.sh [path]` lists them. Don't add guess tables to
   the docs.
 - Every pull request runs `.github/workflows/ci.yml` (tests, clippy,
-  formatting and the check for committed binaries) with the latest stable toolchain,
+  formatting, the check for committed binaries, and the Android app built and
+  started on a virtual phone) with the latest stable toolchain,
   which can be stricter than a local one.
   Merge only once its check has passed.
 
@@ -342,6 +348,7 @@ the review that wrote them; they are listed under what they test.
 | Body screen's slot pictures | `src/ui/slot_view.rs` (`mod tests`) |
 | Customise UI, text size, message log, hits on the map, `?` screens, sidebar, attack menu | `mod tests` in `src/ui/`: `prefs.rs`, `customise.rs`, `scale.rs`, `message_log.rs`, `hits.rs`, `keys_screen.rs`, `sidebar.rs`, `attack_menu.rs` |
 | Sound: the cues of a turn, the clips, the Sound screen | `sound_tests.rs`, `alien_sound_tests.rs` (the aliens' voice and their other sounds), `src/audio.rs`, `src/audio/background.rs`, `src/ui/sound_screen.rs` (`mod tests`) |
+| Touch: gestures, buttons, wording, saving while playing | `mod tests` in `src/touch/`: `gestures.rs`, `buttons.rs`, `strips.rs`, `wording.rs`; `src/autosave.rs` |
 | UI | `inspect_tests.rs`, `consumable_ui_tests.rs`, `el_ui_tests.rs`, `pcr_ui_tests.rs` |
 | Fixes from the bug hunt | `bug_hunt_fix_tests.rs` |
 | Generated docs | `docs_tests.rs` (`dump_creature_docs`, ignored) |
@@ -376,10 +383,13 @@ from the patch notes (the release workflow uses it for the GitHub release
 page), so the notes are written once.
 
 A change to the dependencies also re-runs `scripts/notices/write.sh`, which
-writes `THIRD-PARTY-NOTICES.txt` (it ships in both downloads).
+writes `THIRD-PARTY-NOTICES.txt` (it ships in every download).
 
 After the merge, run the Release workflow (`release.yml`) from `main` with
-the version as its input. It builds Windows and Linux and publishes both.
+the version as its input. It builds Windows, Linux and Android and publishes
+all three. The Android app is signed with the repository secret
+`ANDROID_SIGNING_KEY`: every version must be signed with the same key, or it
+doesn't install over the last one.
 
 Patch notes cover only what players notice in the game. Anything that
 only touches the codebase or doesn't change how the game plays (refactors,

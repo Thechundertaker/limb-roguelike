@@ -26,6 +26,7 @@ use super::world::{threat_color, threat_word};
 use super::*;
 use crate::body::{Body, BodyRow, PartId, TreeRow};
 use crate::game::{fmt_points, Actor, Game};
+use crate::input::{is_key_pressed, is_mouse_button_pressed, mouse_wheel};
 use crate::map::distance;
 
 /// Most mutation changes named in the heading before "+N more". GUESS: the

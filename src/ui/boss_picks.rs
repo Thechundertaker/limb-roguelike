@@ -10,6 +10,7 @@ use super::inspect::{Fact, InspectScreen};
 use super::*;
 use crate::game::boss_picks::Picks;
 use crate::game::{Action, Game};
+use crate::input::is_key_pressed;
 
 pub struct PicksScreen {
     screen: InspectScreen,

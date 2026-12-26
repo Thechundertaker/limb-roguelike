@@ -14,6 +14,7 @@ use super::*;
 use crate::body::{BodyRow, PartId};
 use crate::game::special_rooms::Prize;
 use crate::game::{Action, Game};
+use crate::input::{is_key_pressed, is_mouse_button_pressed, mouse_wheel};
 
 pub(super) const PANEL_W: f32 = 860.0;
 pub(super) const PAD: f32 = 18.0;

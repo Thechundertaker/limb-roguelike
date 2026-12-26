@@ -220,6 +220,17 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/main.rs`: window and the main loop, plus zoom and panel dragging.
   `src/key_input.rs` reads the keys and mouse, and `src/map_keys.rs` acts on
   them on the map.
+- `src/input.rs`: the keys, clicks and wheel every screen reads: macroquad's,
+  and those of fingers. `src/touch.rs` is playing with fingers (on a phone, or
+  with `--touch`); its folder holds what each gesture does (`gestures.rs`),
+  which buttons each screen has (`buttons.rs`; the body screen's are in
+  `src/ui/body_screen/touch_buttons.rs`), where they go (`strips.rs`) and
+  texts about the mouse said for fingers (`wording.rs`).
+- `src/platform.rs`: what Android needs that a desktop doesn't;
+  `src/autosave.rs`: saving the run while it is played, on a phone.
+- `android/`: the app around the game: its manifest, icon, signing
+  certificate and two Java files that pass on what Android tells it.
+  `scripts/package-android.sh` builds the APK.
 - `src/settings.rs`: the remembered settings file.
 - `src/game/tutorial.rs`: the tutorial's rooms and steps; `src/hints.rs`: the
   contextual hints; tests in `src/tests/tutorial_tests.rs`.
