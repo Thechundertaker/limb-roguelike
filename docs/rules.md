@@ -1418,7 +1418,7 @@ hides. Walls that block the view are themselves seen.
 - Pointing at an unexplored tile shows "Unexplored." and nothing else. A
   remembered tile out of view says "not in view".
 - Clicking to walk only finds a way over tiles you have explored, round
-  embers unless you click on them.
+  embers unless you click on them. It swaps places with allies in its way.
 
 **The stairs' view.** The stairs show everything within 3 tiles of them,
 from the moment you arrive and all floor long, as if you had a second eye
