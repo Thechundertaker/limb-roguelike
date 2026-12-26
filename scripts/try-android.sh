@@ -77,9 +77,13 @@ shot back-again
 
 # Ended while away, as Android does when memory is short: the run is kept.
 adb shell input keyevent KEYCODE_HOME
-sleep 2
-adb shell am kill "$app"
-sleep 1
+# "am kill" passes over an app that Android still counts as in use, and a slow
+# virtual phone takes a while to leave it, so ask until it is gone.
+for _ in {1..15}; do
+    sleep 2
+    adb shell am kill "$app"
+    running >/dev/null || break
+done
 if running; then fail "The game wasn't ended."; fi
 # Only a virtual phone lets anyone look into an app's folder.
 if adb root >/dev/null 2>&1 && adb wait-for-device && [ "$(adb shell id -u)" = 0 ]; then
