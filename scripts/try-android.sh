@@ -64,6 +64,19 @@ adb shell input keyevent KEYCODE_ENTER
 sleep 1
 for _ in 1 2 3; do tap 100 930; done
 shot map
+# A new look for the phone makes Android swap the app's screen for a new one,
+# and the game has to play on there.
+look=com.android.internal.systemui.navbar.threebutton
+if adb shell cmd overlay list | grep -qF "[x] $look"; then
+    look=com.android.internal.systemui.navbar.gestural
+fi
+adb shell cmd overlay enable-exclusive --category "$look"
+sleep 5
+adb logcat -b events -d | grep -E "wm_relaunch.*$app" || fail "Android didn't swap the screen, so this tests nothing."
+[ "$(running)" = "$first" ] || fail "The game ended with its first screen."
+shot new-look
+# A black screen makes a tiny picture.
+[ "$(stat -c %s "$shots/new-look.png")" -gt $(($(stat -c %s "$shots/map.png") / 2)) ] || fail "The new screen is empty."
 adb shell input keyevent KEYCODE_BACK
 shot paused
 adb shell input keyevent KEYCODE_BACK

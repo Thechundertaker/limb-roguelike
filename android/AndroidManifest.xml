@@ -16,8 +16,8 @@
         android:extractNativeLibs="false"
         android:enableOnBackInvokedCallback="false"
         android:theme="@style/Game">
-        <!-- Every change of the screen is listed, so that Android never
-             starts a second copy of the game inside the first. -->
+        <!-- With these changes listed, Android keeps the screen as it is. For
+             the ones it doesn't let an app list, see MainActivity.onDestroy. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

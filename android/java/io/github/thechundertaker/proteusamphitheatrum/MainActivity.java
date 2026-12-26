@@ -22,6 +22,12 @@ public final class MainActivity extends Activity {
         System.loadLibrary("proteusamphitheatrum");
     }
 
+    /** The game can start only once in a process. */
+    private static boolean started = false;
+
+    /** Hand the running game over to a new screen (src/platform.rs). */
+    private static native void takeOver(Activity screen);
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -31,6 +37,15 @@ public final class MainActivity extends Activity {
         frame.addView(new GameView(this));
         setContentView(frame);
         hideBars();
+        if (started) {
+            takeOver(this);
+        } else {
+            started = true;
+            startGame();
+        }
+    }
+
+    private void startGame() {
         try {
             // The game keeps its settings, scores and run under HOME.
             Os.setenv("HOME", getFilesDir().getPath(), true);
@@ -104,9 +119,13 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // The game can start only once in a process, so the process ends with
-        // it. The run was saved when the player left (src/autosave.rs).
-        System.exit(0);
+        // Android swaps this screen for a new one when the phone's look
+        // changes, such as its colours: the game plays on there.
+        if (!isChangingConfigurations()) {
+            // Otherwise the process ends with the game. The run was saved
+            // when the player left (src/autosave.rs).
+            System.exit(0);
+        }
     }
 
     /** miniquad asks for this when the game starts and each time it is back. */

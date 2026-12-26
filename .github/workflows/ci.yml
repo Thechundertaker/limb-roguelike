@@ -93,6 +93,14 @@ jobs:
           disable-animations: true
           script: scripts/try-android.sh dist/*.apk shots
 
+      - name: Print two screens (temporary)
+        if: matrix.try == 1
+        run: |
+          for f in map new-look continued; do
+            convert "shots/$f.png" -resize 800x -colors 32 "$f.gif"
+            echo "SHOT $f $(base64 -w0 "$f.gif")"
+          done
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

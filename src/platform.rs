@@ -29,7 +29,7 @@ mod android {
     use std::ffi::c_void;
 
     use macroquad::miniquad::conf::Platform;
-    use macroquad::miniquad::native::android::{attach_jni_env, ndk_utils, ACTIVITY};
+    use macroquad::miniquad::native::android::{attach_jni_env, ndk_sys, ndk_utils, ACTIVITY};
     use macroquad::miniquad::window::schedule_update;
 
     /// Where miniquad starts the game on Android.
@@ -38,6 +38,24 @@ mod android {
     #[allow(clippy::main_recursion)]
     extern "C" fn quad_main() {
         crate::main();
+    }
+
+    /// `MainActivity.takeOver`: Android swapped the app's screen for a new one
+    /// while the game runs. miniquad draws on the new one by itself, but asks
+    /// `ACTIVITY` for full screen and to quit.
+    #[no_mangle]
+    extern "C" fn Java_io_github_thechundertaker_proteusamphitheatrum_MainActivity_takeOver(
+        env: *mut ndk_sys::JNIEnv,
+        _class: ndk_sys::jclass,
+        screen: ndk_sys::jobject,
+    ) {
+        // Safety: Android passes a valid `env` and `screen`. The old reference
+        // is not freed, since the game or the sound library may be using it.
+        unsafe {
+            if let Some(keep) = (**env).NewGlobalRef {
+                ACTIVITY = keep(env, screen);
+            }
+        }
     }
 
     /// Frames come only when asked for (`next_frame`). Otherwise the game
