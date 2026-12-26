@@ -23,20 +23,56 @@ pub const LONGEST_FIGHT: u32 = 500;
 pub const WORSE_EVERY: u32 = 10;
 /// Turns of booing before armour gives way (Chig).
 pub const JEERING_TURNS: u32 = 5;
-/// Who is heard booing, and what they shout in their own script: one a turn.
+/// The mind it takes to tell that the crowd sits behind glass (Chig).
+const KNOWS_GLASS_TIER: u32 = 3;
+
+/// One turn of booing.
+struct Jeer {
+    /// What a dull mind makes of it: something far off, or behind a wall.
+    heard: &'static str,
+    /// The same to a mind that can tell there is glass, where that differs.
+    through_glass: Option<&'static str>,
+    /// What they shout, in their own script.
+    shout: &'static str,
+}
+
+const fn jeer(heard: &'static str, shout: &'static str) -> Jeer {
+    Jeer { heard, through_glass: None, shout }
+}
+
+const fn glass_jeer(heard: &'static str, through_glass: &'static str, shout: &'static str) -> Jeer {
+    Jeer { heard, through_glass: Some(through_glass), shout }
+}
+
 /// They all sit behind one-way glass (Chig): heard, never seen, and nothing
 /// of theirs gets through.
-const JEERS: [(&str, &str); 10] = [
-    ("Booing breaks out behind the dark glass above you", "Boo! Are they fighting or dancing?"),
-    ("A chorus of jeers comes muffled through the glass", "Hit it! Hit it! It has a face, hit that!"),
-    ("Something wet splats against the far side of the glass, and a voice howls", "I gave up a feeding for this!"),
-    ("Hundreds of feet start to stamp", "Blood! Blood! Blood!"),
-    ("A shrill voice cuts through the booing", "Mist! Give them the mist!"),
-    ("Slow, mocking applause comes from every side", "Wake me when a limb comes off!"),
-    ("Someone behind the glass blows a very long raspberry", "My larva hits harder than that!"),
-    ("The booing swells until the walls hum", "Refund! Refund!"),
-    ("A bored voice carries over all the others", "The last subject at least had the manners to die."),
-    ("The crowd takes up a chant", "Soften them up! Soften them up!"),
+const JEERS: [Jeer; 10] = [
+    glass_jeer(
+        "Booing breaks out somewhere far away",
+        "Booing breaks out behind the dark glass above you",
+        "Boo! Are they fighting or dancing?",
+    ),
+    glass_jeer(
+        "A chorus of jeers comes muffled through the wall",
+        "A chorus of jeers comes muffled through the glass",
+        "Hit it! Hit it! It has a face, hit that!",
+    ),
+    glass_jeer(
+        "Something wet splats behind the wall, and a voice howls",
+        "Something wet splats against the far side of the glass, and a voice howls",
+        "I gave up a feeding for this!",
+    ),
+    jeer("Hundreds of feet start to stamp", "Blood! Blood! Blood!"),
+    jeer("A shrill voice cuts through the booing", "Mist! Give them the mist!"),
+    jeer("Slow, mocking applause comes from every side", "Wake me when a limb comes off!"),
+    glass_jeer(
+        "Someone far away blows a very long raspberry",
+        "Someone behind the glass blows a very long raspberry",
+        "My larva hits harder than that!",
+    ),
+    jeer("The booing swells until the walls hum", "Refund! Refund!"),
+    jeer("A bored voice carries over all the others", "The last subject at least had the manners to die."),
+    jeer("The crowd takes up a chant", "Soften them up! Soften them up!"),
 ];
 const JEERS_STOP: &str = "The booing dies down. They like that better.";
 /// Chig's words.
@@ -140,8 +176,10 @@ impl Game {
     /// somewhere else in the list.
     fn jeer(&mut self, which: u32) {
         let from = self.seed.wrapping_add(self.depth as u64) % JEERS.len() as u64;
-        let (who, shout) = JEERS[(from as usize + which as usize) % JEERS.len()];
-        let shout = self.in_alien_script(shout);
+        let jeer = &JEERS[(from as usize + which as usize) % JEERS.len()];
+        let knows = self.player().body.intelligence_tier() >= KNOWS_GLASS_TIER;
+        let who = jeer.through_glass.filter(|_| knows).unwrap_or(jeer.heard);
+        let shout = self.in_alien_script(jeer.shout);
         self.tell_always(format!("{who}: \"{shout}\""));
         self.cue_own(Sound::Alien(Strange::Speaks));
     }
@@ -182,7 +220,7 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_util::{bare_arena, sturdy, sturdy_player};
+    use crate::test_util::{bare_arena, graft, sturdy, sturdy_player};
 
     const MID: (i32, i32) = (20, 7);
 
@@ -225,5 +263,22 @@ mod tests {
             g.tick_grips(PLAYER_ID);
             assert_eq!(before - total(&g), lost);
         }
+    }
+
+    #[test]
+    fn only_a_tier_three_mind_or_better_knows_of_the_glass() {
+        let mut g = bare_arena(1, MID);
+        let mut tiers = Vec::new();
+        while !tiers.contains(&KNOWS_GLASS_TIER) {
+            let tier = g.player().body.intelligence_tier();
+            tiers.push(tier);
+            g.log.clear();
+            (0..JEERS.len() as u32).for_each(|i| g.jeer(i));
+            let of_glass = g.log.iter().filter(|l| l.contains("glass")).count();
+            let differ = JEERS.iter().filter(|j| j.through_glass.is_some()).count();
+            assert_eq!(of_glass, if tier >= KNOWS_GLASS_TIER { differ } else { 0 }, "tier {tier}: {:?}", g.log);
+            graft(&mut g, 0, &body::HUMAN_HEAD, None);
+        }
+        assert!(tiers.iter().any(|t| *t < KNOWS_GLASS_TIER));
     }
 }

@@ -1163,7 +1163,9 @@ ends (Chig, 2026-12-26). The code is `src/game/drawn_out.rs`.
   crushed or digested. Misses still miss, and an attack that never does
   damage (a web) still does none.
 - **How you know.** Five turns before, the aliens who watch start to boo, a
-  jeer every turn, from behind one-way glass (Chig). What they shout is in their script, that they boo is
+  jeer every turn, from behind one-way glass (Chig). Only a mind of tier 3 or
+  more can tell it is glass: to others it sounds far away or behind a wall
+  (Chig). What they shout is in their script, that they boo is
   not. Hurt someone in time and they calm down. Then a thick red mist fills
   the arena (Chig), and the sidebar shows the least damage under the floor's
   name. It lasts until the fight is over.
