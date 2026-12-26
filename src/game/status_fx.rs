@@ -551,7 +551,8 @@ impl Game {
         what: &str,
         quiet: bool,
     ) {
-        let (dmg, mends) = self.elem_hit_damage(idx, element, dmg);
+        let hit = self.elem_hit_damage(idx, element, dmg);
+        let (dmg, mends) = self.at_least(hit);
         if let (Some(e), Some(mends)) = (element, mends) {
             let whose = format!("{} {}", self.owner(idx), self.actors[idx].body.part(target).map_or("", |p| p.name()));
             let line = self.elem_mend(idx, target, e, mends, &whose);

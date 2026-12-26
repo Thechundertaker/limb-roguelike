@@ -160,6 +160,7 @@ pub mod boss_floor;
 pub mod boss_picks;
 pub mod feeding;
 pub mod boss_gimmicks;
+pub mod drawn_out;
 pub mod cues;
 pub mod junk;
 mod t3_notice; // creature batch 4: the first tier 3 mind of a run
@@ -449,6 +450,9 @@ pub struct Game {
     /// How far the run is with the aliens, and the fight under way.
     #[serde(default)]
     pub alien_fights: alien_fights::AlienFights,
+    /// How long the fight in a boss's arena or with the aliens has gone on.
+    #[serde(default)]
+    pub drawn_out: Option<drawn_out::DrawnOut>,
     /// How far this floor is fed, 0 to `feeding::MAX_FED`.
     #[serde(default)]
     pub fed: u32,
@@ -596,6 +600,7 @@ impl Game {
             special: Vec::new(),
             boss: None,
             alien_fights: Default::default(),
+            drawn_out: None,
             fed: 0,
             hunting_packs: Vec::new(),
             followers: Vec::new(),

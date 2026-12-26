@@ -178,7 +178,9 @@ impl Game {
         let dmg = self.strike_damage(att, def, atk, target);
         let element = attack_element_of(&self.actors[att].body, atk);
         self.rules.rl3.blow = element; // creature batch 3: a kill by it may stop rise again
-        let (dmg, mends) = self.elem_hit_damage(def, element, dmg);
+        let hit = self.elem_hit_damage(def, element, dmg);
+        // Not an attack meant to do no damage (a web).
+        let (dmg, mends) = if atk.damage.1 > 0 { self.at_least(hit) } else { hit };
         let elem_word = element.map_or(String::new(), |e| format!(" {}", e.name()));
         if let (Some(e), Some(mends)) = (element, mends) {
             let part_name = self.actors[def].body.part(target).map_or("", |p| p.name());

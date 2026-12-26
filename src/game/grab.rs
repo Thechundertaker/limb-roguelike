@@ -327,7 +327,8 @@ impl Game {
             let how = if Some(g) == swallowed.as_ref() { "digests" } else { "crushes" };
             let what = format!("{} {how}", capitalised(&g.holder_text()));
             let quiet = self.unseen(i);
-            self.wear_down(i, target, g.damage, g.who, &what, quiet);
+            let damage = g.damage.max(self.least_damage());
+            self.wear_down(i, target, damage, g.who, &what, quiet);
         }
         if self.state != RunState::Playing {
             return;

@@ -1,0 +1,13 @@
+PATCH 0.7.4
+===========
+
+Added
+-----
+
+- A boss fight or a fight with the aliens can no longer go on for ever. If neither side gets anywhere for 50 turns, or the fight reaches 500 turns, something changes. From then on every hit that lands does at least 1 damage, whatever armour or element it meets, and 1 more every 10 turns. It goes for both sides and lasts until the fight is over. Everywhere else, armour can still stop a hit completely.
+- You are warned five turns ahead. Listen to the crowd.
+
+Fixed
+-----
+
+- Continual improvements to game stability and performance

@@ -304,6 +304,7 @@ the review that wrote them; they are listed under what they test.
 | The choice between two floors at the stairs | `stairs_choice_tests.rs`, `src/theme.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Boss floors: the two on offer, the arena's gate, the boss's heads and mind, its drops | `boss_floor_tests.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Each type of boss's arena and gimmick | `boss_gimmick_tests.rs` |
+| Boss and alien fights that drag on | `drawn_out_tests.rs` |
 | Feeding a boss floor, the picks from its boss | `src/game/feeding.rs`, `src/game/boss_picks.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Special rooms (vaults, nests, shrines, graft rooms) | `special_room_tests.rs`, `src/ui/special_ui.rs` (`mod tests`) |
 | The graft room's operations: careful graft, guided evolve, reshaping a slot | `graft_room_tests.rs`, `src/ui/graft_table.rs` (`mod tests`) |
