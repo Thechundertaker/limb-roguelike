@@ -154,7 +154,7 @@ impl Game {
         what: &str,
     ) {
         let roll = self.actor(by.0).map_or(roll, |owner| self.fed_damage(owner, &self.actors[v], roll));
-        let dmg = (roll - self.actors[v].body.protection(target)).max(0);
+        let dmg = (roll - self.actors[v].body.protection(target)).max(self.least_damage());
         self.provoke(self.actors[v].id, by.0, true);
         let blow = Sound::Blow {
             contact: Some(cues::Contact::Blow),

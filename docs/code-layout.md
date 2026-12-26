@@ -97,6 +97,8 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game/boss_gimmicks.rs` and `src/game/boss_gimmicks/`: what each type of
   boss does in its fight, one file per rule (`marks.rs`: blows shown a turn ahead). Its arena is in
   `src/mapgen/arenas.rs`, tests in `src/tests/boss_gimmick_tests.rs`.
+- `src/game/drawn_out.rs`: when a boss or alien fight drags on, every hit gets
+  through armour. Tests in `src/tests/drawn_out_tests.rs`.
 - `src/game/graft_room.rs`: the operating table's operations. What they
   do to a body is in `src/body/table_surgery.rs`, the screen in
   `src/ui/graft_table.rs`, tests in `src/tests/graft_room_tests.rs`.

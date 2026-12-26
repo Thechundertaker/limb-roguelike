@@ -413,6 +413,11 @@ fn floor_notes(game: &Game, width: f32) -> Vec<Line> {
         let text = format!("Fed to level {}: {}", game.fed, fed_text(game.fed));
         out.extend(wrapped_lines(&text, width, ENEMY_COLOR, 2));
     }
+    let least = game.least_damage();
+    if least > 0 {
+        let text = format!("Red mist: every hit does at least {least}, armour or not");
+        out.extend(wrapped_lines(&text, width, ENEMY_COLOR, 2));
+    }
     out
 }
 
