@@ -343,7 +343,7 @@ impl Game {
         let moves = self.player().body.moves();
         let too_small = self.player().body.wing_limit().filter(|_| !moves.flies);
         let size = self.player().body.size_class();
-        let text = match self.map.tile(pos.0, pos.1) {
+        let text = match self.known_tile(pos) {
             Tile::Wall
             | Tile::Floor
             | Tile::Stairs
@@ -373,6 +373,7 @@ impl Game {
             Tile::Tar => format!("You wade, {TAR_SPEED} slower."),
             Tile::Gate => "Step onto it to go in. It shuts behind you until the boss is dead.".to_string(),
             Tile::Plants => "You can't see or shoot through them.".to_string(),
+            Tile::Trampled => "Something big came through. You can see and shoot over them.".to_string(),
             Tile::Web => return Some(self.web_note()),
             Tile::Tunnel if moves.fits_tunnels => "You are small enough to crawl through. It hides you.".to_string(),
             Tile::Tunnel => format!("Only bodies of size {TUNNEL_SIZE} or less fit, and you are size {size}."),
@@ -471,6 +472,7 @@ impl Game {
         }
         self.actors[0].rules.terrain.stranded = stranded;
         self.settle_webs();
+        self.settle_trails();
         self.sweep_gaps();
     }
 
@@ -539,7 +541,14 @@ impl Game {
     pub(super) fn is_dry(&self, pos: (i32, i32)) -> bool {
         matches!(
             self.map.tile(pos.0, pos.1),
-            Tile::Floor | Tile::Stairs | Tile::Altar | Tile::Table | Tile::Plants | Tile::Glass | Tile::Flowers
+            Tile::Floor
+                | Tile::Stairs
+                | Tile::Altar
+                | Tile::Table
+                | Tile::Plants
+                | Tile::Trampled
+                | Tile::Glass
+                | Tile::Flowers
         )
     }
 }

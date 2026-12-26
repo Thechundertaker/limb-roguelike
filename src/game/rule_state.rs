@@ -80,4 +80,6 @@ pub struct WorldRules {
     pub calm: super::paradise::CalmWorld,
     /// Stars on their way down (`starfall`).
     pub stars: Vec<Star>,
+    /// Jungle: the plants flattened by big bodies (`jungle`).
+    pub trails: Vec<super::jungle::Trail>,
 }

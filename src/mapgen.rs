@@ -33,6 +33,7 @@ pub mod halls;
 pub mod haunt;
 pub mod hive;
 pub mod hunting_grounds;
+pub mod jungle;
 pub mod laboratory;
 pub mod menagerie;
 pub mod overgrown;
@@ -198,6 +199,7 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::Warren => warren::build,
         Theme::Paradise => paradise::build,
         Theme::CharnelHouse => charnel_house::build,
+        Theme::Jungle => jungle::build,
         Theme::Hive => hive::build,
         Theme::Aerie => aerie::build,
         Theme::Workshop => workshop::build,

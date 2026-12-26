@@ -235,10 +235,11 @@ impl Game {
     }
 
     /// Tiles of a room a creature may start on: free floor (not the stairs)
-    /// and tall plants.
+    /// and tall plants, standing or not.
     pub(super) fn free_tiles(&self, room: usize) -> Vec<(i32, i32)> {
         let ground = |t: &(i32, i32)| {
-            matches!(self.map.tile(t.0, t.1), Tile::Floor | Tile::Plants) && !self.map.islets.contains(t)
+            matches!(self.map.tile(t.0, t.1), Tile::Floor | Tile::Plants | Tile::Trampled)
+                && !self.map.islets.contains(t)
         };
         self.hiding_tiles(self.rooms[room].tiles().into_iter().filter(|t| ground(t) && !self.occupied(*t)).collect())
     }

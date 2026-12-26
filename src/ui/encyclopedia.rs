@@ -326,7 +326,7 @@ fn example_power(k: StatusKind) -> i32 {
 }
 
 /// What the Floors tab says of each kind of terrain (`game::terrain`).
-const TERRAIN: [(Tile, &str); 26] = [
+const TERRAIN: [(Tile, &str); 27] = [
     (
         Tile::Shallow,
         "Anyone can wade through it, 20 slower unless they swim or fly. Stepping into water puts out Burning. It doesn't block sight or shots.",
@@ -350,6 +350,10 @@ const TERRAIN: [(Tile, &str); 26] = [
     (
         Tile::Plants,
         "Anyone walks through them, but nobody sees or shoots past them. Whoever stands at the edge of a patch can be seen from outside, and sees out. Whoever stands deeper sees only the tiles next to them, and is seen only from there.",
+    ),
+    (
+        Tile::Trampled,
+        "Someone of size 4 or 5 walked here. Sight and shots pass, and anyone can walk on them. They stand up again, as tall plants, 20 turns after the last one that big has left.",
     ),
     (
         Tile::Embers,

@@ -193,6 +193,7 @@ impl Game {
         self.mulch_piles.clear();
         self.rules.rl3.risers.clear(); // creature batch 3: the risers stay behind
         self.rules.stars.clear();
+        self.rules.trails.clear();
         self.left_arrival = false;
         self.floor_turns = 0;
         self.hunting_packs.clear();
@@ -302,6 +303,7 @@ impl Game {
                 .collect();
             self.own_view = self.visible.clone();
             self.explored = vec![true; size];
+            self.note_trails();
             return;
         }
         // What happened in view since the last look (a shove or a lost head
@@ -324,6 +326,7 @@ impl Game {
             *e |= *v;
         }
         self.show_sensed();
+        self.note_trails();
         self.note_last_seen();
     }
 
@@ -468,13 +471,14 @@ impl Game {
 
     // ---- Things that happen as turns pass on a floor ----
 
-    /// Once per player turn: called stars land, followers come closer, and every
+    /// Once per player turn: called stars land, trails grow over, followers come closer, and every
     /// `BACKFILL_TURNS` a backfill creature spawns.
     pub(super) fn tick_floor(&mut self) {
         self.land_stars();
         if self.state != RunState::Playing {
             return;
         }
+        self.tick_trails();
         if self.arena || self.tutorial.is_some() {
             return;
         }

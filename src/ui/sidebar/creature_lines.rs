@@ -556,7 +556,7 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
             out.extend(wrap_items(&parts, width, 1));
         }
         None => {
-            let t = game.map.tile(pos.0, pos.1);
+            let t = game.known_tile(pos);
             // Out of view, what follows is what the player remembers.
             let note = if in_view { format!("{away} away") } else { format!("{away} away, not in view") };
             // Plain floor goes by its room's name where that says more.

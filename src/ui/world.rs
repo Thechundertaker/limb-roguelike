@@ -95,6 +95,7 @@ const CHASM_COLOR: Color = Color::new(0.5, 0.3, 0.5, 1.0);
 const ALTAR_COLOR: Color = Color::new(1.0, 0.7, 0.95, 1.0);
 const TABLE_COLOR: Color = Color::new(0.75, 1.0, 0.85, 1.0);
 const PLANTS_COLOR: Color = Color::new(0.45, 0.8, 0.25, 1.0);
+const TRAMPLED_COLOR: Color = Color::new(0.5, 0.62, 0.32, 1.0);
 const STEM_COLOR: Color = Color::new(0.6, 0.9, 0.35, 1.0);
 const HEAP_COLOR: Color = Color::new(0.75, 0.6, 0.55, 1.0);
 const SPRING_COLOR: Color = Color::new(0.8, 1.0, 1.0, 1.0);
@@ -135,6 +136,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         Tile::Altar => Some(Color::new(0.32, 0.1, 0.3, 1.0)),
         Tile::Table => Some(Color::new(0.06, 0.3, 0.22, 1.0)),
         Tile::Plants => Some(Color::new(0.05, 0.2, 0.05, 1.0)),
+        Tile::Trampled => Some(Color::new(0.07, 0.1, 0.04, 1.0)),
         Tile::Embers => Some(Color::new(0.32, 0.08, 0.02, 1.0)),
         Tile::Spring => Some(Color::new(0.12, 0.45, 0.58, 1.0)),
         Tile::Bars => Some(Color::new(0.1, 0.12, 0.16, 1.0)),
@@ -201,6 +203,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Altar => (ALTAR_COLOR, STAIRS_DIM),
         Tile::Table => (TABLE_COLOR, STAIRS_DIM),
         Tile::Plants => (PLANTS_COLOR, DIM),
+        Tile::Trampled => (TRAMPLED_COLOR, DIM),
         Tile::Embers => (EMBERS_COLOR, DIM),
         Tile::Stem => (STEM_COLOR, DIM),
         Tile::Heap => (HEAP_COLOR, DIM),
@@ -243,7 +246,7 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
             if !lay.tile_visible((x, y)) {
                 continue;
             }
-            let tile = game.map.tile(x, y);
+            let tile = game.known_tile((x, y));
             let Some(color) = tile_color(tile, sight(game, (x, y)), sealed, game.theme) else { continue };
             if tile == Tile::Stairs {
                 // A tinted cell behind the '>' so the stairs stand out
@@ -591,6 +594,7 @@ mod tests {
             Tile::Window,
             Tile::Web,
             Tile::Tunnel,
+            Tile::Trampled,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();

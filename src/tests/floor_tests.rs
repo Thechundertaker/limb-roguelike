@@ -117,7 +117,8 @@ fn gear_of(a: &crate::game::Actor) -> Vec<String> {
 fn layout(g: &Game) -> String {
     let tiles: String = (0..g.map.height)
         .flat_map(|y| (0..g.map.width).map(move |x| (x, y)))
-        .map(|p| g.map.tile(p.0, p.1).glyph())
+        // A Jungle's plants, whoever has walked on them since.
+        .map(|p| Some(g.map.tile(p.0, p.1)).filter(|t| *t != Tile::Trampled).unwrap_or(Tile::Plants).glyph())
         .collect();
     format!("{tiles} {:?} {:?} {:?} {:?} {:?}", g.rooms, g.arrival, g.arrival_room, g.stairs, g.stairs_room)
 }

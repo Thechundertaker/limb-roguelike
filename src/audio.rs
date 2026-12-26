@@ -111,6 +111,7 @@ clips! {
     WebTear: "web-tear-1" "web-tear-2" "web-tear-3";
     ParadiseTurns: "paradise-turns-1" "paradise-turns-2";
     Stitch: "stitch-1" "stitch-2" "stitch-3";
+    PlantsCrush: "plants-crush-1" "plants-crush-2" "plants-crush-3";
     ArthropodCall: "voice-arthropod-notice-1" "voice-arthropod-notice-2";
     ArthropodHurt: "voice-arthropod-hurt-1" "voice-arthropod-hurt-2" "voice-arthropod-hurt-3" "voice-arthropod-hurt-4";
     ArthropodDie: "voice-arthropod-die-1" "voice-arthropod-die-2" "voice-arthropod-die-3";
@@ -334,6 +335,7 @@ fn layers(sound: Sound) -> Vec<(Clip, f32)> {
             Place::WebTears => (Clip::WebTear, 0.0),
             Place::ParadiseTurns => (Clip::ParadiseTurns, 0.0),
             Place::Stitch => (Clip::Stitch, 0.0),
+            Place::PlantsCrushed => (Clip::PlantsCrush, 0.0),
         }],
         Sound::Refused => vec![(Clip::MenuRefused, 0.0)],
     }

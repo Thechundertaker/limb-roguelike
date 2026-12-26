@@ -99,6 +99,8 @@ themes! {
     Paradise, "Paradise", Single;
     /// Heaps of bones and loose limbs, which the undead stitch on.
     CharnelHouse, "Charnel House", Single;
+    /// Tall plants nearly everywhere, which big bodies flatten as they go.
+    Jungle, "Jungle", Single;
     /// Many small round cells, whose creatures call the next rooms.
     Hive, "Hive", Subtype;
     /// Chasms in nearly every room, the loner over one of them.
@@ -312,6 +314,7 @@ impl Theme {
                 "Paradise: gardens in bloom, and nobody minds you. Hurt one, or take their treasure, and they will."
             }
             Theme::CharnelHouse => "Charnel House: heaps of bones, and loose limbs that the dead stitch on.",
+            Theme::Jungle => "Jungle: you can't see past the next leaf. Something big has left trails through it.",
             Theme::Hive => "The walls hum. This is a hive: hurt one, and the next rooms come running.",
             Theme::Aerie => "Wind blows up from below. This is an aerie: ledges over chasms, and birds.",
             Theme::Workshop => "Rows of pillars, rows of statues. This is a workshop, and they are not all statues.",
@@ -355,6 +358,7 @@ impl Theme {
             Theme::Warren => "Earth chambers, tunnels for the small.",
             Theme::Paradise => "Gardens, treasure, and calm creatures.",
             Theme::CharnelHouse => "Bone heaps, loose limbs, undead who use them.",
+            Theme::Jungle => "Plants all over, trails where big ones went.",
             Theme::Hive => "Small round cells. Hurt one, and more come.",
             Theme::Aerie => "Ledges over chasms in nearly every room.",
             Theme::Workshop => "Rows of pillars, statues that wake.",
@@ -395,6 +399,7 @@ impl Theme {
             Theme::Warren => "Only mundane animals live here.",
             Theme::Paradise => "Only celestials live here.",
             Theme::CharnelHouse => "Only undead live here.",
+            Theme::Jungle => "Only dinosaurs live here.",
             Theme::Hive => "Ants, bees, wasps and termites.",
             Theme::Aerie => "Birds of every sort live here.",
             Theme::Workshop => "Constructs live here.",
@@ -446,6 +451,7 @@ impl Theme {
             Theme::Warren => Home::Only(Group::Mundane),
             Theme::Paradise => Home::Only(Group::Celestial),
             Theme::CharnelHouse => Home::Only(Group::Undead),
+            Theme::Jungle => Home::Only(Group::Dinosaur),
             Theme::Hive => Home::Kin(Kin::Species(HIVE_KIN), Group::Arthropod),
             Theme::Aerie => Home::Kin(Kin::Family(CreatureFamily::Bird), Group::MythicBeast),
             Theme::Workshop => Home::Kin(Kin::Family(CreatureFamily::Construct), Group::Oddity),
@@ -472,6 +478,7 @@ impl Theme {
             Theme::Warren => Some("Low tunnels join its rooms, and only bodies of size 1 and 2 fit through, yours included. Doors still lead to every room."),
             Theme::Paradise => Some("Its creatures are calm, and fight nobody, until you hurt one or take the treasure of their room. Then everyone who belongs to that room comes for you, and the other rooms stay calm. Four rooms have a piece of gear lying in the open, better than what lies about elsewhere. What lies in a nest or a vault is their room's treasure too. The guardian and the creature that hunts alone are never calm."),
             Theme::CharnelHouse => Some("About ten loose limbs, hands, feet and extras lie about. Any undead with a free slot goes for one it sees within 6 tiles and stitches it on, unless somebody it fights stands next to it. One you cut a limb off can do the same. What it stitched on drops whole when it dies. Take them first, or mulch them."),
+            Theme::Jungle => Some("Whoever is of size 4 or 5 flattens the tall plants they walk through, you too. Sight and shots pass over such a trail, both ways, until the plants stand up again 20 turns later. Smaller creatures leave no trail."),
             Theme::Hive => Some("Hurt one, and everything that belongs to its room and the rooms next door comes for you. Those who come call nobody else. The guardian is a queen or a king with a swarm of workers, who all carry seals. They stay by the stairs, but hurting one of them calls the rooms next door."),
             Theme::Aerie => Some("The creature that hunts alone starts out over a chasm, where you can't reach it on foot, and comes for you once it sees you."),
             Theme::Workshop => Some("Its constructs stand still as statues until you are within 3 tiles in plain sight, or something hits one. A hit also wakes those within 3 tiles of it. The guardian, a vault's guard and the creature that hunts alone are awake."),
@@ -610,7 +617,7 @@ mod tests {
             let own = Theme::ALL.iter().filter(|t| t.set() == Set::Single && t.home() == Home::Only(g)).count();
             // Ten more are on their way (Chig, 2026-12-26), a second one for each.
             let want = match g {
-                Group::Arthropod | Group::Mundane | Group::Undead => 2,
+                Group::Arthropod | Group::Mundane | Group::Undead | Group::Dinosaur => 2,
                 _ => 1,
             };
             assert_eq!(own, want, "{}", g.name());
