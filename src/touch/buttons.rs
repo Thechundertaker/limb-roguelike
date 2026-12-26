@@ -223,6 +223,9 @@ fn map(game: &Game) -> Sheet {
     if game.reload_names().is_some() {
         right.push(Button::new(R, "R", "reload"));
     }
+    if game.make_ammo_offer().is_some() {
+        right.push(Button::new(M, "M", "ammo"));
+    }
     if game.tutorial.is_some() {
         right.push(Button::shifted(R, "Sh+R", "restart"));
     }

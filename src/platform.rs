@@ -34,6 +34,8 @@ mod android {
 
     /// Where miniquad starts the game on Android.
     #[no_mangle]
+    // Clippy takes this for the game calling itself; Android calls it, once.
+    #[allow(clippy::main_recursion)]
     extern "C" fn quad_main() {
         crate::main();
     }
