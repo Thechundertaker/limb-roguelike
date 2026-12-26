@@ -94,3 +94,12 @@ jobs:
         with:
           name: android-screens
           path: shots
+
+      - name: TEMPORARY - show the screens in the log
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null
+          for f in shots/*.png; do
+            convert "$f" -resize 1000x -colors 32 PNG8:/tmp/s.png
+            echo "SHOT $(basename "$f") $(base64 -w0 /tmp/s.png)"
+          done
