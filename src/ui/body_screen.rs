@@ -60,6 +60,7 @@
 mod loose_list;
 pub(crate) use loose_list::*;
 mod selection_keys;
+mod touch_buttons;
 use selection_keys::*;
 mod input;
 mod drawing;
@@ -86,6 +87,7 @@ use crate::consumables::{Consumable, Item, Lore};
 use crate::game::{
     Action, ConsumableSource, Game, GearSource, Source, Thing, ATTACH_COST, EQUIP_COST, MULCH_PART_COST, TURN,
 };
+use crate::input::{is_key_pressed, is_mouse_button_pressed, mouse_wheel};
 use crate::items::{Gear, GearId, AMMO_FALLOFF_PER_SIZE};
 
 pub(super) const TEXT_SIZE: f32 = 20.0;

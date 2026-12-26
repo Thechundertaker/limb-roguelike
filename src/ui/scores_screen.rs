@@ -7,6 +7,7 @@ use super::main_menu::BUTTON_COLOR;
 use super::scale::{draw_text, measure_text, screen_height, screen_width};
 
 use super::*;
+use crate::input::{is_key_pressed, is_mouse_button_pressed};
 use crate::scores::{Score, ScoreList};
 
 const SIZE: f32 = 20.0;

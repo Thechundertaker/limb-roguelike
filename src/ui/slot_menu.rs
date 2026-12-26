@@ -14,6 +14,7 @@ use super::body_screen::turns;
 use super::*;
 use crate::body::{Body, Category, PartId, BUYABLE_SLOTS};
 use crate::game::{Action, Game, GROW_SLOT_COST};
+use crate::input::{is_key_pressed, is_mouse_button_pressed};
 
 const W: f32 = 480.0;
 const ROW_H: f32 = 24.0;

@@ -11,6 +11,7 @@
 use std::cell::Cell;
 
 use crate::alien_script::at_moment;
+use crate::touch;
 
 use macroquad::prelude::{set_camera, set_default_camera, vec2, Camera2D, Color, Font, TextDimensions, TextParams};
 
@@ -35,6 +36,8 @@ impl Room {
 
 thread_local! {
     static SCALE: Cell<f32> = const { Cell::new(1.0) };
+    /// What the buttons for fingers take of the window's width, left and right.
+    static STRIPS: Cell<(f32, f32)> = const { Cell::new((0.0, 0.0)) };
 }
 
 /// The factor drawn at in a window of this many real pixels when the
@@ -46,9 +49,26 @@ pub fn fitting(percent: u32, window: (f32, f32), room: Room) -> f32 {
     (percent as f32 / 100.0).min(fits).max(1.0)
 }
 
+/// The factor on a phone, whose window can't be made bigger: as big as fits,
+/// or as small as it takes, whatever text size is asked for.
+fn filling(window: (f32, f32), room: Room) -> f32 {
+    let least = room.least();
+    (window.0 / least.0).min(window.1 / least.1).max(0.1)
+}
+
 /// The factor in use this frame.
 pub fn current() -> f32 {
     SCALE.with(Cell::get)
+}
+
+/// What a map zoom of 1 is, in real pixels a logical one: the zoom is of real
+/// pixels, but a phone's are too small to mean anything.
+pub fn zoom_unit() -> f32 {
+    if touch::on() {
+        1.0
+    } else {
+        current()
+    }
 }
 
 /// The window's size in its own pixels.
@@ -56,30 +76,51 @@ pub fn window_size() -> (f32, f32) {
     (macroquad::prelude::screen_width(), macroquad::prelude::screen_height())
 }
 
-/// Lay out and draw at the player's text size from here on. Call it before
-/// reading the mouse or drawing.
+/// Lay out and draw at the player's text size from here on, between the
+/// buttons for fingers if there are any. Call it before reading the mouse or
+/// drawing.
 pub fn begin(percent: u32, room: Room) {
-    let scale = fitting(percent, window_size(), room);
+    let window = window_size();
+    let strips = touch::strip_widths();
+    let between = (window.0 - strips.0 - strips.1, window.1);
+    let scale = if touch::on() { filling(between, room) } else { fitting(percent, window, room) };
     SCALE.with(|s| s.set(scale));
-    if scale == 1.0 {
+    STRIPS.with(|s| s.set(strips));
+    if scale == 1.0 && strips.0 == 0.0 {
         set_default_camera();
     } else {
-        let (w, h) = (screen_width(), screen_height());
-        set_camera(&Camera2D { target: vec2(w / 2.0, h / 2.0), zoom: vec2(2.0 / w, 2.0 / h), ..Default::default() });
+        // The whole window, with the screen's own corner past the left strip.
+        let (w, h) = (window.0 / scale, window.1 / scale);
+        let target = vec2(w / 2.0 - strips.0 / scale, h / 2.0);
+        set_camera(&Camera2D { target, zoom: vec2(2.0 / w, 2.0 / h), ..Default::default() });
     }
 }
 
 pub fn screen_width() -> f32 {
-    macroquad::prelude::screen_width() / current()
+    let (left, right) = STRIPS.with(Cell::get);
+    (macroquad::prelude::screen_width() - left - right) / current()
 }
 
 pub fn screen_height() -> f32 {
     macroquad::prelude::screen_height() / current()
 }
 
+/// Where the mouse is, or the finger. Away from the screen when there is
+/// neither.
 pub fn mouse_position() -> (f32, f32) {
-    let (x, y) = macroquad::prelude::mouse_position();
-    (x / current(), y / current())
+    if touch::on() && touch::frame(|f| f.pointer.is_none()) {
+        return (-1000.0, -1000.0);
+    }
+    let (x, y) = touch::frame(|f| f.pointer).unwrap_or_else(macroquad::prelude::mouse_position);
+    let (left, _) = STRIPS.with(Cell::get);
+    ((x - left) / current(), y / current())
+}
+
+/// A rectangle of the screen that a finger may drag like a mouse would.
+pub fn add_handle((x, y, w, h): (f32, f32, f32, f32)) {
+    let (left, _) = STRIPS.with(Cell::get);
+    let scale = current();
+    touch::add_handle((x * scale + left, y * scale, w * scale, h * scale));
 }
 
 /// The glyph size to rasterise for logical size `size`, and the factor
@@ -103,14 +144,16 @@ fn moment(x: f32, y: f32) -> u64 {
 
 pub fn measure_text(text: impl AsRef<str>, font: Option<&Font>, size: u16, font_scale: f32) -> TextDimensions {
     let (size, back) = glyphs(size, current());
+    let worded = touch::worded(text.as_ref());
     // Always the same symbols, so that nothing laid out by it moves about.
-    let text = at_moment(text.as_ref(), 0);
+    let text = at_moment(&worded, 0);
     macroquad::prelude::measure_text(text, font, size, font_scale * back)
 }
 
 pub fn draw_text(text: impl AsRef<str>, x: f32, y: f32, size: f32, color: Color) -> TextDimensions {
     let (font_size, font_scale) = glyphs(size as u16, current());
-    let text = at_moment(text.as_ref(), moment(x, y));
+    let worded = touch::worded(text.as_ref());
+    let text = at_moment(&worded, moment(x, y));
     macroquad::prelude::draw_text_ex(text, x, y, TextParams { font_size, font_scale, color, ..Default::default() })
 }
 
@@ -130,6 +173,14 @@ mod tests {
         assert_eq!(fitting(200, (640.0, 480.0), Room::Map), 1.0);
         // The body screen needs more room, so it grows less.
         assert!(fitting(200, (1920.0, 1080.0), Room::Body) < 2.0);
+    }
+
+    #[test]
+    fn a_phone_is_filled_whatever_its_pixels() {
+        // Two phones of one shape, one with twice the pixels.
+        let (small, big) = (filling((1000.0, 540.0), Room::Body), filling((2000.0, 1080.0), Room::Body));
+        assert!(small < 1.0 && (big - 2.0 * small).abs() < 1e-4, "{small} {big}");
+        assert!(1000.0 / small >= 1180.0 - 0.01 && 540.0 / small >= 600.0 - 0.01);
     }
 
     #[test]

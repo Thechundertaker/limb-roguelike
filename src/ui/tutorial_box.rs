@@ -10,6 +10,7 @@ use super::scale::{draw_text, measure_text};
 use super::element_ui::wrap_spans;
 use super::*;
 use crate::game::Game;
+use crate::touch;
 
 const SIZE: f32 = 20.0;
 const LINE_H: f32 = 23.0;
@@ -52,7 +53,7 @@ fn spans(line: &str) -> Vec<(String, Color)> {
 /// The text wrapped to a box `w` px wide.
 fn lines(game: &Game, w: f32) -> Vec<Vec<(String, Color)>> {
     let fits = |s: &str| measure_text(s, None, SIZE as u16, 1.0).width <= w - 2.0 * PAD;
-    game.tutorial_text().iter().flat_map(|l| wrap_spans(&spans(l), fits)).collect()
+    game.tutorial_text().iter().flat_map(|l| wrap_spans(&spans(&touch::worded(l)), fits)).collect()
 }
 
 /// The height of a box of `rows` lines.

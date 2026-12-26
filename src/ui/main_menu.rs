@@ -22,9 +22,11 @@ use super::scores_screen::ScoresScreen;
 use super::sound_screen::SoundScreen;
 use super::*;
 use crate::audio::Volumes;
+use crate::input::{is_key_pressed, is_mouse_button_pressed};
 use crate::save::{Header, Saved, VERSION};
 use crate::scores::Score;
 use crate::settings::Settings;
+use crate::touch::{self, buttons};
 
 const TITLE_SIZE: f32 = 72.0;
 const TEXT_SIZE: f32 = 24.0;
@@ -412,6 +414,26 @@ impl MainMenu {
             picked = Some(*selected);
         }
         picked
+    }
+
+    /// The buttons for fingers.
+    pub fn touch_sheet(&self) -> touch::Sheet {
+        match &self.view {
+            View::Encyclopedia(_) => return Encyclopedia::touch_sheet(),
+            View::Code(_) => return CodeScreen::touch_sheet(),
+            _ => touch::drop_letters(),
+        }
+        match &self.view {
+            View::Customise(c) => buttons::full(c.touch_buttons()),
+            View::Sound(_) => buttons::full(vec![buttons::esc("back")]),
+            View::Chart => buttons::full(vec![buttons::esc("back")]),
+            View::Scores(_) => buttons::full(vec![buttons::esc("back"), buttons::tab("list")]),
+            View::Prompt(Prompt::FirstLaunch, _) => buttons::full(buttons::choices()),
+            View::Buttons if !self.info.paused => buttons::full(buttons::choices()),
+            View::Prompt(..) => buttons::full(buttons::chooser("back")),
+            View::Buttons => buttons::full(buttons::chooser("resume")),
+            View::Encyclopedia(_) | View::Code(_) => touch::Sheet::default(),
+        }
     }
 
     /// Read this frame's input. On the buttons: Up/Down (or W/X) move the

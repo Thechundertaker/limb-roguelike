@@ -8,6 +8,7 @@ use super::scale::{draw_text, measure_text, screen_height, screen_width};
 use super::*;
 use crate::body::{BodyRow, Category, DamageType, PartId};
 use crate::game::{blunt_spillover, Action, Actor, AttackPreview, Game};
+use crate::input::{is_key_pressed, is_mouse_button_pressed};
 
 const PANEL_W: f32 = 860.0;
 const ROW_H: f32 = 22.0;

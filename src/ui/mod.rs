@@ -39,6 +39,7 @@ pub mod tutorial_box;
 pub mod world;
 pub mod wuxing;
 
+use crate::input::{is_key_down, is_key_pressed};
 use macroquad::prelude::*;
 
 use scale::{draw_text, measure_text, mouse_position};
@@ -47,6 +48,7 @@ use crate::body::{Body, Grip, Part, PartId};
 use crate::element::Element;
 use crate::game::Action;
 use crate::items::Gear;
+use crate::touch;
 
 /// Base tile size at zoom 1.0. The map is drawn at `zoom` times this.
 pub const CELL_W: f32 = 16.0;
@@ -81,6 +83,9 @@ pub const MIN_MAP_H: f32 = 320.0;
 pub const MIN_LOG_H: f32 = 2.0 * LOG_LINE_H + LOG_PAD;
 /// How close (px) to a panel border the mouse must be to drag it.
 pub const BORDER_GRAB: f32 = 4.0;
+
+/// The same for a finger, which is wider than a mouse's arrow. GUESS.
+pub const FINGER_GRAB: f32 = 12.0;
 
 /// A draggable panel border.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -173,8 +178,8 @@ impl Layout {
         let map_area_h = (screen_h - log_h).max(1.0);
         let (zmin, zmax) = zoom_limits(map_area_w, map_area_h, map_w, map_h);
         // The saved zoom is of real pixels, so a bigger text size leaves
-        // the map's tiles as they are.
-        let zoom = (settings.zoom / scale::current()).clamp(zmin, zmax);
+        // the map's tiles as they are (but see `zoom_unit`).
+        let zoom = (settings.zoom / scale::zoom_unit()).clamp(zmin, zmax);
         let (cell_w, cell_h) = (CELL_W * zoom, CELL_H * zoom);
         let ox = camera_axis(map_area_w, map_w as f32 * cell_w, (focus.0 as f32 + 0.5) * cell_w);
         let oy = camera_axis(map_area_h, map_h as f32 * cell_h, (focus.1 as f32 + 0.5) * cell_h);
@@ -217,15 +222,21 @@ impl Layout {
         (tx >= 0 && ty >= 0 && tx < self.map_w && ty < self.map_h).then_some((tx, ty))
     }
 
+    /// The rectangle (x, y, w, h) in which a panel border can be grabbed.
+    pub fn border_grab(&self, border: Border) -> (f32, f32, f32, f32) {
+        let near = if touch::on() { FINGER_GRAB } else { BORDER_GRAB };
+        match border {
+            Border::Log => (0.0, self.log_y - near, self.screen_w, 2.0 * near),
+            Border::Sidebar => (self.sidebar_x - near, 0.0, 2.0 * near, self.log_y),
+        }
+    }
+
     /// The panel border within grabbing distance of `(x, y)`, if any.
     pub fn border_at(&self, x: f32, y: f32) -> Option<Border> {
-        if (y - self.log_y).abs() <= BORDER_GRAB && x >= 0.0 && x < self.screen_w {
-            Some(Border::Log)
-        } else if (x - self.sidebar_x).abs() <= BORDER_GRAB && y >= 0.0 && y < self.log_y {
-            Some(Border::Sidebar)
-        } else {
-            None
-        }
+        [Border::Log, Border::Sidebar].into_iter().find(|b| {
+            let (left, top, w, h) = self.border_grab(*b);
+            x >= left && x <= left + w && y >= top && y <= top + h
+        })
     }
 
     /// Message-log lines that fit in the log.
@@ -447,53 +458,57 @@ pub fn mouse_in(x: f32, y: f32, w: f32, h: f32) -> bool {
     mx >= x && mx < x + w && my >= y && my < y + h
 }
 
+/// The letter keys, a to z.
+pub const LETTER_KEYS: [KeyCode; 26] = [
+    KeyCode::A,
+    KeyCode::B,
+    KeyCode::C,
+    KeyCode::D,
+    KeyCode::E,
+    KeyCode::F,
+    KeyCode::G,
+    KeyCode::H,
+    KeyCode::I,
+    KeyCode::J,
+    KeyCode::K,
+    KeyCode::L,
+    KeyCode::M,
+    KeyCode::N,
+    KeyCode::O,
+    KeyCode::P,
+    KeyCode::Q,
+    KeyCode::R,
+    KeyCode::S,
+    KeyCode::T,
+    KeyCode::U,
+    KeyCode::V,
+    KeyCode::W,
+    KeyCode::X,
+    KeyCode::Y,
+    KeyCode::Z,
+];
+
 /// The letter key pressed this frame, as 0 for 'a', 1 for 'b' and so on.
 pub fn letter_pressed() -> Option<usize> {
-    const LETTERS: [KeyCode; 26] = [
-        KeyCode::A,
-        KeyCode::B,
-        KeyCode::C,
-        KeyCode::D,
-        KeyCode::E,
-        KeyCode::F,
-        KeyCode::G,
-        KeyCode::H,
-        KeyCode::I,
-        KeyCode::J,
-        KeyCode::K,
-        KeyCode::L,
-        KeyCode::M,
-        KeyCode::N,
-        KeyCode::O,
-        KeyCode::P,
-        KeyCode::Q,
-        KeyCode::R,
-        KeyCode::S,
-        KeyCode::T,
-        KeyCode::U,
-        KeyCode::V,
-        KeyCode::W,
-        KeyCode::X,
-        KeyCode::Y,
-        KeyCode::Z,
-    ];
-    LETTERS.iter().position(|k| is_key_pressed(*k))
+    LETTER_KEYS.iter().position(|k| is_key_pressed(*k))
 }
+
+/// The digit keys 1 to 9.
+pub const DIGIT_KEYS: [KeyCode; 9] = [
+    KeyCode::Key1,
+    KeyCode::Key2,
+    KeyCode::Key3,
+    KeyCode::Key4,
+    KeyCode::Key5,
+    KeyCode::Key6,
+    KeyCode::Key7,
+    KeyCode::Key8,
+    KeyCode::Key9,
+];
 
 /// The digit key 1 to 9 pressed this frame, as 0 for '1'.
 pub fn digit_pressed() -> Option<usize> {
-    const DIGITS: [KeyCode; 9] = [
-        KeyCode::Key1,
-        KeyCode::Key2,
-        KeyCode::Key3,
-        KeyCode::Key4,
-        KeyCode::Key5,
-        KeyCode::Key6,
-        KeyCode::Key7,
-        KeyCode::Key8,
-        KeyCode::Key9,
-    ];
-    DIGITS.iter().position(|k| is_key_pressed(*k))
+    DIGIT_KEYS.iter().position(|k| is_key_pressed(*k))
 }
 
 /// Whether either Shift key is held.

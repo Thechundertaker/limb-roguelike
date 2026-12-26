@@ -14,6 +14,7 @@ use super::body_screen::{acceptance_text, attack_kind, hp_color, stat_chunk, tur
 use super::*;
 use crate::body::{Body, Part, PartId, PartStat};
 use crate::game::{swap_cost, SWAP_COST};
+use crate::input::is_mouse_button_pressed;
 
 const TEXT_SIZE: f32 = 20.0;
 const ROW_H: f32 = 24.0;

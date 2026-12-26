@@ -35,9 +35,12 @@ use crate::element::{Element, LIGHTNING_DRAIN, SCORE_STEP, STATUS_FIRST_STEP, ST
 use crate::game::special_rooms::SpecialKind;
 use crate::game::ELEMENT_STATUS_CHANCE;
 use crate::game::{capitalised, part_abilities, Species};
+use crate::input::{get_char_pressed, is_key_down, is_key_pressed, is_mouse_button_pressed, mouse_wheel};
 use crate::map::Tile;
 use crate::status::StatusKind;
 use crate::theme::{AtHome, Home, Set, Theme};
+use crate::touch::buttons::{self, Button};
+use crate::touch::{self, Sheet};
 
 /// Baseline of the title row.
 pub(super) const TITLE_Y: f32 = 28.0;
@@ -725,6 +728,20 @@ impl Encyclopedia {
     /// Where the selection is (`ui::spot`).
     pub fn spot(&self) -> String {
         spot((self.tab, self.selected))
+    }
+
+    /// The buttons for fingers: with letters to search by, once asked for.
+    pub fn touch_sheet() -> Sheet {
+        let mut right = vec![buttons::esc("back"), buttons::letters_toggle("search"), buttons::tab("section")];
+        right.push(Button::shifted(KeyCode::Tab, "Sh+Tab", "section"));
+        right.extend(buttons::up_down());
+        right.extend(buttons::pages());
+        let mut sheet = buttons::full(right);
+        if touch::wants_letters() {
+            sheet.letters = buttons::letters(|_| true);
+            sheet.letters.extend([buttons::space(), buttons::backspace()]);
+        }
+        sheet
     }
 
     /// Read this frame's input. Returns false when the screen should close.

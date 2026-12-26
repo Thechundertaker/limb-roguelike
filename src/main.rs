@@ -6,6 +6,7 @@
 
 mod alien_script;
 mod audio;
+mod autosave;
 mod body;
 mod element;
 mod creatures;
@@ -14,6 +15,7 @@ mod creatures;
 mod tests;
 mod game;
 mod hints;
+mod input;
 mod items;
 mod item_roll;
 mod item_body;
@@ -24,6 +26,7 @@ mod map;
 mod mapgen;
 mod mutate;
 mod names;
+mod platform;
 mod rng;
 mod save;
 mod scores;
@@ -32,6 +35,7 @@ mod rules;
 mod status;
 mod subject_code;
 mod theme;
+mod touch;
 mod consumables;
 mod window_focus;
 #[cfg(test)]
@@ -46,8 +50,12 @@ use macroquad::prelude::*;
 use ui::scale::{draw_text, mouse_position, screen_height, screen_width};
 
 use audio::Beep;
+use autosave::Autosave;
 use game::{Action, Game, RunState};
 use hints::HintWatch;
+use input::{
+    get_char_pressed, is_key_down, is_key_pressed, is_mouse_button_down, is_mouse_button_pressed, mouse_wheel,
+};
 use key_input::*;
 use macroquad::miniquad::{window::set_mouse_cursor, CursorIcon};
 use map::distance;
@@ -89,6 +97,7 @@ fn window_conf() -> Conf {
         window_width: s.window_w.clamp(640.0, 4000.0) as i32,
         window_height: s.window_h.clamp(480.0, 3000.0) as i32,
         window_resizable: true,
+        platform: platform::conf(),
         ..Default::default()
     }
 }
@@ -111,7 +120,7 @@ impl UiState {
 
     /// The player's UI choices and text size take effect, for `mode`'s
     /// screen.
-    fn begin_frame(&self, mode: &Mode) {
+    fn begin_frame(&self, mode: &Mode, game: &Game) {
         let room = match mode {
             Mode::Body(_)
             | Mode::Inspect(_)
@@ -123,6 +132,7 @@ impl UiState {
             | Mode::Run(_) => Room::Body,
             _ => Room::Map,
         };
+        touch::set_sheet(|| touch::buttons::of_mode(mode, game));
         begin_frame(&self.settings, room);
         // What the player hides of their own body still shows for a
         // creature they look at.
@@ -170,6 +180,9 @@ impl UiState {
                 self.changed(0.0);
             }
         } else if map_view {
+            for border in [Border::Sidebar, Border::Log] {
+                ui::scale::add_handle(lay.border_grab(border));
+            }
             if let Some(border) = lay.border_at(mx, my) {
                 busy = true;
                 if is_mouse_button_pressed(MouseButton::Left) {
@@ -192,7 +205,7 @@ impl UiState {
             }
             if steps != 0 {
                 let (min, max) = lay.zoom_limits();
-                let z = ui::step_zoom(lay.zoom, steps, min, max) * ui::scale::current();
+                let z = ui::step_zoom(lay.zoom, steps, min, max) * ui::scale::zoom_unit();
                 if z != self.settings.zoom {
                     self.settings.zoom = z;
                     self.changed(SAVE_DELAY);
@@ -402,6 +415,8 @@ async fn run_menu(store: &Store, settings: &mut Settings, run: Option<&Game>, pr
     // from the next frame on, or it would resume at once.
     let mut first = true;
     loop {
+        touch::read();
+        touch::set_sheet(|| menu.touch_sheet());
         begin_frame(settings, Room::Map);
         refresh_key_repeat();
         let before = menu.spot();
@@ -416,15 +431,18 @@ async fn run_menu(store: &Store, settings: &mut Settings, run: Option<&Game>, pr
             None => {}
         }
         audio::set_floor(floor_heard(run, menu.shows_sound()));
-        audio::update(get_time(), window_focus::has_focus());
+        keep_going();
         first = false;
         if is_quit_requested() {
             // Closing the window again while asked about it means yes.
             choice = Some(if menu.asks_to_quit_unsaved() { Choice::QuitUnsaved } else { Choice::Quit });
         }
+        touch::set_sheet(|| menu.touch_sheet());
+        begin_frame(settings, Room::Map);
         clear_background(BLACK);
         menu.draw();
         ui::keywords::draw_tooltip();
+        touch::draw();
         next_frame().await;
         // The key or click that picked it has had its frame, so the run
         // doesn't also read it.
@@ -496,6 +514,14 @@ fn start_run(store: &Store, typed: Option<u64>, last: Option<u64>) -> Game {
 
 #[macroquad::main(window_conf)]
 async fn main() {
+    platform::start();
+    touch::start();
+    play().await;
+    platform::leave().await;
+}
+
+/// The whole game, from the main menu until the player quits.
+async fn play() {
     // Closing the window saves the run first.
     prevent_quit();
     let store = Store::new();
@@ -522,9 +548,11 @@ async fn main() {
     let mut ranged = RangedMemory::default();
     let mut hits = Hits::default();
     let mut heard_turn = game.player_turns;
+    let mut autosave = Autosave::default();
 
     loop {
-        ui_state.begin_frame(&mode);
+        touch::read();
+        ui_state.begin_frame(&mode, &game);
         let shift = ui::shift_down();
         refresh_key_repeat();
         let typed = typed_keys(shift);
@@ -573,6 +601,7 @@ async fn main() {
             }
             restart = true;
             hits.clear();
+            autosave = Autosave::default();
             heard_turn = game.player_turns;
             hints = HintWatch::new(&game);
             mode = Mode::Map;
@@ -753,7 +782,10 @@ async fn main() {
             heard_turn = game.player_turns;
         }
         audio::set_floor(floor_heard(Some(&game), false));
-        audio::update(get_time(), window_focus::has_focus());
+        let here = keep_going();
+        if keeps_run(&game) {
+            autosave.keep(&store, &game, get_time(), here);
+        }
 
         if is_real_run(&game) {
             keep_files(&store, &mut game, before);
@@ -764,7 +796,7 @@ async fn main() {
         }
         // Input may have changed the screen, and with it the text size that
         // fits.
-        ui_state.begin_frame(&mode);
+        ui_state.begin_frame(&mode, &game);
         // The step may have changed, and with it the text's height.
         ui::tutorial_box::reserve(&game, matches!(mode, Mode::Body(_)));
 
@@ -825,8 +857,18 @@ async fn main() {
             ui::death::draw_last_screen(&game);
         }
         ui::keywords::draw_tooltip();
+        touch::draw();
         next_frame().await;
     }
+}
+
+/// What every frame needs once its input is read: the sound, and on a phone
+/// the next frame. Returns whether the player is here.
+fn keep_going() -> bool {
+    let here = window_focus::has_focus();
+    platform::next_frame(here);
+    audio::update(get_time(), here);
+    here
 }
 
 /// Where a run is: its floor number and what the floor looks like, since the
@@ -844,7 +886,7 @@ fn show_hint(game: &mut Game, hints: &mut HintWatch, settings: &mut Settings) {
         return;
     }
     if let Some(hint) = hints.next(game, settings.hints_seen) {
-        game.message(format!("{}{}", hints::PREFIX, hint.text()));
+        game.message(format!("{}{}", hints::PREFIX, touch::worded(hint.text())));
         settings.hints_seen.add(hint);
         #[cfg(not(test))]
         settings.save();

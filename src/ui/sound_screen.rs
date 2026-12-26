@@ -7,6 +7,7 @@ use super::scale::{draw_text, measure_text, mouse_position, screen_height, scree
 
 use super::*;
 use crate::audio::Volumes;
+use crate::input::{is_key_pressed, is_mouse_button_down, is_mouse_button_pressed};
 
 const ROWS: [(&str, &str); 3] = [
     ("Everything", "All of the game's sound."),
@@ -86,6 +87,7 @@ impl SoundScreen {
             self.change(STEP);
         }
         let (x, y) = Self::corner();
+        scale::add_handle((x + BAR_X, Self::row_y(y, 0), W - BAR_X - 16.0, ROWS.len() as f32 * ROW_H));
         if is_mouse_button_pressed(MouseButton::Left) {
             self.drag = (0..ROWS.len()).find(|r| mouse_in(x + 8.0, Self::row_y(y, *r), W - 16.0, ROW_H));
         }

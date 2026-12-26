@@ -14,6 +14,7 @@ use super::prefs::{shows, Show};
 use super::*;
 use crate::game::Game;
 use crate::hints;
+use crate::input::{is_key_pressed, mouse_wheel};
 
 const LOG_FONT: f32 = 20.0;
 /// Contextual hints: a light blue nothing else in the log uses.

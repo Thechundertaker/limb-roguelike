@@ -10,6 +10,7 @@ use super::scale::{draw_text, mouse_position, screen_height, screen_width};
 
 use super::*;
 use crate::game::{AbilityMode, AbilityRow, Game};
+use crate::input::{is_key_pressed, is_mouse_button_pressed};
 
 const W: f32 = 820.0;
 const ROW_H: f32 = 24.0;
