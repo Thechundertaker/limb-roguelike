@@ -23,6 +23,12 @@ shot() {
 }
 start() {
     adb shell am start -W -n "$app/.MainActivity"
+    # Keys and taps go to whatever is in front.
+    for _ in {1..30}; do
+        if adb shell dumpsys window displays | grep "mCurrentFocus" | grep -qF "$app"; then return; fi
+        sleep 1
+    done
+    fail "The game never came to the front."
 }
 # Tap at a share of the screen's width and height, in thousandths.
 tap() {
@@ -48,6 +54,9 @@ adb uninstall "$app" >/dev/null 2>&1 || true
 adb install "$apk"
 # Android's own "Viewing full screen" note would take the first taps.
 adb shell settings put secure immersive_mode_confirmations confirmed
+# So would its notes that some other app isn't responding, common on a virtual
+# phone that has just started.
+adb shell settings put global hide_error_dialogs 1
 adb logcat -G 8M
 adb logcat -b all -c
 start
