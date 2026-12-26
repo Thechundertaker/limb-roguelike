@@ -47,13 +47,18 @@ impl Game {
     /// before the hit roll: its average damage times the element
     /// multiplier of the defender's net affinity (elemental damage handoff,
     /// section 10). Armour is ignored, as before. Below 0 when the hit
-    /// would heal. Rolls nothing. The AI's "damage vs this defender"
+    /// would heal. In a fight that drags on it is at least `least_damage`.
+    /// Rolls nothing. The AI's "damage vs this defender"
     /// helper, so creatures pick their better element.
     pub fn damage_vs(&self, attacker: &Actor, defender: &Actor, atk: &Attack) -> f32 {
         let avg = atk.average_damage();
-        match attack_element_of(&attacker.body, atk) {
+        let hit = match attack_element_of(&attacker.body, atk) {
             Some(e) => avg * defender.body.net_affinity().damage_multiplier(e),
             None => avg,
+        };
+        match self.least_damage() {
+            least @ 1.. if atk.damage.1 > 0 => hit.max(least as f32),
+            _ => hit,
         }
     }
 

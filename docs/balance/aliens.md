@@ -28,8 +28,10 @@ a boss has; the three of Freedom share 3.5 times that. 96 fights a row.
 - **They take longer than a boss** (a median of 19 to 36 turns for the
   builder by type, 26 to 42 for the casual bot on floor 5): an alien's limbs
   are only knocked out, and mostly the core ends it.
-- **The stuck fights are the bot's.** Three were traced: an armoured player and
-  an armoured alien that hardly hurt each other, until the bot gives up on it
-  and only waits and heals. A player can go on hitting.
+- **No fight gets stuck any more.** Since 0.7.4 armour gives way after 50 turns
+  without progress (`src/game/drawn_out.rs`, 2026-12-26). In 768 fights after
+  floor 4, with a bot that never gives up on an alien, 18 got stuck before and
+  none after. The mist came in 58 of them (8%): 48 won, 10 lost. Fights lost
+  went from 138 to 131.
 - The bot doesn't know what a core is, so it never aims at one. A player who
   watches for the shudder should do better.

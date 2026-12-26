@@ -478,6 +478,7 @@ impl Game {
         self.boss_gate_step();
         self.check_boss_dead(None);
         self.gimmick_tick();
+        self.drawn_out_tick();
         // Followers' countdowns start once the player has been in a room
         // other than the one they arrived in (Chig: "1 room away").
         if !self.left_arrival {

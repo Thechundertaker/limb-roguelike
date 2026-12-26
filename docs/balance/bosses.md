@@ -55,8 +55,11 @@ stuck after 5,000 turns; for these tables also after a minute of computing.
   came up next to the player, charged into the far wall and dug in again (5 of
   96 casual dinosaur fights on floor 10). It no longer digs in once the gate is
   shut.
-- **The stuck fights that were traced are armour stalemates:** neither side gets
-  through the other's armour. That is as decided (Chig, 2026-12-23).
+- **No fight gets stuck any more.** The stuck ones above were armour stalemates.
+  Since 0.7.4 armour gives way after 50 turns without progress
+  (`src/game/drawn_out.rs`, 2026-12-26). In 1,728 fights on floor 5, with a bot
+  that never gives up on the boss, 13 got stuck before and none after. The mist
+  came in 71 of them (4%): 33 won, 38 lost. Fights lost went from 298 to 310.
 - **Nearly every boss has many heads.** Of 600 bosses on floor 5, 7 had one
   head, 136 two, 272 three and 185 four or more: an extra head is the cheapest
   way to spend a big budget.

@@ -1149,6 +1149,29 @@ boss flies or swims, so you can always get at it.
 
 The boss and its helpers never fight each other, not even after a stray blow.
 
+### Fights that drag on
+
+A boss's arena and the aliens' places have no way out, so a fight there always
+ends (Chig, 2026-12-26). The code is `src/game/drawn_out.rs`.
+
+- **When.** After 50 turns in which neither you nor what you have to kill got
+  worse off (a new lowest total HP), or after 500 turns of fighting in any case
+  (guess). A side that gains 10 HP or more in a turn is measured afresh (guess).
+- **What.** Every hit does at least 1 damage, whatever armour, element or
+  resistance it meets, and 1 more every 10 turns. It goes for both sides and
+  everyone else there: blows, shots, stars, a boss's marked blows, and being
+  crushed or digested. Misses still miss, and an attack that never does
+  damage (a web) still does none.
+- **How you know.** Five turns before, the aliens who watch start to boo, a
+  jeer every turn, from behind one-way glass (Chig). Only a mind of tier 3 or
+  more can tell it is glass: to others it sounds far away or behind a wall
+  (Chig). What they shout is in their script, that they boo is
+  not. Hurt someone in time and they calm down. Then a thick red mist fills
+  the arena (Chig), and the sidebar shows the least damage under the floor's
+  name. It lasts until the fight is over.
+
+Everywhere else armour can stop a hit completely, for good (Chig, 2026-12-23).
+
 ### Feeding the floor
 
 When you have picked a boss at the stairs, you may feed its floor mulch
