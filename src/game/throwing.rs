@@ -75,7 +75,7 @@ impl Game {
         let bonus = g.melee().map_or(0, |m| m.accuracy);
         Attack {
             source: hand,
-            source_name: g.def.name,
+            source_name: g.base_name(),
             verb: THROW_VERB,
             damage,
             size,

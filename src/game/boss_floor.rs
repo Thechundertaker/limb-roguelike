@@ -355,12 +355,14 @@ impl Game {
         let was = std::mem::replace(&mut self.mute, false);
         self.message(format!("It leaves something behind: {name}."));
         self.message("The boss is dead: the gate and the stairs are open.".to_string());
+        self.message("Far above, something like applause.".to_string());
         match self.picks_left() {
             0 => {}
             1 => self.message("Take a part of its body, as it was at its best. Enter shows it again.".to_string()),
             n => self.message(format!("Take {n} parts of its body, as it was at its best. Enter shows it again.")),
         }
         self.cue_own(Sound::Place(Place::StairsOpen));
+        self.cue_own(Sound::Alien(alien_sounds::Strange::FarApplause));
         self.mute = was;
     }
 

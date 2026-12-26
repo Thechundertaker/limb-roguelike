@@ -869,16 +869,21 @@ pub static ALL_GEAR: &[&GearDef] = &[
 /// creature's. Stats GUESS: thrown 1-3 blunt, range 1-5; it takes the
 /// damage it deals, so one lasts about ten throws. Slings fire rocks as
 /// ammo too (Chig 31).
-pub static ROCK: GearDef = GearDef {
-    name: "rock",
-    glyph: '`',
-    size: 1,
-    durability: 20,
-    throw: Some(RangeDef { min: 1, max: 5, falloff: 2.5 }),
-    thrown: Some(((1, 3), Blunt)),
-    rolled: false,
-    ..BLANK
-};
+pub static ROCK: GearDef = like_a_rock("rock");
+
+/// Something that throws just as a rock does (junk: `game::junk`).
+pub const fn like_a_rock(name: &'static str) -> GearDef {
+    GearDef {
+        name,
+        glyph: '`',
+        size: 1,
+        durability: 20,
+        throw: Some(RangeDef { min: 1, max: 5, falloff: 2.5 }),
+        thrown: Some(((1, 3), Blunt)),
+        rolled: false,
+        ..BLANK
+    }
+}
 
 /// How many arrows or stones come in a stack found or spawned (GUESS).
 pub const AMMO_STACK: u32 = 8;
@@ -902,6 +907,9 @@ pub struct Gear {
     pub roll: crate::item_roll::Roll,
     /// A crossbow that has shot and must spend a turn reloading.
     pub reloading: bool,
+    /// What a piece of junk holds, and how well the player reads it.
+    #[serde(default)]
+    pub junk: crate::game::junk::JunkState,
 }
 
 impl Gear {
@@ -913,7 +921,16 @@ impl Gear {
     /// An item with a roll (`crate::item_roll::roll_item`).
     pub fn rolled(id: GearId, def: &'static GearDef, roll: crate::item_roll::Roll) -> Gear {
         let count = if def.ammo.is_some() { AMMO_STACK } else { def.stack.max(1) };
-        let mut g = Gear { id, def, durability: def.durability, count, loaded: None, roll, reloading: false };
+        let mut g = Gear {
+            id,
+            def,
+            durability: def.durability,
+            count,
+            loaded: None,
+            roll,
+            reloading: false,
+            junk: Default::default(),
+        };
         g.durability = g.max_durability();
         g
     }

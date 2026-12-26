@@ -268,7 +268,7 @@ impl Gear {
             core.push_str(if self.roll.make == Make::Creature { m.name() } else { m.adjective() });
             core.push(' ');
         }
-        core.push_str(self.def.name);
+        core.push_str(self.base_name());
         if self.roll.affixes.is_empty() {
             return core;
         }

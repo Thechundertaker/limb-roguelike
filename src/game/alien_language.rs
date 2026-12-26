@@ -62,10 +62,11 @@ impl Game {
     }
 
     /// Give every alien part in the run its name and effects as the player
-    /// reads them now. Called wherever the player's mind, how far a part is
+    /// reads them now, and junk with them. Called wherever the player's mind, how far a part is
     /// accepted or the parts around them may have changed.
     pub(crate) fn read_alien_parts(&mut self) {
         self.read_alien_names();
+        self.read_junk();
         let reading = self.alien_reading();
         let mut texts: Vec<(&'static PartDef, &'static AlienText)> = Vec::new();
         self.each_part(&mut |p, worn| {

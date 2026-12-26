@@ -147,7 +147,7 @@ fn slow_special_rooms_are_plain_dead_ends_off_the_way() {
                 }
             }
             // Normal loot is not less for it.
-            let gear = g.floor_gear.iter().filter(|(_, x)| !std::ptr::eq(x.def, &crate::items::ROCK)).count();
+            let gear = g.floor_gear.iter().filter(|(_, x)| !x.is_litter()).count();
             assert!(gear >= g.rooms.len() / 3, "{what}: {gear} pieces in {} rooms", g.rooms.len());
             out.push((depth, g.special.iter().map(|s| s.kind).collect::<Vec<_>>()));
         }

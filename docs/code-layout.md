@@ -57,6 +57,8 @@ declares the files in the folder of its own name (`src/game/`).
   `src/tests/alien_fight_tests.rs`.
 - `src/game/alien_sounds.rs`: which sounds aliens and their parts make. Tests in
   `src/tests/alien_sound_tests.rs`.
+- `src/game/junk.rs`: junk in place of rocks and the aliens' criminal chips:
+  their texts, and what each mind reads. Tests in `src/tests/junk_tests.rs`.
 - `src/game/endings.rs`: the aliens' offer after Freedom and the four endings
   (all their texts); `src/ui/ending.rs`: its screen. Tests in
   `src/tests/ending_tests.rs`.

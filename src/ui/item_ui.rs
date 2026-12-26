@@ -40,11 +40,17 @@ pub fn tier_color(tier: usize) -> Color {
     }
 }
 
+/// Junk: rust. A shade of its own, or nobody would find it among the rocks,
+/// which look the same. GUESS.
+const JUNK_COLOR: Color = Color::new(0.85, 0.6, 0.4, 1.0);
+
 /// A piece of gear's name colour on the map and in lists. Plain ammo and
 /// rocks keep the gear blue.
 pub fn gear_color(g: &Gear) -> Color {
     if g.def.rolled {
         tier_color(g.color_tier())
+    } else if g.is_junk() {
+        JUNK_COLOR
     } else {
         GEAR_COLOR
     }

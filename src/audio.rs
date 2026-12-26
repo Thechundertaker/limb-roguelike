@@ -226,6 +226,7 @@ fn alien_clip(sound: Strange) -> (Clip, f32) {
         Strange::Camera => (Clip::AlienCamera, 0.0),
         Strange::Hatch => (Clip::AlienHatch, 0.0),
         Strange::Applause => (Clip::AlienGlass, 0.0),
+        Strange::FarApplause => (Clip::AlienGlass, -14.0),
     }
 }
 

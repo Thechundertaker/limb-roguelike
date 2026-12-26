@@ -1,0 +1,15 @@
+PATCH 0.7.3
+===========
+
+New
+---
+
+- A run has a new first line.
+- A few of the rocks lying about are not rocks at all. They look rusty on the map, throw like a rock and do nothing else. What you make of them depends on how clever you are.
+- Some very strange opponents now leave something behind when they die.
+- You hear something when a boss dies.
+
+Changed
+-------
+
+- Continual improvements to game stability and performance

@@ -28,6 +28,8 @@ pub enum Strange {
     Hatch,
     /// Hands on the glass, once the player has answered the aliens' offer.
     Applause,
+    /// The same, from far above: a boss died.
+    FarApplause,
 }
 
 impl Game {
