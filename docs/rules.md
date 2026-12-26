@@ -895,6 +895,9 @@ and the sidebar say so ("Only arthropods live here.").
 | Warren | Rough outlines, sides 8 to 16, lumps of rock in the larger ones; low tunnels (`n`, brown) through the rock between rooms, most of them where there is no door | Mundane animals | Only bodies of size 1 and 2 fit the tunnels |
 | Paradise | As Halls, sides 10 to 20, 2 to 6 trees in bloom (`¥`, pink) and beds of flowers (`"`, looks only) in most, a pool in one of four | Celestials | Calm until you hurt one or take their room's treasure |
 | Charnel House | As Halls, sides 8 to 18, 2 to 6 heaps of bones (`§`, solid) in most | Undead | About ten loose limbs lie about, and any undead with a free slot stitches them on |
+| Jungle | As Halls, sides 9 to 20, tall plants over about three quarters of every room, 1 to 4 giant trees in each | Dinosaurs | Bodies of size 4 and 5 flatten the plants they walk through |
+| Prison | Square-cornered rooms, sides 8 to 20; three in five have rows of small cells behind bars, each with a door (`+`) that stands open | Humanoids | Two cells hold a prisoner you can free |
+| Confluence | As Halls, each room's floor in the colour of its element | Elementals, constructs and oddities | A blow with no element of its own has the room's |
 
 - **Getting up again.** What you kill on a Battlefield has a 25% chance
   (Chig) to lie still for 5 turns and get up in the body its type starts
@@ -951,6 +954,28 @@ and the sidebar say so ("Only arthropods live here.").
   have no tunnels. Sight and shots don't pass (guess). One that grows too big
   inside can only step back toward open ground, a knockback stops at a tunnel
   the body doesn't fit, and what is dropped in one lands on the nearest floor.
+- **Trails.** Whoever is of size 4 or 5 flattens the Jungle's plants they walk
+  through, you too (Chig), fliers as well (guess). Sight and shots pass over
+  flattened plants (`,`), both ways, until they stand up again 20 turns later
+  (Chig). Plants on other floors don't flatten.
+- **Prisoners.** Two cells of a Prison, in two rooms, hold a humanoid in chains:
+  as strong as the floor's medium types, at half health (Chig), with no gear
+  and never with a mind of tier 3 (guess). It does nothing, and no creature
+  attacks it. Its guards live in the rooms next door, not in its own. Walk into
+  it to work on its chains: after three turns of that (Chig), which needn't be in
+  a row (guess), it is your ally. Whoever sees you at it comes for you, as when a
+  Hive calls, but for the guardian and the refill creatures (guess). A freed
+  prisoner follows the rules for allies: it comes downstairs when next to you,
+  and what it kills scores nothing. Killing one in its chains scores nothing
+  either and gives no organ (guess).
+- **Room elements.** Every room of a Confluence has one of the six elements. A
+  blow or shot with no element of its own, a weapon's too and a creature's as
+  well, has that of the room its attacker stands in (Chig), with all an elemental hit does: more or
+  less damage by the target's affinity, healing it if it absorbs that element, and
+  the 15% chance of a status. Elemental attacks keep their own. A doorway belongs
+  to no room and has none, rooms joined by a door differ, and each floor has all
+  six (guesses). The sidebar names the element of the room you are in, and the
+  attack menu shows what your blows count as.
 
 **Subtype floors** (Chig) are for one narrow kind of creature, by a list of
 species or a family tag (`Theme::home`). Each comes at most once a run and
@@ -2249,7 +2274,7 @@ as you arrive, the cameras you read, their offer and what follows your
 answer (GUESS, which of these are heard).
 
 Every floor has a quiet background that repeats, chosen by the floor's theme
-alone, so it tells you nothing the map doesn't. The 30 themes share ten of
+alone, so it tells you nothing the map doesn't. The 33 themes share thirteen of
 them (GUESS), and the aliens' two places have one each. It fades over at the stairs, plays on under the main menu, and
 stops when you die. The game is silent while you are in another window.
 
