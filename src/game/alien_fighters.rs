@@ -28,6 +28,8 @@ pub struct AlienState {
     /// An alien's name as itself would write it.
     #[serde(with = "crate::save::by_name")]
     pub own_name: Option<Name>,
+    /// It is the Sergeant, waiting to be spoken to (`final_offer`).
+    pub at_ease: bool,
     /// The player's turn it last said something on (`alien_speech`).
     pub spoke: Option<u64>,
 }
@@ -50,7 +52,9 @@ impl Game {
 
     /// Put one of the run's conquerors on the tile `pos`, like `add_alien`.
     pub fn add_conqueror(&mut self, who: Conqueror, budget: f32, pos: (i32, i32)) -> Option<u32> {
-        self.place_alien(&who.of_run(self.seed), budget, pos)
+        let id = self.place_alien(&who.of_run(self.seed), budget, pos)?;
+        self.actors.iter_mut().find(|a| a.id == id)?.body.prowess = who.prowess(self.depth);
+        Some(id)
     }
 
     fn place_alien(&mut self, alien: &Alien, budget: f32, pos: (i32, i32)) -> Option<u32> {
@@ -65,7 +69,7 @@ impl Game {
         a.look = Some((ALIEN_GLYPH, bold(a)));
         a.mind.fixed = Some(Temperament::Aggressive);
         a.unfed = true; // aliens ignore feeding (Chig)
-        a.rules.alien = AlienState { sides_with_aliens: true, own_name: Some(alien.name), spoke: None };
+        a.rules.alien = AlienState { sides_with_aliens: true, own_name: Some(alien.name), ..Default::default() };
         self.read_alien_parts();
         Some(id)
     }
@@ -101,7 +105,8 @@ impl Game {
     pub(super) fn read_alien_names(&mut self) {
         let reading = self.alien_reading();
         for i in 1..self.actors.len() {
-            if let Some(name) = self.actors[i].rules.alien.own_name {
+            // The Sergeant is called that by everyone.
+            if let Some(name) = self.actors[i].rules.alien.own_name.filter(|_| !self.actors[i].at_ease()) {
                 self.actors[i].label = Some(crate::mutate::intern(&reading.read(name, Weight::Light)));
             }
         }

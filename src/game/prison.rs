@@ -35,7 +35,7 @@ impl Actor {
 
     /// Whether it fights nobody and nobody has a reason to fight it.
     pub fn is_at_peace(&self) -> bool {
-        self.is_calm() || self.in_chains()
+        self.is_calm() || self.in_chains() || self.at_ease()
     }
 }
 

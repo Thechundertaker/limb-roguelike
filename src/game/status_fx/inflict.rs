@@ -52,7 +52,7 @@ impl Game {
         scale: bool,
     ) -> bool {
         // Creature batch 2: poison-proof and bleed-proof bodies.
-        if self.rules_shrug_status(victim, i.kind) {
+        if self.actors[victim].at_ease() || self.rules_shrug_status(victim, i.kind) {
             return false;
         }
         // Just lost a turn and not yet had one of its own: no new stun or

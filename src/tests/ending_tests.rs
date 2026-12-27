@@ -12,7 +12,7 @@ use crate::scores::Score;
 use crate::test_util::logged;
 
 /// A body with a mind of this intelligence tier.
-fn body_of_tier(tier: u32, ids: &mut IdGen) -> Body {
+pub(super) fn body_of_tier(tier: u32, ids: &mut IdGen) -> Body {
     let clever = |s: &Species| s.body(&mut IdGen::default()).intelligence_tier() == tier;
     Species::ALL.into_iter().find(clever).expect("a species of the tier").body(ids)
 }

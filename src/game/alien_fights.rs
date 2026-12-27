@@ -2,32 +2,39 @@
 //! player draw their makers: the next stairs after the third lead to The
 //! proof, and after the sixth to Freedom (Chig). Each is a stop between two
 //! numbered floors: one arena with some of the run's five aliens, and no
-//! stairs until all of them are dead. Numbers marked GUESS are proposals
-//! Chig has not confirmed.
+//! stairs until all of them are dead. The third stop, Final offer, has rules
+//! of its own (`final_offer`). Numbers marked GUESS are proposals Chig has not
+//! confirmed.
 
 use super::alien_sounds::Strange;
 use super::alien_speech::Remark;
-use super::endings::Offer;
+use super::endings::{Host, Offer};
+use super::final_offer::FinalOffer;
 use super::floors::guardian_budgets;
 use super::*;
 use crate::mapgen::alien_places::far_side;
 use crate::status::StatusKind;
 
-/// One of the two places the aliens fight the player in.
+/// One of the places the aliens fight the player in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Stop {
     TheProof,
     Freedom,
+    /// The conquerors' (`final_offer`).
+    FinalOffer,
 }
 
 impl Stop {
-    /// In the order they come, whatever the player wears (GUESS).
-    pub const ALL: [Stop; 2] = [Stop::TheProof, Stop::Freedom];
+    pub const ALL: [Stop; 3] = [Stop::TheProof, Stop::Freedom, Stop::FinalOffer];
+    /// Those that alien parts alone bring on, in the order they come, whatever
+    /// the player wears (GUESS).
+    const FOR_PARTS: [Stop; 2] = [Stop::TheProof, Stop::Freedom];
 
     pub fn theme(self) -> Theme {
         match self {
             Stop::TheProof => Theme::TheProof,
             Stop::Freedom => Theme::Freedom,
+            Stop::FinalOffer => Theme::FinalOffer,
         }
     }
 
@@ -39,24 +46,27 @@ impl Stop {
     pub fn parts_needed(self) -> usize {
         match self {
             Stop::TheProof => 3,
-            Stop::Freedom => 6,
+            Stop::Freedom | Stop::FinalOffer => 6,
         }
     }
 
-    /// Which of the run's aliens wait there: two, then the other three (Chig).
+    /// Which of the run's five aliens wait there: two, then the other three
+    /// (Chig). The conquerors are none of them.
     pub fn aliens(self) -> std::ops::Range<usize> {
         match self {
             Stop::TheProof => 0..2,
             Stop::Freedom => 2..5,
+            Stop::FinalOffer => 0..0,
         }
     }
 
     /// What its aliens are worth together, in budgets of the floor's mutant
     /// guardian. GUESS, from `sim_aliens` (docs/balance/aliens.md).
-    fn budget_mult(self) -> f32 {
+    pub(super) fn budget_mult(self) -> f32 {
         match self {
             Stop::TheProof => 2.0,
             Stop::Freedom => 3.5,
+            Stop::FinalOffer => 3.0,
         }
     }
 }
@@ -68,10 +78,11 @@ pub struct AlienFights {
     /// The most alien parts the player has had on their body at once: taking
     /// one off doesn't call a fight off (GUESS).
     pub most_parts: usize,
-    /// Which stops of `Stop::ALL` the player has been to.
+    /// Which stops of `Stop::FOR_PARTS` the player has been to.
     pub been_to: [bool; 2],
     /// The stop the player is at.
     pub now: Option<AlienFight>,
+    pub last: FinalOffer,
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -82,10 +93,11 @@ pub struct AlienFight {
     /// Whether one of them has seen the player yet.
     seen: bool,
     /// Where the stairs will be.
-    stairs: (i32, i32),
+    pub(super) stairs: (i32, i32),
     /// Whether all of them are dead.
     pub over: bool,
-    /// What they offer the winner of Freedom.
+    /// What the aliens offer the winner of Freedom, or the Sergeant whoever
+    /// speaks to him.
     #[serde(default)]
     pub offer: Option<Offer>,
 }
@@ -100,8 +112,10 @@ impl Game {
         if self.arena || self.tutorial.is_some() || fights.now.is_some() {
             return None;
         }
-        let next = Stop::ALL.into_iter().zip(fights.been_to).find(|(_, been)| !been)?.0;
-        (fights.most_parts >= next.parts_needed()).then_some(next)
+        match Stop::FOR_PARTS.into_iter().zip(fights.been_to).find(|(_, been)| !been) {
+            Some((next, _)) => (fights.most_parts >= next.parts_needed()).then_some(next),
+            None => self.final_offer_is_next().then_some(Stop::FinalOffer),
+        }
     }
 
     /// The look of the last numbered floor: the choice at the stairs goes by
@@ -111,19 +125,24 @@ impl Game {
         last.filter(|_| self.alien_fights.now.is_some()).unwrap_or(self.theme)
     }
 
+    /// Alien parts on the player's body.
+    pub(super) fn alien_parts_worn(&self) -> usize {
+        self.player().body.parts.iter().filter(|p| p.is_alien()).count()
+    }
+
     /// Hook in `player_act`: remember how many alien parts the player has
     /// had grafted, and say so when one more would bring the aliens.
     pub(super) fn count_alien_parts(&mut self) {
         if self.arena || self.tutorial.is_some() {
             return;
         }
-        let worn = self.player().body.parts.iter().filter(|p| p.is_alien()).count();
+        let worn = self.alien_parts_worn();
         let before = self.alien_fights.most_parts;
         if worn <= before {
             return;
         }
         self.alien_fights.most_parts = worn;
-        if Stop::ALL.iter().any(|s| (before + 1..=worn).contains(&(s.parts_needed() - 1))) {
+        if Stop::FOR_PARTS.iter().any(|s| (before + 1..=worn).contains(&(s.parts_needed() - 1))) {
             self.message("Something far away turns to look at you.".to_string());
             self.cue_own(Sound::Alien(Strange::Watched));
         }
@@ -139,12 +158,25 @@ impl Game {
         self.rules.hive_doors.clear();
         self.stairs = None;
         self.stairs_room = None;
+        let aliens = match stop {
+            Stop::FinalOffer => self.fill_bridge(),
+            Stop::TheProof | Stop::Freedom => self.add_some_of_the_five(stop),
+        };
+        let over = aliens.is_empty();
+        self.alien_fights.now = Some(AlienFight { stop, aliens, seen: false, stairs, over, offer: None });
+        if over {
+            // Back at the Sergeant's.
+            self.lay_stairs(stairs);
+            self.post_sergeant();
+        }
+    }
+
+    fn add_some_of_the_five(&mut self, stop: Stop) -> Vec<u32> {
+        self.alien_fights.been_to[stop as usize] = true;
         let which = stop.aliens();
         let budget = stop.budget_mult() * guardian_budgets(self.depth).0 / which.len() as f32;
         let places = far_side(&self.rooms[0], self.arrival, which.len());
-        let aliens = which.zip(places).filter_map(|(i, at)| self.add_alien(i, budget, at)).collect();
-        self.alien_fights.been_to[stop as usize] = true;
-        self.alien_fights.now = Some(AlienFight { stop, aliens, seen: false, stairs, over: false, offer: None });
+        which.zip(places).filter_map(|(i, at)| self.add_alien(i, budget, at)).collect()
     }
 
     // ---- The fight ----
@@ -185,8 +217,8 @@ impl Game {
     }
 
     /// The aliens are dead: what they shed dies with them, the player is
-    /// whole again (Chig), and the stairs open. In Freedom that waits for the
-    /// player's answer to the aliens.
+    /// whole again (Chig), and the stairs open. After Freedom and Final offer
+    /// that waits for the player's answer.
     fn win_alien_fight(&mut self) {
         let Some(fight) = &mut self.alien_fights.now else { return };
         fight.over = true;
@@ -195,11 +227,13 @@ impl Game {
         self.refresh_grips();
         self.heal_player_fully();
         let was = std::mem::replace(&mut self.mute, false);
-        self.message("The last of them is dead, and every wound you have closes.".to_string());
+        let who = if stop == Stop::FinalOffer { "The condemned one" } else { "The last of them" };
+        self.message(format!("{who} is dead, and every wound you have closes."));
         self.mute = was;
         match stop {
             Stop::TheProof => self.open_the_way_out(),
-            Stop::Freedom => self.make_offer(),
+            Stop::Freedom => self.make_offer(Host::Bored),
+            Stop::FinalOffer => self.meet_the_sergeant(),
         }
         self.update_fov();
     }
@@ -207,12 +241,16 @@ impl Game {
     /// Open the stairs out of a stop.
     pub(super) fn open_the_way_out(&mut self) {
         let Some(at) = self.alien_fights.now.as_ref().map(|f| f.stairs) else { return };
-        self.map.set(at.0, at.1, Tile::Stairs);
-        self.stairs = Some(at);
-        self.stairs_room = Some(0);
+        self.lay_stairs(at);
         self.message("Stairs open in the middle of the floor.".to_string());
         self.cue_own(Sound::Place(Place::StairsOpen));
         self.update_fov();
+    }
+
+    fn lay_stairs(&mut self, at: (i32, i32)) {
+        self.map.set(at.0, at.1, Tile::Stairs);
+        self.stairs = Some(at);
+        self.stairs_room = Some(0);
     }
 
     /// Every part of the player to full HP, and nothing harmful left on them.

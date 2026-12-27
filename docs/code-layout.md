@@ -48,7 +48,8 @@ declares the files in the folder of its own name (`src/game/`).
   have. Tests in `src/tests/alien_affix_tests.rs`.
 - The run's aliens: `src/creatures/aliens/alien_builder.rs` builds the five of
   them from the seed, and fits alien parts onto a boss.
-  `src/body/alien_core.rs`: the part one lives by. `src/game/alien_fighters.rs`:
+  `src/body/alien_core.rs`: the part one lives by. `src/body/prowess.rs`: what
+  the conquerors do better than their parts would. `src/game/alien_fighters.rs`:
   how one gets onto a floor, its gear and its name. Tests in
   `src/tests/alien_fighter_tests.rs`; `src/run_sim/aliens.rs` simulates them.
 - The run's two conquerors: `src/creatures/aliens/conqueror_builder.rs` builds
@@ -58,14 +59,16 @@ declares the files in the folder of its own name (`src/game/`).
   steps and strikes; tests beside it), `src/game/claimed_limbs.rs` and
   `src/game/bombardment.rs`. `--arena=prisoner` starts next to one.
 - `src/game/alien_fights.rs`: the two fights with them, what brings them on and
-  where the stairs lead then. `src/mapgen/alien_places.rs`: the two places.
+  where the stairs lead then. `src/mapgen/alien_places.rs`: the places.
   `src/game/alien_speech.rs`: the cameras and what aliens say. Tests in
   `src/tests/alien_fight_tests.rs`.
 - `src/game/alien_sounds.rs`: which sounds aliens and their parts make. Tests in
   `src/tests/alien_sound_tests.rs`.
 - `src/game/junk.rs`: junk in place of rocks and the aliens' criminal chips:
   their texts, and what each mind reads. Tests in `src/tests/junk_tests.rs`.
-- `src/game/endings.rs`: the aliens' offer after Freedom and the four endings
+- `src/game/final_offer.rs`: Final offer: what brings it on, the condemned
+  conqueror, the Sergeant as he waits, and his summons.
+- `src/game/endings.rs`: the aliens' offers after Freedom and in Final offer, and the endings
   (all their texts); `src/ui/ending.rs`: its screen. Tests in
   `src/tests/ending_tests.rs`.
 - `docs/creatures.md`: every species with its glyph, tier, size, mind, type,

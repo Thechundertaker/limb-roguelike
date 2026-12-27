@@ -92,7 +92,7 @@ impl Body {
     /// from having fallen (`Body::fallen`).
     pub fn damage_mult(&self) -> f32 {
         let fallen = if self.fallen { crate::body::FALLEN_DAMAGE } else { 0.0 };
-        1.0 + crate::body::extra_total!(self, Damage) + fallen
+        1.0 + crate::body::extra_total!(self, Damage) + fallen + self.prowess.damage
     }
 
     /// The extra on `part` that would take a hit meant for it (a lizard's

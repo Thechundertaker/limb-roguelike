@@ -77,6 +77,9 @@ impl Game {
         chance: i32,
         rolled: Option<bool>,
     ) -> Option<i32> {
+        if self.actors[def].at_ease() {
+            return None; // no stray blow or shot reaches the Sergeant
+        }
         let ids = (self.actors[att].id, self.actors[def].id);
         let at = self.actors[def].pos; // it may not live to be asked
         self.mark_fought(att); // review 3: no standing still this turn

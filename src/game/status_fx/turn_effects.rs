@@ -272,6 +272,9 @@ impl Game {
         what: &str,
         quiet: bool,
     ) {
+        if self.actors[idx].at_ease() {
+            return;
+        }
         let part_name = self.actors[idx].body.part(target).map_or("", |p| p.name());
         let whose = self.owner(idx);
         let was = self.mute;

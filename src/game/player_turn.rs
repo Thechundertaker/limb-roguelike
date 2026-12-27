@@ -45,6 +45,9 @@ impl Game {
             self.update_fov();
             return true;
         }
+        if self.hail_by(action) {
+            return true;
+        }
         self.sync_abilities();
         let before = self.actors[0].pos;
         let floors = (self.depth, self.theme);

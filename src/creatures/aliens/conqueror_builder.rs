@@ -12,6 +12,14 @@ use crate::rng::Rng;
 /// aliens', so that these stay as they are for a given seed.
 const CONQUEROR_SEED: u64 = 0xC09E_4A7D_15F3_82B7;
 
+/// How much more damage they do than their parts would, as a share. GUESS.
+const MORE_DAMAGE: f32 = 1.0;
+/// The speed they gain a floor, past the first few. GUESS.
+const SPEED_A_FLOOR: i32 = 21;
+const SLOW_FLOORS: u32 = 7;
+/// The Sergeant's speed over the prisoner's. GUESS.
+const SERGEANT_FASTER: i32 = 20;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Conqueror {
     Prisoner,
@@ -27,6 +35,18 @@ impl Conqueror {
             Conqueror::Prisoner => 1,
             Conqueror::Sergeant => 2,
         }
+    }
+
+    /// What makes them a match for a player on floor `depth`, who outgrows
+    /// anything a budget buys. GUESS, from `sim_aliens`
+    /// (docs/balance/aliens.md).
+    pub fn prowess(self, depth: u32) -> Prowess {
+        let faster = match self {
+            Conqueror::Prisoner => 0,
+            Conqueror::Sergeant => SERGEANT_FASTER,
+        };
+        let speed = SPEED_A_FLOOR * depth.saturating_sub(SLOW_FLOORS) as i32 + faster;
+        Prowess { damage: MORE_DAMAGE, accuracy: depth as i32, speed }
     }
 
     /// The same one whenever it is asked for in a run.
@@ -105,6 +125,20 @@ mod tests {
                 assert!(!rules[..i].contains(r), "seed {seed}: {r:?} twice");
             }
         });
+    }
+
+    #[test]
+    fn they_grow_with_the_floor_in_what_no_budget_buys() {
+        let (body, _) = Conqueror::Prisoner.of_run(3).body(60.0);
+        let mut deep = body.clone();
+        deep.prowess = Conqueror::Prisoner.prowess(20);
+        assert_eq!(deep.speed(), body.speed() + 13 * SPEED_A_FLOOR);
+        for (plain, better) in body.attacks().iter().zip(deep.attacks()) {
+            assert_eq!(better.accuracy, plain.accuracy + 20);
+            assert!(better.damage.1 >= plain.damage.1);
+        }
+        assert!(Conqueror::ALL.iter().all(|c| c.prowess(1).speed >= 0));
+        assert!(Conqueror::Sergeant.prowess(20).speed > Conqueror::Prisoner.prowess(20).speed);
     }
 
     #[test]

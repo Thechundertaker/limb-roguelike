@@ -1,0 +1,17 @@
+PATCH 0.7.10
+============
+
+New
+---
+
+- Those who refuse may be asked again.
+
+Changed
+-------
+
+- Your allies are a clear blue on the map and in the sidebar, so you can tell them from everything else at a glance.
+
+Fixed
+-----
+
+- Continual improvements to game stability and performance

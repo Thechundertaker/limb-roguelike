@@ -174,6 +174,26 @@ fn hover_tells_nothing_about_what_is_out_of_view() {
     assert_eq!(t, "Floor", "{t}");
 }
 
+/// Chig: nothing may suggest a fight with him.
+#[test]
+fn the_sergeant_is_only_someone_to_talk_to() {
+    let mut g = Game::new(5);
+    let me = g.player().pos;
+    let at = crate::game::DIRECTIONS
+        .iter()
+        .map(|d| (me.0 + d.0, me.1 + d.1))
+        .find(|t| g.map.is_walkable(t.0, t.1) && g.actor_at(*t).is_none())
+        .expect("a free tile");
+    let i = crate::test_util::spawn(&mut g, crate::game::Species::Ape, at);
+    g.actors[i].rules.alien.at_ease = true;
+    g.actors[i].label = Some("Sergeant");
+    g.update_fov();
+    let text = |lines: &[Line]| lines.iter().flat_map(|l| l.segs.iter().map(|(s, _)| s.clone())).collect::<String>();
+    assert!(text(&hover_lines(&g, Some(at), 300.0)).ends_with("SergeantWalk into him to talk."));
+    assert!(text(&in_view_lines(&g)).contains("Sergeant waiting"));
+    assert!(threat_entries(&g).is_empty());
+}
+
 #[test]
 fn carries_joins_pack_labels() {
     assert_eq!(carries_text(&[]), None);

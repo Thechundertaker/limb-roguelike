@@ -49,6 +49,7 @@ impl Bot<'_> {
                 let Some(a) = g.actor(id) else { continue };
                 let left = self.let_go(g, id);
                 if a.role == Some(Role::Guardian)
+                    || a.at_ease()
                     || left
                     || self.style.shy && a.role == Some(Role::Loner)
                     || sealed && Self::is_guardian_room(g, a.pos)

@@ -473,7 +473,7 @@ impl Bot<'_> {
             self.v.rested += 1;
             return Action::Wait;
         }
-        if let Some(a) = self.travel(g) {
+        if let Some(a) = self.travel(g).or_else(|| self.speak_to_the_sergeant(g)) {
             return a;
         }
         // An ally in a cell's doorway shuts it in: swap places with it.
@@ -482,6 +482,13 @@ impl Bot<'_> {
             return Action::Move(step.0, step.1);
         }
         Action::Wait
+    }
+
+    /// Toward the Sergeant, who keeps the stairs shut until he has had his say.
+    fn speak_to_the_sergeant(&self, g: &Game) -> Option<Action> {
+        let him = g.actors.iter().find(|a| a.at_ease() && g.stairs.is_none())?;
+        let (step, _) = self.way(g, him.pos)?;
+        Some(Action::Move(step.0, step.1))
     }
 
     /// Off the tiles a boss is about to hit, keeping as near to it as can be.

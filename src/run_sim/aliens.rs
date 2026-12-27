@@ -1,7 +1,9 @@
-//! `sim_aliens`: how the two alien fights go for bodies of the whole runs
+//! `sim_aliens`: how the alien fights go for bodies of the whole runs
 //! that got `ALIEN_FLOORS=5,10` deep, healed and wearing 3 or 6 alien parts,
-//! in the places the game has them in. `RUN_STYLES`, `RUN_N` and `BOSS_POOL`
-//! are those of `sim_bosses`.
+//! in the places the game has them in. The Sergeant is made to fight in the
+//! prisoner's place, for his strength; use `ALIEN_FLOORS=20` for those two, and
+//! `ALIEN_FOES=prisoner,Sergeant` for them alone. `RUN_STYLES`, `RUN_N` and
+//! `BOSS_POOL` are those of `sim_bosses`.
 //!
 //! `ALIEN_TRACE=<seed>` plays one of the fights it calls stuck out loud.
 //!
@@ -27,6 +29,41 @@ fn seed_of(i: u64) -> u64 {
     i * 104_729 + 7
 }
 
+/// Who is fought.
+#[derive(Clone, Copy, PartialEq)]
+enum Foe {
+    At(Stop),
+    Sergeant,
+}
+
+impl Foe {
+    const ALL: [Foe; 4] = [Foe::At(Stop::TheProof), Foe::At(Stop::Freedom), Foe::At(Stop::FinalOffer), Foe::Sergeant];
+
+    fn stop(self) -> Stop {
+        match self {
+            Foe::At(stop) => stop,
+            Foe::Sergeant => Stop::FinalOffer,
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Foe::At(Stop::FinalOffer) => "the prisoner",
+            Foe::At(stop) => stop.theme().name(),
+            Foe::Sergeant => "the Sergeant",
+        }
+    }
+}
+
+/// Let the Sergeant, who only waits, fight like the prisoner.
+fn rouse_the_sergeant(g: &mut Game) {
+    let him = g.actors.iter_mut().find(|a| a.at_ease()).expect("on a return he is there");
+    him.rules.alien.at_ease = false;
+    let id = him.id;
+    let fight = g.alien_fights.now.as_mut().expect("at a stop");
+    (fight.aliens, fight.over) = (vec![id], false);
+}
+
 struct Outcome {
     died: bool,
     stuck: bool,
@@ -45,7 +82,8 @@ fn look_for(g: &Game, aliens: &[u32]) -> Action {
     DIRS.iter().filter(open).min_by_key(after).map_or(Action::Wait, |d| Action::Move(d.0, d.1))
 }
 
-fn fight(style: Style, save: &[u8], seed: u64, stop: Stop) -> Outcome {
+fn fight(style: Style, save: &[u8], seed: u64, foe: Foe) -> Outcome {
+    let stop = foe.stop();
     let mut g = crate::save::decode(save).expect("loads");
     g.reseed(seed);
     let mut rng = Rng::new(seed ^ 0xA1);
@@ -60,7 +98,11 @@ fn fight(style: Style, save: &[u8], seed: u64, stop: Stop) -> Outcome {
     g.actors[0].status = Default::default();
     // Each run has its own five.
     g.seed = seed;
+    g.alien_fights.last.prisoner_dead = foe == Foe::Sergeant;
     g.enter_floor_as(g.depth, Way::Stop(stop));
+    if foe == Foe::Sergeant {
+        rouse_the_sergeant(&mut g);
+    }
     let living = |g: &Game| g.alien_fights.now.as_ref().map_or(Vec::new(), |f| f.aliens.clone());
     let judge = Judge::new();
     let mut bot = Bot::new(style, &judge, seed);
@@ -108,6 +150,7 @@ fn fight(style: Style, save: &[u8], seed: u64, stop: Stop) -> Outcome {
 fn sim_aliens() {
     let list = |key: &str, default: &str| std::env::var(key).unwrap_or(default.into());
     let picked = list("RUN_STYLES", "0,1");
+    let foes = list("ALIEN_FOES", "The proof,Freedom,prisoner,Sergeant");
     println!("| player | after floor | fight | lost % | stuck % | median turns if won | 9 in 10 under | health left |");
     println!("|---|---|---|---|---|---|---|---|");
     for (which, style) in STYLES.into_iter().enumerate() {
@@ -117,8 +160,11 @@ fn sim_aliens() {
         for depth in list("ALIEN_FLOORS", "5,10").split(',').filter_map(|d| d.parse::<u32>().ok()) {
             let n = env("RUN_N", 96) as u64;
             let pool = got_to(style, which, depth, n);
-            for stop in Stop::ALL {
-                let out = par_seeds(0..n, |i| fight(style, &pool[i as usize % pool.len()], seed_of(i), stop));
+            for foe in Foe::ALL {
+                if !foes.split(',').any(|f| foe.name().contains(f)) {
+                    continue;
+                }
+                let out = par_seeds(0..n, |i| fight(style, &pool[i as usize % pool.len()], seed_of(i), foe));
                 let share = |f: fn(&Outcome) -> bool| 100.0 * out.iter().filter(|o| f(o)).count() as f64 / n as f64;
                 let stuck: Vec<u64> = (0..n).filter(|i| out[*i as usize].stuck).map(seed_of).collect();
                 if !stuck.is_empty() {
@@ -131,7 +177,7 @@ fn sim_aliens() {
                 println!(
                     "| {} | {depth} | {} | {:.1} | {:.1} | {} | {} | {:.0}% |",
                     style.name,
-                    stop.theme().name(),
+                    foe.name(),
                     share(|o| o.died),
                     share(|o| o.stuck),
                     at(50),

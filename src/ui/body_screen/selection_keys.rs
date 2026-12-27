@@ -163,7 +163,7 @@ pub(super) fn selection_keys(
     if focused.is_some_and(|l| l.consumable().is_some()) {
         out.push(Key::new("E", "use it"));
     }
-    let carried = focused.filter(|l| l.carried()).map(|l| l.name(&game.lore));
+    let carried = focused.filter(|l| l.drop_thing().is_some()).map(|l| l.name(&game.lore));
     let fits = spare_fits(body, row, loose);
     match row {
         BodyRow::EmptySlot { holder, slot, .. } => {

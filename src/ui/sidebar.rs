@@ -339,9 +339,10 @@ fn in_view_lines(game: &Game) -> Vec<Line> {
     }
     seen.into_iter()
         .map(|a| {
-            let (color, word) = match a.allied() {
-                true => (super::world::ALLY_COLOR, "ally"),
-                false => {
+            let (color, word) = match (a.allied(), a.at_ease()) {
+                (true, _) => (super::world::ALLY_COLOR, "ally"),
+                (_, true) => (super::world::ALLY_COLOR, "waiting"),
+                _ => {
                     let threat = game.shown_threat(a);
                     (super::world::threat_color(threat), super::world::threat_word(threat))
                 }

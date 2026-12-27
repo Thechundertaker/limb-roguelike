@@ -16,9 +16,9 @@ impl Game {
     /// A living creature other than the player and its allies has tier 3
     /// intelligence on the current floor.
     pub fn floor_has_t3_mind(&self) -> bool {
-        self.actors
-            .iter()
-            .any(|a| !a.is_player() && !a.allied() && a.body.is_alive() && a.body.intelligence_tier() >= 3)
+        self.actors.iter().any(|a| {
+            !a.is_player() && !a.allied() && !a.at_ease() && a.body.is_alive() && a.body.intelligence_tier() >= 3
+        })
     }
 
     /// Tell the player about the first tier 3 mind of the run, once. Called

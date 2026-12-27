@@ -18,7 +18,7 @@ use crate::theme::Theme;
 const TURNED: &str = "Something far away turns to look at you.";
 
 /// Graft `n` more alien parts onto the player and let a turn pass.
-fn wear(g: &mut Game, n: usize) -> Vec<PartId> {
+pub(super) fn wear(g: &mut Game, n: usize) -> Vec<PartId> {
     let mut ids = std::mem::take(g.ids());
     let fitted = fit_alien_parts(&mut g.actors[0].body, n, &mut ids, &mut Rng::new(g.seed + n as u64));
     *g.ids() = ids;
@@ -234,7 +234,7 @@ fn followers_wait_and_allies_next_to_you_come_along() {
 #[test]
 fn the_right_aliens_wait_there_and_nothing_else() {
     par_seeds(0..24, |seed| {
-        for stop in Stop::ALL {
+        for stop in [Stop::TheProof, Stop::Freedom] {
             let g = at(stop, seed);
             let names: Vec<_> = g.actors[1..].iter().filter_map(|a| a.rules.alien.own_name).collect();
             let of_run: Vec<_> = aliens_of_run(seed).into_iter().map(|a| a.name).collect();

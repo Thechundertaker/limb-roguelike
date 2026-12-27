@@ -1,7 +1,8 @@
 //! The choice at the stairs (`>` or Enter on open stairs): the two floors
 //! they lead to, with what each is like and who lives there, or above a boss
 //! floor the two bosses, with what each is and its element. Where the aliens
-//! wait below (`game::alien_fights`) there is only that one way. A digit, a
+//! wait below (`game::alien_fights`) there is only that one way. The Sergeant's
+//! summons (`game::final_offer`) adds the way back to him. A digit, a
 //! click, or Up / Down and Enter picks one; Esc stays, at no cost. A boss
 //! leads to a second page: how far to feed its floor (`game::feeding`), and
 //! Esc there goes back to the bosses. What is not shown: special rooms, loot
@@ -67,6 +68,15 @@ impl Row {
         Row { next: Next::Go(Way::Stop(stop)), name: theme.name().to_string(), lines }
     }
 
+    /// Using the Sergeant's summons.
+    fn summons() -> Row {
+        let lines = [
+            ("Use his summons, and go back to him.".to_string(), TEXT_COLOR),
+            ("His stairs lead on to the floor below.".to_string(), DIM_TEXT),
+        ];
+        Row { next: Next::Go(Way::Stop(Stop::FinalOffer)), name: "The Sergeant".to_string(), lines }
+    }
+
     fn boss(which: usize, boss: &Boss) -> Row {
         let element = match boss.element {
             Some(e) => (capitalised(e.name()), element_color(e)),
@@ -130,7 +140,8 @@ impl StairsMenu {
             (Way::Stop(stop), _) => Some(Row::stop(stop)),
         };
         let title = if bosses.is_some() { "A boss waits below" } else { "The stairs split" };
-        StairsMenu::with(title, ways.into_iter().filter_map(row).collect(), game)
+        let back = game.summons_works_here().then(Row::summons);
+        StairsMenu::with(title, ways.into_iter().filter_map(row).chain(back).collect(), game)
     }
 
     /// The menu where the stairs lead to the aliens only.
@@ -262,15 +273,16 @@ impl StairsMenu {
                 text(&line, x + col_text, top + n as f32 * LINE_H, *color);
             }
         }
+        let n = self.rows.len();
         let help = match (self.feeding(), &self.rows[..]) {
-            (true, _) => "1-4 / click: go down   Up/Down + Enter   Esc: back to the bosses",
+            (true, _) => format!("1-{n} / click: go down   Up/Down + Enter   Esc: back to the bosses"),
             (false, [Row { next: Next::AskToFeed(_), .. }, ..]) => {
-                "1-2 / click: pick one   Up/Down + Enter   Esc: stay here"
+                format!("1-{n} / click: pick one   Up/Down + Enter   Esc: stay here")
             }
-            (false, [_]) => "1 / click / Enter: go down   Esc: stay here",
-            _ => "1-2 / click: go down   Up/Down + Enter   Esc: stay here",
+            (false, [_]) => "1 / click / Enter: go down   Esc: stay here".to_string(),
+            _ => format!("1-{n} / click: go down   Up/Down + Enter   Esc: stay here"),
         };
-        draw_text(help, tx, y + h - PAD, 17.0, DIM_TEXT);
+        draw_text(&help, tx, y + h - PAD, 17.0, DIM_TEXT);
     }
 }
 
@@ -313,6 +325,21 @@ mod tests {
         assert_eq!(picked(&mut menu(), digit(1)), Some(Way::Stop(Stop::TheProof)));
         assert_eq!(picked(&mut menu(), digit(2)), None);
         assert_eq!(menu().handle(ESC), ScreenResult::Close);
+    }
+
+    #[test]
+    fn the_summons_adds_a_way_to_the_menu() {
+        let mut g = Game::new(1);
+        for (depth, first) in [(3, None), (4, Some(1))] {
+            g.depth = depth;
+            g.alien_fights.last.summons = true;
+            let two = g.ways_below().expect("a choice");
+            let mut menu = StairsMenu::new(two, &g);
+            assert_eq!(picked(&mut menu, digit(3)), Some(Way::Stop(Stop::FinalOffer)));
+            assert_eq!(first.is_some(), g.bosses_below().is_some(), "also above a boss floor");
+            g.alien_fights.last.summons = false;
+            assert_eq!(picked(&mut StairsMenu::new(two, &g), digit(3)), None);
+        }
     }
 
     /// The menu above the first boss floor, with `mulch` to spend.

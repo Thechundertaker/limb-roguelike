@@ -44,7 +44,7 @@ fn letter_buttons((index, thing): (usize, Loose)) -> Vec<(usize, Button)> {
             (LETTER_SHIFTED, Button::shifted(key, format!("Sh+{cap}"), "mulch")),
         ],
         Loose::Gear { .. } => vec![(LETTER, Button::new(key, cap, "equip"))],
-        Loose::Consumable { .. } => Vec::new(),
+        Loose::Consumable { .. } | Loose::Summons => Vec::new(),
     }
 }
 

@@ -301,6 +301,20 @@ fn gear_panel_shows_its_stats() {
     assert!(text.contains("8 arrows") && text.contains("Ammo: arrows, 3-5 sharp"), "{text}");
 }
 
+/// It is listed with what is carried, takes no slot and can't be dropped.
+#[test]
+fn the_summons_is_in_the_pack_and_stays_there() {
+    let mut g = crate::test_util::human_game(1);
+    let (used, listed) = (g.carried(), loose_things(&g).iter().filter(|l| l.carried()).count());
+    assert!(loose_things(&g).iter().all(|l| l.key() != LooseKey::Summons));
+    g.alien_fights.last.summons = true;
+    let loose = loose_things(&g);
+    let summons = loose.iter().find(|l| l.key() == LooseKey::Summons).expect("listed");
+    assert!(summons.carried() && summons.drop_thing().is_none() && summons.consumable().is_none());
+    assert_eq!(loose.iter().filter(|l| l.carried()).count(), listed + 1);
+    assert_eq!(g.carried(), used);
+}
+
 #[test]
 fn carried_heading_counts_slots() {
     assert_eq!(carried_heading(3, 8), "Carried 3/8");

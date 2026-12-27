@@ -325,7 +325,7 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
         let (x, y) = lay.cell_origin(actor.pos);
         let color = if actor.is_player() {
             PLAYER_COLOR
-        } else if actor.allied() {
+        } else if actor.allied() || actor.at_ease() {
             ALLY_COLOR
         } else if actor.is_at_peace() {
             CALM_COLOR
