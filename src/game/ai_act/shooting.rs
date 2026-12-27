@@ -14,7 +14,9 @@ impl Game {
     /// Whether `a` can loose `atk` right now at a target `d` tiles away:
     /// in range, and not a natural ranged part still recharging.
     pub(in crate::game) fn shot_ready(&self, a: &Actor, atk: &Attack, d: i32) -> bool {
-        atk.range.is_some_and(|r| r.contains(d)) && self.natural_unready(a, atk).is_none()
+        atk.range.is_some_and(|r| r.contains(d))
+            && self.natural_unready(a, atk).is_none()
+            && !self.oath_bars(a, atk.source)
     }
 
     /// Tier 3 won't fire with a creature in the way unless it is much
@@ -32,11 +34,9 @@ impl Game {
         let a = &self.actors[idx];
         let d = distance(a.pos, self.actors[t].pos);
         if self.tier_of(a) >= 2 {
-            let shot = a
-                .body
-                .ranged_attacks()
-                .into_iter()
-                .find(|atk| atk.weapon.is_some() && atk.range.is_some_and(|r| r.contains(d)));
+            let shot = a.body.ranged_attacks().into_iter().find(|atk| {
+                atk.weapon.is_some() && atk.range.is_some_and(|r| r.contains(d)) && !self.oath_bars(a, atk.source)
+            });
             // A held launcher too: next to its target, a better bump wins.
             if let Some(atk) = shot.filter(|atk| !self.melee_beats_shot(idx, t, atk, None)) {
                 self.enemy_fire(idx, t, &atk);

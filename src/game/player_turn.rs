@@ -141,6 +141,10 @@ impl Game {
         if let Some(r) = self.web_refuses_player(&action) {
             return r;
         }
+        // A conqueror's leash: no steps out of its reach.
+        if let Some(r) = self.leash_refuses_player(&action) {
+            return r;
+        }
         // Item generation: nothing takes a cursed item off.
         if let Some(why) = self.curse_refusal(&action) {
             return Err(why);

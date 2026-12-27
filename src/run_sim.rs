@@ -486,12 +486,12 @@ impl Bot<'_> {
 
     /// Off the tiles a boss is about to hit, keeping as near to it as can be.
     fn dodge(g: &Game) -> Option<Action> {
-        let (_, marked) = g.blow_marks()?;
+        let marked = g.blow_marks().map_or_else(|| g.shelled_tiles(), |(_, tiles)| tiles);
         let me = g.player().pos;
         if !marked.contains(&me) {
             return None;
         }
-        let boss = g.boss.as_ref().and_then(|b| g.actor(b.id))?.pos;
+        let boss = g.boss.as_ref().and_then(|b| g.actor(b.id)).or_else(|| g.actors.get(1))?.pos;
         let to = |d: &(i32, i32)| (me.0 + d.0, me.1 + d.1);
         let safe = |d: &(i32, i32)| {
             let t = to(d);

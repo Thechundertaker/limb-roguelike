@@ -203,6 +203,7 @@ impl ExtraEffect {
             | E::PullsCloser
             | E::MulchFromKills(_)
             | E::QuickSwaps
+            | E::Conqueror(_)
             | E::Intelligence(_) => RuleFacts { pool: KeptOut, ..PLAIN },
             E::WallStep(_) => RuleFacts { pool: KeptOut, ..ability(A::WallStep, "wall step") },
         }

@@ -354,6 +354,9 @@ pub enum ExtraEffect {
     MulchFromKills(i32),
     /// The player swaps a part for a loose one in one turn.
     QuickSwaps,
+    /// The rule of a conqueror's special part, for its owner while the part
+    /// works and against it once broken (src/game/conqueror_rules.rs).
+    Conqueror(ConquerorRule),
     /// Adds this much to the body's intelligence, on any part. Never scaled
     /// by an alien part's share: the tier would then follow from itself.
     Intelligence(i32),
@@ -495,6 +498,7 @@ impl ExtraEffect {
             ExtraEffect::OwnProtection(x) => format!("hits on this part deal {x} less"),
             ExtraEffect::StrikesTwice(x) => format!("{x}% chance to strike twice"),
             ExtraEffect::PassesThrough(x) => format!("{x}% of hits pass through the body"),
+            ExtraEffect::Conqueror(rule) => rule.describe().to_string(),
             ExtraEffect::PullsCloser => "its hits pull the target a tile closer".to_string(),
             ExtraEffect::MulchFromKills(x) => format!("{x:+}% mulch from kills"),
             ExtraEffect::QuickSwaps => "swapping a part takes one turn".to_string(),

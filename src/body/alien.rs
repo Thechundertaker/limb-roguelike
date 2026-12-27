@@ -243,6 +243,7 @@ impl ExtraEffect {
             | E::HoldsTwo
             | E::PullsCloser
             | E::QuickSwaps
+            | E::Conqueror(_)
             | E::BossMind => share.works_whole().then_some(self),
         }
     }
@@ -371,6 +372,7 @@ impl Body {
         for p in self.parts.iter_mut().filter(|p| p.is_alien()) {
             // Nothing destroys it, so damage past 0 counts for nothing.
             p.hp = p.hp.max(0);
+            p.break_if_spent();
         }
         let share = Share::of_tier(self.intelligence_tier());
         for p in self.parts.iter_mut().filter(|p| p.is_alien()) {

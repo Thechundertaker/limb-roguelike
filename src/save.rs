@@ -27,6 +27,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::body::{self, PartCopy, PartDef, ALL_PARTS};
 use crate::creatures::alien_parts::ALIEN_PARTS;
+use crate::creatures::conqueror_parts::CONQUEROR_PARTS;
 use crate::game::{AbilityKind, Game, RunState, Species, Temperament, PLAYER_ID};
 use crate::items::{self, GearDef};
 use crate::mutate::intern;
@@ -61,9 +62,10 @@ pub mod by_name {
 }
 
 /// Every part template by name: the catalogue, the guardian seal, the
-/// boss's mind and the alien parts.
+/// boss's mind, the alien parts and the conquerors'.
 static PARTS: LazyLock<HashMap<&'static str, &'static PartDef>> = LazyLock::new(|| {
-    let others = [&body::SEAL, &body::BOSS_MIND].into_iter().chain(ALIEN_PARTS.iter().copied());
+    let aliens = ALIEN_PARTS.iter().chain(CONQUEROR_PARTS).copied();
+    let others = [&body::SEAL, &body::BOSS_MIND].into_iter().chain(aliens);
     ALL_PARTS.iter().copied().chain(others).map(|d| (d.name, d)).collect()
 });
 

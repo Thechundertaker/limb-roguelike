@@ -551,6 +551,7 @@ impl Game {
         what: &str,
         quiet: bool,
     ) {
+        let dmg = self.conqueror_damage(None, idx, target, dmg);
         let hit = self.elem_hit_damage(idx, element, dmg);
         let (dmg, mends) = self.at_least(hit);
         if let (Some(e), Some(mends)) = (element, mends) {

@@ -152,6 +152,10 @@ pub mod alien_sounds;
 mod alien_speech;
 pub use alien_fighters::AlienState;
 mod affix_rules;
+// The rules of the conquerors' special parts.
+mod conqueror_rules;
+mod claimed_limbs;
+pub mod bombardment;
 pub use affix_rules::swap_cost;
 mod wall_step;
 // Creature batch 3, undead: incorporeal, raise dead, limb thief.

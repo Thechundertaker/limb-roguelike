@@ -80,15 +80,16 @@ impl Game {
         let ids = (self.actors[att].id, self.actors[def].id);
         let at = self.actors[def].pos; // it may not live to be asked
         self.mark_fought(att); // review 3: no standing still this turn
+        self.note_sworn_strike(att, atk.source);
         self.reveal_disguise(ids.0); // tier 3 batch: a rakshasa that attacks shows itself
         let statue = self.actors[def].rules.statue;
         let hive = self.hive_home(att, def);
         let calm = self.calm_room(&self.actors[att], &self.actors[def]);
         let prev = self.begin_item_strike(att, def, atk); // item hits: the striking item, Loud
-        let notes = self.rules_before_strike(def, atk);
+        let notes = self.rules_before_strike(att, def, atk);
         let dealt = self.resolve_strike(att, def, atk, aim, chance, rolled);
         // Creature rules: burrow bonus, brood, swell, eye for an eye.
-        self.rules_after_strike(ids.0, ids.1, atk, notes);
+        self.rules_after_strike(ids.0, ids.1, atk, dealt, notes);
         // player stealth: disguise drops
         self.stealth_after_strike(ids.0, ids.1, dealt.is_some());
         // Hive: who hears it. Workshop: who wakes, also if the blow killed.
@@ -327,11 +328,8 @@ impl Game {
         let dmg = self.damage_after_statuses(att, def, atk, dmg);
         // Elements: a rotting part takes more from every hit (with Exposed,
         // so not for a 0-0 attack), then the element multiplier.
-        if atk.damage.1 > 0 {
-            dmg + self.rot_damage_bonus(def, target)
-        } else {
-            dmg
-        }
+        let dmg = if atk.damage.1 > 0 { dmg + self.rot_damage_bonus(def, target) } else { dmg };
+        self.conqueror_damage(Some((att, atk)), def, target, dmg)
     }
 
     /// Blunt: the part the target hangs from takes 10% too (rounded up).

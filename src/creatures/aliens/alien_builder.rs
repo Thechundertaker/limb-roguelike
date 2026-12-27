@@ -6,6 +6,7 @@
 //! All numbers are GUESS.
 
 use super::alien_parts::*;
+use super::conqueror_parts::OATH_CROWN;
 use crate::body::*;
 use crate::names::{self, Voice};
 use crate::rng::Rng;
@@ -17,7 +18,7 @@ const HEAD_CHANCE: i32 = 1;
 /// Sets the builder's dice apart from the run's own.
 const BUILD_SEED: u64 = 0x5A0C_E12B_77D1_3F49;
 /// Name numbers for `names::unique`, clear of those the floors use.
-const NAME_SLOTS: u32 = 0xA11E_0000;
+pub(super) const NAME_SLOTS: u32 = 0xA11E_0000;
 /// Tries at a body that can fight before the last one is taken as it is.
 const TRIES: usize = 500;
 
@@ -44,7 +45,7 @@ pub struct Alien {
     pub name: &'static str,
     /// Its whole body, in the order it grew: the core first, and every part
     /// after the one that holds it.
-    grown: Body,
+    pub(super) grown: Body,
 }
 
 /// The run's five aliens (Chig: two for one fight, three for another), each
@@ -65,7 +66,7 @@ pub fn aliens_of_run(seed: u64) -> Vec<Alien> {
     for (i, core) in cores.into_iter().enumerate() {
         let name = crate::mutate::intern(&names::unique(Voice::Alien, seed, NAME_SLOTS + i as u32, &names));
         names.push(name);
-        aliens.push(Alien { name, grown: grow(core, &mut rng) });
+        aliens.push(Alien { name, grown: grow(core, &[], &mut rng) });
     }
     aliens
 }
@@ -88,27 +89,36 @@ impl Alien {
 
 /// A body grown at random from a core of this kind, tried again until it can
 /// fight.
-fn grow(core: Category, rng: &mut Rng) -> Body {
-    let mut body = grow_once(core, rng);
+///
+/// `special` are the parts of a conqueror that it must have. They are among
+/// the first it grows, so it has them at any strength, and never its core,
+/// which can't be a torso if one of them is.
+pub(super) fn grow(core: Category, special: &[&'static PartDef], rng: &mut Rng) -> Body {
+    let mut body = grow_once(core, special, rng);
     for _ in 0..TRIES {
         if can_fight(&body.cut_to(ALIEN_PARTS_WORN.0)) {
             break;
         }
-        body = grow_once(core, rng);
+        body = grow_once(core, special, rng);
     }
     body
 }
 
-fn grow_once(core: Category, rng: &mut Rng) -> Body {
+fn grow_once(core: Category, special: &[&'static PartDef], rng: &mut Rng) -> Body {
     let mut ids = IdGen::default();
     let mut body = Body::default();
     let root = body.add(alien_piece(&body, core, &mut ids, rng), None);
     body.core = Some(root);
-    let torso = if core == Category::Structural {
-        root
-    } else {
-        body.add(alien_piece(&body, Category::Structural, &mut ids, rng), Some(root))
+    let spine = special.iter().find(|d| d.category == Category::Structural);
+    let torso = match spine {
+        Some(spine) => body.add(Part::new(ids.next(), spine, spine.natural), Some(root)),
+        None if core == Category::Structural => root,
+        None => body.add(alien_piece(&body, Category::Structural, &mut ids, rng), Some(root)),
     };
+    for def in special.iter().filter(|d| d.category != Category::Structural) {
+        let holder = holder_of_special(&mut body, def, torso, &mut ids, rng);
+        body.add(Part::new(ids.next(), def, def.natural), Some(holder));
+    }
     while body.parts.len() < ALIEN_PARTS_WORN.1 {
         // It may have more slots for extras than there are different extras.
         let extras = ALIEN_PARTS.iter().any(|d| fits_alien(&body, Category::Extra, d));
@@ -123,6 +133,35 @@ fn grow_once(core: Category, rng: &mut Rng) -> Body {
         body.add(piece, Some(holder));
     }
     body
+}
+
+/// Where a conqueror's special part goes: a hand on an arm and a crown on a
+/// head, grown for it if there is none, and anything else on the torso.
+fn holder_of_special(body: &mut Body, def: &'static PartDef, torso: PartId, ids: &mut IdGen, rng: &mut Rng) -> PartId {
+    let crown = std::ptr::eq(def, &OATH_CROWN);
+    let hand = def.category == Category::Appendage;
+    if !crown && !hand {
+        return torso;
+    }
+    let fits = |p: &Part| {
+        if crown {
+            p.category() == Category::Head
+        } else {
+            p.pos == LimbPos::Upper && p.category() == Category::Limb && p.free_slot(Category::Appendage).is_some()
+        }
+    };
+    if let Some(p) = body.parts.iter().find(|p| fits(p)) {
+        return p.id;
+    }
+    let grown = if crown {
+        alien_piece(body, Category::Head, ids, rng)
+    } else {
+        let arm = |d: &PartDef| {
+            d.category == Category::Limb && d.natural == LimbPos::Upper && d.slots.contains(&Category::Appendage)
+        };
+        piece(ids, rng, true, arm)
+    };
+    body.add(grown, Some(torso))
 }
 
 fn free_slots(body: &Body) -> Vec<(PartId, Category)> {

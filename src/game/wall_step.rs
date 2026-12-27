@@ -22,7 +22,7 @@ impl Game {
 
     /// Where a step through the wall in this direction ends, if there is a
     /// wall there and room behind it.
-    fn behind_wall(&self, idx: usize, (dx, dy): (i32, i32)) -> Option<(i32, i32)> {
+    pub(super) fn behind_wall(&self, idx: usize, (dx, dy): (i32, i32)) -> Option<(i32, i32)> {
         let me = self.actors[idx].pos;
         let to = (me.0 + 2 * dx, me.1 + 2 * dy);
         let wall = self.map.is_solid((me.0 + dx, me.1 + dy));

@@ -33,6 +33,14 @@ don't copy its stats.
   feeding further adds parts to those of the level below. Its tier 4 mind makes
   them work whole; a boss that loses every mind drops to its own tier, and
   they weaken with it.
+- The run's two conquerors (`conqueror_builder.rs`) are built like the other
+  aliens, each round special parts of their own (Chig): the prisoner one, the
+  Sergeant two. They have dice of their own, so the five others are the same
+  as ever for a seed. Special parts have no affixes, sit among the first parts
+  grown and are never the core.
+- `CONQUEROR_PARTS` stays out of `ALIEN_PARTS` too: nobody can win one (Chig).
+  Unlike the other alien parts they break for good at 0 HP (`Part::broken`),
+  and their rule turns on the owner (`src/game/conqueror_rules.rs`).
 - Keep aliens out of `docs/rules.md` and the encyclopedia: they are meant
   to surprise.
 - Placeholder numbers are marked `GUESS` in the code:

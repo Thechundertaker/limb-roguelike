@@ -235,25 +235,20 @@ impl Game {
         if wait > 0 {
             return Err(format!("You can leap again in {}.", turns_text(wait)));
         }
-        let mut pos = self.player().pos;
-        for n in 1..=range {
-            let me = self.player().pos;
-            let next = (me.0 + n * dx.signum(), me.1 + n * dy.signum());
-            if self.map.is_solid(next) || self.occupied(next) {
-                break;
-            }
-            // It clears water and chasms it can't cross, to land beyond.
-            if self.can_stand(0, next) {
-                pos = next;
-            }
-        }
-        if pos == self.player().pos {
-            return Err("No room to leap that way.".to_string());
-        }
-        self.leap_to(0, pos);
+        let to = self.leap_landing(dx, dy, range).ok_or("No room to leap that way.")?;
+        self.leap_to(0, to);
         self.gather_mulch();
         self.special_step();
         Ok(())
+    }
+
+    /// Where a leap of the player's in a direction comes down, `range` tiles
+    /// off at most.
+    pub(super) fn leap_landing(&self, dx: i32, dy: i32, range: i32) -> Option<(i32, i32)> {
+        let me = self.player().pos;
+        let way = (1..=range).map(|n| (me.0 + n * dx.signum(), me.1 + n * dy.signum()));
+        // It clears water and chasms it can't cross, to land beyond.
+        way.take_while(|t| !self.map.is_solid(*t) && !self.occupied(*t)).filter(|t| self.can_stand(0, *t)).last()
     }
 
     // ---- Enemy AI ----

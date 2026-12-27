@@ -600,6 +600,9 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
     if let Some((blow, _)) = game.blow_marks().filter(|(_, tiles)| tiles.contains(&pos)) {
         out.push(Line::new(blow.warning(), ENEMY_COLOR));
     }
+    if game.shelled_tiles().contains(&pos) {
+        out.push(Line::new(crate::game::bombardment::SHELLING_WARNING, ENEMY_COLOR));
+    }
     // What lies there: as it is now in view, as last seen out of view.
     let mulch: u32 = game.known_mulch().into_iter().filter(|(p, _)| *p == pos).map(|(_, n)| n).sum();
     if mulch > 0 {

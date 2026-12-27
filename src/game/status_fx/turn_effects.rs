@@ -186,12 +186,8 @@ impl Game {
         let Some(s) = self.actors[idx].status.get(StatusKind::Flourishing).filter(|s| !s.fresh) else { return };
         let power = s.power;
         let body = &self.actors[idx].body;
-        let Some(target) = body
-            .parts
-            .iter()
-            .filter(|p| p.hp < p.max_hp())
-            .max_by_key(|p| (p.max_hp() - p.hp, p.max_hp()))
-            .map(|p| p.id)
+        let Some(target) =
+            body.parts.iter().filter(|p| p.can_mend()).max_by_key(|p| (p.max_hp() - p.hp, p.max_hp())).map(|p| p.id)
         else {
             return;
         };

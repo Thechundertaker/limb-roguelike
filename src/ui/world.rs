@@ -397,10 +397,11 @@ fn draw_plates(game: &Game, lay: &Layout) {
     }
 }
 
-/// The tiles a boss's charge, breath or stars hit next turn.
+/// The tiles a boss's charge, breath or stars hit next turn, or a
+/// conqueror's ship.
 fn draw_blow_marks(game: &Game, lay: &Layout) {
-    let Some((_, tiles)) = game.blow_marks() else { return };
-    for at in tiles.into_iter().filter(|t| lay.tile_visible(*t)) {
+    let boss = game.blow_marks().map(|(_, tiles)| tiles).unwrap_or_default();
+    for at in boss.into_iter().chain(game.shelled_tiles()).filter(|t| lay.tile_visible(*t)) {
         lay.fill_cell(at, Color::new(BLOW_COLOR.r, BLOW_COLOR.g, BLOW_COLOR.b, 0.4));
         lay.outline_cell(at, 1.0, BLOW_COLOR);
     }
