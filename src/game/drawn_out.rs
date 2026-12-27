@@ -5,7 +5,8 @@
 //! armour may still stop a hit completely (Chig, 2026-12-23).
 //!
 //! The dungeon is the bored aliens' blood sport, so it is they who lose
-//! patience: they boo for five turns, then let a red mist in (Chig).
+//! patience: they boo for five turns, then let a red mist in (Chig). Nobody
+//! watches on the conquerors' bridge, so there the ship itself gives warning.
 //!
 //! Hooks: `tick_floor` (`drawn_out_tick`), `resolve_strike`, `harm_part` and
 //! `tick_grips` (`least_damage`), `damage_vs`.
@@ -74,6 +75,16 @@ const JEERS: [Jeer; 10] = [
     jeer("A bored voice carries over all the others", "The last subject at least had the manners to die."),
     jeer("The crowd takes up a chant", "Soften them up! Soften them up!"),
 ];
+/// What happens on the bridge instead, turn by turn. GUESS.
+const SHIP_WARNINGS: [&str; JEERING_TURNS as usize] = [
+    "Somewhere in the ship a pump starts.",
+    "Vents slide open along the walls.",
+    "A red light begins to turn above the great window.",
+    "The air tastes of metal.",
+    "Something hisses behind the consoles.",
+];
+const SHIP_CALMS: &str = "The vents slide shut again.";
+const RED_MIST_ON_THE_BRIDGE: &str = "A thick red mist fills the bridge, everything feels softer.";
 const JEERS_STOP: &str = "The booing dies down. They like that better.";
 /// Chig's words.
 const RED_MIST: &str = "A thick red mist fills the arena, everything feels softer.";
@@ -162,19 +173,24 @@ impl Game {
         fight.booing = (1..=JEERING_TURNS).contains(&left);
         if left == 0 {
             fight.given_way = Some(0);
-            self.tell_always(RED_MIST.to_string());
+            let mist = if self.at_final_offer() { RED_MIST_ON_THE_BRIDGE } else { RED_MIST };
+            self.tell_always(mist.to_string());
         } else if fight.booing {
             let which = fight.booed;
             fight.booed += 1;
             self.jeer(which);
         } else if was_booing {
-            self.tell_always(JEERS_STOP.to_string());
+            let calm = if self.at_final_offer() { SHIP_CALMS } else { JEERS_STOP };
+            self.tell_always(calm.to_string());
         }
     }
 
-    /// The crowd's shout number `which` of this fight. Each floor starts
-    /// somewhere else in the list.
+    /// The crowd's shout number `which` of this fight, or the ship's warning.
+    /// Each floor starts somewhere else in the crowd's list.
     fn jeer(&mut self, which: u32) {
+        if self.at_final_offer() {
+            return self.tell_always(SHIP_WARNINGS[which as usize % SHIP_WARNINGS.len()].to_string());
+        }
         let from = self.seed.wrapping_add(self.depth as u64) % JEERS.len() as u64;
         let jeer = &JEERS[(from as usize + which as usize) % JEERS.len()];
         let knows = self.player().body.intelligence_tier() >= KNOWS_GLASS_TIER;

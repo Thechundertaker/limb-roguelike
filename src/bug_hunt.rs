@@ -21,6 +21,7 @@
 use super::*;
 use crate::body::{Part, Share};
 use crate::creatures::alien_parts::ALIEN_PARTS;
+use crate::game::alien_fights::Stop;
 use crate::game::{
     boss_floor::{Phase, BOSS_FLOOR_EVERY},
     feeding::MAX_FED,
@@ -123,7 +124,12 @@ fn gate_problem(g: &Game) -> Option<String> {
 
 /// What is wrong with a fight with the aliens and the stairs there.
 fn alien_problem(g: &Game) -> Option<String> {
-    let there = g.actors.iter().any(|a| a.rules.alien.is_alien());
+    if let Some(waits) = g.actors.iter().find(|a| a.at_ease()) {
+        if waits.body.parts.iter().any(|p| p.hp < p.max_hp()) || !waits.status.list.is_empty() {
+            return Some("something got at the Sergeant while he waits".into());
+        }
+    }
+    let there = g.actors.iter().any(|a| a.rules.alien.is_alien() && !a.at_ease());
     let Some(fight) = &g.alien_fights.now else {
         return there.then(|| "an alien on a numbered floor".into());
     };
@@ -132,6 +138,8 @@ fn alien_problem(g: &Game) -> Option<String> {
     }
     match (fight.over, g.stairs) {
         (true, None) if g.open_ending().is_some() => None,
+        // He wants to be spoken to first.
+        (true, None) if fight.stop == Stop::FinalOffer && !g.alien_fights.last.refused => None,
         (true, None) => Some("the aliens are dead and there are no stairs".into()),
         (false, Some(_)) => Some("stairs before the aliens are dead".into()),
         (over, _) if over == there => Some(format!("a fight that is over: {over}, with aliens alive: {there}")),
@@ -155,6 +163,9 @@ fn feeding_problem(g: &Game) -> Option<String> {
 /// One of the ways down, and a boss floor fed to any level.
 fn way_down(g: &mut Game, rng: &mut Rng) -> Action {
     let Some(two) = g.ways_below() else { return Action::Descend };
+    if g.summons_works_here() && rng.percent(20) {
+        return Action::DescendTo(Way::Stop(Stop::FinalOffer));
+    }
     match (two[rng.index(2)], rng.index(MAX_FED as usize + 1) as u32) {
         (Way::Boss(boss), level) if level > 0 => {
             g.mulch = g.mulch.max(feed_price(g.depth + 1, level));

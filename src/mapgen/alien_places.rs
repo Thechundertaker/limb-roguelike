@@ -1,7 +1,7 @@
-//! The two places the player fights aliens in (`game::alien_fights`, the
-//! places are Chig's): a bare white test chamber with cameras in its walls,
-//! and the round hall of a saucer with a glass gallery all round it. One room
-//! each, and no stairs: `Layout::stairs` says where they will open.
+//! The places the player fights aliens in (`game::alien_fights`, the first
+//! two are Chig's): a bare white test chamber with cameras in its walls, the
+//! round hall of a saucer with a glass gallery all round it, and the bridge of
+//! a warship. One room each, and no stairs: `Layout::stairs` says where they will open.
 
 use super::arenas::Ring;
 use super::*;
@@ -20,6 +20,17 @@ const SAUCER_HEIGHT: (i32, i32) = (18, 20);
 /// Machines round the hall, in an outer and an inner ring: how many, and how
 /// far out as a share of the way to the glass. GUESS.
 const MACHINES: [(usize, f32); 2] = [(10, 0.68), (4, 0.35)];
+/// Sides of the bridge: a long hall. GUESS.
+const BRIDGE_WIDTH: (i32, i32) = (31, 35);
+const BRIDGE_HEIGHT: (i32, i32) = (11, 13);
+/// The rows its consoles stand in, in percent of its height, and the tiles from
+/// one console to the next. GUESS.
+const CONSOLE_ROWS: [i32; 2] = [30, 70];
+const CONSOLES_APART: usize = 3;
+/// Tiles at both ends of the bridge without consoles. GUESS.
+const BRIDGE_ENDS: i32 = 6;
+/// Tiles of wall on both sides of the great window. GUESS.
+const BESIDE_THE_WINDOW: i32 = 4;
 /// Tiles between the player's arrival and the end of the room. GUESS.
 const FROM_THE_END: i32 = 2;
 /// Tiles between two aliens at the start. GUESS.
@@ -49,6 +60,29 @@ pub(super) fn build_saucer(rng: &mut Rng) -> Option<Layout> {
         }
         ring.replace_rock(Tile::Window);
     })
+}
+
+/// Final offer: consoles in two rows, and one great window along the upper wall.
+pub(super) fn build_bridge(rng: &mut Rng) -> Option<Layout> {
+    let (w, h) = (rng.range(BRIDGE_WIDTH.0, BRIDGE_WIDTH.1), rng.range(BRIDGE_HEIGHT.0, BRIDGE_HEIGHT.1));
+    one_room(Shape::Rect, w, h, rng, |ring| {
+        let r = *ring.room;
+        for row in CONSOLE_ROWS {
+            for x in (BRIDGE_ENDS..r.w - BRIDGE_ENDS).step_by(CONSOLES_APART) {
+                ring.put_solid((r.x + x, r.y + r.h * row / 100), Tile::Machine);
+            }
+        }
+        for x in BESIDE_THE_WINDOW..r.w - BESIDE_THE_WINDOW {
+            ring.map.set(r.x + x, r.y - 1, Tile::Window);
+        }
+    })
+}
+
+/// The tile nearest the middle of the bridge's window that is `free`.
+pub fn by_the_window(room: &Room, free: impl Fn(&(i32, i32)) -> bool) -> Option<(i32, i32)> {
+    let want = (room.center().0, room.y);
+    let off = |t: &(i32, i32)| ((t.0 - want.0).pow(2) + (t.1 - want.1).pow(2), t.1, t.0);
+    room.tiles().into_iter().filter(free).min_by_key(off)
 }
 
 /// A place that is one room: the player arrives at one end of it, and the
@@ -103,7 +137,7 @@ mod tests {
     #[test]
     fn each_place_is_one_whole_room_with_the_aliens_at_its_far_end() {
         for seed in 0..200 {
-            for (theme, n) in [(Theme::TheProof, 2), (Theme::Freedom, 3)] {
+            for (theme, n) in [(Theme::TheProof, 2), (Theme::Freedom, 3), (Theme::FinalOffer, 1)] {
                 let lay = generate(theme, &mut Rng::new(seed));
                 let steps = walk_distances(&lay.map, lay.start);
                 let reached = |t: &(i32, i32)| lay.map.index(*t).is_some_and(|i| steps[i].is_some());
@@ -121,10 +155,13 @@ mod tests {
     }
 
     #[test]
-    fn the_chamber_has_a_camera_for_each_line_and_the_hall_has_glass_all_round() {
+    fn each_place_has_what_makes_it_that_place() {
         for seed in 0..100 {
             let chamber = generate(Theme::TheProof, &mut Rng::new(seed));
             assert_eq!(chamber.map.tiles_of(Tile::Camera).len(), 5);
+            let bridge = generate(Theme::FinalOffer, &mut Rng::new(seed));
+            let (glass, consoles) = (bridge.map.tiles_of(Tile::Window).len(), bridge.map.tiles_of(Tile::Machine).len());
+            assert!(glass >= 20 && consoles >= 12, "seed {seed}: {glass} and {consoles}");
             let hall = generate(Theme::Freedom, &mut Rng::new(seed));
             assert!(hall.map.tiles_of(Tile::Machine).len() >= 12, "seed {seed}");
             let r = hall.rooms[0];

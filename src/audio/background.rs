@@ -80,7 +80,7 @@ fn floor_loop(theme: Theme) -> Loop {
         Theme::Cloudtops => Loop::Sky,
         Theme::Coils => Loop::Coils,
         Theme::TheProof => Loop::Chamber,
-        Theme::Freedom => Loop::Saucer,
+        Theme::Freedom | Theme::FinalOffer => Loop::Saucer,
     }
 }
 

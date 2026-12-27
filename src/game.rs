@@ -150,6 +150,7 @@ pub mod alien_fights;
 pub mod endings;
 pub mod alien_sounds;
 mod alien_speech;
+pub mod final_offer;
 pub use alien_fighters::AlienState;
 mod affix_rules;
 // The rules of the conquerors' special parts.
@@ -758,7 +759,10 @@ impl Game {
     fn run_ticks(&mut self) {
         while self.state == RunState::Playing && self.actors[0].energy < ACT_THRESHOLD {
             for i in 0..self.actors.len() {
-                self.actors[i].energy += self.actor_speed(&self.actors[i]).max(1);
+                // The Sergeant takes no turns while he waits.
+                if !self.actors[i].at_ease() {
+                    self.actors[i].energy += self.actor_speed(&self.actors[i]).max(1);
+                }
             }
             let ids: Vec<u32> = self.actors.iter().skip(1).map(|a| a.id).collect();
             for id in ids {

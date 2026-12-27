@@ -490,6 +490,13 @@ pub(super) fn special_lines(game: &Game, pos: (i32, i32), width: f32) -> Vec<Lin
     out
 }
 
+/// The Sergeant as he waits: who he is and how to speak to him.
+fn at_ease_lines(a: &Actor, away: i32) -> Vec<Line> {
+    let name = vec![(format!("{} ", a.glyph()), super::super::world::ALLY_COLOR), (a.name().to_string(), TEXT_COLOR)];
+    let how = Line::new("Walk into him to talk.", super::super::world::ALLY_COLOR);
+    vec![Line::segs(name).with_right(format!("{away} away"), DIM_TEXT), how]
+}
+
 /// Everything about the hovered tile, most important first.
 pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) -> Vec<Line> {
     let mut out = Vec::new();
@@ -509,6 +516,7 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
             out.push(Line::new("You.", PLAYER_COLOR));
             out.extend(warn_lines(game.stealth_status_lines())); // player stealth: dug in, disguised
         }
+        Some(a) if a.at_ease() => out.extend(at_ease_lines(a, away)),
         Some(a) => {
             // Tier 3 batch: a disguised rakshasa shows its fake body.
             let b = a.shown_body();

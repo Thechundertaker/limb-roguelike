@@ -118,7 +118,7 @@ impl Body {
 
     /// Accuracy added by extras (a tail) to every attack and throw.
     pub fn extra_accuracy(&self) -> f32 {
-        extra_total!(self, Accuracy) + self.gear_accuracy()
+        extra_total!(self, Accuracy) + self.gear_accuracy() + self.prowess.accuracy as f32
     }
 
     /// Extra HP healed by extras (a nose) each time the body regenerates
@@ -250,7 +250,7 @@ impl Body {
 
     /// Speed added by extras (wings), after the size multiplier.
     pub(super) fn extra_speed(&self) -> f32 {
-        extra_total!(self, Speed)
+        extra_total!(self, Speed) + self.prowess.speed as f32
     }
 
     /// Evasion added by extras (whiskers).

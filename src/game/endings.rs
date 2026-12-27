@@ -1,7 +1,8 @@
-//! The four endings (Chig, 2026-12-25): once Freedom is won, the aliens make
-//! the player an offer, which depends on the player's intelligence tier.
-//! Taking it finishes the run as a victory. Turning it down opens the stairs,
-//! and the run goes on without aliens. The texts are Chig's to change.
+//! The endings (Chig, 2026-12-25): once Freedom is won, the aliens make the
+//! player an offer, which depends on the player's intelligence tier. Taking it
+//! finishes the run as a victory. Turning it down opens the stairs, and the
+//! run goes on. The Sergeant makes a better one (2026-12-27), whenever he is
+//! spoken to (`final_offer`). The texts are Chig's to change.
 
 use super::alien_sounds::Strange;
 use super::*;
@@ -19,7 +20,8 @@ pub struct Ending {
     pub denied: &'static str,
 }
 
-/// One for each intelligence tier, from the lowest.
+/// What the bored aliens offer: one for each intelligence tier, from the
+/// lowest.
 pub const ENDINGS: [Ending; 4] = [
     Ending {
         title: "Victory: a superweapon",
@@ -55,27 +57,77 @@ pub const ENDINGS: [Ending; 4] = [
     },
 ];
 
-/// The aliens' offer at the end of Freedom.
+/// What the Sergeant offers, likewise.
+pub const FINAL_ENDINGS: [Ending; 4] = [
+    Ending {
+        title: "Final victory: ahead of the fleet",
+        scene: "The big one looks at what you killed, then at you. He makes one long sound and steps aside. Behind him, through the great window, there are more ships than you can count.",
+        accept: "Go to the ships",
+        deny: "Turn away",
+        accepted: "You walk ahead of the fleet. Nobody drops you, and nobody comes to collect you. Worlds learn your shape and kneel before you land. No one ever builds a cage your size, because nobody cages an equal.",
+        denied: "He taps his chest once, where a heart might be, and goes back to waiting.",
+    },
+    Ending {
+        title: "Final victory: the Sergeant's second",
+        scene: "The scarred one kneels until your eyes are level, and talks for a long time. You catch some of it: blood, yours, mine, together. Then he lays his own blade on the floor between you, handle toward you.",
+        accept: "Pick up the blade",
+        deny: "Leave it there",
+        accepted: "You fight at his side for the rest of his life. He talks to you every night, and you understand about half. It is enough. When he dies, on a world without a name, you are the one who carries him home.",
+        denied: "He picks the blade up again and wipes it clean. He doesn't seem angry. He says one word, slowly, twice. It might mean later.",
+    },
+    Ending {
+        title: "Final victory: the jewel of the empire",
+        scene: "He shows you the small blue world again. This time nobody laughs, and the crown was not made in a hurry. Behind it, rank on rank, stand the ships that would go with you.",
+        accept: "Take Earth home",
+        deny: "Leave the crown",
+        accepted: "They send you home with a fleet behind you. The seas are cleaned, the cities climb into orbit, and ships from a hundred worlds wait their turn to land. Earth used to take up one line in the empire's records. Now they call it a jewel of the empire.",
+        denied: "He nods and sets the crown down where you can see it. The little blue world keeps turning.",
+    },
+    Ending {
+        title: "Final victory: first of the empire",
+        scene: "'You killed him well,' the Sergeant says. 'He betrayed his own, and he still died like one of us. The bored offered you a seat. I offer you work. Nobody will hand you anything after this, and nobody will be able to stop you.'",
+        accept: "Take the work",
+        deny: "Refuse him",
+        accepted: "You have a ship within a year and a fleet within three. Those who won't follow you challenge you, until nobody is left who won't. One day the Sergeant kneels, because there is no rank above yours. The empire asks what you want next.",
+        denied: "'Then go,' he says. 'I can wait. Waiting is most of what honor is.'",
+    },
+];
+
+/// Whose offer it is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum Host {
+    /// The aliens behind the glass of Freedom.
+    #[default]
+    Bored,
+    Sergeant,
+}
+
+/// The offer the player has been made.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Offer {
-    /// The player's intelligence tier as the last alien died.
+    /// The player's intelligence tier as it was made.
     tier: u32,
     answered: bool,
+    #[serde(default)]
+    host: Host,
 }
 
 impl Offer {
     fn ending(self) -> &'static Ending {
-        &ENDINGS[self.tier.clamp(1, ENDINGS.len() as u32) as usize - 1]
+        let all = match self.host {
+            Host::Bored => &ENDINGS,
+            Host::Sergeant => &FINAL_ENDINGS,
+        };
+        &all[self.tier.clamp(1, all.len() as u32) as usize - 1]
     }
 }
 
 impl Game {
-    /// Let the aliens make their offer. The player, just healed, is as clever
-    /// as they get.
-    pub(super) fn make_offer(&mut self) {
+    /// Let `host` make the player an offer, for their mind as it is now.
+    pub(super) fn make_offer(&mut self, host: Host) {
         let tier = self.player().body.intelligence_tier();
         if let Some(fight) = &mut self.alien_fights.now {
-            fight.offer = Some(Offer { tier, answered: false });
+            fight.offer = Some(Offer { tier, answered: false, host });
         }
         self.cue_own(Sound::Alien(Strange::Speaks));
     }
@@ -104,7 +156,9 @@ impl Game {
                 Some(true)
             }
             (Some(_), _) => {
-                self.refuse("They are waiting for your answer.".to_string());
+                let alone = self.offer_made().is_some_and(|o| o.host == Host::Sergeant);
+                let who = if alone { "He is" } else { "They are" };
+                self.refuse(format!("{who} waiting for your answer."));
                 Some(false)
             }
             (None, Action::AnswerAliens { .. }) => {
@@ -116,17 +170,22 @@ impl Game {
     }
 
     fn answer_aliens(&mut self, ending: &Ending, accept: bool) {
-        if let Some(offer) = self.alien_fights.now.as_mut().and_then(|f| f.offer.as_mut()) {
-            offer.answered = true;
+        let Some(offer) = self.alien_fights.now.as_mut().and_then(|f| f.offer.as_mut()) else { return };
+        offer.answered = true;
+        let host = offer.host;
+        if host == Host::Bored {
+            self.cue_own(Sound::Alien(Strange::Applause));
         }
-        self.cue_own(Sound::Alien(Strange::Applause));
         if accept {
             self.message(ending.accepted.to_string());
             self.cause_of_death = Some(ending.title.to_string());
             self.state = RunState::Won;
         } else {
             self.message(ending.denied.to_string());
-            self.open_the_way_out();
+            match host {
+                Host::Bored => self.open_the_way_out(),
+                Host::Sergeant => self.refuse_the_sergeant(),
+            }
         }
     }
 }

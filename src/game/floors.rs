@@ -7,6 +7,7 @@ mod budgets;
 pub use budgets::*;
 mod filling;
 
+use super::alien_fights::Stop;
 use super::*;
 use crate::body::SEAL;
 use crate::consumables::Consumable;
@@ -431,6 +432,7 @@ impl Game {
         // take the stairs held, but a stale grip must not cross floors).
         self.actors[0].rules.grab = Default::default();
         self.fed = fed;
+        let summons = self.take_the_summons();
         self.enter_floor_as(depth, way);
         self.message(match way {
             Way::Stop(_) => "You take the stairs down, and they end too soon.".to_string(),
@@ -440,7 +442,12 @@ impl Game {
         if matches!(way, Way::Stop(_)) {
             self.cue_own(Sound::Alien(alien_sounds::Strange::Hatch));
         }
-        self.message(self.theme.arrival().to_string());
+        let back = self.alien_fights.now.as_ref().is_some_and(|f| f.over);
+        let arrival = if back { "The bridge again. The Sergeant hasn't moved." } else { self.theme.arrival() };
+        self.message(arrival.to_string());
+        if let Some(line) = summons {
+            self.message(line);
+        }
         self.ally_arrive(allies);
         if parts + organs > 0 {
             let plural = |n: usize| if n == 1 { "" } else { "s" };
@@ -459,6 +466,10 @@ impl Game {
     /// Where the stairs lead for a player who picked `to`, or picked nothing,
     /// and the floor number there: a stop is on no floor of its own.
     fn way_and_depth(&self, to: Option<Way>) -> Result<(Way, u32), String> {
+        let back = Way::Stop(Stop::FinalOffer);
+        if to == Some(back) && self.summons_works_here() {
+            return Ok((back, self.depth));
+        }
         let stop = self.next_stop().map(Way::Stop);
         let refused = match (stop, self.ways_below()) {
             (Some(stop), _) => to.is_some_and(|to| to != stop),

@@ -22,10 +22,11 @@ macro_rules! themes {
             /// A boss floor (`game::boss_floor`): four rooms and an arena.
             /// Never rolled, so not in `ALL`.
             Colosseum,
-            /// The two stops where the player fights aliens
+            /// The stops where the player fights aliens
             /// (`game::alien_fights`). Never rolled either.
             TheProof,
             Freedom,
+            FinalOffer,
         }
 
         impl Theme {
@@ -38,6 +39,7 @@ macro_rules! themes {
                     Theme::Colosseum => "Colosseum",
                     Theme::TheProof => "The proof",
                     Theme::Freedom => "Freedom",
+                    Theme::FinalOffer => "Final offer",
                 }
             }
 
@@ -46,7 +48,7 @@ macro_rules! themes {
                 match self {
                     $(Theme::$theme => Set::$set,)*
                     Theme::Colosseum => Set::Boss,
-                    Theme::TheProof | Theme::Freedom => Set::Stop,
+                    Theme::TheProof | Theme::Freedom | Theme::FinalOffer => Set::Stop,
                 }
             }
         }
@@ -273,7 +275,7 @@ impl Home {
 
 impl Theme {
     /// The themes that aren't in `ALL`.
-    pub const NEVER_ROLLED: [Theme; 3] = [Theme::Colosseum, Theme::TheProof, Theme::Freedom];
+    pub const NEVER_ROLLED: [Theme; 4] = [Theme::Colosseum, Theme::TheProof, Theme::Freedom, Theme::FinalOffer];
 
     /// The theme with this name, whatever its case, spaces and hyphens (the
     /// `--theme=` flag).
@@ -347,6 +349,9 @@ impl Theme {
             Theme::Freedom => {
                 "Freedom: this is no dungeon. The hall hums, and shapes crowd behind the glass all round it."
             }
+            Theme::FinalOffer => {
+                "Final offer: the bridge of a warship. Nobody is watching. At the far end stands one of them, condemned."
+            }
         }
     }
 
@@ -392,6 +397,7 @@ impl Theme {
             Theme::Colosseum => "A round arena with one boss in it.",
             Theme::TheProof => "White light comes up from below.",
             Theme::Freedom => "The steps are metal, and they hum.",
+            Theme::FinalOffer => "The steps are swept clean. No one laughs.",
         }
     }
 
@@ -438,6 +444,7 @@ impl Theme {
             Theme::Colosseum => "One boss, and whatever it calls.",
             Theme::TheProof => "Something down there knows you.",
             Theme::Freedom => "They are waiting for you.",
+            Theme::FinalOffer => "Someone else has asked for you.",
         }
     }
 
@@ -456,7 +463,7 @@ impl Theme {
     /// is happy with these pairs), and floors of its own.
     pub fn home(self) -> Home {
         match self {
-            Theme::Halls | Theme::Colosseum | Theme::TheProof | Theme::Freedom => Home::Anyone,
+            Theme::Halls | Theme::Colosseum | Theme::TheProof | Theme::Freedom | Theme::FinalOffer => Home::Anyone,
             Theme::Flooded => Home::Half([Group::Serpent, Group::Mundane], Some(AtHome::Swimmers)),
             Theme::Rifts => Home::Half([Group::MythicBeast, Group::Dinosaur], Some(AtHome::Fliers)),
             Theme::Crypts => Home::Half([Group::Undead, Group::Celestial], None),

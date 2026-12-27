@@ -356,6 +356,7 @@ impl Game {
         self.message(format!("It leaves something behind: {name}."));
         self.message("The boss is dead: the gate and the stairs are open.".to_string());
         self.message("Far above, something like applause.".to_string());
+        self.count_fed_boss();
         match self.picks_left() {
             0 => {}
             1 => self.message("Take a part of its body, as it was at its best. Enter shows it again.".to_string()),

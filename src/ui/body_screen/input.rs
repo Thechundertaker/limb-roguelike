@@ -259,8 +259,9 @@ impl BodyScreen {
                     None => self.focus = Focus::Loose(LooseKey::Gear(gear.id)),
                 }
             }
-            // A consumable's letter only shows it: E uses it.
-            l @ Loose::Consumable { .. } => self.focus = Focus::Loose(l.key()),
+            // A consumable's letter only shows it: E uses it. The summons is
+            // used on the stairs.
+            l @ (Loose::Consumable { .. } | Loose::Summons) => self.focus = Focus::Loose(l.key()),
         }
         ScreenResult::Stay
     }

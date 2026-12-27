@@ -719,8 +719,8 @@ async fn play() {
                             game.seen_actor_at((me.0 + 2 * dx, me.1 + 2 * dy))
                                 .filter(|a| !a.is_player() && game.player_can_reach(a.id))
                         };
-                        match near.or_else(far) {
-                            Some(a) => Mode::Attack(AttackMenu::new(a.id)),
+                        match near.or_else(far).map(|a| a.id) {
+                            Some(id) => attack_menu(&mut game, id),
                             None => {
                                 game.refuse("Nothing there to attack.".to_string());
                                 Mode::Map

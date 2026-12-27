@@ -30,6 +30,14 @@ pub(super) fn gear_here_message(labels: &[String]) -> String {
     format!("Here: {list}. G picks up, Tab equips.")
 }
 
+/// The menu of attacks on this creature, or a talk with whoever waits for one.
+pub(super) fn attack_menu(game: &mut Game, id: u32) -> Mode {
+    if game.hail(id) {
+        return Mode::Map;
+    }
+    Mode::Attack(AttackMenu::new(id))
+}
+
 /// Keys read in the main loop that the map view needs.
 #[derive(Clone, Copy)]
 pub(super) struct MapKeys {
@@ -102,7 +110,7 @@ pub(super) fn map_key_command(
                 game.refuse("There is nothing next to you to attack.".to_string());
                 Mode::Map
             }
-            [one] => Mode::Attack(AttackMenu::new(*one)),
+            [one] => attack_menu(game, *one),
             _ => Mode::ChooseTarget,
         });
     }
@@ -256,11 +264,11 @@ pub(super) fn map_input(
         return mode;
     }
     if is_mouse_button_pressed(MouseButton::Right) {
-        if let Some(a) = hover.and_then(|t| game.seen_actor_at(t)).filter(|a| !a.is_player()) {
-            if distance(a.pos, game.player().pos) == 1 || game.player_can_reach(a.id) {
-                *walk = None;
-                return Mode::Attack(AttackMenu::new(a.id));
-            }
+        let there = hover.and_then(|t| game.seen_actor_at(t)).filter(|a| !a.is_player());
+        let near = there.filter(|a| distance(a.pos, game.player().pos) == 1 || game.player_can_reach(a.id));
+        if let Some(id) = near.map(|a| a.id) {
+            *walk = None;
+            return attack_menu(game, id);
         }
     }
     if is_mouse_button_pressed(MouseButton::Left) {

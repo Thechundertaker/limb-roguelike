@@ -41,6 +41,9 @@ don't copy its stats.
 - `CONQUEROR_PARTS` stays out of `ALIEN_PARTS` too: nobody can win one (Chig).
   Unlike the other alien parts they break for good at 0 HP (`Part::broken`),
   and their rule turns on the owner (`src/game/conqueror_rules.rs`).
+- Both conquerors also get accuracy, speed and damage that no part of theirs
+  explains (`Conqueror::prowess`), more on deeper floors. Without it nothing of
+  theirs lands on a deep player (docs/balance/aliens.md).
 - Keep aliens out of `docs/rules.md` and the encyclopedia: they are meant
   to surprise.
 - Placeholder numbers are marked `GUESS` in the code:

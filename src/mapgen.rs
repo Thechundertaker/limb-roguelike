@@ -191,6 +191,7 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::Colosseum => colosseum::build,
         Theme::TheProof => alien_places::build_chamber,
         Theme::Freedom => alien_places::build_saucer,
+        Theme::FinalOffer => alien_places::build_bridge,
         Theme::Ruins => ruins::build,
         Theme::Temple => temple::build,
         Theme::Undergrowth => undergrowth::build,

@@ -60,6 +60,7 @@ impl Game {
         }
         let part = |id| self.actors[0].body.part(id).map(|p| p.def.name);
         let line = match on {
+            Remark::Sees if self.at_final_offer() => "You killed the bored ones. Good. Now earn this.".to_string(),
             Remark::Sees => "There. Ours, by the smell of it.".to_string(),
             Remark::AimsAt(id) => match part(id) {
                 Some(name) => format!("Watch the {name}. It comes off next."),

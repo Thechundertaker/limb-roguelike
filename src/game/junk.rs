@@ -9,6 +9,7 @@
 
 use super::*;
 use crate::creatures::alien_builder::aliens_of_run;
+use crate::creatures::conqueror_builder::Conqueror;
 use crate::items::GearDef;
 use crate::names::Name;
 use crate::subject_code::{code, scrambled};
@@ -22,6 +23,8 @@ const JUNK_SEED: u64 = 0x1055_EC1A_C0B0_0CA1;
 const ORDER_SEED: u64 = 0x5EA1_9E55_0DD5_C047;
 /// The same for the aliens' crimes.
 const CRIME_SEED: u64 = 0xDEAD_0C41_3E5C_819B;
+/// The same for the condemned conqueror's.
+const CONQUEROR_CRIME_SEED: u64 = 0xBAD0_0A7E_5B10_0D1E;
 /// Sets the dice for the codes on subject tags apart.
 const TAG_SEED: u64 = 0x7A65_0FF1_5E1F_0C0D;
 /// The truth of a subject tag, before the code itself.
@@ -95,6 +98,23 @@ pub static PIECES: [Piece; 12] = [
 /// What an alien leaves behind. Its truth is what is `Written` on it.
 static CHIP: Piece = piece("thin junk", "A chip. It was under the alien's skin.", "criminal chip", "");
 
+/// What the condemned prisoner may have done (Chig: a conqueror is judged by
+/// honour only, and by what it owes its equals).
+const CRIMES_OF_CONQUERORS: [&str; 12] = [
+    "breaking an oath sworn to another conqueror",
+    "attacking under a truce",
+    "denying a debt of blood",
+    "killing a rival before the duel began",
+    "poisoning a rival's crew",
+    "refusing a challenge from an equal",
+    "claiming a world another had taken",
+    "killing those who had surrendered to another",
+    "taking credit for another's victory",
+    "giving a rival's battle plans to the enemy",
+    "leaving an ally to die in a siege",
+    "plotting with the bored against a conqueror",
+];
+
 /// The serious crimes of those who want for nothing (Chig: every alien in
 /// The proof and Freedom is one of the bored, and only aliens count as
 /// people to them). Eight each against minds, bodies, everyone and history.
@@ -156,7 +176,8 @@ impl Written {
     fn text(&self) -> String {
         match self {
             Written::Chip { name, crimes } => {
-                format!("Name: {name}. Crimes: {}. Punishment: death.", crimes.join("; "))
+                let what = if crimes.len() == 1 { "Crime" } else { "Crimes" };
+                format!("Name: {name}. {what}: {}. Punishment: death.", crimes.join("; "))
             }
             Written::Tag(other) => format!("It has somebody else's code on it: {}.", code(*other)),
         }
@@ -249,6 +270,11 @@ fn crimes_of(seed: u64, which: usize) -> Vec<Name> {
     all.into_iter().skip(which * CRIMES.1).take(count).collect()
 }
 
+/// What the run's condemned conqueror did: one thing (Chig).
+fn crime_of_the_prisoner(seed: u64) -> Name {
+    CRIMES_OF_CONQUERORS[dice(seed, CONQUEROR_CRIME_SEED, 0).index(CRIMES_OF_CONQUERORS.len())]
+}
+
 impl Game {
     /// The dice that turn this floor's rocks into junk.
     pub(super) fn junk_dice(&self) -> Rng {
@@ -278,8 +304,13 @@ impl Game {
     /// under its skin where it died.
     pub(super) fn drop_chip(&mut self, idx: usize) {
         let Some(name) = self.actors[idx].rules.alien.own_name else { return };
-        let which = aliens_of_run(self.seed).iter().position(|a| a.name == name).unwrap_or(0);
-        let written = Written::Chip { name, crimes: crimes_of(self.seed, which) };
+        let crimes = if name == Conqueror::Prisoner.of_run(self.seed).name {
+            vec![crime_of_the_prisoner(self.seed)]
+        } else {
+            let which = aliens_of_run(self.seed).iter().position(|a| a.name == name).unwrap_or(0);
+            crimes_of(self.seed, which)
+        };
+        let written = Written::Chip { name, crimes };
         let id = self.ids.next();
         let chip = self.new_junk(id, &CHIP, Some(written));
         self.message(format!("It leaves something behind: {}.", chip.name()));
@@ -349,6 +380,15 @@ mod tests {
         }
         assert!(counts[2] > 300 && counts[3] > 300, "{counts:?}");
         assert_eq!(counts[0] + counts[1], 0);
+    }
+
+    #[test]
+    fn a_condemned_conqueror_did_one_of_twelve_things() {
+        let did: std::collections::HashSet<Name> = (0..300).map(crime_of_the_prisoner).collect();
+        assert_eq!(did.len(), CRIMES_OF_CONQUERORS.len());
+        assert_eq!(crime_of_the_prisoner(5), crime_of_the_prisoner(5));
+        let chip = Written::Chip { name: "Xo", crimes: vec![crime_of_the_prisoner(5)] };
+        assert_eq!(chip.text(), format!("Name: Xo. Crime: {}. Punishment: death.", crime_of_the_prisoner(5)));
     }
 
     #[test]

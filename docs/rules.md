@@ -1343,8 +1343,44 @@ the places are in `src/mapgen/alien_places.rs`.
   which (Chig): tier 1 becomes a weapon dropped on unruly worlds, tier 2
   serves a captain, tier 3 is sent home to rule Earth, and tier 4 joins them.
   Take it and the run ends as a victory. Turn it down and the stairs open: the
-  dungeon goes on as before, and no alien ever comes again. Nothing else can be
-  done until you answer. The texts are in `src/game/endings.rs`.
+  dungeon goes on as before, and none of the five ever comes again. Nothing else
+  can be done until you answer. The texts are in `src/game/endings.rs`.
+
+### Final offer
+
+Those who refuse may be asked again, by the conquerors this time (Chig,
+2026-12-27). The code is `src/game/final_offer.rs`.
+
+- **What brings it.** Turn down the offer after Freedom, then beat two bosses in
+  a row on floors fed to level 3 (see "Feeding the floor"). A boss fed less
+  starts the count again. If you wear at least 6 alien parts as you leave the
+  second one (guess), the only way down is **Final offer**; with fewer, the next
+  boss fed to level 3 gives another chance (guess). When the first of the two
+  dies, the log says "Something far away stops laughing."
+- **The bridge of a warship.** It is a stop between two floors like the others: a
+  long hall with two rows of consoles and one great window (guess). Nobody
+  watches there. A fight that drags on still ends in red mist, but the ship
+  gives the warning instead of a crowd (guess).
+- **The condemned prisoner.** One conqueror waits there, worth 3 times the
+  budget of the floor's mutant guardian (guess). It hits twice as hard as its
+  parts would, and its accuracy and speed grow with the floor (guess). It wears one special part, which
+  no other creature has, with a rule against whoever fights it. That part breaks
+  for good at 0 HP, and then the rule works against its owner. You can't take it.
+  The log says in plain words what the rule does the first time it acts, and when
+  it turns. The prisoner's death heals you like the other alien fights, and it
+  leaves its gear and a chip with one crime on it (Chig).
+- **The Sergeant** walks in once it is dead, in the colour of allies, and waits at
+  the window. Walk into him to talk, which takes no time. Until you do you can do
+  as you please, but there are no stairs.
+- **His offer** goes by your intelligence tier at that moment (Chig), so it can
+  change between two talks. Tier 1 walks ahead of the fleet, tier 2 becomes his
+  second, tier 3 goes home with the empire behind it, and tier 4 rises to lead the
+  empire. Take it and the run ends as a victory, with a title of its own in the
+  high scores. Turn it down and the stairs open.
+- **His summons.** Leave after turning him down and you find it in your pack. It
+  takes no room and can't be lost. On open stairs it is one more way to go: back
+  to him, as often as you like. The stairs there are open from the start and lead
+  to the floors you would have had.
 
 ### The aliens' script
 
@@ -1495,7 +1531,7 @@ Each floor has one staircase down and none up.
   instead (see "Boss floors"), and then ask how far to feed the floor (see
   "Feeding the floor").
 - **One way down.** With enough alien parts on you the stairs lead to the
-  aliens first (see "The two alien fights").
+  aliens first (see "The two alien fights" and "Final offer").
 - **Followers.** A follower is a creature that comes down the stairs after
   you. Every creature of intelligence tier 3 that is still alive when you
   descend becomes one; nothing else follows. Each has a countdown in your

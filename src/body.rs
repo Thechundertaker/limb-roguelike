@@ -22,6 +22,8 @@ pub use alien::*;
 mod alien_core;
 mod alien_affixes;
 pub use alien_affixes::*;
+mod prowess;
+pub use prowess::*;
 mod conqueror;
 pub use conqueror::*;
 mod part_prices;
@@ -315,6 +317,9 @@ pub struct Body {
     /// It lost a halo and fell (`game::halo`): `FALLEN_DAMAGE` more damage
     /// for the rest of its life.
     pub fallen: bool,
+    /// What it does better than its parts would.
+    #[serde(default)]
+    pub prowess: Prowess,
     /// The part an alien lives by (`alien_core`). None: it lives by its heads.
     pub core: Option<PartId>,
 }
@@ -394,6 +399,7 @@ impl Body {
             given_gear: None,
             limbs_hold: false,
             fallen: false,
+            prowess: Prowess::default(),
             core: self.core.map(|id| map[&id]),
         }
     }

@@ -35,3 +35,33 @@ a boss has; the three of Freedom share 3.5 times that. 96 fights a row.
   went from 138 to 131.
 - The bot doesn't know what a core is, so it never aims at one. A player who
   watches for the shudder should do better.
+
+## Final offer
+
+The builder against the condemned prisoner, with six alien parts (0.7.10,
+2026-12-27). Chig wants a strong player to lose about half of these fights.
+96 fights a row, so a share is good to about 10 points.
+
+`RUN_STYLES=0 ALIEN_FLOORS=10,13,15,18,20 ALIEN_FOES=prisoner RUN_N=96 cargo
+test --release sim_aliens -- --ignored --nocapture` (an hour to play down to
+floor 20 the first time, then a minute with `BOSS_POOL`)
+
+| after floor | lost % | stuck % | median turns if won | 9 in 10 under |
+|---|---|---|---|---|
+| 10 | 53.1 | 0.0 | 53 | 123 |
+| 13 | 44.8 | 0.0 | 46 | 69 |
+| 15 | 46.9 | 0.0 | 44 | 81 |
+| 18 | 49.0 | 1.0 | 47 | 118 |
+| 20 | 56.2 | 1.0 | 44 | 77 |
+
+- **A budget alone doesn't make it hard.** Worth three guardians and nothing
+  more, the prisoner won 17.7% after floor 15 and 8.3% after floor 20. Four
+  times that budget only made the fight longer (25.0%), since past its last
+  part an alien gets nothing but HP.
+- **Nor does more damage**: at three times the damage it won 18.8%. Its blows
+  had the least chance there is to land (5%) on a body with this many legs,
+  which also acted almost three times as often.
+- **So its accuracy and speed grow with the floor** (`Conqueror::prowess`):
+  accuracy by the floor's number, speed by 21 a floor past the seventh, and
+  double damage. Nothing was measured
+  past floor 20.

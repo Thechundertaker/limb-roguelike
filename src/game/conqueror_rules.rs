@@ -369,7 +369,7 @@ impl Game {
                 out.push(format!("On a leash: {LEASH_TILES} tiles at most"));
             }
             if owner(Rule::BindsByOath) {
-                out.push("Under oath: no part attacks two turns in a row".to_string());
+                out.push("Oath: no part attacks two turns running".to_string());
             }
         }
         out
