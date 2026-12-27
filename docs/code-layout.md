@@ -51,6 +51,12 @@ declares the files in the folder of its own name (`src/game/`).
   `src/body/alien_core.rs`: the part one lives by. `src/game/alien_fighters.rs`:
   how one gets onto a floor, its gear and its name. Tests in
   `src/tests/alien_fighter_tests.rs`; `src/run_sim/aliens.rs` simulates them.
+- The run's two conquerors: `src/creatures/aliens/conqueror_builder.rs` builds
+  them round the special parts in `conqueror_parts.rs`. Each of those has a
+  rule that turns on its owner once the part breaks: `src/body/conqueror.rs`
+  (which there are, what broken means), `src/game/conqueror_rules.rs` (damage,
+  steps and strikes; tests beside it), `src/game/claimed_limbs.rs` and
+  `src/game/bombardment.rs`. `--arena=prisoner` starts next to one.
 - `src/game/alien_fights.rs`: the two fights with them, what brings them on and
   where the stairs lead then. `src/mapgen/alien_places.rs`: the two places.
   `src/game/alien_speech.rs`: the cameras and what aliens say. Tests in

@@ -391,7 +391,7 @@ impl Game {
 impl Actor {
     /// Its hurt parts that its mulch can pay to heal.
     pub(super) fn healable(&self) -> impl Iterator<Item = &Part> + '_ {
-        self.body.parts.iter().filter(|p| p.hp < p.max_hp() && p.heal_cost() > 0 && p.heal_cost() <= self.mind.mulch)
+        self.body.parts.iter().filter(|p| p.can_mend() && p.heal_cost() > 0 && p.heal_cost() <= self.mind.mulch)
     }
 }
 

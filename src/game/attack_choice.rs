@@ -128,12 +128,14 @@ impl Game {
         let extra = |src: PartId| body.part(src).is_some_and(|p| p.category() == Category::Extra);
         out.extend(previews.iter().enumerate().filter(|(_, p)| extra(p.attack.source)).map(|(i, _)| i));
         // Player abilities: a one-shot part on Disabled, or keyed and not armed, sits out.
-        out.retain(|i| !self.bump_skips_part(attacker, previews[*i].attack.source));
+        // So does one that an oath bars.
+        let sits_out = |i: usize| {
+            let part = previews[i].attack.source;
+            self.bump_skips_part(attacker, part) || self.oath_bars(attacker, part)
+        };
+        out.retain(|i| !sits_out(*i));
         if out.is_empty() {
-            out.extend(
-                self.best_attack(attacker, defender)
-                    .filter(|i| !self.bump_skips_part(attacker, previews[*i].attack.source)),
-            );
+            out.extend(self.best_attack(attacker, defender).filter(|i| !sits_out(*i)));
         }
         out
     }

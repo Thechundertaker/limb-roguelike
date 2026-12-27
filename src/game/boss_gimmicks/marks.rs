@@ -111,8 +111,8 @@ fn cone(map: &Map, from: (i32, i32), at: (i32, i32), aside: f32) -> Vec<(i32, i3
 
 /// The shapes stars fall in, each of which leaves the player at `me` a step
 /// (or none) from a tile without one.
-const STAR_SHAPES: usize = 4;
-fn star_hits(shape: usize, me: (i32, i32), t: (i32, i32)) -> bool {
+pub(in crate::game) const STAR_SHAPES: usize = 4;
+pub(in crate::game) fn star_hits(shape: usize, me: (i32, i32), t: (i32, i32)) -> bool {
     let (dx, dy) = (t.0 - me.0, t.1 - me.1);
     match shape {
         // A great cross through the player.
@@ -198,7 +198,7 @@ impl Game {
     }
 
     /// Whether the player can be off these tiles after one step.
-    fn way_out(&self, tiles: &[(i32, i32)]) -> bool {
+    pub(in crate::game) fn way_out(&self, tiles: &[(i32, i32)]) -> bool {
         let me = self.actors[0].pos;
         let free = |t: (i32, i32)| self.can_step(0, t) && !self.occupied(t);
         !tiles.contains(&me)

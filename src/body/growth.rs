@@ -249,13 +249,13 @@ impl Body {
 
     /// Parts below full HP.
     pub fn damaged_parts(&self) -> Vec<PartId> {
-        self.parts.iter().filter(|p| p.hp < p.max_hp()).map(|p| p.id).collect()
+        self.parts.iter().filter(|p| p.can_mend()).map(|p| p.id).collect()
     }
 
     /// Heal every part to full HP (the caller pays `heal_all_cost`).
     #[cfg_attr(not(test), allow(dead_code))]
     pub fn heal_all(&mut self) {
-        for p in self.parts.iter_mut() {
+        for p in self.parts.iter_mut().filter(|p| !p.broken) {
             p.hp = p.max_hp();
         }
     }

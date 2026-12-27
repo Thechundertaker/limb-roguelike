@@ -105,6 +105,7 @@ impl Game {
         if idx != 0 || self.state != RunState::Playing {
             if let Some(a) = self.actors.get_mut(idx).filter(|a| !a.is_player()) {
                 a.body.refresh_disabled();
+                self.note_broken_parts(idx);
             }
             return;
         }

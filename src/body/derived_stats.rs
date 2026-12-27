@@ -151,7 +151,7 @@ impl Body {
     /// Heal `amount` HP, one at a time, each on the most hurt part.
     pub fn regenerate(&mut self, amount: i32) {
         for _ in 0..amount {
-            let Some(p) = self.parts.iter_mut().filter(|p| p.hp < p.max_hp()).max_by_key(|p| p.max_hp() - p.hp) else {
+            let Some(p) = self.parts.iter_mut().filter(|p| p.can_mend()).max_by_key(|p| p.max_hp() - p.hp) else {
                 break;
             };
             p.hp += 1;

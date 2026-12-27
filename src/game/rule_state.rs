@@ -62,6 +62,12 @@ pub struct ActorRules {
     pub last_wall_step: Option<u64>,
     /// An alien, or something an alien shed (`alien_fighters`).
     pub alien: AlienState,
+    /// A conqueror's special parts: what they hold and count
+    /// (`conqueror_rules`).
+    pub conqueror: super::conqueror_rules::ConquerorState,
+    /// What its parts struck with lately while an oath bound it
+    /// (`conqueror_rules`).
+    pub sworn_strikes: Vec<super::conqueror_rules::SwornStrike>,
 }
 
 /// The game's rule state, for the floor or the run (`game.rules`).
@@ -96,4 +102,6 @@ pub struct WorldRules {
     /// Confluence: each room's element, in step with `Game::rooms`
     /// (`confluence`). Empty on other floors.
     pub room_elements: Vec<crate::element::Element>,
+    /// Where a conqueror's ship fires next (`bombardment`).
+    pub shelling: Option<super::bombardment::Shelling>,
 }

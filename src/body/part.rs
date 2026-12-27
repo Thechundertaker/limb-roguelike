@@ -81,6 +81,10 @@ pub struct Part {
     /// is the boss's, not the head's: a loose part has none (Chig).
     #[serde(default)]
     pub fortified: i32,
+    /// A conqueror's special part that ran out of HP: it stays at 0 for good
+    /// and its rule has turned on its owner (`Body::conqueror_part`).
+    #[serde(default)]
+    pub broken: bool,
     /// An alien part's name and effects as the player reads them
     /// (`Game::read_alien_parts`). Worked out again on loading.
     #[serde(skip)]
@@ -188,9 +192,11 @@ impl Part {
         !self.disabled && !self.numbed
     }
 
-    /// "disabled" or "numb", for a part that can't act.
+    /// "broken", "disabled" or "numb", for a part that can't act.
     pub fn off_word(&self) -> Option<&'static str> {
-        if self.disabled {
+        if self.broken {
+            Some("broken")
+        } else if self.disabled {
             Some("disabled")
         } else {
             self.numbed.then_some("numb")
@@ -241,6 +247,7 @@ impl Part {
             disabled: false,
             numbed: false,
             fortified: 0,
+            broken: false,
             read_as: None,
         }
         .with_template_steps()

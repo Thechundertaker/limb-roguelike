@@ -22,6 +22,8 @@ pub use alien::*;
 mod alien_core;
 mod alien_affixes;
 pub use alien_affixes::*;
+mod conqueror;
+pub use conqueror::*;
 mod part_prices;
 pub use part_prices::*;
 mod part;

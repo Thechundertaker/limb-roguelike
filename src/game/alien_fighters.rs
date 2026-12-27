@@ -6,7 +6,8 @@ use super::alien_sounds::Strange;
 use super::alien_speech::Remark;
 use super::*;
 use crate::alien_script::Weight;
-use crate::creatures::alien_builder::aliens_of_run;
+use crate::creatures::alien_builder::{aliens_of_run, Alien};
+use crate::creatures::conqueror_builder::Conqueror;
 use crate::names::Name;
 
 /// The map's letter for an alien, which nothing else uses.
@@ -44,6 +45,15 @@ impl Game {
     /// no such alien.
     pub fn add_alien(&mut self, which: usize, budget: f32, pos: (i32, i32)) -> Option<u32> {
         let alien = aliens_of_run(self.seed).into_iter().nth(which)?;
+        self.place_alien(&alien, budget, pos)
+    }
+
+    /// Put one of the run's conquerors on the tile `pos`, like `add_alien`.
+    pub fn add_conqueror(&mut self, who: Conqueror, budget: f32, pos: (i32, i32)) -> Option<u32> {
+        self.place_alien(&who.of_run(self.seed), budget, pos)
+    }
+
+    fn place_alien(&mut self, alien: &Alien, budget: f32, pos: (i32, i32)) -> Option<u32> {
         let (body, points) = alien.body(budget);
         let mut body = body.reissued(&mut self.ids);
         let tougher = points - body.total_points();

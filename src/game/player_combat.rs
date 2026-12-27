@@ -336,6 +336,7 @@ impl Game {
             .filter(|l| !l.starts_with("Holding ") && !l.starts_with("Has swallowed "))
             .collect();
         out.extend(self.player_holding_line());
+        out.extend(self.conqueror_lines());
         if !p.reactive.cocoon_spun {
             let auto = p.body.parts.iter().find_map(|part| {
                 cocoon_of(part)

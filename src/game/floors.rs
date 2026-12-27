@@ -492,6 +492,10 @@ impl Game {
             return;
         }
         self.tick_trails();
+        self.tick_shelling();
+        if self.state != RunState::Playing {
+            return;
+        }
         if self.arena || self.tutorial.is_some() {
             return;
         }

@@ -46,6 +46,7 @@ mod sim;
 mod test_util;
 mod ui;
 
+use creatures::conqueror_builder::Conqueror;
 use macroquad::prelude::*;
 use ui::scale::{draw_text, mouse_position, screen_height, screen_width};
 
@@ -335,8 +336,13 @@ fn pick_seed(typed: Option<u64>, flag: Option<u64>, last: Option<u64>) -> (u64, 
     }
 }
 
+/// What the prisoner of `--arena=prisoner` is worth: little, as the player has
+/// only just begun.
+const PRISONER_TRIAL: f32 = 60.0;
+
 /// A new game; `--arena=rat|cat|dog|beetle|hound|crab|ape` starts with only that creature,
-/// a few steps away, for quickly trying a fight.
+/// a few steps away, for quickly trying a fight. `--arena=prisoner` starts the
+/// run's condemned conqueror there.
 fn new_game(seed: u64) -> Game {
     let arena = std::env::args().skip(1).find_map(|a| a.strip_prefix("--arena=").map(str::to_string));
     // `--theme=flooded` gives every floor that theme, for trying it out.
@@ -352,6 +358,10 @@ fn new_game(seed: u64) -> Game {
             let me = game.player().pos;
             game.place_only_enemy(species, (me.0 + 3, me.1));
             game.message(format!("Arena: just you and {}.", game::floors::with_article(&name)));
+        } else if name == "prisoner" {
+            let me = game.player().pos;
+            game.actors.truncate(1);
+            game.add_conqueror(Conqueror::Prisoner, PRISONER_TRIAL, (me.0 + 3, me.1));
         }
     }
     game

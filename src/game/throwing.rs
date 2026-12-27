@@ -170,6 +170,9 @@ impl Game {
     /// `Action::Shoot`.
     pub(super) fn shoot(&mut self, shot: Shot, target: u32) -> Result<(), String> {
         let opt = self.shot_options().into_iter().find(|o| o.shot == shot).ok_or("You can't make that shot.")?;
+        if let Some(why) = self.oath_refusal(opt.attack.source) {
+            return Err(why);
+        }
         let chance = self.shot_chance(&opt.attack, target)?;
         let def = self.index_of(target).ok_or("Nothing there.")?;
         let def_name = self.actors[def].name();

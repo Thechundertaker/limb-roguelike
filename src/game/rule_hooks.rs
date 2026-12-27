@@ -44,6 +44,7 @@ pub(super) struct CutNotes {
 /// (`rules_before_strike`), handed back to `rules_after_strike`.
 pub(super) struct StrikeNotes {
     eye: Option<super::eye_for_an_eye::EyeNote>,
+    conqueror: super::conqueror_rules::ConquerorNote,
 }
 
 /// No aura of this kind reaches `who`.
@@ -96,15 +97,23 @@ impl Game {
     }
 
     /// What the rules need to know before a strike at the actor at `def`.
-    pub(super) fn rules_before_strike(&self, def: usize, atk: &Attack) -> StrikeNotes {
-        StrikeNotes { eye: self.eye_before(def, atk) }
+    pub(super) fn rules_before_strike(&self, att: usize, def: usize, atk: &Attack) -> StrikeNotes {
+        StrikeNotes { eye: self.eye_before(def, atk), conqueror: self.conqueror_before_strike(att, def, atk) }
     }
 
-    /// After every strike, by actor ids.
-    pub(super) fn rules_after_strike(&mut self, att_id: u32, def_id: u32, atk: &Attack, notes: StrikeNotes) {
+    /// After every strike, by actor ids. `dealt` is None for a miss.
+    pub(super) fn rules_after_strike(
+        &mut self,
+        att_id: u32,
+        def_id: u32,
+        atk: &Attack,
+        dealt: Option<i32>,
+        notes: StrikeNotes,
+    ) {
         self.brood_after_strike(att_id, def_id); // creature batch 2: burrow bonus spent, brood
         self.swell_after_strike(att_id, def_id); // creature batch 3 humanoids: swell
         self.eye_after(att_id, def_id, atk, notes.eye); // eye for an eye
+        self.conqueror_after_strike(att_id, def_id, dealt, notes.conqueror);
     }
 
     /// After a strike that dealt damage, by actor ids.
@@ -140,6 +149,7 @@ impl Game {
         self.tick_swell(idx); // creature batch 3 humanoids: swell
         self.tick_mending(idx); // mending
         self.call_star(idx); // starfall
+        self.tick_conqueror(idx); // last: it may kill
     }
 
     /// What the rules need to know about the body before `killer` takes `part` off.

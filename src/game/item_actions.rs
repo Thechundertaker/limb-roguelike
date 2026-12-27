@@ -17,7 +17,7 @@ impl Game {
                 return r;
             }
             if !self.bump(0, self.index_of(enemy).unwrap()) {
-                return Err("You have nothing to attack with.".to_string());
+                return Err(self.no_bump_reason());
             }
             return Ok(Some(self.swing_cost()));
         }
@@ -69,8 +69,10 @@ impl Game {
         if !self.attack_in_reach(0, def, attack) {
             return Err("That is out of reach.".to_string());
         }
-        if attack >= self.player().body.attacks().len() {
-            return Err("You no longer have that attack.".to_string());
+        let source = self.player().body.attacks().get(attack).map(|a| a.source);
+        let source = source.ok_or("You no longer have that attack.")?;
+        if let Some(why) = self.oath_refusal(source) {
+            return Err(why);
         }
         if aim.is_some_and(|id| self.actors[def].body.part(id).is_none()) {
             return Err("That part is gone.".to_string());

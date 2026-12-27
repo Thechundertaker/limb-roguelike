@@ -55,7 +55,7 @@ pub static ALIEN_PARTS: &[&PartDef] = &[
 ];
 
 /// Make a template an alien part.
-const fn alien(def: PartDef) -> PartDef {
+pub(super) const fn alien(def: PartDef) -> PartDef {
     PartDef { alien: Some(Share::Full), ..def }
 }
 
