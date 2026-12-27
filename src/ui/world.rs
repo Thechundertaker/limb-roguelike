@@ -22,9 +22,9 @@ const MIXED_PILE: Color = Color::new(0.65, 0.62, 0.9, 1.0);
 const THREAT_GREEN: Color = Color::new(0.3, 0.9, 0.3, 1.0);
 const THREAT_YELLOW: Color = Color::new(0.95, 0.9, 0.25, 1.0);
 const THREAT_RED: Color = Color::new(0.95, 0.25, 0.2, 1.0);
-/// The player's allies (brood young, a stitched horror): cyan, a little
-/// bluer than the open stairs.
-pub const ALLY_COLOR: Color = Color::new(0.3, 0.85, 1.0, 1.0);
+/// The player's allies (brood young, a stitched horror): a clear blue (Chig),
+/// well apart from the cyan of the open stairs. GUESS on the shade.
+pub const ALLY_COLOR: Color = Color::new(0.3, 0.5, 1.0, 1.0);
 /// A creature of Paradise that is still calm, or a prisoner in chains: no threat colour. GUESS.
 const CALM_COLOR: Color = Color::new(0.8, 0.74, 1.0, 1.0);
 

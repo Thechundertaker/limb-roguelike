@@ -1632,7 +1632,7 @@ only 10% of its points (guess), so it is rarely mutated at all.
 **On the map.** A generated creature shows its template's letter, as a
 capital when its body is size 4 or more and bold at size 5. Its colour is
 still its threat colour: its strength against yours when you entered the
-floor. Pointing at it shows its name, "Guardian: ..." or "Loner: hunts alone"
+floor. Your allies are blue instead (Chig), also in the sidebar. Pointing at it shows its name, "Guardian: ..." or "Loner: hunts alone"
 where that applies, and a "Mutated: ..." line with its three biggest
 changes ("+N more" for the rest).
 
