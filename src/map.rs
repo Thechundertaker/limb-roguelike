@@ -100,6 +100,9 @@ pub enum Tile {
     Camera,
     /// Machinery to hide behind in Freedom's hall: solid, like a pillar.
     Machine,
+    /// The one at the great window of the conquerors' bridge
+    /// (`game::open_war`).
+    Console,
     /// The glass the aliens watch Freedom through, all round the hall. The
     /// player doesn't see past it.
     Window,
@@ -201,7 +204,7 @@ impl Tile {
             Tile::StockedRack => '\u{b6}',
             Tile::Plate => '_',
             Tile::Camera => '\u{a9}',
-            Tile::Machine => '\u{d7}',
+            Tile::Machine | Tile::Console => '\u{d7}',
             Tile::Window => '#',
             // Threads that cross, and a low arch.
             Tile::Web => 'x',
@@ -248,6 +251,7 @@ impl Tile {
             Tile::Plate => "Glowing plate",
             Tile::Camera => "Camera",
             Tile::Machine => "Strange machine",
+            Tile::Console => "Console",
             Tile::Window => "Dark glass",
             Tile::Web => "Web",
             Tile::Tunnel => "Low tunnel",
@@ -294,6 +298,7 @@ impl Tile {
             | Tile::StockedRack
             | Tile::Camera
             | Tile::Machine
+            | Tile::Console
             | Tile::Window
             | Tile::Hedge
             | Tile::Coil => false,
@@ -341,6 +346,7 @@ impl Tile {
             | Tile::StockedRack
             | Tile::Camera
             | Tile::Machine
+            | Tile::Console
             | Tile::Window
             | Tile::Hedge
             | Tile::Coil => true,

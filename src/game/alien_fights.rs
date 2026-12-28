@@ -102,6 +102,15 @@ pub struct AlienFight {
     pub offer: Option<Offer>,
 }
 
+impl AlienFight {
+    /// Whoever `id` is has to die now before there is a way out.
+    pub(super) fn take_on(&mut self, id: u32) {
+        self.aliens = vec![id];
+        self.over = false;
+        self.seen = true;
+    }
+}
+
 impl Game {
     // ---- At the stairs ----
 
@@ -227,12 +236,19 @@ impl Game {
         self.refresh_grips();
         self.heal_player_fully();
         let was = std::mem::replace(&mut self.mute, false);
-        let who = if stop == Stop::FinalOffer { "The condemned one" } else { "The last of them" };
+        // The Sergeant only fights once the prisoner is dead.
+        let sergeant = stop == Stop::FinalOffer && self.alien_fights.last.prisoner_dead;
+        let who = match stop {
+            Stop::FinalOffer if sergeant => "The Sergeant",
+            Stop::FinalOffer => "The condemned one",
+            Stop::TheProof | Stop::Freedom => "The last of them",
+        };
         self.message(format!("{who} is dead, and every wound you have closes."));
         self.mute = was;
         match stop {
             Stop::TheProof => self.open_the_way_out(),
             Stop::Freedom => self.make_offer(Host::Bored),
+            Stop::FinalOffer if sergeant => self.bury_the_sergeant(),
             Stop::FinalOffer => self.meet_the_sergeant(),
         }
         self.update_fov();

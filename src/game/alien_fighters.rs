@@ -4,6 +4,7 @@
 
 use super::alien_sounds::Strange;
 use super::alien_speech::Remark;
+use super::final_offer::SERGEANT;
 use super::*;
 use crate::alien_script::Weight;
 use crate::creatures::alien_builder::{aliens_of_run, Alien};
@@ -106,7 +107,8 @@ impl Game {
         let reading = self.alien_reading();
         for i in 1..self.actors.len() {
             // The Sergeant is called that by everyone.
-            if let Some(name) = self.actors[i].rules.alien.own_name.filter(|_| !self.actors[i].at_ease()) {
+            let sergeant = self.actors[i].label == Some(SERGEANT);
+            if let Some(name) = self.actors[i].rules.alien.own_name.filter(|_| !sergeant) {
                 self.actors[i].label = Some(crate::mutate::intern(&reading.read(name, Weight::Light)));
             }
         }

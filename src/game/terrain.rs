@@ -367,6 +367,7 @@ impl Game {
             | Tile::Coil => return None,
             Tile::Camera => return self.camera_note(pos),
             Tile::Machine => "It hums to itself.".to_string(),
+            Tile::Console => self.console_note(),
             Tile::Window if self.theme == Theme::FinalOffer => {
                 "Stars behind it, and more ships than you can count.".to_string()
             }

@@ -442,8 +442,7 @@ impl Game {
         if matches!(way, Way::Stop(_)) {
             self.cue_own(Sound::Alien(alien_sounds::Strange::Hatch));
         }
-        let back = self.alien_fights.now.as_ref().is_some_and(|f| f.over);
-        let arrival = if back { "The bridge again. The Sergeant hasn't moved." } else { self.theme.arrival() };
+        let arrival = self.bridge_arrival().unwrap_or_else(|| self.theme.arrival());
         self.message(arrival.to_string());
         if let Some(line) = summons {
             self.message(line);

@@ -75,6 +75,8 @@ pub(super) fn build_bridge(rng: &mut Rng) -> Option<Layout> {
         for x in BESIDE_THE_WINDOW..r.w - BESIDE_THE_WINDOW {
             ring.map.set(r.x + x, r.y - 1, Tile::Window);
         }
+        // Behind whoever stands `by_the_window`.
+        ring.map.set(r.center().0, r.y - 1, Tile::Console);
     })
 }
 
@@ -161,6 +163,7 @@ mod tests {
             assert_eq!(chamber.map.tiles_of(Tile::Camera).len(), 5);
             let bridge = generate(Theme::FinalOffer, &mut Rng::new(seed));
             let (glass, consoles) = (bridge.map.tiles_of(Tile::Window).len(), bridge.map.tiles_of(Tile::Machine).len());
+            assert_eq!(bridge.map.tiles_of(Tile::Console).len(), 1);
             assert!(glass >= 20 && consoles >= 12, "seed {seed}: {glass} and {consoles}");
             let hall = generate(Theme::Freedom, &mut Rng::new(seed));
             assert!(hall.map.tiles_of(Tile::Machine).len() >= 12, "seed {seed}");

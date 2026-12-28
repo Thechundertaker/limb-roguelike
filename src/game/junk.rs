@@ -304,6 +304,9 @@ impl Game {
     /// under its skin where it died.
     pub(super) fn drop_chip(&mut self, idx: usize) {
         let Some(name) = self.actors[idx].rules.alien.own_name else { return };
+        if name == Conqueror::Sergeant.of_run(self.seed).name {
+            return; // he was no criminal
+        }
         let crimes = if name == Conqueror::Prisoner.of_run(self.seed).name {
             vec![crime_of_the_prisoner(self.seed)]
         } else {
