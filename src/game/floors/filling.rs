@@ -88,8 +88,24 @@ impl Game {
                 }
             }
         }
-        // Gear: one piece each in a third of the rooms.
-        // From floor 5 a unique may take one room's place (item generation).
+        self.place_gear();
+        if let (Theme::DragonHoard, Some(r)) = (self.theme, self.stairs_room) {
+            // Round the stairs, whose view shows it from the start.
+            for pos in self.middle_tiles(r, HOARD_GEAR) {
+                let g = self.random_gear();
+                self.floor_gear.push((pos, g));
+            }
+        }
+        self.scatter_rocks();
+        self.place_consumables();
+        self.place_islet_find();
+        self.place_treasures();
+        self.scatter_loose_limbs();
+    }
+
+    /// Gear: one piece each in a third of the rooms. From floor 5 a unique may
+    /// take one room's place (item generation).
+    pub(in crate::game) fn place_gear(&mut self) {
         let mut rooms = self.plain_rooms();
         let n = (self.rooms.len() / GEAR_ROOM_SHARE).max(1).min(rooms.len());
         let mut unique = self.maybe_unique();
@@ -103,18 +119,6 @@ impl Game {
             };
             self.floor_gear.push((pos, g));
         }
-        if let (Theme::DragonHoard, Some(r)) = (self.theme, self.stairs_room) {
-            // Round the stairs, whose view shows it from the start.
-            for pos in self.middle_tiles(r, HOARD_GEAR) {
-                let g = self.random_gear();
-                self.floor_gear.push((pos, g));
-            }
-        }
-        self.scatter_rocks();
-        self.place_consumables();
-        self.place_islet_find();
-        self.place_treasures();
-        self.scatter_loose_limbs();
     }
 
     /// Rocks: `ROCKS_PER_ROOM` in every room, each on a floor tile of its own
@@ -152,7 +156,7 @@ impl Game {
     /// the rooms (rounded up), then each other room with a
     /// `CONSUMABLE_EXTRA_CHANCE` chance; independent of gear. Never on
     /// the stairs or the tile the player arrives on. None in the arena.
-    pub(super) fn place_consumables(&mut self) {
+    pub(in crate::game) fn place_consumables(&mut self) {
         if self.arena {
             return;
         }
@@ -293,7 +297,7 @@ impl Game {
 
     /// Name a swarm guardian as a whole: its copies share "Grishak's pack". One
     /// alone is no pack and goes unnamed. `which` is as for `give_name`.
-    pub(super) fn name_pack(&mut self, ids: &[u32], which: u32) {
+    pub(in crate::game) fn name_pack(&mut self, ids: &[u32], which: u32) {
         let [first, _, ..] = ids else { return };
         let Some((given, voice)) = self.new_name(*first, which) else { return };
         let pack = crate::mutate::intern(&crate::names::pack_name(voice, given));

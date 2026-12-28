@@ -118,7 +118,7 @@ impl Game {
     /// always lead to a numbered floor, so two never come in a row (GUESS).
     pub fn next_stop(&self) -> Option<Stop> {
         let fights = &self.alien_fights;
-        if self.arena || self.tutorial.is_some() || fights.now.is_some() {
+        if self.arena || self.tutorial.is_some() || fights.now.is_some() || self.under_the_trial().is_some() {
             return None;
         }
         match Stop::FOR_PARTS.into_iter().zip(fights.been_to).find(|(_, been)| !been) {

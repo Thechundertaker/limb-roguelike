@@ -125,6 +125,52 @@ pub enum Tile {
     /// What the Coils have for walls: solid until the coils shift
     /// (`game::coils`).
     Coil,
+    /// A conveyor belt (Receiving): it carries whoever stands on it along
+    /// while its drive runs (`game::trial::belts`).
+    Belt(Heading),
+    /// A sealed crate (Receiving): solid until it opens.
+    Crate,
+    /// A strip of floor that something heavy comes down on (Mulch Works,
+    /// `game::trial::crushers`).
+    Crusher,
+    /// A way through the rock between two rooms (Mulch Works): only small
+    /// bodies fit, as in a `Tunnel`.
+    Filter,
+    /// What a floor under the trial runs on, and the same once it is stopped
+    /// (`game::trial`): solid.
+    MainMachine,
+    StoppedMachine,
+}
+
+/// Which way a belt runs.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
+pub enum Heading {
+    North,
+    East,
+    South,
+    West,
+}
+
+impl Heading {
+    pub const ALL: [Heading; 4] = [Heading::North, Heading::East, Heading::South, Heading::West];
+
+    pub fn step(self) -> (i32, i32) {
+        match self {
+            Heading::North => (0, -1),
+            Heading::East => (1, 0),
+            Heading::South => (0, 1),
+            Heading::West => (-1, 0),
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Heading::North => "up",
+            Heading::East => "to the right",
+            Heading::South => "down",
+            Heading::West => "to the left",
+        }
+    }
 }
 
 /// What a body can cross besides plain ground (`Body::moves`).
@@ -214,6 +260,12 @@ impl Tile {
             Tile::Cloud => '\u{ba}',
             Tile::Hedge => '#',
             Tile::Coil => '(',
+            // The map draws which way it runs on top.
+            Tile::Belt(_) => '=',
+            Tile::Crate => '\u{a4}',
+            Tile::Crusher => '\u{af}',
+            Tile::Filter => 'n',
+            Tile::MainMachine | Tile::StoppedMachine => '\u{d8}',
         }
     }
 
@@ -260,6 +312,12 @@ impl Tile {
             Tile::Cloud => "Cloud",
             Tile::Hedge => "Thorn hedge",
             Tile::Coil => "Wall of scales",
+            Tile::Belt(_) => "Conveyor belt",
+            Tile::Crate => "Sealed crate",
+            Tile::Crusher => "Crusher",
+            Tile::Filter => "Filter",
+            Tile::MainMachine => "Main machine",
+            Tile::StoppedMachine => "Stopped machine",
         }
     }
 
@@ -275,7 +333,7 @@ impl Tile {
     /// Whether it is a gap: not solid, but not for just any walker. Nothing
     /// stays lying on one.
     pub fn is_gap(self) -> bool {
-        matches!(self, Tile::Deep | Tile::Chasm | Tile::Tunnel)
+        matches!(self, Tile::Deep | Tile::Chasm | Tile::Tunnel | Tile::Filter)
     }
 
     /// Whether a body that moves like this can be on the tile.
@@ -301,7 +359,10 @@ impl Tile {
             | Tile::Console
             | Tile::Window
             | Tile::Hedge
-            | Tile::Coil => false,
+            | Tile::Coil
+            | Tile::Crate
+            | Tile::MainMachine
+            | Tile::StoppedMachine => false,
             Tile::Floor
             | Tile::Plate
             | Tile::Stairs
@@ -316,11 +377,13 @@ impl Tile {
             | Tile::Trampled
             | Tile::CellDoor
             | Tile::Cloud
+            | Tile::Belt(_)
+            | Tile::Crusher
             | Tile::Gate => true,
             Tile::Embers | Tile::Web => !moves.wary,
             Tile::Deep => moves.swims || moves.flies,
             Tile::Chasm => moves.flies,
-            Tile::Tunnel => moves.fits_tunnels,
+            Tile::Tunnel | Tile::Filter => moves.fits_tunnels,
         }
     }
 
@@ -349,7 +412,10 @@ impl Tile {
             | Tile::Console
             | Tile::Window
             | Tile::Hedge
-            | Tile::Coil => true,
+            | Tile::Coil
+            | Tile::Crate
+            | Tile::MainMachine
+            | Tile::StoppedMachine => true,
             Tile::Floor
             | Tile::Plate
             | Tile::Stairs
@@ -369,6 +435,9 @@ impl Tile {
             | Tile::Trampled
             | Tile::CellDoor
             | Tile::Cloud
+            | Tile::Belt(_)
+            | Tile::Crusher
+            | Tile::Filter
             | Tile::Gate => false,
         }
     }
@@ -376,7 +445,8 @@ impl Tile {
     /// Whether sight and shots pass over it.
     pub fn is_open(self) -> bool {
         self == Tile::Bars
-            || !self.is_solid() && !matches!(self, Tile::Plants | Tile::Cloud | Tile::Gate | Tile::Tunnel)
+            || !self.is_solid()
+                && !matches!(self, Tile::Plants | Tile::Cloud | Tile::Gate | Tile::Tunnel | Tile::Filter)
     }
 }
 

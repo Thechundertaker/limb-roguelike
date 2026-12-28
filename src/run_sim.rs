@@ -493,12 +493,13 @@ impl Bot<'_> {
 
     /// Off the tiles a boss is about to hit, keeping as near to it as can be.
     fn dodge(g: &Game) -> Option<Action> {
-        let marked = g.blow_marks().map_or_else(|| g.shelled_tiles(), |(_, tiles)| tiles);
+        let mut marked = g.blow_marks().map_or_else(|| g.shelled_tiles(), |(_, tiles)| tiles);
+        marked.extend(g.trial_marks());
         let me = g.player().pos;
         if !marked.contains(&me) {
             return None;
         }
-        let boss = g.boss.as_ref().and_then(|b| g.actor(b.id)).or_else(|| g.actors.get(1))?.pos;
+        let boss = g.boss.as_ref().and_then(|b| g.actor(b.id)).or_else(|| g.actors.get(1)).map_or(me, |a| a.pos);
         let to = |d: &(i32, i32)| (me.0 + d.0, me.1 + d.1);
         let safe = |d: &(i32, i32)| {
             let t = to(d);
@@ -758,6 +759,11 @@ impl Bot<'_> {
     }
 
     fn is_guardian_room(g: &Game, t: (i32, i32)) -> bool {
+        if g.under_the_trial().is_some() {
+            // Under the trial that is the machine's.
+            let r = g.rooms.iter().find(|r| r.contains(t));
+            return r.is_some_and(|r| g.map.tiles_of(Tile::MainMachine).iter().any(|m| r.distance_to(*m) <= 1));
+        }
         g.stairs_room.is_some_and(|r| g.rooms[r].contains(t))
     }
 }

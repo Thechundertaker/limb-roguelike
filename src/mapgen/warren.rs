@@ -21,14 +21,14 @@ pub(super) fn build(rng: &mut Rng) -> Option<Layout> {
     for r in 0..lay.rooms.len() {
         add_lumps(&mut lay, rng, r, &plain);
     }
-    let dug = add_tunnels(&mut lay, rng);
+    let dug = add_ways_for_the_small(&mut lay, rng, Tile::Tunnel);
     (dug > 0).then_some(lay)
 }
 
-/// A tunnel between two rooms, for each pair with rock to dig one through.
+/// A `way` of tiles between two rooms, for each pair with rock to dig one through.
 /// None into the stairs room, so the guardian fight stays as it was tuned,
 /// nor the dead ends kept plain. How many it dug.
-fn add_tunnels(lay: &mut Layout, rng: &mut Rng) -> usize {
+pub(super) fn add_ways_for_the_small(lay: &mut Layout, rng: &mut Rng, way: Tile) -> usize {
     let mut rooms = terrain_rooms(lay, rng);
     rooms.sort();
     let mut dug = 0;
@@ -41,7 +41,7 @@ fn add_tunnels(lay: &mut Layout, rng: &mut Rng) -> usize {
                 continue;
             }
             for t in &ways[rng.index(ways.len())] {
-                lay.map.set(t.0, t.1, Tile::Tunnel);
+                lay.map.set(t.0, t.1, way);
             }
             dug += 1;
         }

@@ -4,6 +4,9 @@
 //! the creatures. A new theme is a row in `themes!`, the match arms the
 //! compiler then asks for, and a file in `src/mapgen/`.
 
+mod trial;
+pub use trial::TrialFloor;
+
 use crate::creatures::families::families;
 use crate::creatures::roster::Group;
 use crate::game::Species;
@@ -27,6 +30,8 @@ macro_rules! themes {
             TheProof,
             Freedom,
             FinalOffer,
+            /// A floor under the trial (`TrialFloor`). Never rolled either.
+            Trial(TrialFloor),
         }
 
         impl Theme {
@@ -40,6 +45,7 @@ macro_rules! themes {
                     Theme::TheProof => "The proof",
                     Theme::Freedom => "Freedom",
                     Theme::FinalOffer => "Final offer",
+                    Theme::Trial(floor) => floor.name(),
                 }
             }
 
@@ -49,6 +55,7 @@ macro_rules! themes {
                     $(Theme::$theme => Set::$set,)*
                     Theme::Colosseum => Set::Boss,
                     Theme::TheProof | Theme::Freedom | Theme::FinalOffer => Set::Stop,
+                    Theme::Trial(_) => Set::Trial,
                 }
             }
         }
@@ -188,6 +195,8 @@ pub enum Set {
     Boss,
     /// A stop between two floors, for whoever wears enough alien parts (Chig).
     Stop,
+    /// The floors under the trial.
+    Trial,
 }
 
 impl Set {
@@ -275,7 +284,16 @@ impl Home {
 
 impl Theme {
     /// The themes that aren't in `ALL`.
-    pub const NEVER_ROLLED: [Theme; 4] = [Theme::Colosseum, Theme::TheProof, Theme::Freedom, Theme::FinalOffer];
+    pub const NEVER_ROLLED: [Theme; 4 + TrialFloor::ALL.len()] = {
+        let mut all = [Theme::Colosseum; 4 + TrialFloor::ALL.len()];
+        (all[1], all[2], all[3]) = (Theme::TheProof, Theme::Freedom, Theme::FinalOffer);
+        let mut i = 0;
+        while i < TrialFloor::ALL.len() {
+            all[4 + i] = Theme::Trial(TrialFloor::ALL[i]);
+            i += 1;
+        }
+        all
+    };
 
     /// The theme with this name, whatever its case, spaces and hyphens (the
     /// `--theme=` flag).
@@ -293,7 +311,7 @@ impl Theme {
             (_, Set::Mixed) => 2,
             (_, Set::Single | Set::Subtype) => 3,
             // The first boss is the first who can give alien parts.
-            (_, Set::Boss | Set::Stop) => crate::game::boss_floor::BOSS_FLOOR_EVERY,
+            (_, Set::Boss | Set::Stop | Set::Trial) => crate::game::boss_floor::BOSS_FLOOR_EVERY,
         }
     }
 
@@ -352,6 +370,7 @@ impl Theme {
             Theme::FinalOffer => {
                 "Final offer: the bridge of a warship. Nobody is watching. At the far end stands one of them, condemned."
             }
+            Theme::Trial(floor) => floor.arrival(),
         }
     }
 
@@ -398,6 +417,8 @@ impl Theme {
             Theme::TheProof => "White light comes up from below.",
             Theme::Freedom => "The steps are metal, and they hum.",
             Theme::FinalOffer => "The steps are swept clean. No one laughs.",
+            // No stairs ever offer these, so nobody reads it.
+            Theme::Trial(_) => "",
         }
     }
 
@@ -445,6 +466,7 @@ impl Theme {
             Theme::TheProof => "Something down there knows you.",
             Theme::Freedom => "They are waiting for you.",
             Theme::FinalOffer => "Someone else has asked for you.",
+            Theme::Trial(_) => "",
         }
     }
 
@@ -463,7 +485,12 @@ impl Theme {
     /// is happy with these pairs), and floors of its own.
     pub fn home(self) -> Home {
         match self {
-            Theme::Halls | Theme::Colosseum | Theme::TheProof | Theme::Freedom | Theme::FinalOffer => Home::Anyone,
+            Theme::Halls
+            | Theme::Colosseum
+            | Theme::TheProof
+            | Theme::Freedom
+            | Theme::FinalOffer
+            | Theme::Trial(_) => Home::Anyone,
             Theme::Flooded => Home::Half([Group::Serpent, Group::Mundane], Some(AtHome::Swimmers)),
             Theme::Rifts => Home::Half([Group::MythicBeast, Group::Dinosaur], Some(AtHome::Fliers)),
             Theme::Crypts => Home::Half([Group::Undead, Group::Celestial], None),
@@ -666,7 +693,7 @@ mod tests {
                 Set::Mixed => matches!(t.home(), Home::Anyone | Home::Half(..)),
                 Set::Single => matches!(t.home(), Home::Only(_)),
                 Set::Subtype => matches!(t.home(), Home::Kin(..)),
-                Set::Boss | Set::Stop => false,
+                Set::Boss | Set::Stop | Set::Trial => false,
             };
             assert!(fits, "{}", t.name());
         }

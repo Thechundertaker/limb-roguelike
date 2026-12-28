@@ -316,7 +316,7 @@ fn ground(tile: Tile, theme: Theme) -> Ground {
         Tile::Embers => Ground::Embers,
         Tile::Tar => Ground::Tar,
         Tile::Glass => Ground::Glass,
-        Tile::Tunnel => Ground::Tunnel,
+        Tile::Tunnel | Tile::Filter => Ground::Tunnel,
         _ if theme == Theme::Warren => Ground::Earth,
         _ => Ground::Stone,
     }

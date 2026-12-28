@@ -23,6 +23,7 @@ fn theme_of(way: Way) -> Theme {
         Way::Floor(theme) => theme,
         Way::Boss(_) => Theme::Colosseum,
         Way::Stop(stop) => stop.theme(),
+        Way::Trial(floor) => Theme::Trial(floor),
     }
 }
 

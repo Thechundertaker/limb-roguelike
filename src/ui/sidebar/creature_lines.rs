@@ -166,6 +166,7 @@ pub(super) fn stairs_notes(state: Option<StairsState>, on_stairs: bool) -> Vec<S
             vec![format!("Stairs sealed: {n} seal{} left", s(n)), format!("sealed: {n} left"), format!("sealed {n}")]
         }
         Some(StairsState::Boss) => vec!["Stairs shut: kill the boss".to_string(), "shut: boss".to_string()],
+        Some(StairsState::Machine(what)) => vec![format!("Stairs shut: stop the {what}"), "shut: machine".to_string()],
         Some(StairsState::Open) if on_stairs => vec!["Stairs open: > descends".to_string(), "> descends".to_string()],
         Some(StairsState::Open) => vec!["Stairs open".to_string(), "open".to_string()],
     }
@@ -184,6 +185,7 @@ pub(super) fn stairs_hover_text(state: Option<StairsState>) -> String {
         Some(StairsState::Sealed(1)) => "Sealed: 1 seal left".to_string(),
         Some(StairsState::Sealed(n)) => format!("Sealed: {n} seals left"),
         Some(StairsState::Boss) => "Shut until the boss is dead".to_string(),
+        Some(StairsState::Machine(what)) => format!("Shut while the {what} runs"),
         _ => "Open: stand here and press >".to_string(),
     }
 }
@@ -610,6 +612,9 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
     }
     if game.shelled_tiles().contains(&pos) {
         out.push(Line::new(crate::game::bombardment::SHELLING_WARNING, ENEMY_COLOR));
+    }
+    if game.trial_marks().contains(&pos) {
+        out.push(Line::new(game.trial_warning(), ENEMY_COLOR));
     }
     // What lies there: as it is now in view, as last seen out of view.
     let mulch: u32 = game.known_mulch().into_iter().filter(|(p, _)| *p == pos).map(|(_, n)| n).sum();
