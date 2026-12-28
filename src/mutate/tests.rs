@@ -491,11 +491,6 @@ fn templates_come_from_the_cached_points() {
             }
         }
     }
-    // When no species reaches the smallest share of a budget, the dearest one
-    // stands in. The budget follows the roster, so new creatures don't move it.
-    let dearest = Species::ALL.iter().map(|s| species_points(*s)).fold(0.0, f32::max);
-    let budget = dearest / TEMPLATE_MIN_SHARE + 1.0;
-    assert_eq!(species_points(pick_template(budget, Home::Anyone, &mut rng)), dearest);
 }
 
 /// Put one copy in the arena next to a player who cannot die and
@@ -542,5 +537,19 @@ fn slow_generated_creatures_survive_200_turns_of_fighting() {
         let k =
             generate(s, Role::Loner, species_points(s) * if i % 2 == 0 { 1.3 } else { 2.5 }, &mut Rng::new(i as u64));
         fight(&k, i as u64, 60);
+    }
+}
+
+#[test]
+fn a_budget_beyond_every_species_still_picks_from_many() {
+    let strongest = Species::ALL.iter().map(|s| species_points(*s)).fold(0.0, f32::max);
+    let mut rng = Rng::new(1);
+    for budget in [strongest * 3.0, strongest * 10.0] {
+        for home in [Home::Anyone, Home::Only(crate::creatures::roster::Group::Undead)] {
+            let mut picked: Vec<Species> = (0..200).map(|_| pick_template(budget, home, &mut rng)).collect();
+            picked.sort_by_key(|s| s.name());
+            picked.dedup();
+            assert!(picked.len() >= 5, "{budget}: {picked:?}");
+        }
     }
 }

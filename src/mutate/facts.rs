@@ -356,8 +356,9 @@ pub fn species_points(species: Species) -> f32 {
 }
 
 /// A random template for a budget: any species worth 30% to 100% of it
-/// (Chig) that `home` takes. If none fits, the closest one below (GUESS),
-/// or the cheapest species if even that is over budget. A `Home::Half`
+/// (Chig) that `home` takes; on deep floors, where that is more than any is
+/// worth, any near the strongest. If none fits, the closest one below
+/// (GUESS), or the cheapest species if even that is over budget. A `Home::Half`
 /// picks from its two groups, the ones at home in its terrain more often,
 /// and among everyone if none of them fits; a `Home::Kin` likewise falls
 /// back on its wider group.
@@ -365,13 +366,14 @@ pub fn pick_template(budget: f32, home: Home, rng: &mut Rng) -> Species {
     // Brood young (spiderlings, hatchlings) only come from a parent.
     let mut all: Vec<&SpeciesFacts> =
         facts().species.iter().filter(|f| !crate::creatures::young::is_young(f.species)).collect();
-    let fits = |f: &&&SpeciesFacts| f.points >= TEMPLATE_MIN_SHARE * budget && f.points <= budget;
+    if let Home::Only(group) = home {
+        all.retain(|f| f.species.group() == group);
+    }
+    let strongest = all.iter().map(|f| f.points).fold(0.0, f32::max);
+    let least = (TEMPLATE_MIN_SHARE * budget).min(DEEP_MIN_SHARE * strongest);
+    let fits = |f: &&&SpeciesFacts| f.points >= least && f.points <= budget;
     let some = match home {
-        Home::Anyone => Vec::new(),
-        Home::Only(group) => {
-            all.retain(|f| f.species.group() == group);
-            Vec::new()
-        }
+        Home::Anyone | Home::Only(_) => Vec::new(),
         Home::Half(groups, at_home) => all
             .iter()
             .filter(fits)
@@ -398,6 +400,9 @@ pub fn pick_template(budget: f32, home: Home, rng: &mut Rng) -> Species {
 
 /// A template is worth at least this share of its type's budget (Chig).
 pub const TEMPLATE_MIN_SHARE: f32 = 0.3;
+/// Where the budget is too big for that, this share of the strongest species'
+/// worth is enough: one species would be all there is otherwise. GUESS.
+const DEEP_MIN_SHARE: f32 = 0.75;
 
 // ---- Mutation ----
 
