@@ -3,10 +3,14 @@
 
 use crate::game::boss_floor::Way;
 use crate::game::cues::Sound;
+use crate::game::floor_ui::StairsState;
 use crate::game::trial::belts::{BELT_EVERY, CRATE_EVERY, CRATE_NEAR};
 use crate::game::trial::cold_stores::{STOCK, THAW_TURNS};
 use crate::game::trial::crushers::CRUSH_EVERY;
+use crate::game::trial::gallery::{CAMERA_REST, CAMERA_SIGHT};
+use crate::game::trial::guardian_works::{PARTS_MOST, PART_EVERY};
 use crate::game::trial::megaforge::FORGE_EVERY;
+use crate::game::trial::odds_room::{odds_at, ODDS};
 use crate::game::trial::power_plant::{BOLT_EVERY, OUTAGE_DARK};
 use crate::game::trial::set_shop::{Scene, SCENE_TURNS, SCENE_WARNING};
 use crate::game::trial::MACHINE_WORK;
@@ -14,7 +18,7 @@ use crate::game::{Action, Game, RunState, Source, Species};
 use crate::map::{distance, Heading, Moves, Tile};
 use crate::mapgen::walk_distances_by;
 use crate::mutate::Role;
-use crate::test_util::{logged, par_seeds, sturdy, sturdy_player};
+use crate::test_util::{index, logged, par_seeds, sturdy, sturdy_player, tough};
 use crate::theme::{Theme, TrialFloor};
 
 const DEPTH: u32 = 26;
@@ -32,6 +36,12 @@ fn alone_on(floor: TrialFloor, seed: u64) -> Game {
     let mut g = on(floor, seed);
     g.actors.truncate(1);
     g
+}
+
+/// The plain tiles of a room that nobody stands on.
+fn plain_tiles(g: &Game, room: usize) -> Vec<(i32, i32)> {
+    let plain = |t: &(i32, i32)| g.map.tile(t.0, t.1) == Tile::Floor && g.actor_at(*t).is_none();
+    g.rooms[room].tiles().into_iter().filter(plain).collect()
 }
 
 fn machines(g: &Game) -> Vec<(i32, i32)> {
@@ -570,4 +580,188 @@ fn each_generator_ends_the_lightning_and_the_light_of_its_own_rooms() {
             assert!(hit.iter().all(|t| g.room_at(*t).is_none_or(|r| feeds[r] != all[0])), "seed {seed}");
         }
     }
+}
+
+/// Guardian Works, where the player can see the guardian from the press.
+fn at_the_press(seed: u64) -> (Game, u32) {
+    let mut g = on(TrialFloor::GuardianWorks, seed);
+    let id = g.rules.trial.floor.unfinished.expect("a guardian on the line").id;
+    g.actors.retain(|a| a.is_player() || a.id == id);
+    // It stays where it is, and both live as long as the test needs.
+    let at = index(&g, id);
+    tough(&mut g, at);
+    g.actors[at].energy = -1_000_000;
+    let post = g.actors[at].pos;
+    let room = g.room_at(post).unwrap();
+    let mut near: Vec<(i32, i32)> = plain_tiles(&g, room).into_iter().filter(|t| distance(*t, post) >= 4).collect();
+    near.sort_by_key(|t| distance(*t, post));
+    g.actors[0].pos = near[0];
+    g.update_fov();
+    assert!(g.sees(0, post), "seed {seed}");
+    (g, id)
+}
+
+fn parts_of(g: &Game, id: u32) -> usize {
+    g.actors[index(g, id)].body.parts.len()
+}
+
+#[test]
+fn the_seal_press_adds_parts_until_it_is_stopped() {
+    let (mut g, id) = at_the_press(2);
+    let first = parts_of(&g, id);
+    for _ in 0..PART_EVERY * (PARTS_MOST + 3) {
+        g.press_tick();
+    }
+    assert_eq!(parts_of(&g, id), first + PARTS_MOST as usize, "it stops at the most");
+    let body = &g.actors[index(&g, id)].body;
+    assert!(body.parts[first..].iter().all(|p| p.acceptance == 1.0 && p.hp == p.max_hp()));
+
+    let (mut g, id) = at_the_press(2);
+    stop_machines_unseen(&mut g);
+    for _ in 0..PART_EVERY * 3 {
+        g.press_tick();
+    }
+    assert_eq!(parts_of(&g, id), first);
+}
+
+#[test]
+fn the_guardian_gains_nothing_before_the_player_sees_it() {
+    let (mut g, id) = at_the_press(3);
+    let first = parts_of(&g, id);
+    g.actors[0].pos = g.arrival;
+    g.update_fov();
+    for _ in 0..PART_EVERY * 3 {
+        g.press_tick();
+    }
+    assert_eq!(parts_of(&g, id), first);
+}
+
+#[test]
+fn the_unfinished_guardian_has_to_die_too() {
+    let (mut g, id) = at_the_press(4);
+    g.actors[0].pos = g.stairs.unwrap();
+    stop_machines_unseen(&mut g);
+    assert!(g.running_machine().is_none() && !g.stairs_open());
+    assert_eq!(g.stairs_state(), Some(StairsState::Guardian));
+    assert!(!g.player_act(Action::Descend));
+    assert!(logged(&g, "until the unfinished guardian is dead"));
+    g.actors.retain(|a| a.id != id);
+    g.press_tick();
+    assert!(g.stairs_open() && logged(&g, "guardian is dead. The stairs are open."));
+}
+
+#[test]
+fn rooms_fill_as_the_player_comes_in_until_the_engine_stops() {
+    let mut g = on(TrialFloor::OddsRoom, 5);
+    let settled = g.rules.trial.floor.settled.clone();
+    let fresh: Vec<usize> = (0..g.rooms.len()).filter(|r| !settled.contains(r)).collect();
+    assert!(fresh.len() >= 2 && settled.len() >= 2);
+    let count =
+        |g: &Game, room: usize| g.actors.iter().filter(|a| !a.is_player() && g.room_at(a.pos) == Some(room)).count();
+    let step_in = |g: &mut Game, room: usize| {
+        g.actors.truncate(1);
+        g.actors[0].pos = plain_tiles(g, room)[0];
+        g.update_fov();
+        g.odds_tick();
+    };
+    step_in(&mut g, fresh[0]);
+    assert!(count(&g, fresh[0]) > 0 && logged(&g, "The room fills."));
+    let me = g.actors[0].pos;
+    assert!(g.actors[1..].iter().all(|a| distance(a.pos, me) >= 4));
+    // Once each.
+    step_in(&mut g, fresh[0]);
+    assert_eq!(count(&g, fresh[0]), 0);
+    step_in(&mut g, settled[0]);
+    assert_eq!(count(&g, settled[0]), 0);
+    stop_machines_unseen(&mut g);
+    step_in(&mut g, fresh[1]);
+    assert_eq!(count(&g, fresh[1]), 0);
+}
+
+#[test]
+fn the_odds_follow_the_players_health_between_bounds() {
+    assert_eq!(odds_at(1.0), ODDS.1);
+    assert_eq!(odds_at(0.05), ODDS.0);
+    assert!(odds_at(0.5) > ODDS.0 && odds_at(0.5) < odds_at(0.8));
+}
+
+/// The Gallery with the player alone before a camera that sees them.
+fn before_a_camera(seed: u64) -> Game {
+    let mut g = alone_on(TrialFloor::Gallery, seed);
+    let cameras = g.map.tiles_of(Tile::Camera);
+    let spot = cameras.iter().find_map(|c| {
+        let near = |t: &(i32, i32)| distance(*t, *c) <= CAMERA_SIGHT && g.map.line_of_sight(*t, *c);
+        (0..g.rooms.len()).flat_map(|r| plain_tiles(&g, r)).find(near)
+    });
+    g.actors[0].pos = spot.expect("every camera looks into a room");
+    g.update_fov();
+    g
+}
+
+fn guards(g: &Game) -> usize {
+    g.actors.iter().filter(|a| a.name() == "camera guard").count()
+}
+
+#[test]
+fn a_camera_calls_one_guard_and_then_rests() {
+    let mut g = before_a_camera(1);
+    g.cameras_tick();
+    let first = guards(&g);
+    assert!(first == 1 && logged(&g, "a guard is told"));
+    assert!(g.actors.iter().any(|a| a.name() == "camera guard" && a.rules.alarmed > 0));
+    // Another camera may see them as well, but not the same one again.
+    let cameras = g.map.tiles_of(Tile::Camera).len();
+    for _ in 0..10 {
+        g.cameras_tick();
+    }
+    assert!(guards(&g) <= cameras);
+    let before = guards(&g);
+    g.actors.truncate(1);
+    g.floor_turns += CAMERA_REST;
+    g.cameras_tick();
+    assert_eq!(guards(&g), 1, "it looks again after a rest (there were {before})");
+}
+
+#[test]
+fn cameras_see_nothing_once_the_desk_is_stopped() {
+    let mut g = before_a_camera(1);
+    stop_machines_unseen(&mut g);
+    g.cameras_tick();
+    assert_eq!(guards(&g), 0);
+}
+
+#[test]
+fn those_who_watch_run_and_leave_nothing_alien_behind() {
+    let mut g = (0..20)
+        .map(|seed| on(TrialFloor::Gallery, seed))
+        .find(|g| g.actors.iter().any(|a| a.rules.watcher))
+        .expect("somebody watches");
+    let at = g.actors.iter().position(|a| a.rules.watcher).unwrap();
+    let id = g.actors[at].id;
+    g.actors.retain(|a| a.is_player() || a.id == id);
+    assert_eq!(g.actors[1].name(), "bored watcher");
+    let home = g.actors[1].pos;
+    let room = g.room_at(home).unwrap();
+    g.actors[0].pos =
+        plain_tiles(&g, room).into_iter().find(|t| distance(*t, home) == 2 && g.map.line_of_sight(*t, home)).unwrap();
+    g.update_fov();
+    let away = |g: &Game| g.actor(id).map_or(99, |a| distance(a.pos, g.player().pos));
+    wait(&mut g, 4);
+    assert!(away(&g) > 2, "it runs");
+    let i = index(&g, id);
+    g.actors[i].energy = -1_000_000;
+    for p in g.actors[i].body.parts.iter_mut() {
+        p.hp = 1;
+    }
+    let at = g.actors[i].pos;
+    g.floor_gear.clear();
+    let side = crate::game::DIRECTIONS.into_iter().find(|d| g.map.is_walkable(at.0 - d.0, at.1 - d.1)).unwrap();
+    for _ in 0..200 {
+        if g.actor(id).is_some() {
+            g.actors[0].pos = (at.0 - side.0, at.1 - side.1);
+            g.player_act(Action::Move(side.0, side.1));
+        }
+    }
+    assert!(g.actor(id).is_none(), "{:?}", g.log.last());
+    assert!(g.items_at(at).iter().all(|p| !p.is_alien()) && g.floor_gear.is_empty());
 }

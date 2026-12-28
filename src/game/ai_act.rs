@@ -167,6 +167,10 @@ impl Game {
         if let Some(p) = self.t3ai_plan(idx) {
             return p;
         }
+        // The Gallery: one who only watches runs.
+        if let Some(p) = self.watcher_plan(idx) {
+            return p;
+        }
         // Hive, Paradise: called by an alarm, it goes for the player.
         if let Some(p) = self.alarm_plan(idx) {
             return p;

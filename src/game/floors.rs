@@ -145,7 +145,11 @@ impl Game {
 
     /// Whether nothing on this floor keeps its stairs shut.
     pub fn stairs_open(&self) -> bool {
-        self.seals() == 0 && !self.boss_lives() && !self.aliens_live() && !self.machine_runs()
+        self.seals() == 0
+            && !self.boss_lives()
+            && !self.aliens_live()
+            && !self.machine_runs()
+            && !self.unfinished_guardian_lives()
     }
 
     /// `enter_floor_as` with the first way on offer (floor 1: Halls), or
@@ -368,6 +372,9 @@ impl Game {
         }
         if let Some(what) = self.running_machine() {
             return Err(format!("The stairs stay shut while the {what} runs."));
+        }
+        if self.unfinished_guardian_lives() {
+            return Err("The stairs stay shut until the unfinished guardian is dead.".to_string());
         }
         if let Some(t) = &mut self.tutorial {
             // Its last step: there is no floor below.

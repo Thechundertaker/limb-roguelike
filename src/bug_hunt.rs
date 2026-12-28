@@ -333,7 +333,11 @@ fn floor_problems(g: &Game) -> Vec<String> {
         let quiet =
             g.special.iter().any(|s| s.room == i && matches!(s.kind, SpecialKind::Shrine | SpecialKind::GraftRoom));
         // Some of its creatures come later.
-        let quiet = quiet || matches!(g.under_the_trial(), Some(TrialFloor::Receiving | TrialFloor::ColdStores));
+        let quiet = quiet
+            || matches!(
+                g.under_the_trial(),
+                Some(TrialFloor::Receiving | TrialFloor::ColdStores | TrialFloor::OddsRoom)
+            );
         if !someone && !quiet && g.boss.is_none() && Some(i) != g.arrival_room {
             bad.push(format!("nobody lives in room {i}"));
         }

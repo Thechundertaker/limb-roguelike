@@ -281,7 +281,7 @@ impl Game {
 
     /// A strong creature by this floor's measure: the best of
     /// `STRONG_ROLLS` worth at most the loner's budget.
-    fn strong_species(&mut self) -> Species {
+    pub(super) fn strong_species(&mut self) -> Species {
         let loner = budgets(self.depth).2;
         let rolls: Vec<Species> =
             (0..STRONG_ROLLS).map(|_| mutate::pick_template(loner, Home::Anyone, &mut self.rng)).collect();

@@ -13,7 +13,10 @@
 pub mod belts;
 pub mod cold_stores;
 pub mod crushers;
+pub mod gallery;
+pub mod guardian_works;
 pub mod megaforge;
+pub mod odds_room;
 pub mod power_plant;
 pub mod set_shop;
 
@@ -21,6 +24,8 @@ use super::boss_gimmicks::marks::Blow;
 use super::floors::{roll_guardian, roll_kinds, GuardianPlan};
 use super::*;
 use crate::creatures::trial_machines::TrialMachine;
+use crate::map::Moves;
+use crate::mapgen::walk_distances_by;
 use crate::theme::TrialFloor;
 
 /// Turns of work it takes to stop a main machine.
@@ -29,6 +34,10 @@ pub const MACHINE_WORK: u32 = 3;
 /// Percent of the groups that are sweepers, and how many those are.
 const SWEEPER_ROOMS: i32 = 20;
 const SWEEPERS: usize = 2;
+/// How far off a machine starts that is sent after the player, in steps, and
+/// how long it looks for them.
+const SENT_FAR: i32 = 10;
+const SENT_LOOKS: u32 = 150;
 
 /// What the floors under the trial remember.
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -54,6 +63,12 @@ pub struct FloorState {
     pub(crate) scenes: Vec<set_shop::Scene>,
     /// Power Plant: which generator feeds each room.
     pub(crate) feeds: power_plant::Feeds,
+    /// Guardian Works: the guardian on the line, until it is dead.
+    pub(crate) unfinished: Option<guardian_works::Unfinished>,
+    /// Odds Room: the rooms whose odds are set.
+    pub(crate) settled: Vec<usize>,
+    /// Gallery: cameras that called somebody, and until which turn they rest.
+    cameras: Vec<((i32, i32), u64)>,
 }
 
 impl TrialFloor {
@@ -63,9 +78,17 @@ impl TrialFloor {
         match self {
             // The rest come in crates.
             TrialFloor::Receiving => 60,
+            // They come once the player does.
+            TrialFloor::OddsRoom => 0,
+            // Guards come as well.
+            TrialFloor::Gallery => 35,
             // Porters come as well.
             TrialFloor::ColdStores => 70,
-            TrialFloor::Megaforge | TrialFloor::MulchWorks | TrialFloor::SetShop | TrialFloor::PowerPlant => 100,
+            TrialFloor::Megaforge
+            | TrialFloor::MulchWorks
+            | TrialFloor::SetShop
+            | TrialFloor::PowerPlant
+            | TrialFloor::GuardianWorks => 100,
         }
     }
 }
@@ -110,11 +133,19 @@ impl Game {
             if self.rng.percent(floor.crowd()) {
                 self.spawn_room_group(r);
             }
+            if floor == TrialFloor::Gallery {
+                self.seat_watchers(r);
+            }
         }
         // One of them is guarded by more than a usual group.
         let guarded = at_machine.get(self.rng.index(at_machine.len().max(1))).copied();
+        if floor == TrialFloor::OddsRoom {
+            self.open_book(&at_machine);
+        }
         for r in at_machine {
-            if Some(r) == guarded {
+            if floor == TrialFloor::GuardianWorks {
+                self.start_guardian(r);
+            } else if Some(r) == guarded {
                 self.guard_machine(r);
             } else {
                 self.spawn_room_group(r);
@@ -128,7 +159,11 @@ impl Game {
             TrialFloor::ColdStores => self.stock_shelves(),
             TrialFloor::SetShop => self.set_scenes(),
             TrialFloor::PowerPlant => self.wire_rooms(),
-            TrialFloor::Megaforge | TrialFloor::MulchWorks => {}
+            TrialFloor::Megaforge
+            | TrialFloor::MulchWorks
+            | TrialFloor::GuardianWorks
+            | TrialFloor::OddsRoom
+            | TrialFloor::Gallery => {}
         }
     }
 
@@ -173,6 +208,37 @@ impl Game {
         }
     }
 
+    /// One of the machines sets off after the player from somewhere out of
+    /// their sight. False if there is no such place.
+    fn send_machine(&mut self, machine: TrialMachine) -> bool {
+        let me = self.actors[0].pos;
+        let steps = walk_distances_by(&self.map, Moves::ON_FOOT, me);
+        let far = |t: &(i32, i32)| self.map.index(*t).and_then(|i| steps[i]).filter(|_| !self.in_view(*t));
+        let mut from: Vec<((i32, i32), i32)> = (0..self.rooms.len())
+            .flat_map(|r| self.floor_tiles(r).collect::<Vec<_>>())
+            .filter(|t| !self.occupied(*t))
+            .filter_map(|t| far(&t).map(|d| (t, d)))
+            .collect();
+        if from.iter().any(|(_, d)| *d >= SENT_FAR) {
+            from.retain(|(_, d)| *d >= SENT_FAR);
+        }
+        from.sort_by_key(|(t, d)| (*d, *t));
+        // One of the nearest of those.
+        from.truncate(20);
+        if from.is_empty() {
+            return false;
+        }
+        let (at, _) = from[self.rng.index(from.len())];
+        let budget = floors::budgets(self.depth).1;
+        let kind = machine.kind(Role::Medium, budget, &mut self.rng);
+        let id = self.spawn_kind(&kind, at, self.room_at(at));
+        if let Some(a) = self.actors.iter_mut().find(|a| a.id == id) {
+            a.mind.fixed = Some(Temperament::Aggressive);
+            a.rules.alarmed = SENT_LOOKS;
+        }
+        true
+    }
+
     // ---- The machine ----
 
     /// The floor's main machine, while it runs (or any of them does).
@@ -215,8 +281,12 @@ impl Game {
             if floor == TrialFloor::Megaforge {
                 self.cool_channels();
             }
-            self.message(format!("{} The stairs are open.", floor.standstill()));
-            self.cue_own(Sound::Place(Place::StairsOpen));
+            if self.unfinished_guardian_lives() {
+                self.message(format!("{} The stairs open when it is dead.", floor.standstill()));
+            } else {
+                self.message(format!("{} The stairs are open.", floor.standstill()));
+                self.cue_own(Sound::Place(Place::StairsOpen));
+            }
         }
         true
     }
@@ -233,6 +303,9 @@ impl Game {
             TrialFloor::MulchWorks => self.crushers_tick(),
             TrialFloor::SetShop => self.scenes_tick(),
             TrialFloor::PowerPlant => self.bolts_tick(),
+            TrialFloor::GuardianWorks => self.press_tick(),
+            TrialFloor::OddsRoom => self.odds_tick(),
+            TrialFloor::Gallery => self.cameras_tick(),
         }
     }
 
@@ -297,6 +370,12 @@ impl Game {
                 self.bolts_wait()
             ),
             Tile::Chute | Tile::PowerCoil => "It is still.".to_string(),
+            Tile::MainMachine if self.under_the_trial() == Some(TrialFloor::GuardianWorks) => format!(
+                "The {what}: from when you see the guardian, it gains a part every {} turns, {} at most. Walk into it to stop it: {} of work.",
+                guardian_works::PART_EVERY,
+                guardian_works::PARTS_MOST,
+                turns_text(MACHINE_WORK)
+            ),
             Tile::MainMachine if self.under_the_trial() == Some(TrialFloor::SetShop) => format!(
                 "The {what}: every room changes in {}. Walk into it to stop it: {} of work.",
                 turns_text(self.scene_wait() as u32),
