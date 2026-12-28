@@ -166,6 +166,9 @@ pub(super) fn stairs_notes(state: Option<StairsState>, on_stairs: bool) -> Vec<S
             vec![format!("Stairs sealed: {n} seal{} left", s(n)), format!("sealed: {n} left"), format!("sealed {n}")]
         }
         Some(StairsState::Boss) => vec!["Stairs shut: kill the boss".to_string(), "shut: boss".to_string()],
+        Some(StairsState::Guardian) => {
+            vec!["Stairs shut: kill the guardian".to_string(), "shut: guardian".to_string()]
+        }
         Some(StairsState::Machine(what)) => vec![format!("Stairs shut: stop the {what}"), "shut: machine".to_string()],
         Some(StairsState::Open) if on_stairs => vec!["Stairs open: > descends".to_string(), "> descends".to_string()],
         Some(StairsState::Open) => vec!["Stairs open".to_string(), "open".to_string()],
@@ -185,6 +188,7 @@ pub(super) fn stairs_hover_text(state: Option<StairsState>) -> String {
         Some(StairsState::Sealed(1)) => "Sealed: 1 seal left".to_string(),
         Some(StairsState::Sealed(n)) => format!("Sealed: {n} seals left"),
         Some(StairsState::Boss) => "Shut until the boss is dead".to_string(),
+        Some(StairsState::Guardian) => "Shut until the unfinished guardian is dead".to_string(),
         Some(StairsState::Machine(what)) => format!("Shut while the {what} runs"),
         _ => "Open: stand here and press >".to_string(),
     }
@@ -544,6 +548,9 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
             );
             if a.allied() {
                 out.push(Line::new("Your ally. Bump to swap places.", super::super::world::ALLY_COLOR));
+            }
+            if a.rules.watcher {
+                out.push(Line::new("It only watches, and runs from you.", DIM_TEXT));
             }
             // Guardian or loner, and what mutation changed.
             out.extend(kind_lines(a, width));

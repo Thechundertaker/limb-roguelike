@@ -12,7 +12,7 @@ use crate::creatures::conqueror_builder::Conqueror;
 use crate::names::Name;
 
 /// The map's letter for an alien, which nothing else uses.
-const ALIEN_GLYPH: char = '&';
+pub(super) const ALIEN_GLYPH: char = '&';
 /// The fewest and the most pieces of gear an alien has. GUESS.
 const ALIEN_GEAR: (i32, i32) = (2, 3);
 /// Quality steps above the floor's rolls for its gear. GUESS.

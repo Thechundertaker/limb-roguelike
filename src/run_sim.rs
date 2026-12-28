@@ -445,9 +445,11 @@ impl Bot<'_> {
         v.into_iter().map(|x| x.1).collect()
     }
 
-    /// Given up on for now.
+    /// Given up on for now, or one that would only run from it.
     fn let_go(&self, g: &Game, id: u32) -> bool {
-        self.chase.get(&id).is_some_and(|c| g.player_turns < c.1)
+        let me = g.player().pos;
+        g.actor(id).is_some_and(|a| a.rules.watcher && distance(a.pos, me) > 1)
+            || self.chase.get(&id).is_some_and(|c| g.player_turns < c.1)
     }
 
     fn choose(&mut self, g: &mut Game) -> Action {

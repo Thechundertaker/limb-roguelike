@@ -38,6 +38,8 @@ pub struct ActorRules {
     /// Hive: turns it still comes for the player, called by an alarm
     /// (`hive`).
     pub alarmed: u32,
+    /// Gallery: it only watches, and runs from the player (`trial::gallery`).
+    pub watcher: bool,
     /// Workshop: it stands still until something wakes it (`statues`).
     pub statue: bool,
     /// Aerie: it waits over a chasm until it sees someone (`aerie`).

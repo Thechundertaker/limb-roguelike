@@ -5,17 +5,11 @@
 
 use super::super::*;
 use crate::creatures::trial_machines::TrialMachine;
-use crate::map::Moves;
-use crate::mapgen::walk_distances_by;
 
 /// Parts on a new floor.
 pub const STOCK: usize = 10;
 /// Turns from the cooling plant's end until what is left has rotted.
 pub const THAW_TURNS: u32 = 50;
-/// How far off a porter starts at least, in steps, and how long it looks for
-/// the player.
-const PORTER_FAR: i32 = 10;
-const PORTER_LOOKS: u32 = 150;
 
 impl Game {
     /// Lay the stock out, each part on the floor beside a shelf.
@@ -44,39 +38,12 @@ impl Game {
         self.rules.trial.floor.stock = here;
         // What a creature took or the floor destroyed is nobody's fault.
         for _ in gone.iter().filter(|(_, at)| distance(*at, me) <= 1) {
-            self.send_porter();
+            if self.send_machine(TrialMachine::Porter) {
+                let line = "A bell rings somewhere, and heavy feet set off. Somebody wants that back.";
+                self.message(line.to_string());
+                self.cue_own(Sound::Place(Place::Alarm));
+            }
         }
-    }
-
-    /// A porter comes from somewhere out of the player's sight.
-    fn send_porter(&mut self) {
-        let me = self.actors[0].pos;
-        let steps = walk_distances_by(&self.map, Moves::ON_FOOT, me);
-        let far = |t: &(i32, i32)| self.map.index(*t).and_then(|i| steps[i]).filter(|_| !self.in_view(*t));
-        let mut from: Vec<((i32, i32), i32)> = (0..self.rooms.len())
-            .flat_map(|r| self.floor_tiles(r).collect::<Vec<_>>())
-            .filter(|t| !self.occupied(*t))
-            .filter_map(|t| far(&t).map(|d| (t, d)))
-            .collect();
-        if from.iter().any(|(_, d)| *d >= PORTER_FAR) {
-            from.retain(|(_, d)| *d >= PORTER_FAR);
-        }
-        from.sort_by_key(|(t, d)| (*d, *t));
-        // One of the nearest of those.
-        from.truncate(20);
-        if from.is_empty() {
-            return;
-        }
-        let (at, _) = from[self.rng.index(from.len())];
-        let budget = floors::budgets(self.depth).1;
-        let kind = TrialMachine::Porter.kind(Role::Medium, budget, &mut self.rng);
-        let id = self.spawn_kind(&kind, at, self.room_at(at));
-        if let Some(a) = self.actors.iter_mut().find(|a| a.id == id) {
-            a.mind.fixed = Some(Temperament::Aggressive);
-            a.rules.alarmed = PORTER_LOOKS;
-        }
-        self.message("A bell rings somewhere, and heavy feet set off. Somebody wants that back.".to_string());
-        self.cue_own(Sound::Place(Place::Alarm));
     }
 
     /// The stock lies in the warm now.

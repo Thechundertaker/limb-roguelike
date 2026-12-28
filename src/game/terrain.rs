@@ -365,7 +365,7 @@ impl Game {
             | Tile::CellDoor
             | Tile::Hedge
             | Tile::Coil => return None,
-            Tile::Camera => return self.camera_note(pos),
+            Tile::Camera => return self.gallery_camera_note().or_else(|| self.camera_note(pos)),
             Tile::Machine => "It hums to itself.".to_string(),
             Tile::Console => self.console_note(),
             tile @ (Tile::Belt(_)

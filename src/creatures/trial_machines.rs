@@ -17,16 +17,19 @@ pub enum TrialMachine {
     Porter,
     /// Low, on wheels, with brooms where others have fists.
     Sweeper,
+    /// An eye on two legs, with a sword: it comes when a camera calls.
+    CameraGuard,
 }
 
 impl TrialMachine {
     #[cfg(test)]
-    pub const ALL: [TrialMachine; 2] = [TrialMachine::Porter, TrialMachine::Sweeper];
+    pub const ALL: [TrialMachine; 3] = [TrialMachine::Porter, TrialMachine::Sweeper, TrialMachine::CameraGuard];
 
     pub fn name(self) -> &'static str {
         match self {
             TrialMachine::Porter => "porter",
             TrialMachine::Sweeper => "sweeper",
+            TrialMachine::CameraGuard => "camera guard",
         }
     }
 
@@ -35,6 +38,7 @@ impl TrialMachine {
         match self {
             TrialMachine::Porter => Species::BrassAutomaton,
             TrialMachine::Sweeper => Species::AnimatedBroom,
+            TrialMachine::CameraGuard => Species::ClockworkKnight,
         }
     }
 
@@ -50,6 +54,13 @@ impl TrialMachine {
                 &BRASS_AUTOMATON_TORSO,
                 &[arm, arm, arm, arm, leg, leg],
                 &[(&BRASS_PLATING, 1)],
+            ),
+            TrialMachine::CameraGuard => assemble(
+                ids,
+                &BRASS_AUTOMATON_HEAD,
+                &TIN_SOLDIER_BODY,
+                &[(&KNIGHT_ARM, Some(&KNIGHT_SWORD_HAND), Upper), arm, leg, leg],
+                &[(&BRAZEN_EYES, 0)],
             ),
             TrialMachine::Sweeper => assemble(
                 ids,

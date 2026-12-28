@@ -5,8 +5,11 @@ use super::*;
 use crate::theme::TrialFloor;
 
 mod cold_stores;
+mod gallery;
+mod guardian_works;
 mod megaforge;
 mod mulch_works;
+mod odds_room;
 mod power_plant;
 mod receiving;
 mod set_shop;
@@ -22,6 +25,9 @@ pub(super) fn builder(floor: TrialFloor) -> fn(&mut Rng) -> Option<Layout> {
         TrialFloor::MulchWorks => mulch_works::build,
         TrialFloor::SetShop => set_shop::build,
         TrialFloor::PowerPlant => power_plant::build,
+        TrialFloor::GuardianWorks => guardian_works::build,
+        TrialFloor::OddsRoom => odds_room::build,
+        TrialFloor::Gallery => gallery::build,
     }
 }
 

@@ -14,20 +14,29 @@ pub enum TrialFloor {
     Megaforge,
     /// Strips of floor crush what is on them, on a steady beat.
     MulchWorks,
+    /// A guardian that gains parts until the press stops.
+    GuardianWorks,
     /// Every room is changed into a piece of another floor again and again.
     SetShop,
     /// Lightning jumps between coils on a beat, until its generators stop.
     PowerPlant,
+    /// The healthier the player, the stronger what each room holds.
+    OddsRoom,
+    /// Those who watch, and cameras that call guards.
+    Gallery,
 }
 
 impl TrialFloor {
-    pub const ALL: [TrialFloor; 6] = [
+    pub const ALL: [TrialFloor; 9] = [
         TrialFloor::Receiving,
         TrialFloor::ColdStores,
         TrialFloor::Megaforge,
         TrialFloor::MulchWorks,
+        TrialFloor::GuardianWorks,
         TrialFloor::SetShop,
         TrialFloor::PowerPlant,
+        TrialFloor::OddsRoom,
+        TrialFloor::Gallery,
     ];
 
     /// The floor its stairs lead to.
@@ -43,7 +52,10 @@ impl TrialFloor {
             TrialFloor::Megaforge => "Megaforge",
             TrialFloor::MulchWorks => "Mulch Works",
             TrialFloor::SetShop => "Set Shop",
+            TrialFloor::GuardianWorks => "Guardian Works",
             TrialFloor::PowerPlant => "Power Plant",
+            TrialFloor::OddsRoom => "Odds Room",
+            TrialFloor::Gallery => "Gallery",
         }
     }
 
@@ -61,6 +73,11 @@ impl TrialFloor {
                 "Mulch Works: grinders and filters. Strips of the floor come down on a steady beat."
             }
             TrialFloor::SetShop => "The Set Shop: caves, crypts and jungles stand about in pieces, on ropes and rails.",
+            TrialFloor::GuardianWorks => {
+                "Guardian Works: here they are put together, and sealed. One is still on the line."
+            }
+            TrialFloor::OddsRoom => "The Odds Room: counters on every wall, and all of them are about you.",
+            TrialFloor::Gallery => "The Gallery: rows of seats behind dark glass, and they are taken.",
             TrialFloor::PowerPlant => "The Power Plant: three generators, and lightning between rows of tall coils.",
         }
     }
@@ -73,7 +90,10 @@ impl TrialFloor {
             TrialFloor::Megaforge => "great hammer",
             TrialFloor::MulchWorks => "main grinder",
             TrialFloor::SetShop => "scene changer",
+            TrialFloor::GuardianWorks => "seal press",
             TrialFloor::PowerPlant => "generator",
+            TrialFloor::OddsRoom => "odds engine",
+            TrialFloor::Gallery => "broadcast desk",
         }
     }
 
@@ -85,6 +105,9 @@ impl TrialFloor {
             TrialFloor::Megaforge => "The line stands still, and the channels go dull.",
             TrialFloor::MulchWorks => "The crushers stay up.",
             TrialFloor::SetShop => "The scenes stay as they are.",
+            TrialFloor::GuardianWorks => "It will gain no more parts.",
+            TrialFloor::OddsRoom => "The counters stand at nothing.",
+            TrialFloor::Gallery => "Every camera hangs its head.",
             TrialFloor::PowerPlant => "It is dark, and quiet.",
         }
     }
