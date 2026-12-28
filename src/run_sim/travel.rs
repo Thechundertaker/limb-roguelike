@@ -183,7 +183,7 @@ impl Bot<'_> {
             let mut guardians: Vec<(i32, (i32, i32))> = g
                 .actors
                 .iter()
-                .filter(|a| a.body.has_seal() || g.is_floor_boss(a.id))
+                .filter(|a| a.body.has_seal() || g.is_floor_boss(a.id) || g.is_unfinished_guardian(a.id))
                 .map(|a| (distance(me, a.pos), a.pos))
                 .collect();
             guardians.sort();

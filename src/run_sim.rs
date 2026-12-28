@@ -16,6 +16,7 @@ mod bosses;
 mod building;
 mod feeding;
 mod travel;
+mod trial;
 
 use crate::body::{self, Body, Category, LimbPos, PartId};
 use crate::consumables::{Item, PotionKind};
@@ -238,6 +239,8 @@ struct Bot<'a> {
     quarry: Option<(u32, (i32, i32))>,
     /// Blows in a row at one creature and its health at the first.
     blows: (u32, u32, i32),
+    /// The same for its shots.
+    shots: (u32, u32, i32),
     fails: u32,
     kills: u32,
     /// Steps taken into nooks and creatures let go since the last kill.
@@ -248,6 +251,7 @@ struct Bot<'a> {
     /// Growth was weighed: not again before there is this much mulch, or
     /// this turn has come.
     weighed: Option<(u32, u64)>,
+    tried_grafts: building::TriedGrafts,
     /// What it is walking for, for `RUN_TRACE`.
     why: &'static str,
     /// Looks at the game after every action of the bot's (`bug_hunt`).
@@ -270,12 +274,14 @@ impl Bot<'_> {
             goal: None,
             quarry: None,
             blows: (0, 0, 0),
+            shots: (0, 0, 0),
             fails: 0,
             kills: 0,
             nooks: 0,
             beaten: false,
             dropped: 0,
             weighed: None,
+            tried_grafts: Default::default(),
             why: "",
             watch: None,
         }
@@ -595,7 +601,7 @@ impl Bot<'_> {
             for id in &next {
                 self.chase.remove(id);
             }
-            let hp = |id: &u32| g.actor(*id).map_or(0, |a| a.body.parts.iter().map(|p| p.hp).sum::<i32>());
+            let hp = |id: &u32| Self::hp_of(g, *id);
             let foe = *next.iter().min_by_key(|id| hp(id))?;
             // Neither can hurt the other: walk away after a while.
             if self.blows.0 != foe || hp(&foe) < self.blows.2 {
@@ -612,7 +618,7 @@ impl Bot<'_> {
         }
         // Something to throw or shoot.
         let target = hunters[0];
-        if let Some(a) = self.shot(g, target) {
+        if let Some(a) = self.shot(g, target).filter(|_| self.shots_do_harm(g, target)) {
             return Some(a);
         }
         let shooters =
@@ -640,6 +646,21 @@ impl Bot<'_> {
             return Some(Action::Move(step.0, step.1));
         }
         None
+    }
+
+    fn hp_of(g: &Game, id: u32) -> i32 {
+        g.actor(id).map_or(0, |a| a.body.parts.iter().map(|p| p.hp).sum())
+    }
+
+    /// Count a shot at `target`: false once ten in a row did nothing, and it is
+    /// better to go there.
+    fn shots_do_harm(&mut self, g: &Game, target: u32) -> bool {
+        let hp = Self::hp_of(g, target);
+        if self.shots.0 != target || hp < self.shots.2 {
+            self.shots = (target, 0, hp);
+        }
+        self.shots.1 += 1;
+        self.shots.1 <= 10
     }
 
     /// The best shot or throw at `target`, if it is worth a turn. Held

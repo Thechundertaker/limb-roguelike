@@ -56,12 +56,21 @@ pub const CORE_ENDINGS: [Ending; 4] = [
     },
 ];
 
+/// How often the copy closes all its wounds, as the player does with mulch,
+/// and how hurt its trunk or a head has to be for it. GUESS: without, none
+/// of the bots that got there lost to it (`run_sim::trial`).
+const MENDS: u32 = 3;
+const MENDS_BELOW: f32 = 0.5;
+const IT_MENDS: &str = "The double spreads mulch over its wounds, the way you do, and they close.";
+
 /// The copy, while it lives.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Copy {
     id: u32,
     /// What it wears and holds, by id: it goes as the copy does.
     gear: Vec<PartId>,
+    /// How often it can still close its wounds.
+    mends: u32,
 }
 
 impl Game {
@@ -94,7 +103,7 @@ impl Game {
             // A mimic's body: it comes as the player, not as something to pick up.
             a.rules.b2.disguise = None;
         }
-        self.rules.trial.floor.copy = Some(Copy { id, gear });
+        self.rules.trial.floor.copy = Some(Copy { id, gear, mends: MENDS });
     }
 
     /// Whether the core still has somebody to send.
@@ -118,6 +127,24 @@ impl Game {
         if self.index_of(copy.id).is_none() && !rises {
             self.rules.trial.floor.copy = None;
             self.make_offer(Host::Core);
+        }
+        self.copy_mends(copy);
+    }
+
+    /// The copy looks after itself before what keeps it alive gives out.
+    fn copy_mends(&mut self, copy: Copy) {
+        let Some(idx) = self.index_of(copy.id).filter(|_| copy.mends > 0) else { return };
+        let vital = |p: &&body::Part| matches!(p.category(), Category::Head | Category::Structural);
+        let low = |p: &body::Part| (p.hp as f32) < p.max_hp() as f32 * MENDS_BELOW;
+        if !self.actors[idx].body.parts.iter().filter(vital).any(low) {
+            return;
+        }
+        let body = &mut self.actors[idx].body;
+        body.parts.iter_mut().for_each(|p| p.hp = p.max_hp());
+        body.refresh_disabled();
+        self.rules.trial.floor.copy = Some(Copy { mends: copy.mends - 1, ..copy });
+        if self.player_sees(self.actors[idx].pos) {
+            self.message(IT_MENDS.to_string());
         }
     }
 

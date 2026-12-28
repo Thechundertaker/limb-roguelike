@@ -177,6 +177,9 @@ impl Game {
             // Back at the Sergeant's.
             self.lay_stairs(stairs);
             self.post_sergeant();
+            if self.alien_fights.last.sergeant_dead {
+                self.open_the_ship();
+            }
         }
     }
 

@@ -2,7 +2,8 @@
 //! they lead to, with what each is like and who lives there, or above a boss
 //! floor the two bosses, with what each is and its element. Where the aliens
 //! wait below (`game::alien_fights`) there is only that one way. The Sergeant's
-//! summons (`game::final_offer`) adds the way back to him. A digit, a
+//! summons (`game::final_offer`) adds the way back to him, and the compass
+//! (`game::ship`) one of its own. A digit, a
 //! click, or Up / Down and Enter picks one; Esc stays, at no cost. A boss
 //! leads to a second page: how far to feed its floor (`game::feeding`), and
 //! Esc there goes back to the bosses. What is not shown: special rooms, loot
@@ -22,7 +23,7 @@ use crate::game::{Action, Game, Way};
 use crate::input::{is_key_pressed, is_mouse_button_pressed};
 use crate::theme::Theme;
 
-const W: f32 = 610.0;
+const W: f32 = 632.0;
 /// The page about feeding says more.
 const FEED_W: f32 = 740.0;
 const LINE_H: f32 = 24.0;
@@ -31,7 +32,7 @@ const ROW_H: f32 = LINE_H * 2.0 + 10.0;
 const TEXT_SIZE: f32 = 20.0;
 const PAD: f32 = 18.0;
 /// Column of what a floor or a boss is like, from the panel's left edge.
-const COL_TEXT: f32 = 200.0;
+const COL_TEXT: f32 = 222.0;
 const FEED_COL_TEXT: f32 = 270.0;
 
 /// What picking a row does.
@@ -75,6 +76,15 @@ impl Row {
             ("His stairs lead on to the floor below.".to_string(), DIM_TEXT),
         ];
         Row { next: Next::Go(Way::Stop(Stop::FinalOffer)), name: "The Sergeant".to_string(), lines }
+    }
+
+    /// Following the compass (`game::ship`), which says no more than that.
+    fn compass(way: Way) -> Row {
+        let lines = [
+            ("The needle holds still, pointing down.".to_string(), TEXT_COLOR),
+            ("There is no way back up.".to_string(), DIM_TEXT),
+        ];
+        Row { next: Next::Go(way), name: "Follow the compass".to_string(), lines }
     }
 
     fn boss(which: usize, boss: &Boss) -> Row {
@@ -143,7 +153,8 @@ impl StairsMenu {
         };
         let title = if bosses.is_some() { "A boss waits below" } else { "The stairs split" };
         let back = game.summons_works_here().then(Row::summons);
-        StairsMenu::with(title, ways.into_iter().filter_map(row).chain(back).collect(), game)
+        let under = game.compass_way().map(Row::compass);
+        StairsMenu::with(title, ways.into_iter().filter_map(row).chain(back).chain(under).collect(), game)
     }
 
     /// The menu where the stairs lead to the aliens only.
@@ -342,6 +353,22 @@ mod tests {
             g.alien_fights.last.summons = false;
             assert_eq!(picked(&mut StairsMenu::new(two, &g), digit(3)), None);
         }
+    }
+
+    #[test]
+    fn the_compass_adds_a_way_where_a_boss_has_died() {
+        let mut g = Game::new(1);
+        g.alien_fights.last.compass = true;
+        g.enter_floor_as(5, Way::Boss(0));
+        let two = g.ways_below().expect("a choice");
+        assert_eq!(StairsMenu::new(two, &g).rows.len(), 2, "its boss lives");
+        let boss = g.boss.as_ref().expect("a boss floor").id;
+        g.test_kill(boss, "you");
+        g.rules.rl3.risers.clear();
+        g.player_act(Action::Wait);
+        let under = g.compass_way();
+        assert!(under.is_some());
+        assert_eq!(picked(&mut StairsMenu::new(two, &g), digit(3)), under);
     }
 
     /// The menu above the first boss floor, with `mulch` to spend.

@@ -266,6 +266,9 @@ needs a name no other part has, and must be in its folder's parts list.
   --nocapture` plays floors 5 to 10 unfed and fed to each level (about 20
   minutes a player; `FEED_LEVELS`, `RUN_STYLES`; `docs/balance/feeding.md`).
   Players 8 and 9 wear every alien part and go for the ending.
+- Machine floors: `RUN_STYLES=0 RUN_N=96 cargo test --release sim_trial --
+  --ignored --nocapture` plays all of them one after the other with bodies
+  from floor 25 (seconds once `BOSS_POOL` holds that floor, else long).
 - Aliens: `RUN_STYLES=0 ALIEN_FLOORS=5 cargo test --release sim_aliens --
   --ignored --nocapture` plays both alien fights with the whole-run bot's
   bodies (seconds once `BOSS_POOL` holds that floor; `docs/balance/aliens.md`).
@@ -334,7 +337,7 @@ the review that wrote them; they are listed under what they test.
 | The run's two conquerors, what their special parts do | `mod tests` in `src/creatures/aliens/conqueror_builder.rs` and `src/game/conqueror_rules/tests.rs` |
 | The two alien fights: what brings them on, the stairs, the fight, cameras and speech | `alien_fight_tests.rs`, `src/mapgen/alien_places.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Final offer: what brings it on, the prisoner and its chip, the Sergeant, his offers and summons | `final_offer_tests.rs`, `src/game/junk.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
-| The bridge afterwards, more endings | `open_war_tests.rs` |
+| The bridge afterwards, more endings | `open_war_tests.rs`, `ship_tests.rs`, `src/mapgen/ship.rs` (`mod tests`) |
 | The trial's machine floors: the way through, main machines, each floor's own rule | `trial_tests.rs`, `src/mapgen/trial.rs`, `src/creatures/trial_machines.rs` (`mod tests`) |
 | The last machine floor and its endings, the cutscenes | `core_tests.rs`, `src/ui/cutscene/pictures.rs` (`mod tests`) |
 | The aliens' offer after Freedom, the four endings, a victory in the scores | `ending_tests.rs`, `src/ui/ending.rs`, `src/scores.rs` (`mod tests`) |

@@ -39,7 +39,7 @@ const ALIENS_APART: i32 = 4;
 /// The proof.
 pub(super) fn build_chamber(rng: &mut Rng) -> Option<Layout> {
     let (w, h) = (rng.range(CHAMBER_WIDTH.0, CHAMBER_WIDTH.1), rng.range(CHAMBER_HEIGHT.0, CHAMBER_HEIGHT.1));
-    one_room(Shape::Rect, w, h, rng, |ring| {
+    one_room(Shape::Rect, w, h, GLASS_RIM, rng, |ring| {
         let r = *ring.room;
         for (x, y) in PILLARS_AT {
             ring.put_solid((r.x + r.w * x / 100, r.y + r.h * y / 100), Tile::Wall);
@@ -54,7 +54,7 @@ pub(super) fn build_chamber(rng: &mut Rng) -> Option<Layout> {
 /// Freedom.
 pub(super) fn build_saucer(rng: &mut Rng) -> Option<Layout> {
     let (w, h) = (rng.range(SAUCER_WIDTH.0, SAUCER_WIDTH.1), rng.range(SAUCER_HEIGHT.0, SAUCER_HEIGHT.1));
-    one_room(Shape::Circle, w, h, rng, |ring| {
+    one_room(Shape::Circle, w, h, GLASS_RIM, rng, |ring| {
         for (n, share) in MACHINES {
             ring.circle(n, share, Tile::Machine);
         }
@@ -65,7 +65,7 @@ pub(super) fn build_saucer(rng: &mut Rng) -> Option<Layout> {
 /// Final offer: consoles in two rows, and one great window along the upper wall.
 pub(super) fn build_bridge(rng: &mut Rng) -> Option<Layout> {
     let (w, h) = (rng.range(BRIDGE_WIDTH.0, BRIDGE_WIDTH.1), rng.range(BRIDGE_HEIGHT.0, BRIDGE_HEIGHT.1));
-    one_room(Shape::Rect, w, h, rng, |ring| {
+    one_room(Shape::Rect, w, h, ship::RIM, rng, |ring| {
         let r = *ring.room;
         for row in CONSOLE_ROWS {
             for x in (BRIDGE_ENDS..r.w - BRIDGE_ENDS).step_by(CONSOLES_APART) {
@@ -87,12 +87,22 @@ pub fn by_the_window(room: &Room, free: impl Fn(&(i32, i32)) -> bool) -> Option<
     room.tiles().into_iter().filter(free).min_by_key(off)
 }
 
-/// A place that is one room: the player arrives at one end of it, and the
+/// Tiles of rock round a place. Cameras and glass stand in it: nothing can be
+/// set on a map's edge.
+pub(super) const GLASS_RIM: i32 = 2;
+
+/// A place that is one room, with `rim` tiles of rock round it: the player arrives at one end of it, and the
 /// stairs will open in the middle.
-pub(super) fn one_room(shape: Shape, w: i32, h: i32, rng: &mut Rng, dress: impl FnOnce(&mut Ring)) -> Option<Layout> {
+pub(super) fn one_room(
+    shape: Shape,
+    w: i32,
+    h: i32,
+    rim: i32,
+    rng: &mut Rng,
+    dress: impl FnOnce(&mut Ring),
+) -> Option<Layout> {
     let mut rooms = vec![shaped_room(shape, 1, 1, w, h)];
-    // Cameras and glass stand where the rock is: nothing can be set on a map's edge.
-    let mut map = dig_rooms_within(&mut rooms, 2);
+    let mut map = dig_rooms_within(&mut rooms, rim);
     let room = &mut rooms[0];
     let stairs = room.center();
     let x = if rng.percent(50) { room.x + FROM_THE_END } else { room.x + room.w - 1 - FROM_THE_END };

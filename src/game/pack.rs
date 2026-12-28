@@ -51,6 +51,10 @@ impl Game {
             }
             GearSource::Floor(i) => {
                 let idx = nth_at(&self.floor_gear, self.player().pos, i).ok_or("That isn't here.")?;
+                if self.floor_gear[idx].1.is_compass() {
+                    // Only `pick_up` shows what it is.
+                    return Err("It won't do as a weapon.".to_string());
+                }
                 Ok(self.floor_gear.remove(idx).1)
             }
         }

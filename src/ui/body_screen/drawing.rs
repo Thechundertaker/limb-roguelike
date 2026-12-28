@@ -2,7 +2,7 @@
 
 use super::super::world::ALLY_COLOR;
 use super::*;
-use crate::game::final_offer::{SUMMONS, SUMMONS_TEXT};
+use crate::game::ship::Keepsake;
 
 /// What the sections of the body screen share for one frame.
 struct Shown<'a> {
@@ -124,7 +124,7 @@ impl BodyScreen {
                 // Using one costs `USE_COST`, one turn.
                 (format!("{verb} {}: {}", l.name(&game.lore), turns(TURN)), consumable_ui::use_hint(c, self.picking))
             }
-            (Some((_, Loose::Summons)), _) => (String::new(), "On open stairs press > to use it. It takes no room."),
+            (Some((_, Loose::Keepsake(k))), _) => (String::new(), k.use_hint()),
             (Some(_), _) => (hint, "Click it again (or press its letter) to graft / compare."),
             (None, _) => (hint, detail),
         };
@@ -221,8 +221,8 @@ impl BodyScreen {
                 ];
                 draw_lines(&lines, stats_y, PART_STATS_ROWS);
             }
-            (Some((_, Loose::Summons)), _) => {
-                let lines: Vec<Line> = vec![SUMMONS_TEXT.split_inclusive(' ').map(|w| chunk(w, TEXT_COLOR)).collect()];
+            (Some((_, Loose::Keepsake(k))), _) => {
+                let lines: Vec<Line> = vec![k.text().split_inclusive(' ').map(|w| chunk(w, TEXT_COLOR)).collect()];
                 draw_lines(&lines, stats_y, PART_STATS_ROWS);
             }
             // Item generation: a digit picked one of the part's gear: its
@@ -564,8 +564,9 @@ fn draw_loose_item(game: &Game, item: Loose, base: f32, name_w: f32, text_right:
             text_at(&name, RIGHT_X + COL_R_NAME, base, consumable_ui::consumable_color(game, c));
             clip_at(consumable_ui::kind_word(c), RIGHT_X + COL_R_MULCH, base, DIM_TEXT);
         }
-        Loose::Summons => {
-            clip_at(SUMMONS, RIGHT_X + COL_R_NAME, base, ALLY_COLOR);
+        Loose::Keepsake(k) => {
+            let color = if k == Keepsake::Summons { ALLY_COLOR } else { TEXT_COLOR };
+            clip_at(k.name(), RIGHT_X + COL_R_NAME, base, color);
         }
         Loose::Part { part, .. } => {
             // Armour stays on a part that comes off a body.

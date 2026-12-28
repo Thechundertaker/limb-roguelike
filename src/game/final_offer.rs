@@ -13,9 +13,11 @@ use super::boss_floor::Phase;
 use super::endings::Host;
 use super::feeding::MAX_FED;
 use super::floors::guardian_budgets;
+use super::ship::Keepsake;
 use super::*;
 use crate::creatures::conqueror_builder::Conqueror;
 use crate::mapgen::alien_places::{by_the_window, far_side};
+use crate::mapgen::ship::Cabin;
 
 /// Bosses in a row, on floors fed to the full, that bring it on (Chig).
 const FED_BOSSES: u32 = 2;
@@ -24,12 +26,6 @@ const FED_BOSSES: u32 = 2;
 pub const SERGEANT_BUDGET: f32 = 4.0;
 /// What the Sergeant is called, whatever the player's mind.
 pub(super) const SERGEANT: &str = "Sergeant";
-
-/// The item that leads back to the Sergeant. Its name and text are always in
-/// plain words (Chig). It is no `Gear`: it takes no room, and nothing can
-/// throw, drop, steal or destroy it.
-pub const SUMMONS: &str = "the Sergeant's summons";
-pub const SUMMONS_TEXT: &str = "The Sergeant's summons. Use it on open stairs to go back to him.";
 
 /// How far the run is with the conquerors.
 #[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -47,6 +43,10 @@ pub struct FinalOffer {
     pub summons: bool,
     /// He is dead, and his bridge stands empty.
     pub sergeant_dead: bool,
+    /// The rooms of his ship the player has looked into, and whether they carry
+    /// what lay there (`ship`).
+    pub cabins_seen: [bool; Cabin::ALL.len()],
+    pub compass: bool,
 }
 
 impl Actor {
@@ -197,6 +197,7 @@ impl Game {
     /// the console he stood at is free (`open_war`).
     pub(super) fn bury_the_sergeant(&mut self) {
         self.alien_fights.last.sergeant_dead = true;
+        self.doors_slide_open();
         self.open_the_way_out();
     }
 
@@ -235,6 +236,6 @@ impl Game {
             return None;
         }
         last.summons = true;
-        Some(format!("There is something in your pack that you didn't put there. {SUMMONS_TEXT}"))
+        Some(format!("There is something in your pack that you didn't put there. {}", Keepsake::Summons.text()))
     }
 }

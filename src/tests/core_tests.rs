@@ -181,6 +181,22 @@ fn a_fight_neither_can_win_ends_in_red_mist() {
 }
 
 #[test]
+fn the_copy_closes_its_wounds_a_few_times() {
+    let mut g = at_the_core(15, |_| {});
+    sturdy_player(&mut g);
+    let id = copy(&g);
+    let hurt = |g: &mut Game| {
+        let i = index(g, id);
+        g.actors[i].energy = -1_000_000;
+        g.actors[i].body.parts.iter_mut().for_each(|p| p.hp = 1);
+        g.player_act(Action::Wait);
+        g.actors[index(g, id)].body.parts.iter().all(|p| p.hp == p.max_hp())
+    };
+    let mended: Vec<bool> = (0..4).map(|_| hurt(&mut g)).collect();
+    assert_eq!(mended, [true, true, true, false]);
+}
+
+#[test]
 fn dying_to_the_copy_is_a_loss() {
     let mut g = at_the_core(11, |_| {});
     for p in g.actors[0].body.parts.iter_mut() {

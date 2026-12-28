@@ -151,6 +151,7 @@ pub mod endings;
 pub mod alien_sounds;
 mod alien_speech;
 pub mod final_offer;
+pub mod ship;
 pub mod open_war;
 pub mod trial;
 pub use alien_fighters::AlienState;
