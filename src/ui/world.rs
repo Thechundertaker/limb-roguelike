@@ -172,6 +172,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Plate
         | Tile::Camera
         | Tile::Machine
+        | Tile::Console
         | Tile::Window => None,
         Tile::Gate => Some(Color::new(0.36, 0.1, 0.04, 1.0)),
     }
@@ -245,7 +246,7 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::StockedRack => (STOCKED_RACK_COLOR, DIM),
         Tile::Plate => (PLATE_COLOR, DIM),
         Tile::Camera => (CAMERA_COLOR, STAIRS_DIM),
-        Tile::Machine => (MACHINE_COLOR, DIM),
+        Tile::Machine | Tile::Console => (MACHINE_COLOR, DIM),
         Tile::Window => (WINDOW_COLOR, DIM),
     };
     match sight {
@@ -619,6 +620,7 @@ mod tests {
             Tile::Plate,
             Tile::Camera,
             Tile::Machine,
+            Tile::Console,
             Tile::Window,
             Tile::Web,
             Tile::Tunnel,

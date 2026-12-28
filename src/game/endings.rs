@@ -5,6 +5,7 @@
 //! spoken to (`final_offer`). The texts are Chig's to change.
 
 use super::alien_sounds::Strange;
+use super::open_war::OPEN_WAR;
 use super::*;
 
 pub struct Ending {
@@ -100,6 +101,8 @@ pub enum Host {
     #[default]
     Bored,
     Sergeant,
+    /// Nobody: the console on the bridge (`open_war`).
+    Console,
 }
 
 /// The offer the player has been made.
@@ -117,6 +120,7 @@ impl Offer {
         let all = match self.host {
             Host::Bored => &ENDINGS,
             Host::Sergeant => &FINAL_ENDINGS,
+            Host::Console => &OPEN_WAR,
         };
         &all[self.tier.clamp(1, all.len() as u32) as usize - 1]
     }
@@ -129,7 +133,7 @@ impl Game {
         if let Some(fight) = &mut self.alien_fights.now {
             fight.offer = Some(Offer { tier, answered: false, host });
         }
-        self.cue_own(Sound::Alien(Strange::Speaks));
+        self.cue_own(Sound::Alien(if host == Host::Console { Strange::Camera } else { Strange::Speaks }));
     }
 
     fn offer_made(&self) -> Option<Offer> {
@@ -156,8 +160,11 @@ impl Game {
                 Some(true)
             }
             (Some(_), _) => {
-                let alone = self.offer_made().is_some_and(|o| o.host == Host::Sergeant);
-                let who = if alone { "He is" } else { "They are" };
+                let who = match self.offer_made().map(|o| o.host) {
+                    Some(Host::Sergeant) => "He is",
+                    Some(Host::Console) => "The console is",
+                    Some(Host::Bored) | None => "They are",
+                };
                 self.refuse(format!("{who} waiting for your answer."));
                 Some(false)
             }
@@ -185,6 +192,7 @@ impl Game {
             match host {
                 Host::Bored => self.open_the_way_out(),
                 Host::Sergeant => self.refuse_the_sergeant(),
+                Host::Console => {}
             }
         }
     }

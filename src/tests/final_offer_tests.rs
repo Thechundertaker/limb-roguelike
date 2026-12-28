@@ -48,27 +48,27 @@ fn on_the_bridge(seed: u64) -> Game {
 }
 
 /// The Sergeant's id.
-fn sergeant(g: &Game) -> u32 {
+pub(super) fn sergeant(g: &Game) -> u32 {
     g.actors.iter().find(|a| a.at_ease()).expect("the Sergeant").id
 }
 
 /// The prisoner is dead, and the player stands next to the Sergeant. Gives
 /// the step into him.
-fn met_him(seed: u64) -> (Game, (i32, i32)) {
+pub(super) fn met_him(seed: u64) -> (Game, (i32, i32)) {
     let mut g = on_the_bridge(seed);
     win(&mut g);
     let step = walk_up(&mut g);
     (g, step)
 }
 
-fn walk_up(g: &mut Game) -> (i32, i32) {
+pub(super) fn walk_up(g: &mut Game) -> (i32, i32) {
     let him = g.actor(sergeant(g)).expect("there").pos;
     g.actors[0].pos = (him.0, him.1 + 1);
     g.update_fov();
     (0, -1)
 }
 
-fn answer(g: &mut Game, accept: bool) {
+pub(super) fn answer(g: &mut Game, accept: bool) {
     assert!(g.player_act(Action::AnswerAliens { accept }));
 }
 
@@ -192,19 +192,20 @@ fn whatever_is_done_to_him_starts_the_offer_and_takes_no_time() {
     let (mut g, (dx, dy)) = met_him(9);
     let id = sergeant(&g);
     let (me, part) = (g.player().pos, g.player().body.parts[0].id);
-    for round in 0..2 {
-        for action in [
-            Action::Move(dx, dy),
-            Action::Attack { target: id, attack: 0, aim: None },
-            Action::Shoot { shot: Shot::Natural(part), target: id },
-        ] {
-            let turns = g.player_turns;
-            assert!(g.player_act(action), "{action:?}, round {round}");
-            assert!(g.open_ending().is_some());
-            assert!(!g.player_act(Action::Wait) && logged(&g, "He is waiting for your answer."));
-            answer(&mut g, false);
-            assert_eq!((g.player_turns, g.player().pos), (turns, me));
-        }
+    for action in [
+        Action::Attack { target: id, attack: 0, aim: None },
+        Action::Shoot { shot: Shot::Natural(part), target: id },
+        Action::Move(dx, dy),
+        Action::Move(dx, dy),
+    ] {
+        let turns = g.player_turns;
+        assert!(g.player_act(action), "{action:?}");
+        assert!(g.open_ending().is_some());
+        assert!(!g.player_act(Action::Wait) && logged(&g, "He is waiting for your answer."));
+        answer(&mut g, false);
+        assert_eq!((g.player_turns, g.player().pos), (turns, me));
+        // Only the first time does he take a blow for a question.
+        g.alien_fights.last.refused = matches!(action, Action::Move(..));
     }
     assert!(g.actor(id).is_some_and(|a| a.at_ease() && a.body.parts.iter().all(|p| p.hp == p.max_hp())));
 }

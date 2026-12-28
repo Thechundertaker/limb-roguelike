@@ -45,12 +45,13 @@ impl Game {
             self.update_fov();
             return true;
         }
-        if self.hail_by(action) {
+        if self.hail_by(action) || self.try_console(action) {
             return true;
         }
         self.sync_abilities();
         let before = self.actors[0].pos;
         let floors = (self.depth, self.theme);
+        let provoked = self.provoke_by(action);
         self.acting = Some(PLAYER_ID);
         let cost = match self.player_action_cost(action) {
             Ok(Some(cost)) => cost,
@@ -62,12 +63,18 @@ impl Game {
             }
             Err(why) => {
                 self.acting = None;
+                if let Some(id) = provoked {
+                    self.stand_easy(id);
+                }
                 if !why.is_empty() {
                     self.refuse(why);
                 }
                 return false;
             }
         };
+        if let Some(id) = provoked {
+            self.fight_the_sergeant(id);
+        }
         self.settle_player();
         // Whoever kills the last alien doesn't bleed to death that same turn.
         self.settle_alien_fight();

@@ -94,6 +94,7 @@ mod alien_fight_tests;
 mod alien_sound_tests;
 mod ending_tests;
 mod final_offer_tests;
+mod open_war_tests;
 mod junk_tests;
 mod prison_tests;
 mod confluence_tests;

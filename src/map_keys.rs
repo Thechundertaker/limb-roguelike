@@ -32,7 +32,7 @@ pub(super) fn gear_here_message(labels: &[String]) -> String {
 
 /// The menu of attacks on this creature, or a talk with whoever waits for one.
 pub(super) fn attack_menu(game: &mut Game, id: u32) -> Mode {
-    if game.hail(id) {
+    if game.hail_first(id) {
         return Mode::Map;
     }
     Mode::Attack(AttackMenu::new(id))

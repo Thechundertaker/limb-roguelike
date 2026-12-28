@@ -68,6 +68,8 @@ declares the files in the folder of its own name (`src/game/`).
   their texts, and what each mind reads. Tests in `src/tests/junk_tests.rs`.
 - `src/game/final_offer.rs`: Final offer: what brings it on, the condemned
   conqueror, the Sergeant as he waits, and his summons.
+- `src/game/open_war.rs`: four more endings and their texts. Tests in
+  `src/tests/open_war_tests.rs`.
 - `src/game/endings.rs`: the aliens' offers after Freedom and in Final offer, and the endings
   (all their texts); `src/ui/ending.rs`: its screen. Tests in
   `src/tests/ending_tests.rs`.
