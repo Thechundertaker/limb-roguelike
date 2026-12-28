@@ -21,11 +21,14 @@ pub(in crate::game) const COIL: &str = "power coil";
 /// The generator that feeds a room.
 pub type Feeds = Vec<(i32, i32)>;
 
+/// How many steps off each tile of the map is, if it can be walked to.
+type Steps = Vec<Option<i32>>;
+
 impl Game {
     /// Share the rooms out among the generators, each to the nearest.
     pub(super) fn wire_rooms(&mut self) {
         let generators = self.map.tiles_of(Tile::MainMachine);
-        let reach: Vec<((i32, i32), Vec<Option<i32>>)> = generators
+        let reach: Vec<((i32, i32), Steps)> = generators
             .iter()
             .map(|g| {
                 // (It is solid: the way starts from beside it.)
@@ -35,7 +38,7 @@ impl Game {
             .collect();
         let feeds = |room: &Room| {
             let at = self.map.index(room.center());
-            let far = |steps: &Vec<Option<i32>>| at.and_then(|i| steps[i]).unwrap_or(i32::MAX);
+            let far = |steps: &Steps| at.and_then(|i| steps[i]).unwrap_or(i32::MAX);
             reach.iter().min_by_key(|(g, steps)| (far(steps), *g)).map(|(g, _)| *g)
         };
         let fed: Option<Feeds> = self.rooms.iter().map(feeds).collect();
