@@ -305,7 +305,7 @@ impl Game {
     /// stays at 0). Every sight check goes through here.
     pub fn actor_vision(&self, who: &Actor) -> i32 {
         let base = who.body.vision();
-        let dark = if self.theme == Theme::Haunt { HAUNT_DARK } else { 0 };
+        let dark = if self.theme == Theme::Haunt { HAUNT_DARK } else { self.outage_dark(who.pos) };
         let less = dark + self.status_power(who, StatusKind::Blinded);
         if less == 0 {
             base

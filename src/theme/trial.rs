@@ -8,12 +8,27 @@
 pub enum TrialFloor {
     /// Belts carry sealed crates in from the dark.
     Receiving,
+    /// Shelves of loose parts, and porters who want them back.
+    ColdStores,
+    /// Gear rolls off the line, between channels of molten metal.
+    Megaforge,
     /// Strips of floor crush what is on them, on a steady beat.
     MulchWorks,
+    /// Every room is changed into a piece of another floor again and again.
+    SetShop,
+    /// Lightning jumps between coils on a beat, until its generators stop.
+    PowerPlant,
 }
 
 impl TrialFloor {
-    pub const ALL: [TrialFloor; 2] = [TrialFloor::Receiving, TrialFloor::MulchWorks];
+    pub const ALL: [TrialFloor; 6] = [
+        TrialFloor::Receiving,
+        TrialFloor::ColdStores,
+        TrialFloor::Megaforge,
+        TrialFloor::MulchWorks,
+        TrialFloor::SetShop,
+        TrialFloor::PowerPlant,
+    ];
 
     /// The floor its stairs lead to.
     pub fn next(self) -> Option<TrialFloor> {
@@ -24,7 +39,11 @@ impl TrialFloor {
     pub fn name(self) -> &'static str {
         match self {
             TrialFloor::Receiving => "Receiving",
+            TrialFloor::ColdStores => "Cold Stores",
+            TrialFloor::Megaforge => "Megaforge",
             TrialFloor::MulchWorks => "Mulch Works",
+            TrialFloor::SetShop => "Set Shop",
+            TrialFloor::PowerPlant => "Power Plant",
         }
     }
 
@@ -32,9 +51,17 @@ impl TrialFloor {
     pub fn arrival(self) -> &'static str {
         match self {
             TrialFloor::Receiving => "Receiving: belts run in from the dark with sealed crates on them.",
+            TrialFloor::ColdStores => {
+                "Cold Stores: shelves of labelled limbs, all in good condition. Somebody counts them."
+            }
+            TrialFloor::Megaforge => {
+                "The Megaforge: a hammer beats, metal runs in channels, and new gear drops off the line."
+            }
             TrialFloor::MulchWorks => {
                 "Mulch Works: grinders and filters. Strips of the floor come down on a steady beat."
             }
+            TrialFloor::SetShop => "The Set Shop: caves, crypts and jungles stand about in pieces, on ropes and rails.",
+            TrialFloor::PowerPlant => "The Power Plant: three generators, and lightning between rows of tall coils.",
         }
     }
 
@@ -42,7 +69,11 @@ impl TrialFloor {
     pub fn machine(self) -> &'static str {
         match self {
             TrialFloor::Receiving => "belt drive",
+            TrialFloor::ColdStores => "cooling plant",
+            TrialFloor::Megaforge => "great hammer",
             TrialFloor::MulchWorks => "main grinder",
+            TrialFloor::SetShop => "scene changer",
+            TrialFloor::PowerPlant => "generator",
         }
     }
 
@@ -50,7 +81,11 @@ impl TrialFloor {
     pub fn standstill(self) -> &'static str {
         match self {
             TrialFloor::Receiving => "The belts run out and lie still.",
+            TrialFloor::ColdStores => "Nobody will come for the stock now, but it begins to thaw.",
+            TrialFloor::Megaforge => "The line stands still, and the channels go dull.",
             TrialFloor::MulchWorks => "The crushers stay up.",
+            TrialFloor::SetShop => "The scenes stay as they are.",
+            TrialFloor::PowerPlant => "It is dark, and quiet.",
         }
     }
 }

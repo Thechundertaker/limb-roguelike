@@ -140,6 +140,12 @@ pub enum Tile {
     /// (`game::trial`): solid.
     MainMachine,
     StoppedMachine,
+    /// Solid things of single floors under the trial: a shelf (Cold Stores),
+    /// a mouth of the line (Megaforge) and a coil that lightning jumps from
+    /// (Power Plant).
+    Shelf,
+    Chute,
+    PowerCoil,
 }
 
 /// Which way a belt runs.
@@ -264,6 +270,9 @@ impl Tile {
             Tile::Belt(_) => '=',
             Tile::Crate => '\u{a4}',
             Tile::Crusher => '\u{af}',
+            Tile::Shelf => '\u{b1}',
+            Tile::Chute => '\u{b7}',
+            Tile::PowerCoil => '\u{a7}',
             Tile::Filter => 'n',
             Tile::MainMachine | Tile::StoppedMachine => '\u{d8}',
         }
@@ -315,6 +324,9 @@ impl Tile {
             Tile::Belt(_) => "Conveyor belt",
             Tile::Crate => "Sealed crate",
             Tile::Crusher => "Crusher",
+            Tile::Shelf => "Cold shelf",
+            Tile::Chute => "Mouth of the line",
+            Tile::PowerCoil => "Power coil",
             Tile::Filter => "Filter",
             Tile::MainMachine => "Main machine",
             Tile::StoppedMachine => "Stopped machine",
@@ -362,7 +374,10 @@ impl Tile {
             | Tile::Coil
             | Tile::Crate
             | Tile::MainMachine
-            | Tile::StoppedMachine => false,
+            | Tile::StoppedMachine
+            | Tile::Shelf
+            | Tile::Chute
+            | Tile::PowerCoil => false,
             Tile::Floor
             | Tile::Plate
             | Tile::Stairs
@@ -415,7 +430,10 @@ impl Tile {
             | Tile::Coil
             | Tile::Crate
             | Tile::MainMachine
-            | Tile::StoppedMachine => true,
+            | Tile::StoppedMachine
+            | Tile::Shelf
+            | Tile::Chute
+            | Tile::PowerCoil => true,
             Tile::Floor
             | Tile::Plate
             | Tile::Stairs

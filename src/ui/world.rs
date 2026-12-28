@@ -129,6 +129,9 @@ const CHAMBER_WALL_COLOR: Color = Color::new(0.95, 0.95, 0.97, 1.0);
 const BELT_COLOR: Color = Color::new(0.62, 0.62, 0.68, 1.0);
 const CRATE_COLOR: Color = Color::new(0.85, 0.65, 0.38, 1.0);
 const CRUSHER_COLOR: Color = Color::new(0.8, 0.35, 0.3, 1.0);
+const SHELF_COLOR: Color = Color::new(0.6, 0.8, 1.0, 1.0);
+const CHUTE_COLOR: Color = Color::new(1.0, 0.55, 0.2, 1.0);
+const POWER_COIL_COLOR: Color = Color::new(0.9, 0.6, 1.0, 1.0);
 const FILTER_COLOR: Color = Color::new(0.6, 0.8, 0.7, 1.0);
 const MAIN_MACHINE_COLOR: Color = Color::new(1.0, 0.8, 0.2, 1.0);
 const STOPPED_MACHINE_COLOR: Color = Color::new(0.5, 0.5, 0.5, 1.0);
@@ -160,6 +163,9 @@ fn ground_color(tile: Tile) -> Option<Color> {
         Tile::Belt(_) => Some(Color::new(0.1, 0.1, 0.12, 1.0)),
         Tile::Crate => Some(Color::new(0.2, 0.13, 0.05, 1.0)),
         Tile::Crusher => Some(Color::new(0.16, 0.06, 0.05, 1.0)),
+        Tile::Shelf => Some(Color::new(0.07, 0.11, 0.16, 1.0)),
+        Tile::Chute => Some(Color::new(0.2, 0.09, 0.02, 1.0)),
+        Tile::PowerCoil => Some(Color::new(0.14, 0.07, 0.18, 1.0)),
         Tile::Filter => Some(Color::new(0.08, 0.14, 0.11, 1.0)),
         Tile::MainMachine => Some(Color::new(0.32, 0.22, 0.02, 1.0)),
         Tile::Wall
@@ -263,6 +269,9 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Belt(_) => (BELT_COLOR, DIM),
         Tile::Crate => (CRATE_COLOR, DIM),
         Tile::Crusher => (CRUSHER_COLOR, DIM),
+        Tile::Shelf => (SHELF_COLOR, DIM),
+        Tile::Chute => (CHUTE_COLOR, DIM),
+        Tile::PowerCoil => (POWER_COIL_COLOR, DIM),
         Tile::Filter => (FILTER_COLOR, DIM),
         Tile::MainMachine => (MAIN_MACHINE_COLOR, STAIRS_DIM),
         Tile::StoppedMachine => (STOPPED_MACHINE_COLOR, DIM),
@@ -665,6 +674,9 @@ mod tests {
             Tile::Belt(Heading::East),
             Tile::Crate,
             Tile::Crusher,
+            Tile::Shelf,
+            Tile::Chute,
+            Tile::PowerCoil,
             Tile::Filter,
             Tile::MainMachine,
             Tile::StoppedMachine,

@@ -368,7 +368,14 @@ impl Game {
             Tile::Camera => return self.camera_note(pos),
             Tile::Machine => "It hums to itself.".to_string(),
             Tile::Console => self.console_note(),
-            tile @ (Tile::Belt(_) | Tile::Crate | Tile::Crusher | Tile::MainMachine | Tile::StoppedMachine) => {
+            tile @ (Tile::Belt(_)
+            | Tile::Crate
+            | Tile::Crusher
+            | Tile::Shelf
+            | Tile::Chute
+            | Tile::PowerCoil
+            | Tile::MainMachine
+            | Tile::StoppedMachine) => {
                 return self.trial_note(tile);
             }
             Tile::Window if self.theme == Theme::FinalOffer => {

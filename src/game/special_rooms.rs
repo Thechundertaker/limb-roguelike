@@ -321,6 +321,13 @@ impl Game {
     /// A part for vault `i`, unlike the ones it already has: one of the best
     /// of a strong creature, whole and not accepted by anyone.
     fn prize_part(&mut self, i: usize) -> Part {
+        let taken: Vec<String> = self.special[i].prizes.iter().map(|(_, p)| p.name()).collect();
+        self.strong_part(&taken)
+    }
+
+    /// One of the best parts of a strong creature, but none of the names in
+    /// `taken`.
+    pub(super) fn strong_part(&mut self, taken: &[String]) -> Part {
         loop {
             let from = self.strong_species().body(&mut IdGen::default());
             let mut defs: Vec<&'static body::PartDef> = Vec::new();
@@ -331,7 +338,7 @@ impl Game {
             }
             defs.sort_by(|a, b| b.point_value().total_cmp(&a.point_value()));
             defs.truncate(BEST_PARTS);
-            defs.retain(|d| !self.special[i].prizes.iter().any(|(_, p)| p.name() == d.name));
+            defs.retain(|d| !taken.iter().any(|t| t == d.name));
             if !defs.is_empty() {
                 let def = self.pick(&defs);
                 return Part::grown(self.ids.next(), def);

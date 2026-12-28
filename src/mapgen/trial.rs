@@ -4,8 +4,12 @@
 use super::*;
 use crate::theme::TrialFloor;
 
+mod cold_stores;
+mod megaforge;
 mod mulch_works;
+mod power_plant;
 mod receiving;
+mod set_shop;
 
 /// Rooms a floor. GUESS.
 const ROOMS: (usize, usize) = (7, 9);
@@ -13,7 +17,11 @@ const ROOMS: (usize, usize) = (7, 9);
 pub(super) fn builder(floor: TrialFloor) -> fn(&mut Rng) -> Option<Layout> {
     match floor {
         TrialFloor::Receiving => receiving::build,
+        TrialFloor::ColdStores => cold_stores::build,
+        TrialFloor::Megaforge => megaforge::build,
         TrialFloor::MulchWorks => mulch_works::build,
+        TrialFloor::SetShop => set_shop::build,
+        TrialFloor::PowerPlant => power_plant::build,
     }
 }
 

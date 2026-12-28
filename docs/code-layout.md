@@ -75,6 +75,8 @@ declares the files in the folder of its own name (`src/game/`).
   `src/game/trial.rs` fills them and has their main machines, and
   `src/game/trial/` has a file for each floor's rule. Tests in
   `src/tests/trial_tests.rs`.
+- `src/creatures/trial_machines.rs`: the machines that work there, which are
+  no species.
 - `src/game/endings.rs`: the aliens' offers after Freedom and in Final offer, and the endings
   (all their texts); `src/ui/ending.rs`: its screen. Tests in
   `src/tests/ending_tests.rs`.

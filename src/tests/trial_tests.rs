@@ -4,10 +4,15 @@
 use crate::game::boss_floor::Way;
 use crate::game::cues::Sound;
 use crate::game::trial::belts::{BELT_EVERY, CRATE_EVERY, CRATE_NEAR};
+use crate::game::trial::cold_stores::{STOCK, THAW_TURNS};
 use crate::game::trial::crushers::CRUSH_EVERY;
+use crate::game::trial::megaforge::FORGE_EVERY;
+use crate::game::trial::power_plant::{BOLT_EVERY, OUTAGE_DARK};
+use crate::game::trial::set_shop::{Scene, SCENE_TURNS, SCENE_WARNING};
 use crate::game::trial::MACHINE_WORK;
-use crate::game::{Action, Game, RunState, Species};
-use crate::map::{distance, Heading, Tile};
+use crate::game::{Action, Game, RunState, Source, Species};
+use crate::map::{distance, Heading, Moves, Tile};
+use crate::mapgen::walk_distances_by;
 use crate::mutate::Role;
 use crate::test_util::{logged, par_seeds, sturdy, sturdy_player};
 use crate::theme::{Theme, TrialFloor};
@@ -90,7 +95,7 @@ fn the_way_leads_from_floor_to_floor_and_nowhere_else() {
         assert!(!g.player_act(Action::DescendTo(Way::Floor(Theme::Caves))));
         assert!(!g.player_act(Action::DescendTo(Way::Trial(TrialFloor::Receiving))));
         assert!(g.can_go_down() && g.player_act(Action::Descend), "{:?}", g.log.last());
-        assert_eq!((g.depth, g.theme), (depth + 1, Theme::Trial(TrialFloor::MulchWorks)));
+        assert_eq!((g.depth, g.theme), (depth + 1, Theme::Trial(TrialFloor::ALL[1])));
         assert!(g.boss.is_none() && g.fed == 0 && !g.stairs_open());
     }
 }
@@ -126,9 +131,8 @@ fn a_guard_without_a_seal_waits_at_the_machine_and_nobody_at_the_arrival() {
             let what = format!("{} {seed}", floor.name());
             assert_eq!(g.seals(), 0, "{what}");
             assert!(g.special.is_empty(), "{what}");
-            let at = machines(&g)[0];
-            let room = (0..g.rooms.len()).find(|r| g.rooms[*r].distance_to(at) <= 1).unwrap();
-            let guards = g.actors.iter().filter(|a| a.role == Some(Role::Guard) && a.mind.room == Some(room));
+            let at_machine = |r: usize| machines(&g).iter().any(|m| g.rooms[r].distance_to(*m) <= 1);
+            let guards = g.actors.iter().filter(|a| a.role == Some(Role::Guard) && a.mind.room.is_some_and(at_machine));
             assert!(guards.count() >= 1, "{what}");
             assert!(g.actors[1..].iter().all(|a| g.room_at(a.pos) != g.arrival_room), "{what}");
             assert_eq!(g.actors.iter().filter(|a| a.role == Some(Role::Loner)).count(), 1, "{what}");
@@ -329,5 +333,241 @@ fn a_run_under_the_trial_goes_on_after_loading() {
             again.player_act(Action::Wait);
         }
         assert_eq!(g.log, again.log, "{}", floor.name());
+    }
+}
+
+// ---- Cold Stores ----
+
+#[test]
+fn each_part_taken_from_the_stock_sends_a_porter() {
+    let mut g = alone_on(TrialFloor::ColdStores, 3);
+    let stock = g.rules.trial.floor.stock.clone();
+    assert_eq!(stock.len(), STOCK);
+    let (_, at) = stock[0];
+    g.actors[0].pos = at;
+    wait(&mut g, 1);
+    assert_eq!(g.actors.len(), 1, "looking costs nothing");
+    assert!(g.player_act(Action::MulchPart { source: Source::Floor(0) }), "{:?}", g.log.last());
+    assert_eq!(g.actors.len(), 2);
+    let porter = &g.actors[1];
+    assert!(porter.name() == "porter" && porter.rules.alarmed > 0 && logged(&g, "A bell rings"));
+    assert!(!g.in_view(porter.pos), "it comes from out of sight");
+    assert_eq!(g.rules.trial.floor.stock.len(), STOCK - 1);
+}
+
+#[test]
+fn stock_that_somebody_else_destroys_calls_nobody() {
+    let mut g = alone_on(TrialFloor::ColdStores, 3);
+    let (id, at) = *g.rules.trial.floor.stock.iter().max_by_key(|(_, t)| distance(*t, g.arrival)).unwrap();
+    assert!(distance(at, g.arrival) > 1);
+    g.floor.retain(|(_, p)| p.id != id);
+    wait(&mut g, 1);
+    assert_eq!(g.actors.len(), 1);
+}
+
+#[test]
+fn without_its_cooling_the_stock_is_free_until_it_rots() {
+    let mut g = alone_on(TrialFloor::ColdStores, 4);
+    stop_machines_unseen(&mut g);
+    let (_, at) = g.rules.trial.floor.stock[0];
+    g.actors[0].pos = at;
+    assert!(g.player_act(Action::MulchPart { source: Source::Floor(0) }));
+    assert_eq!(g.actors.len(), 1);
+    let last = *g.rules.trial.floor.stock.last().unwrap();
+    wait(&mut g, u64::from(THAW_TURNS) - 2);
+    assert!(g.floor.iter().any(|(_, p)| p.id == last.0), "not yet");
+    let before = g.mulch_at(last.1);
+    wait(&mut g, 1);
+    assert!(g.floor.iter().all(|(_, p)| p.id != last.0) && g.mulch_at(last.1) > before);
+    assert!(g.rules.trial.floor.stock.is_empty() && logged(&g, "has thawed"));
+}
+
+// ---- Megaforge ----
+
+#[test]
+fn gear_drops_off_the_line_on_a_beat_until_the_hammer_stops() {
+    let mut g = alone_on(TrialFloor::Megaforge, 2);
+    let before = g.floor_gear.len();
+    wait(&mut g, FORGE_EVERY - 1);
+    assert_eq!(g.floor_gear.len(), before);
+    wait(&mut g, 1);
+    assert_eq!(g.floor_gear.len(), before + 1);
+    let (at, piece) = g.floor_gear.last().unwrap();
+    assert!(g.map.tiles_of(Tile::Chute).iter().any(|c| distance(*c, *at) == 1));
+    assert_eq!(g.rules.trial.floor.forged, [piece.id]);
+    assert!(!g.map.tiles_of(Tile::Embers).is_empty());
+    stop_machines(&mut g);
+    assert!(g.map.tiles_of(Tile::Embers).is_empty(), "the channels cool");
+    let made = g.floor_gear.len();
+    wait(&mut g, 2 * FORGE_EVERY);
+    assert_eq!(g.floor_gear.len(), made);
+}
+
+/// A piece off the line lying free with room round it, and nobody about.
+fn with_a_piece(seed: u64) -> (Game, u32, (i32, i32)) {
+    let mut g = alone_on(TrialFloor::Megaforge, seed);
+    wait(&mut g, FORGE_EVERY);
+    let (at, piece) = g.floor_gear.last().unwrap();
+    let (at, id) = (*at, piece.id);
+    assert!(distance(at, g.arrival) > 4);
+    (g, id, at)
+}
+
+#[test]
+fn the_nearest_creature_with_hands_takes_a_forged_piece() {
+    let (mut g, piece, at) = with_a_piece(2);
+    let free = |g: &Game, d: i32| {
+        let r = g.room_at(at).unwrap();
+        g.rooms[r].tiles().into_iter().find(|t| distance(*t, at) == d && g.map.tile(t.0, t.1) == Tile::Floor).unwrap()
+    };
+    let near = g.add_test_enemy(Species::Rat, free(&g, 1));
+    let far = g.add_test_enemy(Species::Goblin, free(&g, 2));
+    for _ in 0..12 {
+        g.player_act(Action::Wait);
+    }
+    assert!(g.floor_gear.iter().all(|(_, p)| p.id != piece), "taken");
+    let has = |id: u32| {
+        g.actor(id).is_some_and(|a| {
+            a.mind.pack.iter().any(|p| p.id == piece)
+                || a.body.grips.iter().any(|h| h.gear.id == piece)
+                || a.body.parts.iter().any(|p| p.worn().any(|w| w.id == piece))
+        })
+    };
+    assert!(has(far) && !has(near), "a rat has no hands");
+}
+
+#[test]
+fn the_player_may_take_a_forged_piece_first() {
+    let (mut g, piece, at) = with_a_piece(2);
+    g.actors[0].pos = at;
+    wait(&mut g, 1);
+    assert_eq!(g.rules.trial.floor.forged, [piece]);
+    g.floor_gear.retain(|(_, p)| p.id != piece);
+    wait(&mut g, 1);
+    assert!(g.rules.trial.floor.forged.is_empty());
+}
+
+// ---- Set Shop ----
+
+#[test]
+fn every_room_changes_and_everything_stays_in_reach() {
+    par_seeds(0..24, |seed| {
+        let mut g = alone_on(TrialFloor::SetShop, seed);
+        for round in 0..6 {
+            let what = format!("seed {seed} round {round}");
+            let before = g.rules.trial.floor.scenes.clone();
+            assert_eq!(before.len(), g.rooms.len(), "{what}");
+            wait(&mut g, SCENE_TURNS);
+            let after = &g.rules.trial.floor.scenes;
+            assert!(before.iter().zip(after).all(|(b, a)| a != b || *a == Scene::Bare), "{what}");
+            assert!(after.iter().filter(|s| **s != Scene::Bare).count() * 2 > after.len(), "{what}");
+            let moves = Moves::ON_FOOT.wary();
+            let steps = walk_distances_by(&g.map, moves, g.arrival);
+            for t in g.rooms.iter().flat_map(|r| r.tiles()).filter(|t| g.map.holds(*t, moves)) {
+                assert!(steps[g.map.index(t).unwrap()].is_some(), "{what}: {t:?}");
+            }
+            let lying = g.floor_gear.iter().map(|x| x.0).chain(g.floor_consumables.iter().map(|x| x.0));
+            assert!(lying.into_iter().all(|t| g.map.is_walkable(t.0, t.1)), "{what}: out of reach");
+        }
+    });
+}
+
+#[test]
+fn no_scene_changes_the_tile_under_anyone() {
+    for seed in 0..10 {
+        let mut g = alone_on(TrialFloor::SetShop, seed);
+        let deep = g.map.tiles_of(Tile::Deep).into_iter().chain(g.map.tiles_of(Tile::Plants)).next();
+        let Some(at) = deep else { continue };
+        g.actors[0].pos = at;
+        let tile = g.map.tile(at.0, at.1);
+        wait(&mut g, SCENE_TURNS);
+        assert_eq!((g.player().pos, g.map.tile(at.0, at.1)), (at, tile), "seed {seed}");
+    }
+}
+
+#[test]
+fn the_log_warns_of_a_change_and_the_changer_can_be_stopped() {
+    let mut g = alone_on(TrialFloor::SetShop, 1);
+    wait(&mut g, SCENE_TURNS - SCENE_WARNING - 1);
+    assert!(!logged(&g, "Ropes creak"));
+    wait(&mut g, 1);
+    assert!(logged(&g, "Ropes creak") && !logged(&g, "The scenes change"));
+    wait(&mut g, SCENE_WARNING);
+    assert!(logged(&g, "The scenes change"));
+    let scenes = g.rules.trial.floor.scenes.clone();
+    stop_machines_unseen(&mut g);
+    wait(&mut g, 2 * SCENE_TURNS);
+    assert_eq!(g.rules.trial.floor.scenes, scenes);
+}
+
+// ---- Power Plant ----
+
+/// A tile the lightning hits at the end of the turn after next, and the game
+/// that turn.
+fn before_the_bolt(seed: u64) -> (Game, (i32, i32)) {
+    let mut g = alone_on(TrialFloor::PowerPlant, seed);
+    g.floor_turns = BOLT_EVERY - 2;
+    let at = g.next_bolts()[0];
+    g.actors[0].pos = at;
+    g.update_fov();
+    (g, at)
+}
+
+#[test]
+fn lightning_is_marked_a_turn_ahead_and_always_a_step_wide() {
+    let (mut g, at) = before_the_bolt(1);
+    let health = |g: &Game| g.player().body.parts.iter().map(|p| p.hp).sum::<i32>();
+    let before = health(&g);
+    assert!(g.trial_marks().is_empty());
+    wait(&mut g, 1);
+    assert!(g.trial_marks().contains(&at) && health(&g) >= before);
+    wait(&mut g, 1);
+    assert!(health(&g) < before && logged(&g, "The lightning hits") && g.trial_marks().is_empty());
+    par_seeds(0..20, |seed| {
+        let mut g = alone_on(TrialFloor::PowerPlant, seed);
+        let mut any = false;
+        for beat in 0..2 {
+            g.floor_turns = BOLT_EVERY * beat;
+            let hit = g.next_bolts();
+            any |= !hit.is_empty();
+            for t in &hit {
+                let off = |d: &(i32, i32)| {
+                    let n = (t.0 + d.0, t.1 + d.1);
+                    g.map.is_walkable(n.0, n.1) && !hit.contains(&n)
+                };
+                assert!(crate::game::DIRECTIONS.iter().any(off), "seed {seed}: {t:?}");
+            }
+        }
+        assert!(any, "seed {seed}");
+    });
+}
+
+#[test]
+fn each_generator_ends_the_lightning_and_the_light_of_its_own_rooms() {
+    for seed in 0..6 {
+        let mut g = alone_on(TrialFloor::PowerPlant, seed);
+        let all = machines(&g);
+        assert_eq!(all.len(), 3, "seed {seed}");
+        let feeds = g.rules.trial.floor.feeds.clone();
+        assert_eq!(feeds.len(), g.rooms.len());
+        for m in &all {
+            assert!(feeds.contains(m), "seed {seed}: one feeds nothing");
+        }
+        let lit = (0..feeds.len()).find(|r| feeds[*r] != all[0]).unwrap();
+        let dark = (0..feeds.len()).find(|r| feeds[*r] == all[0]).unwrap();
+        let sight = |g: &mut Game, room: usize| {
+            g.actors[0].pos = g.rooms[room].tiles()[0];
+            g.actor_vision(g.player())
+        };
+        let before = (sight(&mut g, lit), sight(&mut g, dark));
+        g.map.set(all[0].0, all[0].1, Tile::StoppedMachine);
+        assert!(g.running_machine().is_some() && !g.stairs_open(), "seed {seed}: two still run");
+        assert_eq!(sight(&mut g, lit), before.0);
+        assert_eq!(sight(&mut g, dark), (before.1 - OUTAGE_DARK).max(1));
+        for beat in 0..2 {
+            g.floor_turns = BOLT_EVERY * beat;
+            let hit = g.next_bolts();
+            assert!(hit.iter().all(|t| g.room_at(*t).is_none_or(|r| feeds[r] != all[0])), "seed {seed}");
+        }
     }
 }
