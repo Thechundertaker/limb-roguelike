@@ -148,7 +148,7 @@ impl Game {
         // Allies: parts you cut off your own ally (brood young, your
         // horror) wither away, no mulch and no loose parts, so a brood
         // can't be farmed for mulch (sim check of this build).
-        let barren = self.actors[idx].allied() && !self.is_creature_name(killer);
+        let barren = self.actors[idx].allied() && !self.is_creature_name(killer) || self.actors[idx].rules.copy;
         let organ =
             if alive || barren { None } else { self.roll_organ(idx, best_extra, best_element, heart.is_some()) };
         if let Some(c) = organ {

@@ -6,7 +6,8 @@
 //!
 //! The dungeon is the bored aliens' blood sport, so it is they who lose
 //! patience: they boo for five turns, then let a red mist in (Chig). Nobody
-//! watches on the conquerors' bridge, so there the ship itself gives warning.
+//! watches on the conquerors' bridge or under the trial, so there the place
+//! itself gives warning.
 //!
 //! Hooks: `tick_floor` (`drawn_out_tick`), `resolve_strike`, `harm_part` and
 //! `tick_grips` (`least_damage`), `damage_vs`.
@@ -75,16 +76,36 @@ const JEERS: [Jeer; 10] = [
     jeer("A bored voice carries over all the others", "The last subject at least had the manners to die."),
     jeer("The crowd takes up a chant", "Soften them up! Soften them up!"),
 ];
-/// What happens on the bridge instead, turn by turn. GUESS.
-const SHIP_WARNINGS: [&str; JEERING_TURNS as usize] = [
-    "Somewhere in the ship a pump starts.",
-    "Vents slide open along the walls.",
-    "A red light begins to turn above the great window.",
-    "The air tastes of metal.",
-    "Something hisses behind the consoles.",
-];
-const SHIP_CALMS: &str = "The vents slide shut again.";
-const RED_MIST_ON_THE_BRIDGE: &str = "A thick red mist fills the bridge, everything feels softer.";
+/// What a place without a crowd does instead.
+struct NoCrowd {
+    /// Turn by turn. GUESS.
+    warnings: [&'static str; JEERING_TURNS as usize],
+    calms: &'static str,
+    mist: &'static str,
+}
+
+const ON_THE_BRIDGE: NoCrowd = NoCrowd {
+    warnings: [
+        "Somewhere in the ship a pump starts.",
+        "Vents slide open along the walls.",
+        "A red light begins to turn above the great window.",
+        "The air tastes of metal.",
+        "Something hisses behind the consoles.",
+    ],
+    calms: "The vents slide shut again.",
+    mist: "A thick red mist fills the bridge, everything feels softer.",
+};
+const AT_THE_CORE: NoCrowd = NoCrowd {
+    warnings: [
+        "Something under the floor starts to pump.",
+        "Slits open along the white walls.",
+        "The light in the room turns red.",
+        "The air tastes of metal.",
+        "Something hisses inside the walls.",
+    ],
+    calms: "The slits close again.",
+    mist: "A thick red mist fills the chamber, everything feels softer.",
+};
 const JEERS_STOP: &str = "The booing dies down. They like that better.";
 /// Chig's words.
 const RED_MIST: &str = "A thick red mist fills the arena, everything feels softer.";
@@ -137,7 +158,16 @@ impl Game {
         if let Some(fight) = self.alien_fights.now.as_ref().filter(|f| !f.over) {
             return fight.aliens.clone();
         }
-        self.boss.iter().filter(|b| b.phase == Phase::Fighting).map(|b| b.id).collect()
+        let boss = self.boss.iter().filter(|b| b.phase == Phase::Fighting).map(|b| b.id);
+        boss.chain(self.the_copy()).collect()
+    }
+
+    /// Where nobody watches the fight.
+    fn no_crowd(&self) -> Option<&'static NoCrowd> {
+        if self.at_final_offer() {
+            return Some(&ON_THE_BRIDGE);
+        }
+        self.copy_lives().then_some(&AT_THE_CORE)
     }
 
     /// Once per player turn.
@@ -173,23 +203,23 @@ impl Game {
         fight.booing = (1..=JEERING_TURNS).contains(&left);
         if left == 0 {
             fight.given_way = Some(0);
-            let mist = if self.at_final_offer() { RED_MIST_ON_THE_BRIDGE } else { RED_MIST };
+            let mist = self.no_crowd().map_or(RED_MIST, |p| p.mist);
             self.tell_always(mist.to_string());
         } else if fight.booing {
             let which = fight.booed;
             fight.booed += 1;
             self.jeer(which);
         } else if was_booing {
-            let calm = if self.at_final_offer() { SHIP_CALMS } else { JEERS_STOP };
+            let calm = self.no_crowd().map_or(JEERS_STOP, |p| p.calms);
             self.tell_always(calm.to_string());
         }
     }
 
-    /// The crowd's shout number `which` of this fight, or the ship's warning.
+    /// The crowd's shout number `which` of this fight, or the place's warning.
     /// Each floor starts somewhere else in the crowd's list.
     fn jeer(&mut self, which: u32) {
-        if self.at_final_offer() {
-            return self.tell_always(SHIP_WARNINGS[which as usize % SHIP_WARNINGS.len()].to_string());
+        if let Some(place) = self.no_crowd() {
+            return self.tell_always(place.warnings[which as usize % place.warnings.len()].to_string());
         }
         let from = self.seed.wrapping_add(self.depth as u64) % JEERS.len() as u64;
         let jeer = &JEERS[(from as usize + which as usize) % JEERS.len()];

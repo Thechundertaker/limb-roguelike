@@ -175,6 +175,7 @@ pub fn of_mode(mode: &Mode, game: &Game) -> Sheet {
         Mode::Shrine(_) | Mode::Table(_) => full(chooser("back")),
         Mode::Prizes(_) => full(vec![esc("close"), Button::new(KeyCode::G, "G", "take")]),
         Mode::Ending(_) => full(chooser("menu")),
+        Mode::Fused(_) => full(vec![esc("skip"), enter("go on")]),
     }
 }
 

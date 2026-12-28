@@ -24,10 +24,12 @@ pub enum TrialFloor {
     OddsRoom,
     /// Those who watch, and cameras that call guards.
     Gallery,
+    /// The heart of it, and the last fight.
+    Core,
 }
 
 impl TrialFloor {
-    pub const ALL: [TrialFloor; 9] = [
+    pub const ALL: [TrialFloor; 10] = [
         TrialFloor::Receiving,
         TrialFloor::ColdStores,
         TrialFloor::Megaforge,
@@ -37,6 +39,7 @@ impl TrialFloor {
         TrialFloor::PowerPlant,
         TrialFloor::OddsRoom,
         TrialFloor::Gallery,
+        TrialFloor::Core,
     ];
 
     /// The floor its stairs lead to.
@@ -56,6 +59,7 @@ impl TrialFloor {
             TrialFloor::PowerPlant => "Power Plant",
             TrialFloor::OddsRoom => "Odds Room",
             TrialFloor::Gallery => "Gallery",
+            TrialFloor::Core => "Core",
         }
     }
 
@@ -78,6 +82,7 @@ impl TrialFloor {
             }
             TrialFloor::OddsRoom => "The Odds Room: counters on every wall, and all of them are about you.",
             TrialFloor::Gallery => "The Gallery: rows of seats behind dark glass, and they are taken.",
+            TrialFloor::Core => "The Core: one white room, and the heart of it all. Someone is here already.",
             TrialFloor::PowerPlant => "The Power Plant: three generators, and lightning between rows of tall coils.",
         }
     }
@@ -94,6 +99,7 @@ impl TrialFloor {
             TrialFloor::PowerPlant => "generator",
             TrialFloor::OddsRoom => "odds engine",
             TrialFloor::Gallery => "broadcast desk",
+            TrialFloor::Core => "core",
         }
     }
 
@@ -108,6 +114,8 @@ impl TrialFloor {
             TrialFloor::GuardianWorks => "It will gain no more parts.",
             TrialFloor::OddsRoom => "The counters stand at nothing.",
             TrialFloor::Gallery => "Every camera hangs its head.",
+            // Nothing stops it but the choice.
+            TrialFloor::Core => "",
             TrialFloor::PowerPlant => "It is dark, and quiet.",
         }
     }

@@ -395,7 +395,7 @@ impl Game {
         let fighting = self.boss.as_ref().is_some_and(|b| b.phase == Phase::Fighting && b.id == id)
             || self.hunts_for_the_ritual(id);
         let elsewhere = matches!(plan, Plan::Fight(_) | Plan::Flee(_));
-        if !fighting || elsewhere || self.actors[0].swallowed() || self.overlooks(idx, 0) {
+        if !fighting || elsewhere || self.actors[0].swallowed() || (self.overlooks(idx, 0) && !self.copy_is(id)) {
             return plan;
         }
         Plan::Fight(0)

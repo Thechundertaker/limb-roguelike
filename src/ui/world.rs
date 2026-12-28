@@ -215,7 +215,7 @@ fn wall_color(theme: Theme) -> Color {
         | Theme::WolfDen
         | Theme::Warren
         | Theme::DragonHoard => CAVE_WALL_COLOR,
-        Theme::TheProof => CHAMBER_WALL_COLOR,
+        Theme::TheProof | Theme::Trial(crate::theme::TrialFloor::Core) => CHAMBER_WALL_COLOR,
         _ => WALL_COLOR,
     }
 }

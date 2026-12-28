@@ -74,7 +74,9 @@ declares the files in the folder of its own name (`src/game/`).
   Rolls never offer them. `src/mapgen/trial.rs` and its folder build them,
   `src/game/trial.rs` fills them and has their main machines, and
   `src/game/trial/` has a file for each floor's rule. Tests in
-  `src/tests/trial_tests.rs`.
+  `src/tests/trial_tests.rs`. `src/game/trial/core.rs`: the last of them and
+  its endings (`src/tests/core_tests.rs`). `src/ui/cutscene.rs` and its
+  folder: the moving pictures after it.
 - `src/creatures/trial_machines.rs`: the machines that work there, which are
   no species.
 - `src/game/endings.rs`: the aliens' offers after Freedom and in Final offer, and the endings

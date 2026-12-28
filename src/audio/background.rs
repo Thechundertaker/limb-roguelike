@@ -11,7 +11,7 @@ use kira::track::TrackHandle;
 use kira::Tween;
 
 use super::decode;
-use crate::theme::Theme;
+use crate::theme::{Theme, TrialFloor};
 
 /// The loops, each with its file in `assets/sounds/`. They end where they
 /// begin, so the whole file repeats without a seam.
@@ -81,6 +81,7 @@ fn floor_loop(theme: Theme) -> Loop {
         Theme::Coils => Loop::Coils,
         Theme::TheProof => Loop::Chamber,
         Theme::Freedom | Theme::FinalOffer => Loop::Saucer,
+        Theme::Trial(TrialFloor::Core) => Loop::Chamber,
         Theme::Trial(_) => Loop::Machines,
     }
 }

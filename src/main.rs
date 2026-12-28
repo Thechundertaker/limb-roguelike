@@ -69,6 +69,7 @@ use ui::abilities::AbilitiesScreen;
 use ui::attack_menu::AttackMenu;
 use ui::body_screen::BodyScreen;
 use ui::boss_picks::PicksScreen;
+use ui::cutscene::Cutscene;
 use ui::ending::EndingScreen;
 use ui::graft_table::TableScreen;
 use ui::hits::Hits;
@@ -296,6 +297,8 @@ enum Mode {
     Picks(PicksScreen),
     /// Freedom is won: the aliens' offer, until it is answered.
     Ending(EndingScreen),
+    /// The run ended in the core: the last cutscene, over the last screen.
+    Fused(Cutscene),
 }
 
 impl Mode {
@@ -320,6 +323,7 @@ impl Mode {
             | Mode::WallStep
             | Mode::Log(_)
             | Mode::Keys(..)
+            | Mode::Fused(_)
             | Mode::Prizes(_) => None,
         }
     }
@@ -643,6 +647,8 @@ async fn play() {
             mode = match mode {
                 // Handled above.
                 Mode::Keys(_, under) => *under,
+                // Only once the run is over.
+                Mode::Fused(_) => Mode::Map,
                 Mode::Body(mut screen) => {
                     let result = screen.update(&game);
                     after_screen(&mut game, result, Mode::Body(screen), true)
@@ -706,7 +712,8 @@ async fn play() {
                 },
                 Mode::Ending(mut screen) => {
                     let result = screen.update(&game);
-                    after_screen(&mut game, result, Mode::Ending(screen), false)
+                    let next = after_screen(&mut game, result, Mode::Ending(screen), false);
+                    Cutscene::of(&game).map_or(next, Mode::Fused)
                 }
                 Mode::ChooseTarget => {
                     if is_key_pressed(KeyCode::Escape) {
@@ -768,6 +775,13 @@ async fn play() {
                 Mode::Log(mut screen) => {
                     if screen.update(&game) {
                         Mode::Log(screen)
+                    } else {
+                        Mode::Map
+                    }
+                }
+                Mode::Fused(mut scene) => {
+                    if scene.update() {
+                        Mode::Fused(scene)
                     } else {
                         Mode::Map
                     }
@@ -862,6 +876,7 @@ async fn play() {
             Mode::Stairs(menu) => menu.draw(),
             Mode::Picks(screen) => screen.draw(&game),
             Mode::Ending(screen) => screen.draw(&game),
+            Mode::Fused(scene) => scene.draw(),
             Mode::Attack(menu) => menu.draw(&game),
             Mode::Ranged(screen) => screen.draw(&game, &lay),
             Mode::ChooseTarget => draw_prompt("Attack which way? (direction key, Esc to cancel)"),
@@ -869,7 +884,7 @@ async fn play() {
             Mode::WallStep => draw_prompt("Step through which wall? (direction key, Esc to cancel)"),
             Mode::Map => {}
         }
-        if game.state != RunState::Playing && !matches!(mode, Mode::Run(_) | Mode::Log(_)) {
+        if game.state != RunState::Playing && !matches!(mode, Mode::Run(_) | Mode::Log(_) | Mode::Fused(_)) {
             ui::keywords::clear();
             ui::death::draw_last_screen(&game);
         }

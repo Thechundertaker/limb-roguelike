@@ -12,6 +12,7 @@
 
 pub mod belts;
 pub mod cold_stores;
+pub mod core;
 pub mod crushers;
 pub mod gallery;
 pub mod guardian_works;
@@ -45,6 +46,10 @@ const SENT_LOOKS: u32 = 150;
 pub struct TrialWorld {
     /// About the floor the player is on: gone with it.
     pub floor: FloorState,
+    /// The player's body as they came down here, for the core to copy.
+    subject: Option<Body>,
+    /// The choice at the core.
+    pub(super) offer: Option<super::endings::Offer>,
 }
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -69,6 +74,8 @@ pub struct FloorState {
     pub(crate) settled: Vec<usize>,
     /// Gallery: cameras that called somebody, and until which turn they rest.
     cameras: Vec<((i32, i32), u64)>,
+    /// Core: who is left to fight there.
+    pub(crate) copy: Option<core::Copy>,
 }
 
 impl TrialFloor {
@@ -89,6 +96,7 @@ impl TrialFloor {
             | TrialFloor::SetShop
             | TrialFloor::PowerPlant
             | TrialFloor::GuardianWorks => 100,
+            TrialFloor::Core => 0,
         }
     }
 }
@@ -119,6 +127,9 @@ impl Game {
         self.special.clear();
         self.rules.hive_doors.clear();
         self.rules.calm = Default::default();
+        if floor.is_core() {
+            return self.fill_core();
+        }
         self.kinds = roll_kinds(self.theme, self.depth, &mut self.rng);
         let at_machine = self.machine_rooms();
         let mut open: Vec<usize> =
@@ -163,7 +174,8 @@ impl Game {
             | TrialFloor::MulchWorks
             | TrialFloor::GuardianWorks
             | TrialFloor::OddsRoom
-            | TrialFloor::Gallery => {}
+            | TrialFloor::Gallery
+            | TrialFloor::Core => {}
         }
     }
 
@@ -243,7 +255,7 @@ impl Game {
 
     /// The floor's main machine, while it runs (or any of them does).
     pub fn running_machine(&self) -> Option<&'static str> {
-        let floor = self.under_the_trial()?;
+        let floor = self.under_the_trial().filter(|f| !f.is_core())?;
         (!self.map.tiles_of(Tile::MainMachine).is_empty()).then(|| floor.machine())
     }
 
@@ -254,7 +266,8 @@ impl Game {
     /// Hook in the player's move: walking into a running main machine works on
     /// it, and enough of that stops it. True if that was the turn.
     pub(super) fn work_on_machine(&mut self, at: (i32, i32)) -> bool {
-        let Some(floor) = self.under_the_trial().filter(|_| self.map.tile(at.0, at.1) == Tile::MainMachine) else {
+        let machine = |f: &TrialFloor| !f.is_core() && self.map.tile(at.0, at.1) == Tile::MainMachine;
+        let Some(floor) = self.under_the_trial().filter(machine) else {
             return false;
         };
         let worked = &mut self.rules.trial.floor.worked;
@@ -306,6 +319,7 @@ impl Game {
             TrialFloor::GuardianWorks => self.press_tick(),
             TrialFloor::OddsRoom => self.odds_tick(),
             TrialFloor::Gallery => self.cameras_tick(),
+            TrialFloor::Core => self.core_tick(),
         }
     }
 
@@ -370,6 +384,7 @@ impl Game {
                 self.bolts_wait()
             ),
             Tile::Chute | Tile::PowerCoil => "It is still.".to_string(),
+            Tile::MainMachine if self.under_the_trial() == Some(TrialFloor::Core) => self.core_note(),
             Tile::MainMachine if self.under_the_trial() == Some(TrialFloor::GuardianWorks) => format!(
                 "The {what}: from when you see the guardian, it gains a part every {} turns, {} at most. Walk into it to stop it: {} of work.",
                 guardian_works::PART_EVERY,

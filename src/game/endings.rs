@@ -6,6 +6,7 @@
 
 use super::alien_sounds::Strange;
 use super::open_war::OPEN_WAR;
+use super::trial::core::{CORE_ENDINGS, LAST_SUBJECT};
 use super::*;
 
 pub struct Ending {
@@ -103,14 +104,19 @@ pub enum Host {
     Sergeant,
     /// Nobody: the console on the bridge (`open_war`).
     Console,
+    /// The heart of the trial (`trial::core`), where either answer wins.
+    Core,
 }
 
 /// The offer the player has been made.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Offer {
     /// The player's intelligence tier as it was made.
-    tier: u32,
+    pub(super) tier: u32,
     answered: bool,
+    /// The answer was no.
+    #[serde(default)]
+    pub(super) denied: bool,
     #[serde(default)]
     host: Host,
 }
@@ -121,6 +127,7 @@ impl Offer {
             Host::Bored => &ENDINGS,
             Host::Sergeant => &FINAL_ENDINGS,
             Host::Console => &OPEN_WAR,
+            Host::Core => &CORE_ENDINGS,
         };
         &all[self.tier.clamp(1, all.len() as u32) as usize - 1]
     }
@@ -130,14 +137,18 @@ impl Game {
     /// Let `host` make the player an offer, for their mind as it is now.
     pub(super) fn make_offer(&mut self, host: Host) {
         let tier = self.player().body.intelligence_tier();
-        if let Some(fight) = &mut self.alien_fights.now {
-            fight.offer = Some(Offer { tier, answered: false, host });
+        let offer = Some(Offer { tier, answered: false, denied: false, host });
+        if host == Host::Core {
+            self.rules.trial.offer = offer;
+        } else if let Some(fight) = &mut self.alien_fights.now {
+            fight.offer = offer;
         }
-        self.cue_own(Sound::Alien(if host == Host::Console { Strange::Camera } else { Strange::Speaks }));
+        let speaks = matches!(host, Host::Bored | Host::Sergeant);
+        self.cue_own(Sound::Alien(if speaks { Strange::Speaks } else { Strange::Camera }));
     }
 
     fn offer_made(&self) -> Option<Offer> {
-        self.alien_fights.now.as_ref()?.offer
+        self.rules.trial.offer.or_else(|| self.alien_fights.now.as_ref()?.offer)
     }
 
     /// The ending whose question the player still has to answer.
@@ -149,6 +160,12 @@ impl Game {
     /// The ending the run finished with.
     pub fn won_ending(&self) -> Option<&'static Ending> {
         self.offer_made().filter(|_| self.state == RunState::Won).map(Offer::ending)
+    }
+
+    /// What became of the player who won.
+    pub fn last_words(&self) -> Option<&'static str> {
+        let denied = self.offer_made().is_some_and(|o| o.denied);
+        self.won_ending().map(|e| if denied { e.denied } else { e.accepted })
     }
 
     /// Hook at the start of `act`: the aliens' question comes before anything
@@ -163,6 +180,7 @@ impl Game {
                 let who = match self.offer_made().map(|o| o.host) {
                     Some(Host::Sergeant) => "He is",
                     Some(Host::Console) => "The console is",
+                    Some(Host::Core) => "The core is",
                     Some(Host::Bored) | None => "They are",
                 };
                 self.refuse(format!("{who} waiting for your answer."));
@@ -177,8 +195,10 @@ impl Game {
     }
 
     fn answer_aliens(&mut self, ending: &Ending, accept: bool) {
-        let Some(offer) = self.alien_fights.now.as_mut().and_then(|f| f.offer.as_mut()) else { return };
+        let theirs = self.alien_fights.now.as_mut().and_then(|f| f.offer.as_mut());
+        let Some(offer) = self.rules.trial.offer.as_mut().or(theirs) else { return };
         offer.answered = true;
+        offer.denied = !accept;
         let host = offer.host;
         if host == Host::Bored {
             self.cue_own(Sound::Alien(Strange::Applause));
@@ -193,6 +213,10 @@ impl Game {
                 Host::Bored => self.open_the_way_out(),
                 Host::Sergeant => self.refuse_the_sergeant(),
                 Host::Console => {}
+                Host::Core => {
+                    self.cause_of_death = Some(LAST_SUBJECT.to_string());
+                    self.state = RunState::Won;
+                }
             }
         }
     }

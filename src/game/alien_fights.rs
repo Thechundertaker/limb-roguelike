@@ -195,10 +195,10 @@ impl Game {
         self.alien_fights.now.as_ref().is_some_and(|f| !f.over)
     }
 
-    /// Whether this is one of the aliens of the fight under way: they always
-    /// go for the player.
+    /// Whether this is one of the aliens of the fight under way, or the
+    /// player's copy (`trial::core`): they always go for the player.
     pub(super) fn hunts_for_the_ritual(&self, id: u32) -> bool {
-        self.alien_fights.now.as_ref().is_some_and(|f| !f.over && f.aliens.contains(&id))
+        self.copy_is(id) || self.alien_fights.now.as_ref().is_some_and(|f| !f.over && f.aliens.contains(&id))
     }
 
     /// Hook in `player_act`: see who of the aliens is left, and end the fight

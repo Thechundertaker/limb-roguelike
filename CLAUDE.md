@@ -336,6 +336,7 @@ the review that wrote them; they are listed under what they test.
 | Final offer: what brings it on, the prisoner and its chip, the Sergeant, his offers and summons | `final_offer_tests.rs`, `src/game/junk.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | The bridge afterwards, more endings | `open_war_tests.rs` |
 | The trial's machine floors: the way through, main machines, each floor's own rule | `trial_tests.rs`, `src/mapgen/trial.rs`, `src/creatures/trial_machines.rs` (`mod tests`) |
+| The last machine floor and its endings, the cutscenes | `core_tests.rs`, `src/ui/cutscene/pictures.rs` (`mod tests`) |
 | The aliens' offer after Freedom, the four endings, a victory in the scores | `ending_tests.rs`, `src/ui/ending.rs`, `src/scores.rs` (`mod tests`) |
 | Extras and statuses | `extras_pass_tests.rs`, `extras_review_tests.rs`, `mutation_extras_tests.rs`, `status5_tests.rs` |
 | Lightning's statuses (Numbed, Static charge) | `lightning_tests.rs` |

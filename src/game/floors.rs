@@ -175,6 +175,9 @@ impl Game {
             Way::Stop(stop) => stop.theme(),
             Way::Trial(floor) => Theme::Trial(floor),
         };
+        if matches!(way, Way::Trial(_)) {
+            self.put_on_record();
+        }
         self.theme = theme;
         // A stop has no number, so it isn't one of the run's floors.
         if !matches!(way, Way::Stop(_)) {
