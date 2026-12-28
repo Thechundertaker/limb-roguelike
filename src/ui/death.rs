@@ -150,7 +150,7 @@ fn death_stats(floor: u32, score: &str, kills: u32, turns: u64, mulch: u32) -> S
 fn draw_outcome(game: &Game) -> f32 {
     let mut y = 90.0;
     let cause = game.cause_of_death.clone().unwrap_or_else(|| "You died.".to_string());
-    let Some(ending) = game.won_ending() else {
+    let Some(last_words) = game.last_words() else {
         draw_centered("YOU DIED", y, TITLE_SIZE, ENEMY_COLOR);
         y += 50.0;
         draw_centered(&cause, y, TEXT_SIZE, TEXT_COLOR);
@@ -159,7 +159,7 @@ fn draw_outcome(game: &Game) -> f32 {
     draw_centered("VICTORY", y, TITLE_SIZE, GOOD_COLOR);
     y += 44.0;
     let width = |s: &str| measure_text(s, None, TEXT_SIZE as u16, 1.0).width;
-    for line in wrap_words(ending.accepted, (screen_width() - 48.0).min(ENDING_W), width) {
+    for line in wrap_words(last_words, (screen_width() - 48.0).min(ENDING_W), width) {
         draw_centered(&line, y, TEXT_SIZE, TEXT_COLOR);
         y += 28.0;
     }

@@ -369,9 +369,10 @@ impl Game {
     /// A burrower digs in when nothing hostile can see it and nobody is
     /// next to it, and it neither holds nor is held (a held creature can't
     /// dig; a sandworm with something in its gullet stays up). GUESS. A boss
-    /// doesn't hide from its fight: it would lie in wait for good.
+    /// and the player's copy don't hide from their fight: they would lie in wait for good.
     fn burrower_digs_in(&mut self, idx: usize) -> bool {
         if self.is_boss_in_fight(idx)
+            || self.copy_is(self.actors[idx].id)
             || !digs_in(&self.actors[idx].body)
             || self.in_a_grip(idx)
             || !self.is_dry(self.actors[idx].pos)

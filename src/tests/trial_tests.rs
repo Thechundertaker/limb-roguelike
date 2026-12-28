@@ -67,7 +67,7 @@ fn wait(g: &mut Game, turns: u64) {
 
 #[test]
 fn stopping_the_main_machine_opens_the_stairs() {
-    for floor in TrialFloor::ALL {
+    for floor in TrialFloor::ALL.into_iter().filter(|f| !f.is_core()) {
         let mut g = alone_on(floor, 1);
         assert!(!g.stairs_open() && g.running_machine() == Some(floor.machine()));
         let at = machines(&g)[0];
@@ -135,7 +135,7 @@ fn stop_machines_unseen(g: &mut Game) {
 
 #[test]
 fn a_guard_without_a_seal_waits_at_the_machine_and_nobody_at_the_arrival() {
-    for floor in TrialFloor::ALL {
+    for floor in TrialFloor::ALL.into_iter().filter(|f| !f.is_core()) {
         par_seeds(0..12, |seed| {
             let g = on(floor, seed);
             let what = format!("{} {seed}", floor.name());

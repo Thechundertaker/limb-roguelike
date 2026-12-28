@@ -89,7 +89,7 @@ pub fn by_the_window(room: &Room, free: impl Fn(&(i32, i32)) -> bool) -> Option<
 
 /// A place that is one room: the player arrives at one end of it, and the
 /// stairs will open in the middle.
-fn one_room(shape: Shape, w: i32, h: i32, rng: &mut Rng, dress: impl FnOnce(&mut Ring)) -> Option<Layout> {
+pub(super) fn one_room(shape: Shape, w: i32, h: i32, rng: &mut Rng, dress: impl FnOnce(&mut Ring)) -> Option<Layout> {
     let mut rooms = vec![shaped_room(shape, 1, 1, w, h)];
     // Cameras and glass stand where the rock is: nothing can be set on a map's edge.
     let mut map = dig_rooms_within(&mut rooms, 2);

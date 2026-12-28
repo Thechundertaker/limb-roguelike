@@ -58,6 +58,10 @@ impl Game {
         if self.actors[idx].is_player() {
             return loose;
         }
+        if self.actors[idx].rules.copy {
+            // What comes off the player's copy is gone before it lands.
+            return Vec::new();
+        }
         let pos = self.actors[idx].pos;
         let (alien, loose): (Vec<Part>, Vec<Part>) = loose.into_iter().partition(Part::is_alien);
         // An alien leaves nothing but its gear and its chip (Chig): one line for the lot.

@@ -5,6 +5,7 @@ use super::*;
 use crate::theme::TrialFloor;
 
 mod cold_stores;
+mod core;
 mod gallery;
 mod guardian_works;
 mod megaforge;
@@ -28,6 +29,7 @@ pub(super) fn builder(floor: TrialFloor) -> fn(&mut Rng) -> Option<Layout> {
         TrialFloor::GuardianWorks => guardian_works::build,
         TrialFloor::OddsRoom => odds_room::build,
         TrialFloor::Gallery => gallery::build,
+        TrialFloor::Core => core::build,
     }
 }
 
@@ -89,7 +91,7 @@ mod tests {
 
     #[test]
     fn every_floor_has_its_machine_in_a_room_of_its_own_and_hangs_together() {
-        for floor in TrialFloor::ALL {
+        for floor in TrialFloor::ALL.into_iter().filter(|f| !f.is_core()) {
             for seed in 0..60 {
                 let what = format!("{} {seed}", floor.name());
                 let lay = generate(Theme::Trial(floor), &mut Rng::new(seed));
