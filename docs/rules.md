@@ -1577,8 +1577,9 @@ before 0.4.8 made floors 2 and 3 easier) x (1 + 25% for each floor past 2)
 past floor 2 cannot be predicted and needs real play.
 
 Each type picks a random template whose own point value is 30% to 100%
-of the type's budget; the rest of the budget is spent on mutation. If no
-species fits, it takes the closest one below the budget (guess). A weak
+of the type's budget; the rest of the budget is spent on mutation. On deep
+floors, where 30% is more than nearly any species is worth, 75% of the
+strongest species' value is enough (guess). If no species fits, it takes the closest one below the budget (guess). A weak
 template in the loner slot, such as a rat, still gets the whole loner
 budget, so it comes out heavily mutated. On floor 1 the low types may
 have little or no mutation.
