@@ -322,7 +322,7 @@ impl Game {
     /// Whether the player is in a low tunnel.
     fn in_tunnel(&self) -> bool {
         let me = self.player().pos;
-        self.map.tile(me.0, me.1) == Tile::Tunnel
+        matches!(self.map.tile(me.0, me.1), Tile::Tunnel | Tile::Filter)
     }
 
     /// Why the player can't step onto `pos`: nothing to say about a wall.
@@ -368,6 +368,9 @@ impl Game {
             Tile::Camera => return self.camera_note(pos),
             Tile::Machine => "It hums to itself.".to_string(),
             Tile::Console => self.console_note(),
+            tile @ (Tile::Belt(_) | Tile::Crate | Tile::Crusher | Tile::MainMachine | Tile::StoppedMachine) => {
+                return self.trial_note(tile);
+            }
             Tile::Window if self.theme == Theme::FinalOffer => {
                 "Stars behind it, and more ships than you can count.".to_string()
             }
@@ -383,8 +386,12 @@ impl Game {
             Tile::Trampled => "Something big came through. You can see and shoot over them.".to_string(),
             Tile::Cloud => "You can't see or shoot through it. It drifts.".to_string(),
             Tile::Web => return Some(self.web_note()),
-            Tile::Tunnel if moves.fits_tunnels => "You are small enough to crawl through. It hides you.".to_string(),
-            Tile::Tunnel => format!("Only bodies of size {TUNNEL_SIZE} or less fit, and you are size {size}."),
+            Tile::Tunnel | Tile::Filter if moves.fits_tunnels => {
+                "You are small enough to crawl through. It hides you.".to_string()
+            }
+            Tile::Tunnel | Tile::Filter => {
+                format!("Only bodies of size {TUNNEL_SIZE} or less fit, and you are size {size}.")
+            }
             Tile::Embers if moves.flies => "You fly over them, unharmed.".to_string(),
             Tile::Embers => "They can set you Burning, and standing still there won't put it out.".to_string(),
             Tile::Shallow if moves.wades() => format!("You wade, {SHALLOW_SPEED} slower. It puts out fire."),
@@ -508,30 +515,36 @@ impl Game {
         from.sort();
         from.dedup();
         for p in from {
-            let Some(to) = self.nearest_ground(p) else { continue };
-            for (at, _) in self.floor.iter_mut().filter(|(at, _)| *at == p) {
-                *at = to;
+            if let Some(to) = self.nearest_ground(p) {
+                self.move_lying(p, to);
             }
-            for (at, _) in self.floor_gear.iter_mut().filter(|(at, _)| *at == p) {
-                *at = to;
-            }
-            let (here, rest): (Vec<_>, Vec<_>) =
-                std::mem::take(&mut self.floor_consumables).into_iter().partition(|(at, _)| *at == p);
-            self.floor_consumables = rest;
-            for (_, c) in here {
-                self.drop_consumable_at(to, c);
-            }
-            if let Some(i) = self.mulch_piles.iter().position(|(at, _)| *at == p) {
-                let (_, n) = self.mulch_piles.remove(i);
-                self.add_mulch(to, n);
-            }
-            for r in self.rules.rl3.risers.iter_mut().filter(|r| r.pos == p) {
-                r.pos = to;
-            }
-            let depth = self.depth;
-            for c in self.rules.ud3_corpses.iter_mut().filter(|c| c.depth == depth && c.pos == p) {
-                c.pos = to;
-            }
+        }
+    }
+
+    /// Everything that lies on one tile goes to another.
+    pub(super) fn move_lying(&mut self, p: (i32, i32), to: (i32, i32)) {
+        for (at, _) in self.floor.iter_mut().filter(|(at, _)| *at == p) {
+            *at = to;
+        }
+        for (at, _) in self.floor_gear.iter_mut().filter(|(at, _)| *at == p) {
+            *at = to;
+        }
+        let (here, rest): (Vec<_>, Vec<_>) =
+            std::mem::take(&mut self.floor_consumables).into_iter().partition(|(at, _)| *at == p);
+        self.floor_consumables = rest;
+        for (_, c) in here {
+            self.drop_consumable_at(to, c);
+        }
+        if let Some(i) = self.mulch_piles.iter().position(|(at, _)| *at == p) {
+            let (_, n) = self.mulch_piles.remove(i);
+            self.add_mulch(to, n);
+        }
+        for r in self.rules.rl3.risers.iter_mut().filter(|r| r.pos == p) {
+            r.pos = to;
+        }
+        let depth = self.depth;
+        for c in self.rules.ud3_corpses.iter_mut().filter(|c| c.depth == depth && c.pos == p) {
+            c.pos = to;
         }
     }
 

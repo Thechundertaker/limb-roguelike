@@ -192,7 +192,7 @@ impl HintWatch {
             Hint::Bars => sees_tile(game, |t| t == Tile::Bars),
             Hint::Tar => sees_tile(game, |t| t == Tile::Tar),
             Hint::Web => sees_tile(game, |t| t == Tile::Web),
-            Hint::Tunnel => sees_tile(game, |t| t == Tile::Tunnel),
+            Hint::Tunnel => sees_tile(game, |t| matches!(t, Tile::Tunnel | Tile::Filter)),
             Hint::Cloud => sees_tile(game, |t| t == Tile::Cloud),
             Hint::MazeHunter => game.has_heard_hunter(),
             Hint::Coils => game.theme == Theme::Coils,

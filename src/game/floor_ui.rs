@@ -12,6 +12,8 @@ pub enum StairsState {
     Sealed(usize),
     /// Shut until the boss is dead.
     Boss,
+    /// Shut while this main machine runs (`trial`).
+    Machine(&'static str),
     Open,
 }
 
@@ -26,6 +28,7 @@ fn stairs_hint(state: StairsState, ways: Option<[Way; 2]>, stop: Option<Stop>) -
         (StairsState::Open, Some(_)) => "Stairs down. Press > to choose between two floors.".to_string(),
         (StairsState::Open, None) => "Stairs down. Press > to descend.".to_string(),
         (StairsState::Boss, _) => "Stairs down, shut until the boss is dead.".to_string(),
+        (StairsState::Machine(what), _) => format!("Stairs down, shut while the {what} runs."),
         (StairsState::Sealed(1), _) => "Stairs down, sealed: 1 seal left on this floor.".to_string(),
         (StairsState::Sealed(n), _) => format!("Stairs down, sealed: {n} seals left on this floor."),
     }
@@ -41,7 +44,7 @@ impl Game {
     fn stairs_lock(&self) -> StairsState {
         match self.seals() {
             _ if self.boss_lives() => StairsState::Boss,
-            0 => StairsState::Open,
+            0 => self.running_machine().map_or(StairsState::Open, StairsState::Machine),
             n => StairsState::Sealed(n),
         }
     }

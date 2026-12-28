@@ -49,6 +49,7 @@ pub mod stronghold;
 pub mod tar_pits;
 pub mod temple;
 pub mod terrain;
+pub mod trial;
 pub mod undergrowth;
 pub mod paradise;
 pub mod warren;
@@ -192,6 +193,7 @@ pub fn generate(theme: Theme, rng: &mut Rng) -> Layout {
         Theme::TheProof => alien_places::build_chamber,
         Theme::Freedom => alien_places::build_saucer,
         Theme::FinalOffer => alien_places::build_bridge,
+        Theme::Trial(floor) => trial::builder(floor),
         Theme::Ruins => ruins::build,
         Theme::Temple => temple::build,
         Theme::Undergrowth => undergrowth::build,

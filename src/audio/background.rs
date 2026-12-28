@@ -81,6 +81,7 @@ fn floor_loop(theme: Theme) -> Loop {
         Theme::Coils => Loop::Coils,
         Theme::TheProof => Loop::Chamber,
         Theme::Freedom | Theme::FinalOffer => Loop::Saucer,
+        Theme::Trial(_) => Loop::Machines,
     }
 }
 

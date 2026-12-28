@@ -223,7 +223,7 @@ impl Game {
     /// Whether the summons would lead back to him from these stairs, once
     /// they are open.
     pub fn summons_works_here(&self) -> bool {
-        self.alien_fights.last.summons && self.alien_fights.now.is_none()
+        self.alien_fights.last.summons && self.alien_fights.now.is_none() && self.under_the_trial().is_none()
     }
 
     /// Hook in `descend`: whoever leaves him for the first time finds his

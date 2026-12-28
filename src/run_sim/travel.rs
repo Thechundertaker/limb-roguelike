@@ -176,6 +176,9 @@ impl Bot<'_> {
             if self.v.guardian_health.is_none() && Self::is_guardian_room(g, me) {
                 self.v.guardian_health = Some(Self::health(body));
             }
+            if let Some(a) = self.to_machine(g) {
+                return Some(a);
+            }
             // The nearest of them, else the stairs.
             let mut guardians: Vec<(i32, (i32, i32))> = g
                 .actors
@@ -192,6 +195,18 @@ impl Bot<'_> {
             return Some(first(t));
         }
         g.stairs.and_then(|s| self.way(g, s)).map(|(s, _)| Action::Move(s.0, s.1))
+    }
+
+    /// Toward the nearest main machine that still runs, and into it.
+    fn to_machine(&self, g: &Game) -> Option<Action> {
+        let me = g.player().pos;
+        let machines = if g.under_the_trial().is_some() { g.map.tiles_of(Tile::MainMachine) } else { Vec::new() };
+        if let Some(m) = machines.iter().find(|m| distance(me, **m) == 1) {
+            return Some(Action::Move(m.0 - me.0, m.1 - me.1));
+        }
+        let beside = machines.iter().flat_map(|m| DIRS.map(|d| (m.0 + d.0, m.1 + d.1)));
+        let (step, _) = beside.filter_map(|t| self.way(g, t)).min_by_key(|(_, far)| *far)?;
+        Some(Action::Move(step.0, step.1))
     }
 
     pub(super) fn near_guardian(&self, g: &Game) -> bool {

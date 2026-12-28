@@ -8,7 +8,7 @@ use super::*;
 use crate::body::{Category, Part};
 use crate::game::special_rooms::Prize;
 use crate::game::{Actor, Game};
-use crate::map::{distance, Tile};
+use crate::map::{distance, Heading, Tile};
 use crate::theme::Theme;
 
 /// Height of the health bar along the bottom of a creature's cell.
@@ -126,6 +126,12 @@ const MACHINE_COLOR: Color = Color::new(0.45, 0.85, 0.75, 1.0);
 const WINDOW_COLOR: Color = Color::new(0.35, 0.75, 0.9, 1.0);
 /// The bare white walls of The proof (Chig).
 const CHAMBER_WALL_COLOR: Color = Color::new(0.95, 0.95, 0.97, 1.0);
+const BELT_COLOR: Color = Color::new(0.62, 0.62, 0.68, 1.0);
+const CRATE_COLOR: Color = Color::new(0.85, 0.65, 0.38, 1.0);
+const CRUSHER_COLOR: Color = Color::new(0.8, 0.35, 0.3, 1.0);
+const FILTER_COLOR: Color = Color::new(0.6, 0.8, 0.7, 1.0);
+const MAIN_MACHINE_COLOR: Color = Color::new(1.0, 0.8, 0.2, 1.0);
+const STOPPED_MACHINE_COLOR: Color = Color::new(0.5, 0.5, 0.5, 1.0);
 const EMBERS_COLOR: Color = Color::new(1.0, 0.55, 0.15, 1.0);
 /// Behind a vault's prize: a stand that sets it apart from floor loot.
 const PRIZE_BG: Color = Color::new(0.34, 0.27, 0.05, 1.0);
@@ -151,6 +157,11 @@ fn ground_color(tile: Tile) -> Option<Color> {
         Tile::Coil => Some(Color::new(0.04, 0.14, 0.12, 1.0)),
         Tile::Tar => Some(Color::new(0.13, 0.08, 0.03, 1.0)),
         Tile::HighAltar => Some(Color::new(0.3, 0.29, 0.26, 1.0)),
+        Tile::Belt(_) => Some(Color::new(0.1, 0.1, 0.12, 1.0)),
+        Tile::Crate => Some(Color::new(0.2, 0.13, 0.05, 1.0)),
+        Tile::Crusher => Some(Color::new(0.16, 0.06, 0.05, 1.0)),
+        Tile::Filter => Some(Color::new(0.08, 0.14, 0.11, 1.0)),
+        Tile::MainMachine => Some(Color::new(0.32, 0.22, 0.02, 1.0)),
         Tile::Wall
         | Tile::Floor
         | Tile::Stairs
@@ -173,6 +184,7 @@ fn ground_color(tile: Tile) -> Option<Color> {
         | Tile::Camera
         | Tile::Machine
         | Tile::Console
+        | Tile::StoppedMachine
         | Tile::Window => None,
         Tile::Gate => Some(Color::new(0.36, 0.1, 0.04, 1.0)),
     }
@@ -248,6 +260,12 @@ pub fn tile_color(tile: Tile, sight: Sight, sealed: bool, theme: Theme) -> Optio
         Tile::Camera => (CAMERA_COLOR, STAIRS_DIM),
         Tile::Machine | Tile::Console => (MACHINE_COLOR, DIM),
         Tile::Window => (WINDOW_COLOR, DIM),
+        Tile::Belt(_) => (BELT_COLOR, DIM),
+        Tile::Crate => (CRATE_COLOR, DIM),
+        Tile::Crusher => (CRUSHER_COLOR, DIM),
+        Tile::Filter => (FILTER_COLOR, DIM),
+        Tile::MainMachine => (MAIN_MACHINE_COLOR, STAIRS_DIM),
+        Tile::StoppedMachine => (STOPPED_MACHINE_COLOR, DIM),
     };
     match sight {
         Sight::InView => Some(base),
@@ -283,7 +301,9 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
                 } else if game.floor_element((x, y)).is_some() {
                     lay.fill_cell((x, y), bare_ground(game, (x, y), if game.in_view((x, y)) { 1.0 } else { DIM }));
                 }
-                if matches!(tile, Tile::Altar | Tile::Table) && !spent {
+                if let Tile::Belt(heading) = tile {
+                    draw_belt(lay, (x, y), heading, color);
+                } else if matches!(tile, Tile::Altar | Tile::Table | Tile::MainMachine) && !spent {
                     lay.draw_glyph_bold(tile.glyph(), (x, y), color);
                 } else {
                     lay.draw_glyph(tile.glyph(), (x, y), if spent { dimmed(color, DIM) } else { color });
@@ -365,6 +385,19 @@ pub fn draw_world(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, path: Op
     draw_blow_marks(game, lay);
 }
 
+/// A belt's tile: an arrowhead that says which way it runs.
+fn draw_belt(lay: &Layout, at: (i32, i32), heading: Heading, color: Color) {
+    let (x, y) = lay.cell_origin(at);
+    let (middle, half) = (vec2(x + lay.cell_w / 2.0, y + lay.cell_h / 2.0), lay.cell_w.min(lay.cell_h) * 0.28);
+    let (dx, dy) = heading.step();
+    let along = vec2(dx as f32, dy as f32) * half;
+    let aside = vec2(along.y, along.x);
+    for side in [aside, -aside] {
+        let (tail, tip) = (middle - along * 0.5 + side, middle + along * 0.5);
+        draw_line(tail.x, tail.y, tip.x, tip.y, (1.5 * lay.zoom).max(1.0), color);
+    }
+}
+
 /// A tile a star is about to land on: a box in the star's colour over
 /// whoever stands there, fuller on its last turn. The 8 tiles round it get a
 /// faint one.
@@ -398,11 +431,11 @@ fn draw_plates(game: &Game, lay: &Layout) {
     }
 }
 
-/// The tiles a boss's charge, breath or stars hit next turn, or a
-/// conqueror's ship.
+/// The tiles a boss's charge, breath or stars hit next turn, a conqueror's
+/// ship or a floor's machinery.
 fn draw_blow_marks(game: &Game, lay: &Layout) {
     let boss = game.blow_marks().map(|(_, tiles)| tiles).unwrap_or_default();
-    for at in boss.into_iter().chain(game.shelled_tiles()).filter(|t| lay.tile_visible(*t)) {
+    for at in boss.into_iter().chain(game.shelled_tiles()).chain(game.trial_marks()).filter(|t| lay.tile_visible(*t)) {
         lay.fill_cell(at, Color::new(BLOW_COLOR.r, BLOW_COLOR.g, BLOW_COLOR.b, 0.4));
         lay.outline_cell(at, 1.0, BLOW_COLOR);
     }
@@ -629,6 +662,12 @@ mod tests {
             Tile::Cloud,
             Tile::Hedge,
             Tile::Coil,
+            Tile::Belt(Heading::East),
+            Tile::Crate,
+            Tile::Crusher,
+            Tile::Filter,
+            Tile::MainMachine,
+            Tile::StoppedMachine,
         ] {
             let full = tile_color(tile, Sight::InView, false, Theme::Halls).unwrap();
             let dim = tile_color(tile, Sight::Remembered, false, Theme::Halls).unwrap();

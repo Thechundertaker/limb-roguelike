@@ -102,6 +102,8 @@ pub struct WorldRules {
     /// Confluence: each room's element, in step with `Game::rooms`
     /// (`confluence`). Empty on other floors.
     pub room_elements: Vec<crate::element::Element>,
+    /// The floors under the trial (`trial`).
+    pub trial: super::trial::TrialWorld,
     /// Where a conqueror's ship fires next (`bombardment`).
     pub shelling: Option<super::bombardment::Shelling>,
 }

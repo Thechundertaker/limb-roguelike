@@ -152,6 +152,7 @@ pub mod alien_sounds;
 mod alien_speech;
 pub mod final_offer;
 pub mod open_war;
+pub mod trial;
 pub use alien_fighters::AlienState;
 mod affix_rules;
 // The rules of the conquerors' special parts.

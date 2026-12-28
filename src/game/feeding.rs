@@ -51,7 +51,7 @@ impl Game {
     pub(super) fn feed_below(&mut self, way: Way, level: u32) -> Result<u32, String> {
         match way {
             Way::Floor(_) | Way::Stop(_) if level == 0 => return Ok(self.fed),
-            Way::Boss(_) if level == 0 => return Ok(0),
+            Way::Boss(_) | Way::Trial(_) if level == 0 => return Ok(0),
             Way::Boss(_) if level <= MAX_FED => {}
             _ => return Err("There is nothing here to feed.".to_string()),
         }

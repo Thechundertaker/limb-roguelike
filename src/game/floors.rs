@@ -119,6 +119,7 @@ impl Game {
             Way::Floor(theme) => theme.salt(depth),
             Way::Boss(which) => Theme::Colosseum.salt(depth).wrapping_add(which as u64),
             Way::Stop(stop) => stop.theme().salt(depth),
+            Way::Trial(floor) => Theme::Trial(floor).salt(depth),
         };
         Rng::new(seed.wrapping_add(salt))
     }
@@ -144,7 +145,7 @@ impl Game {
 
     /// Whether nothing on this floor keeps its stairs shut.
     pub fn stairs_open(&self) -> bool {
-        self.seals() == 0 && !self.boss_lives() && !self.aliens_live()
+        self.seals() == 0 && !self.boss_lives() && !self.aliens_live() && !self.machine_runs()
     }
 
     /// `enter_floor_as` with the first way on offer (floor 1: Halls), or
@@ -168,6 +169,7 @@ impl Game {
             Way::Floor(theme) => theme,
             Way::Boss(_) => Theme::Colosseum,
             Way::Stop(stop) => stop.theme(),
+            Way::Trial(floor) => Theme::Trial(floor),
         };
         self.theme = theme;
         // A stop has no number, so it isn't one of the run's floors.
@@ -175,7 +177,7 @@ impl Game {
             self.themes_taken.push((depth, theme));
         }
         let layout = match way {
-            Way::Floor(_) | Way::Stop(_) => mapgen::generate(self.theme, &mut self.rng),
+            Way::Floor(_) | Way::Stop(_) | Way::Trial(_) => mapgen::generate(self.theme, &mut self.rng),
             Way::Boss(which) => self.dig_boss_floor(depth, which),
         };
         self.depth = depth;
@@ -199,6 +201,7 @@ impl Game {
         self.rules.clouds = Default::default();
         self.rules.maze = Default::default();
         self.rules.coils = Default::default();
+        self.rules.trial.floor = Default::default();
         self.left_arrival = false;
         self.floor_turns = 0;
         self.hunting_packs.clear();
@@ -209,6 +212,7 @@ impl Game {
             Way::Floor(_) => self.fill_floor(&layout.doors, &layout.shut, layout.armoury, &layout.prisoners),
             Way::Boss(which) => self.fill_boss_floor(which),
             Way::Stop(stop) => self.fill_alien_place(stop, layout.stairs),
+            Way::Trial(floor) => self.fill_trial_floor(floor),
         }
         // A creature placed over a chasm may let go of a weapon it can't hold.
         self.sweep_gaps();
@@ -362,6 +366,9 @@ impl Game {
         if self.boss_lives() {
             return Err("The stairs stay shut until the boss is dead.".to_string());
         }
+        if let Some(what) = self.running_machine() {
+            return Err(format!("The stairs stay shut while the {what} runs."));
+        }
         if let Some(t) = &mut self.tutorial {
             // Its last step: there is no floor below.
             t.complete = true;
@@ -402,6 +409,11 @@ impl Game {
         let stairs = self.player().pos;
         let steps = mapgen::walk_distances(&self.map, stairs);
         let arrival_steps = self.map.index(self.arrival).and_then(|i| steps[i]).unwrap_or(0);
+        // Nothing follows anyone under the trial.
+        let alone = matches!(way, Way::Trial(_));
+        if alone {
+            self.followers.clear();
+        }
         // Those still on their way from the floor above keep coming.
         let speeds: Vec<i32> = self.followers.iter().map(|f| self.actor_speed(&f.actor)).collect();
         for (f, speed) in self.followers.iter_mut().zip(speeds) {
@@ -416,7 +428,7 @@ impl Game {
             // or anything but the player, can't take the stairs: it stays.
             let gripped = a.rules.grab.held.iter().any(|g| g.by != PLAYER_ID);
             let stuck = a.swallowed() || gripped || a.rules.webbed.is_some();
-            if a.is_player() || a.body.intelligence_tier() < 3 || stuck || a.is_at_peace() {
+            if a.is_player() || a.body.intelligence_tier() < 3 || stuck || a.is_at_peace() || alone {
                 rest.push(a);
                 continue;
             }
@@ -465,6 +477,12 @@ impl Game {
     /// Where the stairs lead for a player who picked `to`, or picked nothing,
     /// and the floor number there: a stop is on no floor of its own.
     fn way_and_depth(&self, to: Option<Way>) -> Result<(Way, u32), String> {
+        if let Some(below) = self.next_trial_floor() {
+            return match to {
+                Some(to) if to != below => Err("These stairs don't lead there.".to_string()),
+                _ => Ok((below, self.depth + 1)),
+            };
+        }
         let back = Way::Stop(Stop::FinalOffer);
         if to == Some(back) && self.summons_works_here() {
             return Ok((back, self.depth));
@@ -516,6 +534,10 @@ impl Game {
         self.drawn_out_tick();
         self.drift_clouds();
         self.coils_tick();
+        self.trial_tick();
+        if self.state != RunState::Playing {
+            return;
+        }
         self.roar_tick();
         // Followers' countdowns start once the player has been in a room
         // other than the one they arrived in (Chig: "1 room away").

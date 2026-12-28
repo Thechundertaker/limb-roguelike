@@ -30,7 +30,7 @@ use crate::game::{
 };
 use crate::map::Moves;
 use crate::mapgen::{walk_distances, walk_distances_by};
-use crate::theme::Theme;
+use crate::theme::{Theme, TrialFloor};
 use std::collections::BTreeMap;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -332,6 +332,8 @@ fn floor_problems(g: &Game) -> Vec<String> {
         let someone = g.actors.iter().skip(1).any(|a| a.mind.room == Some(i));
         let quiet =
             g.special.iter().any(|s| s.room == i && matches!(s.kind, SpecialKind::Shrine | SpecialKind::GraftRoom));
+        // Some of its creatures come later.
+        let quiet = quiet || g.under_the_trial() == Some(TrialFloor::Receiving);
         if !someone && !quiet && g.boss.is_none() && Some(i) != g.arrival_room {
             bad.push(format!("nobody lives in room {i}"));
         }
@@ -714,7 +716,8 @@ fn anything(g: &Game, rng: &mut Rng) -> Action {
             goals.extend(g.stairs);
             goals.extend(g.special.iter().map(|s| g.rooms[s.room].center()));
             goals.extend(g.floor_gear.iter().take(3).map(|x| x.0));
-            goals.extend(g.map.tiles_of(Tile::Console).iter().map(|t| (t.0, t.1 + 1)));
+            let machines = [Tile::Console, Tile::MainMachine].into_iter().flat_map(|t| g.map.tiles_of(t));
+            goals.extend(machines.map(|t| (t.0, t.1 + 1)));
             let to = goals.get((g.player_turns / 25) as usize % goals.len().max(1)).copied().unwrap_or(me.pos);
             match g.path_by(me.body.moves(), me.pos, to).and_then(|p| p.first().copied()) {
                 Some(s) if rng.percent(80) => Action::Move(s.0 - me.pos.0, s.1 - me.pos.1),

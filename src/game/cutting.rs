@@ -359,7 +359,7 @@ impl Game {
     }
 
     /// Whether a killer's name is a creature's (a species or a generated
-    /// type) or the embers', not the player or one of the player's effects.
+    /// type) or the embers' or a crusher's, not the player or one of the player's effects.
     pub(super) fn is_creature_name(&self, name: &str) -> bool {
         // Never the player: loading a run interns every name in it, and
         // "you" is one (the source of a wound you dealt).
@@ -368,7 +368,10 @@ impl Game {
         }
         // Every generated type's name is interned, on this floor or an
         // earlier one (a follower's poison can outlive the follower).
-        name == terrain::EMBERS || Species::ALL.iter().any(|s| s.name() == name) || crate::mutate::is_interned(name)
+        name == terrain::EMBERS
+            || name == trial::crushers::CRUSHER
+            || Species::ALL.iter().any(|s| s.name() == name)
+            || crate::mutate::is_interned(name)
     }
 }
 

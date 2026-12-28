@@ -14,6 +14,7 @@ use crate::mapgen;
 use crate::mapgen::colosseum::{ARENA, GRAFT_ROOM, SHRINE};
 use crate::mutate::{self, Kind, Role};
 use crate::names::{self, Name};
+use crate::theme::TrialFloor;
 use special_rooms::{SpecialKind, SpecialRoom};
 
 /// Every floor whose number this divides is a boss floor (Chig).
@@ -41,16 +42,19 @@ pub enum Way {
     Boss(usize),
     /// No floor: a stop on the way to the next one. Then it is the only way.
     Stop(Stop),
+    /// A floor under the trial (`trial`), which has one way down only.
+    Trial(TrialFloor),
 }
 
 impl Way {
     /// The way down when `--theme=` picks it: with that of the boss floors,
     /// every floor is one, with the first boss on offer.
     pub fn to(theme: Theme) -> Way {
-        match Stop::of(theme) {
-            Some(stop) => Way::Stop(stop),
-            None if theme == Theme::Colosseum => Way::Boss(0),
-            None => Way::Floor(theme),
+        match (Stop::of(theme), theme) {
+            (Some(stop), _) => Way::Stop(stop),
+            (None, Theme::Colosseum) => Way::Boss(0),
+            (None, Theme::Trial(floor)) => Way::Trial(floor),
+            (None, _) => Way::Floor(theme),
         }
     }
 }
@@ -174,10 +178,11 @@ impl Game {
 
     /// Where these stairs lead, whether or not they are open: two bosses
     /// above a boss floor, else two themes. None where there is nothing to
-    /// choose: under `--theme=`, in the arena, in the tutorial and where the
-    /// aliens wait below (`next_stop`).
+    /// choose: under `--theme=`, in the arena, in the tutorial, where the
+    /// aliens wait below (`next_stop`) and under the trial.
     pub fn ways_below(&self) -> Option<[Way; 2]> {
-        let choice = self.only_theme.is_none() && !self.arena && self.tutorial.is_none() && self.next_stop().is_none();
+        let one_way = self.next_stop().is_some() || self.under_the_trial().is_some();
+        let choice = self.only_theme.is_none() && !self.arena && self.tutorial.is_none() && !one_way;
         choice.then(|| ways_on_offer(self.seed, self.depth + 1, self.numbered_theme(), &self.themes_taken))
     }
 

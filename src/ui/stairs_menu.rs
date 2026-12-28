@@ -138,6 +138,8 @@ impl StairsMenu {
             (Way::Boss(which), Some(two)) => two.get(which).map(|b| Row::boss(which, b)),
             (Way::Boss(_), None) => None,
             (Way::Stop(stop), _) => Some(Row::stop(stop)),
+            // One way only: nothing to choose.
+            (Way::Trial(_), _) => None,
         };
         let title = if bosses.is_some() { "A boss waits below" } else { "The stairs split" };
         let back = game.summons_works_here().then(Row::summons);

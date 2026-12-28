@@ -70,6 +70,11 @@ declares the files in the folder of its own name (`src/game/`).
   conqueror, the Sergeant as he waits, and his summons.
 - `src/game/open_war.rs`: four more endings and their texts. Tests in
   `src/tests/open_war_tests.rs`.
+- `src/theme/trial.rs`: the trial's machine floors, their order and texts.
+  Rolls never offer them. `src/mapgen/trial.rs` and its folder build them,
+  `src/game/trial.rs` fills them and has their main machines, and
+  `src/game/trial/` has a file for each floor's rule. Tests in
+  `src/tests/trial_tests.rs`.
 - `src/game/endings.rs`: the aliens' offers after Freedom and in Final offer, and the endings
   (all their texts); `src/ui/ending.rs`: its screen. Tests in
   `src/tests/ending_tests.rs`.
