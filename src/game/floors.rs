@@ -497,6 +497,9 @@ impl Game {
         if to == Some(back) && self.summons_works_here() {
             return Ok((back, self.depth));
         }
+        if let Some(under) = self.compass_way().filter(|w| to == Some(*w)) {
+            return Ok((under, self.depth + 1));
+        }
         let stop = self.next_stop().map(Way::Stop);
         let refused = match (stop, self.ways_below()) {
             (Some(stop), _) => to.is_some_and(|to| to != stop),
@@ -542,6 +545,7 @@ impl Game {
         self.check_boss_dead(None);
         self.gimmick_tick();
         self.drawn_out_tick();
+        self.look_round_the_ship();
         self.drift_clouds();
         self.coils_tick();
         self.trial_tick();

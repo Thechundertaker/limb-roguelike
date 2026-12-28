@@ -17,7 +17,7 @@ use crate::theme::Theme;
 const LAUGHTER: &str = "Something far away stops laughing.";
 
 /// A run that turned Freedom down, wearing `parts` alien parts.
-fn after_freedom(seed: u64, parts: usize) -> Game {
+pub(super) fn after_freedom(seed: u64, parts: usize) -> Game {
     let mut g = Game::new(seed);
     sturdy_player(&mut g);
     wear(&mut g, parts);
@@ -26,7 +26,7 @@ fn after_freedom(seed: u64, parts: usize) -> Game {
 }
 
 /// Beat the boss of floor `depth`, fed to `level`, and stand on its stairs.
-fn beat_boss(g: &mut Game, depth: u32, level: u32) {
+pub(super) fn beat_boss(g: &mut Game, depth: u32, level: u32) {
     g.fed = level;
     g.enter_floor_as(depth, Way::Boss(0));
     let boss = g.boss.as_ref().expect("a boss floor").id;

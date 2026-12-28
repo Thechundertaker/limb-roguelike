@@ -1,6 +1,7 @@
 use super::*;
 
 use crate::body::{human, IdGen, HUMAN_ARM, HUMAN_LEG};
+use crate::game::ship::Keepsake;
 
 #[test]
 fn the_evolve_hint_says_what_acceptance_it_needs() {
@@ -303,15 +304,17 @@ fn gear_panel_shows_its_stats() {
 
 /// It is listed with what is carried, takes no slot and can't be dropped.
 #[test]
-fn the_summons_is_in_the_pack_and_stays_there() {
+fn a_keepsake_is_in_the_pack_and_stays_there() {
     let mut g = crate::test_util::human_game(1);
     let (used, listed) = (g.carried(), loose_things(&g).iter().filter(|l| l.carried()).count());
-    assert!(loose_things(&g).iter().all(|l| l.key() != LooseKey::Summons));
-    g.alien_fights.last.summons = true;
+    assert!(loose_things(&g).iter().all(|l| !matches!(l.key(), LooseKey::Keepsake(_))));
+    (g.alien_fights.last.summons, g.alien_fights.last.compass) = (true, true);
     let loose = loose_things(&g);
-    let summons = loose.iter().find(|l| l.key() == LooseKey::Summons).expect("listed");
-    assert!(summons.carried() && summons.drop_thing().is_none() && summons.consumable().is_none());
-    assert_eq!(loose.iter().filter(|l| l.carried()).count(), listed + 1);
+    for kept in [Keepsake::Summons, Keepsake::Compass] {
+        let it = loose.iter().find(|l| l.key() == LooseKey::Keepsake(kept)).expect("listed");
+        assert!(it.carried() && it.drop_thing().is_none() && it.consumable().is_none());
+    }
+    assert_eq!(loose.iter().filter(|l| l.carried()).count(), listed + 2);
     assert_eq!(g.carried(), used);
 }
 

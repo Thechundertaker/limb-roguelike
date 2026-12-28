@@ -39,6 +39,12 @@ impl Game {
         }
     }
 
+    /// Whether this is the guardian on the line (for the bots).
+    #[cfg(test)]
+    pub fn is_unfinished_guardian(&self, id: u32) -> bool {
+        self.rules.trial.floor.unfinished.is_some_and(|u| u.id == id)
+    }
+
     /// Whether the guardian lives, or lies dead only for now.
     pub fn unfinished_guardian_lives(&self) -> bool {
         self.rules

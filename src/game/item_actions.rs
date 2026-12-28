@@ -93,6 +93,9 @@ impl Game {
         if let Some(r) = self.take_prize() {
             return r;
         }
+        if self.pocket_the_compass() {
+            return Ok(Some(TURN));
+        }
         let pos = self.player().pos;
         if self.items_at(pos).is_empty() && self.gear_at(pos).is_empty() && self.consumables_at(pos).is_empty() {
             return Err("There is nothing here.".to_string());

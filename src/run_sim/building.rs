@@ -2,6 +2,24 @@
 
 use super::*;
 
+/// What each loose part is worth on the body as it is (`best_graft`), so that
+/// a heap of them isn't tried on again after every one that is mulched.
+#[derive(Default)]
+pub(super) struct TriedGrafts {
+    /// All that a part's worth depends on: the body's parts, and how they are.
+    body: Vec<(PartId, bool, u32, i32)>,
+    worth: HashMap<PartId, Option<(f64, Action)>>,
+}
+
+/// The same graft with the part taken from where it is now.
+fn from(source: Source, graft: Action) -> Action {
+    match graft {
+        Action::Graft { holder, slot, .. } => Action::Graft { holder, slot, source },
+        Action::Replace { part, .. } => Action::Replace { part, source },
+        other => other,
+    }
+}
+
 impl Bot<'_> {
     /// Drink what is unknown or helps, use organs.
     pub(super) fn consumables(&self, g: &Game) -> Option<Action> {
@@ -37,14 +55,27 @@ impl Bot<'_> {
     }
 
     /// The graft or swap that helps most, from the pack and the tile.
-    pub(super) fn graft(&self, g: &Game) -> Option<Action> {
+    pub(super) fn graft(&mut self, g: &Game) -> Option<Action> {
         let me = g.player();
         let here = g.items_at(me.pos);
         let spares: Vec<(Source, &body::Part)> = (0..here.len())
             .map(|i| (Source::Floor(i), here[i]))
             .chain((0..g.inventory.len()).map(|i| (Source::Inventory(i), &g.inventory[i])))
             .collect();
-        let uses = spares.into_iter().filter_map(|(source, part)| self.best_graft(&me.body, part, source));
+        let body = me.body.parts.iter().map(|p| (p.id, p.disabled, p.acceptance.to_bits(), p.max_hp())).collect();
+        if self.tried_grafts.body != body {
+            self.tried_grafts = TriedGrafts { body, worth: HashMap::new() };
+        }
+        for (source, part) in &spares {
+            if !self.tried_grafts.worth.contains_key(&part.id) {
+                let worth = self.best_graft(&me.body, part, *source);
+                self.tried_grafts.worth.insert(part.id, worth);
+            }
+        }
+        let uses = spares.into_iter().filter_map(|(source, part)| {
+            let (gain, graft) = self.tried_grafts.worth.get(&part.id).copied().flatten()?;
+            Some((gain, from(source, graft)))
+        });
         // The first of the best.
         uses.reduce(|best, x| if x.0 > best.0 { x } else { best }).map(|b| b.1)
     }

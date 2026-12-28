@@ -69,7 +69,9 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game/final_offer.rs`: Final offer: what brings it on, the condemned
   conqueror, the Sergeant as he waits, and his summons.
 - `src/game/open_war.rs`: four more endings and their texts. Tests in
-  `src/tests/open_war_tests.rs`.
+  `src/tests/open_war_tests.rs`. `src/game/ship.rs` and
+  `src/mapgen/ship.rs`: what comes after it, and the things a player keeps
+  for good. Tests in `src/tests/ship_tests.rs`.
 - `src/theme/trial.rs`: the trial's machine floors, their order and texts.
   Rolls never offer them. `src/mapgen/trial.rs` and its folder build them,
   `src/game/trial.rs` fills them and has their main machines, and

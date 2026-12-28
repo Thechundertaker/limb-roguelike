@@ -19,6 +19,7 @@ use crate::theme::Theme;
 
 pub mod aerie;
 pub mod alien_places;
+pub mod ship;
 pub mod arenas;
 pub mod battlefield;
 pub mod caves;

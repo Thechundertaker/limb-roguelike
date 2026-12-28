@@ -31,12 +31,22 @@ fn strike(id: u32) -> Action {
 
 /// The Sergeant is dead, and the player stands below the console. Gives the
 /// step into it.
-fn at_the_console(seed: u64) -> (Game, (i32, i32)) {
+pub(super) fn at_the_console(seed: u64) -> (Game, (i32, i32)) {
     let (mut g, id) = turned_down(seed);
     assert!(g.player_act(strike(id)));
     win(&mut g);
     to_the_console(&mut g);
     (g, (0, -1))
+}
+
+/// Give the player a body with a mind of `tier`.
+pub(super) fn with_mind(g: &mut Game, tier: u32) {
+    let mut ids = std::mem::take(g.ids());
+    g.actors[0].body = body_of_tier(if tier < 4 { tier } else { 1 }, &mut ids);
+    *g.ids() = ids;
+    if tier == 4 {
+        wise(g);
+    }
 }
 
 fn to_the_console(g: &mut Game) {
@@ -88,7 +98,7 @@ fn nothing_he_says_or_shows_hints_at_a_fight() {
     use crate::game::endings::FINAL_ENDINGS;
     let (g, _) = turned_down(33);
     let said = FINAL_ENDINGS.iter().flat_map(|e| [e.scene, e.accept, e.deny, e.denied]);
-    let shown = [g.theme.arrival(), g.theme.looks(), g.theme.dwellers(), crate::game::final_offer::SUMMONS_TEXT];
+    let shown = [g.theme.arrival(), g.theme.looks(), g.theme.dwellers(), crate::game::ship::Keepsake::Summons.text()];
     for line in said.chain(shown).chain(g.log.iter().map(String::as_str)) {
         let line = line.to_lowercase();
         assert!(
@@ -102,7 +112,9 @@ fn nothing_he_says_or_shows_hints_at_a_fight() {
 fn his_death_heals_opens_the_stairs_and_leaves_no_chip() {
     let (mut g, id) = turned_down(34);
     g.player_act(strike(id));
-    let junk = g.floor_gear.iter().filter(|(_, x)| x.is_junk()).count();
+    let on_the_bridge =
+        |g: &Game| g.floor_gear.iter().filter(|(at, x)| g.rooms[0].contains(*at) && x.is_junk()).count();
+    let junk = on_the_bridge(&g);
     let part = g.actors[0].body.parts[0].id;
     g.actors[0].body.part_mut(part).expect("there").hp = 1;
     g.log.clear();
@@ -110,7 +122,7 @@ fn his_death_heals_opens_the_stairs_and_leaves_no_chip() {
     assert!(logged(&g, "The Sergeant is dead, and every wound you have closes."));
     assert!(g.alien_fights.last.sergeant_dead && g.stairs_open() && g.stairs.is_some());
     assert!(g.player().body.parts.iter().all(|p| p.hp == p.max_hp()));
-    assert_eq!(g.floor_gear.iter().filter(|(_, x)| x.is_junk()).count(), junk);
+    assert_eq!(on_the_bridge(&g), junk);
     assert!(g.actors.iter().all(|a| !a.rules.alien.is_alien()));
 }
 
@@ -145,12 +157,7 @@ fn the_console_does_nothing_while_he_lives() {
 fn the_console_asks_each_mind_its_own_question_and_leaving_it_costs_nothing() {
     let (mut g, (dx, dy)) = at_the_console(37);
     for tier in [2, 4, 1, 3] {
-        let mut ids = std::mem::take(g.ids());
-        g.actors[0].body = body_of_tier(if tier < 4 { tier } else { 1 }, &mut ids);
-        *g.ids() = ids;
-        if tier == 4 {
-            wise(&mut g);
-        }
+        with_mind(&mut g, tier);
         let turns = g.player_turns;
         assert!(g.player_act(Action::Move(dx, dy)));
         assert_eq!(g.open_ending().map(|e| e.title), Some(OPEN_WAR[tier as usize - 1].title));

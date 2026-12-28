@@ -1,7 +1,7 @@
 //! The loose parts and gear listed on the right.
 
 use super::*;
-use crate::game::final_offer::SUMMONS;
+use crate::game::ship::Keepsake;
 
 /// The letter labelling loose part `index`, skipping reserved letters.
 pub(crate) fn index_to_letter(index: usize) -> Option<char> {
@@ -33,9 +33,9 @@ pub(crate) enum Loose<'a> {
         source: ConsumableSource,
         c: &'a Consumable,
     },
-    /// The Sergeant's summons (`game::final_offer`), which is only ever carried
-    /// and takes no slot.
-    Summons,
+    /// Something the player keeps for good (`game::ship`): it is only ever
+    /// carried and takes no slot.
+    Keepsake(Keepsake),
 }
 
 /// A loose thing by id, which (unlike its index) survives the inventory
@@ -48,7 +48,7 @@ pub(crate) enum LooseKey {
     Part(PartId),
     Gear(GearId),
     Consumable { carried: Option<usize>, item: Item, potency: i32 },
-    Summons,
+    Keepsake(Keepsake),
 }
 
 impl<'a> Loose<'a> {
@@ -63,7 +63,7 @@ impl<'a> Loose<'a> {
                 };
                 LooseKey::Consumable { carried, item: c.item, potency: c.potency }
             }
-            Loose::Summons => LooseKey::Summons,
+            Loose::Keepsake(k) => LooseKey::Keepsake(*k),
         }
     }
 
@@ -73,7 +73,7 @@ impl<'a> Loose<'a> {
             Loose::Part { source: Source::Inventory(_), .. }
                 | Loose::Gear { source: GearSource::Inventory(_), .. }
                 | Loose::Consumable { source: ConsumableSource::Inventory(_), .. }
-                | Loose::Summons
+                | Loose::Keepsake(_)
         )
     }
 
@@ -92,7 +92,7 @@ impl<'a> Loose<'a> {
             Loose::Part { part, .. } => part.name().to_string(),
             Loose::Gear { gear, .. } => gear.label(),
             Loose::Consumable { c, .. } => lore.name(c),
-            Loose::Summons => SUMMONS.to_string(),
+            Loose::Keepsake(k) => k.name().to_string(),
         }
     }
 
@@ -125,8 +125,8 @@ pub(crate) fn loose_things(game: &Game) -> Vec<Loose<'_>> {
         .into_iter()
         .enumerate()
         .map(|(i, c)| Loose::Consumable { source: ConsumableSource::Floor(i), c });
-    let summons = game.alien_fights.last.summons.then_some(Loose::Summons);
-    parts.chain(gear).chain(pack).chain(summons).chain(floor_parts).chain(floor_gear).chain(floor_c).collect()
+    let kept = game.keepsakes().into_iter().map(Loose::Keepsake);
+    parts.chain(gear).chain(pack).chain(kept).chain(floor_parts).chain(floor_gear).chain(floor_c).collect()
 }
 
 /// A line of the loose-part list.

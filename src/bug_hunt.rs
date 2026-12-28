@@ -166,6 +166,9 @@ fn way_down(g: &mut Game, rng: &mut Rng) -> Action {
     if g.summons_works_here() && rng.percent(20) {
         return Action::DescendTo(Way::Stop(Stop::FinalOffer));
     }
+    if let Some(under) = g.compass_way().filter(|_| rng.percent(50)) {
+        return Action::DescendTo(under);
+    }
     match (two[rng.index(2)], rng.index(MAX_FED as usize + 1) as u32) {
         (Way::Boss(boss), level) if level > 0 => {
             g.mulch = g.mulch.max(feed_price(g.depth + 1, level));
@@ -810,6 +813,15 @@ fn monkey(theme: Theme, seed: u64, steps: usize) -> (Life, Vec<String>) {
     if seed % 2 == 1 {
         // The way down offers what it does in a real run.
         g.only_theme = None;
+    }
+    if seed % 4 == 3 {
+        // The run is over but for its hidden ways on.
+        let last = &mut g.alien_fights.last;
+        (last.been_to, last.prisoner_dead, last.refused) = (true, true, true);
+        (last.sergeant_dead, last.summons, last.compass) = (true, true, seed % 8 == 7);
+        if theme == Theme::FinalOffer {
+            g.enter_floor_as(g.depth, Way::Stop(Stop::FinalOffer));
+        }
     }
     let mut slowest = (0, String::new());
     // A save, and what was done since, to do again from the save.

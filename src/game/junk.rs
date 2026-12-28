@@ -98,6 +98,11 @@ pub static PIECES: [Piece; 12] = [
 /// What an alien leaves behind. Its truth is what is `Written` on it.
 static CHIP: Piece = piece("thin junk", "A chip. It was under the alien's skin.", "criminal chip", "");
 
+/// What the compass on the conquerors' ship looks like until the player has it
+/// (`ship`, Chig): one more piece of junk to any mind.
+static SHUT_CASE: Piece =
+    piece("dented junk", "A small round case, shut tight.", "instrument case", "A small round case, shut tight.");
+
 /// What the condemned prisoner may have done (Chig: a conqueror is judged by
 /// honour only, and by what it owes its equals).
 const CRIMES_OF_CONQUERORS: [&str; 12] = [
@@ -153,9 +158,13 @@ const CRIMES_OF_THE_BORED: [&str; 32] = [
     "melting down the relics of an extinct species",
 ];
 
+fn all_pieces() -> impl Iterator<Item = &'static Piece> {
+    PIECES.iter().chain([&CHIP, &SHUT_CASE])
+}
+
 /// Every kind of junk there is, for the save file to look up by name.
 pub fn all_defs() -> impl Iterator<Item = &'static GearDef> {
-    PIECES.iter().chain([&CHIP]).map(|p| &p.def)
+    all_pieces().map(|p| &p.def)
 }
 
 /// What one piece says that others of its kind don't.
@@ -196,11 +205,16 @@ pub struct JunkState {
 
 impl Gear {
     fn junk_piece(&self) -> Option<&'static Piece> {
-        PIECES.iter().chain([&CHIP]).find(|p| std::ptr::eq(&p.def, self.def))
+        all_pieces().find(|p| std::ptr::eq(&p.def, self.def))
     }
 
     pub fn is_junk(&self) -> bool {
         self.junk_piece().is_some()
+    }
+
+    /// Whether it is the compass, before the player has it (`ship`).
+    pub fn is_compass(&self) -> bool {
+        std::ptr::eq(self.def, &SHUT_CASE.def)
     }
 
     /// Whether it is what lies in every room: a rock, or junk in its place.
@@ -300,6 +314,18 @@ impl Game {
         g
     }
 
+    /// A piece of any kind, picked by `dice` (`ship`).
+    pub(super) fn junk_on_the_ship(&mut self, dice: &mut Rng) -> Gear {
+        let id = self.ids.next();
+        self.new_junk(id, &PIECES[dice.index(PIECES.len())], None)
+    }
+
+    /// The compass, looking like junk (`ship`).
+    pub(super) fn disguised_compass(&mut self) -> Gear {
+        let id = self.ids.next();
+        self.new_junk(id, &SHUT_CASE, None)
+    }
+
     /// Hook in `dissolve_alien_parts`: a dead alien leaves the chip from
     /// under its skin where it died.
     pub(super) fn drop_chip(&mut self, idx: usize) {
@@ -396,9 +422,8 @@ mod tests {
 
     #[test]
     fn no_two_kinds_of_junk_share_a_name() {
-        let all = || PIECES.iter().chain([&CHIP]);
-        let names: std::collections::HashSet<&str> = all().flat_map(|p| [p.def.name, p.real_name]).collect();
-        assert_eq!(names.len(), 26);
-        assert!(all().all(|p| p.def.name.ends_with(" junk")));
+        let names: std::collections::HashSet<&str> = all_pieces().flat_map(|p| [p.def.name, p.real_name]).collect();
+        assert_eq!(names.len(), 28);
+        assert!(all_pieces().all(|p| p.def.name.ends_with(" junk")));
     }
 }

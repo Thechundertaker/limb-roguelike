@@ -82,20 +82,25 @@ fn look_for(g: &Game, aliens: &[u32]) -> Action {
     DIRS.iter().filter(open).min_by_key(after).map_or(Action::Wait, |d| Action::Move(d.0, d.1))
 }
 
-fn fight(style: Style, save: &[u8], seed: u64, foe: Foe) -> Outcome {
-    let stop = foe.stop();
-    let mut g = crate::save::decode(save).expect("loads");
-    g.reseed(seed);
+/// Heal the player, and give them `parts` alien parts.
+pub(super) fn fit_for_the_aliens(g: &mut Game, parts: usize, seed: u64) {
     let mut rng = Rng::new(seed ^ 0xA1);
     let mut ids = std::mem::take(g.ids());
     let body = &mut g.actors[0].body;
-    fit_alien_parts(body, stop.parts_needed(), &mut ids, &mut rng);
+    fit_alien_parts(body, parts, &mut ids, &mut rng);
     for p in body.parts.iter_mut() {
         p.hp = p.max_hp();
     }
     body.refresh_disabled();
     *g.ids() = ids;
     g.actors[0].status = Default::default();
+}
+
+fn fight(style: Style, save: &[u8], seed: u64, foe: Foe) -> Outcome {
+    let stop = foe.stop();
+    let mut g = crate::save::decode(save).expect("loads");
+    g.reseed(seed);
+    fit_for_the_aliens(&mut g, stop.parts_needed(), seed);
     // Each run has its own five.
     g.seed = seed;
     g.alien_fights.last.prisoner_dead = foe == Foe::Sergeant;

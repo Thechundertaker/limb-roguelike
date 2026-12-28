@@ -1,0 +1,17 @@
+PATCH 0.8.0
+===========
+
+New
+---
+
+- The trial goes deeper than it did. How deep is for you to find out.
+
+Changed
+-------
+
+- From about floor 25 down, the lone strong creature of a floor and the parts in its vaults always came from the same kind of creature. Now any of the strongest kinds can turn up.
+
+Fixed
+-----
+
+- Continual improvements to game stability and performance
