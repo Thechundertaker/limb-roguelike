@@ -369,7 +369,7 @@ impl Game {
         // Every generated type's name is interned, on this floor or an
         // earlier one (a follower's poison can outlive the follower).
         name == terrain::EMBERS
-            || name == trial::crushers::CRUSHER
+            || [trial::crushers::CRUSHER, trial::power_plant::COIL].contains(&name)
             || Species::ALL.iter().any(|s| s.name() == name)
             || crate::mutate::is_interned(name)
     }

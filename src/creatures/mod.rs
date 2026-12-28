@@ -37,6 +37,8 @@ pub mod roster;
 // `ALL_PARTS`: append only, order matters.
 pub mod all_parts;
 pub mod families;
+// No species: the machines of the floors under the trial.
+pub mod trial_machines;
 
 pub use aliens::{alien_builder, alien_parts, conqueror_builder, conqueror_parts};
 pub use arthropods::{arthropods_b2, arthropods_b3, arthropods_b4, arthropods_first, arthropods_ranged, bugs};

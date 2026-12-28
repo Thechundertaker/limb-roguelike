@@ -75,6 +75,10 @@ impl Game {
         if self.boss_goes_its_way(idx) {
             return true;
         }
+        // Under the trial: it fetches what the forge makes.
+        if self.fetch_forged(idx) {
+            return true;
+        }
         // Creature batch 3, undead: raise dead.
         if self.undead_act(idx) {
             return true;

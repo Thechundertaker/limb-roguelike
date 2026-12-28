@@ -179,6 +179,15 @@ pub fn mutate_further(kind: &Kind, budget: f32, rng: &mut Rng) -> Kind {
     finish(kind.species, Role::Guardian, work.body, work.history)
 }
 
+/// A type under a name of its own whose template is a body put together
+/// somewhere else, mutated up to `budget` but never into another creature's
+/// body.
+pub fn built_kind(species: Species, name: &'static str, body: Body, role: Role, budget: f32, rng: &mut Rng) -> Kind {
+    // (A refill creature is never converted.)
+    let made = finish(species, Role::Backfill, body, History::default());
+    Kind { role, name, ..mutate_further(&made, budget, rng) }
+}
+
 /// A type mutated further up to `budget` that stays what it is on its floor.
 /// One that grows into tier 3 is rolled again unless `smart`, and in the
 /// end left as it was.
