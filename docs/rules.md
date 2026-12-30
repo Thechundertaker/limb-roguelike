@@ -2344,9 +2344,16 @@ Without a sound device the game plays on in silence.
 
 ## Tutorial and hints
 
-The first launch asks whether to play the tutorial, skip it, or skip it and
-turn contextual hints off; afterwards the tutorial is in the main menu. It
-is a hand-built `Game` of seven small rooms (`src/game/tutorial.rs`): each
+A player's first run starts in the tutorial (`src/first_run.rs`). Its stairs
+lead to floor 1, with the same character, healed, and all they carry; there
+the game asks whether to keep contextual hints on. Skipping it, from the menu
+on Esc, asks first, and the next run then starts on floor 1. From then on the
+main menu has a Tutorial button. Only the first tutorial played to its end
+leads on to floor 1, and not while there is a saved run: otherwise it ends in
+the main menu. A run that came from it has the floors of its subject code but
+not its starting body.
+
+The tutorial is a hand-built `Game` of seven small rooms (`src/game/tutorial.rs`): each
 step has a text, a check that it is done and a door that then opens. Its
 dice are seeded, dying restarts the room, and whatever a step needs (mulch,
 a part) is given again if it was used up. It is never saved or scored.
@@ -2355,8 +2362,9 @@ Contextual hints (`src/hints.rs`) are one-line tips in the message log the
 first time something happens in a real run: at most one a turn, each once
 ever. The `Hints` toggle in the bottom right corner of the main menu (`H`)
 turns them off. The settings file remembers the toggle (`hints`), the hints
-already shown (`hints_seen`) and that the first-launch question was answered
-(`tutorial_offered`); deleting it resets all three.
+already shown (`hints_seen`), that the first run's tutorial was played or
+skipped (`tutorial_offered`) and that a tutorial was finished
+(`tutorial_completed`); deleting it resets all four.
 
 ## Saving
 

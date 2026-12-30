@@ -63,9 +63,17 @@ start
 sleep 5
 first=$(running) || fail "The game didn't start."
 shot first-launch
-# "Skip tutorial", the second of three buttons, then walk around.
-adb shell input keyevent KEYCODE_DPAD_DOWN
+# "Start" begins the first run in the tutorial. Back opens the menu over it:
+# "Skip tutorial" is the second button there, and "Yes" the second answer.
 adb shell input keyevent KEYCODE_ENTER
+sleep 1
+shot tutorial
+adb shell input keyevent KEYCODE_BACK
+for _ in 1 2; do
+    sleep 1
+    adb shell input keyevent KEYCODE_DPAD_DOWN
+    adb shell input keyevent KEYCODE_ENTER
+done
 sleep 1
 shot menu
 # "Start" is chosen already.

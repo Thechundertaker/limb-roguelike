@@ -21,6 +21,7 @@ mod item_roll;
 mod item_body;
 mod key_input;
 mod map_keys;
+mod first_run;
 mod fov;
 mod map;
 mod mapgen;
@@ -405,12 +406,6 @@ fn floor_heard(run: Option<&Game>, sound_screen: bool) -> Option<Theme> {
     living.map(|g| g.theme).or(sound_screen.then_some(Theme::Halls))
 }
 
-/// Remember the first-launch question's answer.
-fn answer_first_launch(settings: &mut Settings, hints: bool) {
-    settings.tutorial_offered = true;
-    settings.hints = hints;
-}
-
 /// Show the main menu, over `run` if there is one, until something is
 /// picked that ends it; saving and loading happen here, so what goes wrong
 /// is asked about in the menu. `prompt` opens it on a question. Its own
@@ -422,6 +417,7 @@ async fn run_menu(store: &Store, settings: &mut Settings, run: Option<&Game>, pr
         paused,
         keeps_run: to_save.is_some(),
         tutorial: run.is_some_and(|g| g.tutorial.is_some()),
+        first_run: !settings.tutorial_offered,
         hints: settings.hints,
         settings: *settings,
         saved: if paused { None } else { store.saved() },
@@ -477,14 +473,10 @@ async fn run_menu(store: &Store, settings: &mut Settings, run: Option<&Game>, pr
                 Err(why) => menu.ask(Prompt::SaveFailed(why)),
             },
             Some(Choice::LeaveTutorial) => return Next::LeaveTutorial,
-            Some(Choice::FirstLaunch { tutorial, hints }) => {
-                answer_first_launch(settings, hints);
+            Some(Choice::FirstFloor { hints }) => {
+                settings.hints = hints;
                 settings.save();
-                if tutorial {
-                    return Next::Tutorial;
-                }
-                menu.set_hints(hints);
-                menu.show_buttons();
+                return Next::Resume;
             }
             Some(Choice::SetHints(on)) => {
                 settings.hints = on;
@@ -517,6 +509,25 @@ async fn run_menu(store: &Store, settings: &mut Settings, run: Option<&Game>, pr
     }
 }
 
+/// The run "Start" begins: the player's first one starts in the tutorial. A
+/// typed-in code is played as it is.
+fn begin_run(store: &Store, settings: &Settings, typed: Option<u64>, last: Option<u64>) -> Game {
+    if typed.is_none() && first_run::is_due(settings, std::env::args()) {
+        return Game::new_tutorial_run();
+    }
+    start_run(store, typed, last)
+}
+
+/// The first time down the tutorial's stairs: floor 1, and there the question
+/// whether to keep the hints.
+async fn go_on_from_tutorial(store: &Store, settings: &mut Settings, tutorial: Game) -> Next {
+    let run = first_run::go_on(tutorial, settings);
+    match run_menu(store, settings, Some(&run), Some(Prompt::KeepHints)).await {
+        Next::Resume => Next::Loaded(Box::new(run)),
+        other => other,
+    }
+}
+
 /// A new run in place of any saved one: the run of the code typed in, if one
 /// was. `last` is the seed of the run before it.
 fn start_run(store: &Store, typed: Option<u64>, last: Option<u64>) -> Game {
@@ -545,19 +556,17 @@ async fn play() {
     let mut ui_state = UiState::new();
     audio::start(ui_state.settings.volumes, macroquad::miniquad::date::now().to_bits());
     // The main menu comes first; `--arena` (for quick test fights) skips it.
-    // The first launch ever asks about the tutorial.
     let next = if std::env::args().any(|a| a.starts_with("--arena=")) {
         Next::NewRun(None)
     } else {
-        let first = (!ui_state.settings.tutorial_offered).then_some(Prompt::FirstLaunch);
-        run_menu(&store, &mut ui_state.settings, None, first).await
+        run_menu(&store, &mut ui_state.settings, None, None).await
     };
     let mut game = match next {
         Next::Quit => return,
         Next::Loaded(game) => *game,
-        Next::Tutorial => Game::new_tutorial(),
-        Next::NewRun(code) => start_run(&store, code, None),
-        Next::Resume | Next::LeaveTutorial => start_run(&store, None, None),
+        Next::Tutorial => first_run::tutorial(&ui_state.settings, &store),
+        Next::NewRun(code) => begin_run(&store, &ui_state.settings, code, None),
+        Next::Resume | Next::LeaveTutorial => begin_run(&store, &ui_state.settings, None, None),
     };
     let mut hints = HintWatch::new(&game);
     let mut walk: Option<AutoWalk> = None;
@@ -586,7 +595,11 @@ async fn play() {
                         Some(run_menu(&store, &mut ui_state.settings, Some(&game), Some(Prompt::SaveFailed(why))).await)
                 }
             }
+        } else if first_run::leads_on(&game) {
+            let tutorial = std::mem::replace(&mut game, Game::new_tutorial());
+            next = Some(go_on_from_tutorial(&store, &mut ui_state.settings, tutorial).await);
         } else if game.tutorial.as_ref().is_some_and(|t| t.complete) {
+            first_run::completed(&mut ui_state.settings);
             next = Some(run_menu(&store, &mut ui_state.settings, None, Some(Prompt::TutorialComplete)).await);
         } else if is_key_pressed(KeyCode::R) && shift && !in_menu && game.tutorial.is_some() {
             game.tutorial_restart_room("You start the room again.");
@@ -607,6 +620,7 @@ async fn play() {
             next = Some(run_menu(&store, &mut ui_state.settings, Some(&game), None).await);
         }
         if matches!(next, Some(Next::LeaveTutorial)) {
+            first_run::skipped(&mut ui_state.settings);
             next = Some(run_menu(&store, &mut ui_state.settings, None, None).await);
         }
         let mut restart = false;
@@ -616,9 +630,9 @@ async fn play() {
                 Next::Resume => continue,
                 Next::Quit => return,
                 Next::Loaded(loaded) => game = *loaded,
-                Next::Tutorial => game = Game::new_tutorial(),
-                Next::NewRun(code) => game = start_run(&store, code, Some(game.seed)),
-                Next::LeaveTutorial => game = start_run(&store, None, Some(game.seed)),
+                Next::Tutorial => game = first_run::tutorial(&ui_state.settings, &store),
+                Next::NewRun(code) => game = begin_run(&store, &ui_state.settings, code, Some(game.seed)),
+                Next::LeaveTutorial => game = begin_run(&store, &ui_state.settings, None, Some(game.seed)),
             }
             restart = true;
             hits.clear();
@@ -1070,17 +1084,14 @@ mod main_tests {
     }
 
     #[test]
-    fn the_first_launch_answers_set_the_settings() {
-        use crate::ui::main_menu::Prompt;
-        let want = [(true, true), (false, true), (false, false)];
-        for ((_, choice), (tutorial, hints)) in Prompt::FirstLaunch.answers().into_iter().zip(want) {
-            assert_eq!(choice, Some(Choice::FirstLaunch { tutorial, hints }));
-            let mut s = Settings::default();
-            answer_first_launch(&mut s, hints);
-            let s = Settings::parse(&s.serialize());
-            assert!(s.tutorial_offered, "it is never asked again");
-            assert_eq!(s.hints, hints);
-        }
+    fn the_first_run_starts_in_the_tutorial_and_later_ones_on_floor_1() {
+        let (store, _dir) = temp_store("first-run");
+        let mut settings = Settings::default();
+        let first = begin_run(&store, &settings, None, None);
+        assert!(first.tutorial.is_some_and(|t| t.leads_on));
+        assert!(begin_run(&store, &settings, Some(42), None).tutorial.is_none(), "a code is played as it is");
+        first_run::skipped(&mut settings);
+        assert!(begin_run(&store, &settings, None, None).tutorial.is_none());
     }
 
     #[test]

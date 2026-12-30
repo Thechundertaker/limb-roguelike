@@ -2,9 +2,9 @@
 //! scores, Elemental chart, Quit; Continue and New run instead of Start if
 //! there is a saved run) and over a paused run when Esc is pressed on the
 //! map (Resume and New run instead of Start; Leave tutorial instead of New
-//! run over the tutorial). The first launch ever opens on the question
-//! whether to play the tutorial (`Prompt::FirstLaunch`). The "Hints" toggle
-//! in the bottom right corner turns contextual hints on and off, and
+//! run over the tutorial, or Skip tutorial, which asks first, in a player's
+//! first run). At the end of that tutorial it asks whether to keep the
+//! contextual hints (`Prompt::KeepHints`). The "Hints" toggle in the bottom right corner turns contextual hints on and off, and
 //! "Customise UI" and "Sound" open `ui::customise` and `ui::sound_screen`. Nothing is generated until
 //! Start is chosen, so a run's seed (when not given with `--seed`) comes
 //! from the moment it starts. The menu only asks; `main.rs` does the
@@ -65,9 +65,8 @@ pub enum Choice {
     Tutorial,
     /// Leave the tutorial for the main menu.
     LeaveTutorial,
-    /// The first-launch question's answer; the menu stays open unless the
-    /// tutorial was picked.
-    FirstLaunch { tutorial: bool, hints: bool },
+    /// Go on to floor 1 from the tutorial, with contextual hints on or off.
+    FirstFloor { hints: bool },
     /// Turn contextual hints on or off and stay in the menu.
     SetHints(bool),
     /// Keep what was picked on the "Customise UI" screen, which stays open.
@@ -88,13 +87,20 @@ pub enum Prompt {
     LoadFailed(String),
     /// The run couldn't be saved on the way out, and why.
     SaveFailed(String),
-    /// The game was started for the first time.
-    FirstLaunch,
+    /// Skip the tutorial that starts the first run.
+    SkipTutorial,
+    /// The first run comes out of the tutorial: keep the hints?
+    KeepHints,
     /// The tutorial was played to its end.
     TutorialComplete,
 }
 
 impl Prompt {
+    /// Whether there is no going back from it.
+    fn must_answer(&self) -> bool {
+        *self == Prompt::KeepHints
+    }
+
     fn lines(&self, paused: bool) -> Vec<String> {
         match self {
             Prompt::Abandon(_) if paused => vec!["Abandon your run?".to_string()],
@@ -107,9 +113,13 @@ impl Prompt {
             }
             Prompt::LoadFailed(why) => vec!["The save couldn't be loaded.".to_string(), format!("({why})")],
             Prompt::SaveFailed(why) => vec!["Your run couldn't be saved.".to_string(), format!("({why})")],
-            Prompt::FirstLaunch => vec![
-                "Welcome! Is this your first time here?".to_string(),
-                "The tutorial takes a few minutes.".to_string(),
+            Prompt::SkipTutorial => vec![
+                "Skip the tutorial?".to_string(),
+                "It takes a few minutes and shows how to stay alive.".to_string(),
+            ],
+            Prompt::KeepHints => vec![
+                "Tutorial complete. From here on, death is final.".to_string(),
+                "Keep getting tips when something new happens?".to_string(),
             ],
             Prompt::TutorialComplete => {
                 vec!["Tutorial complete".to_string(), "The rest you will learn by dying.".to_string()]
@@ -126,14 +136,10 @@ impl Prompt {
             }
             Prompt::LoadFailed(_) => vec![("Back", None), ("Delete save", Some(Choice::DeleteSave))],
             Prompt::SaveFailed(_) => vec![("Back", None), ("Quit anyway", Some(Choice::QuitUnsaved))],
-            // Chig's three choices, in this order.
-            Prompt::FirstLaunch => vec![
-                ("Play tutorial", Some(Choice::FirstLaunch { tutorial: true, hints: true })),
-                ("Skip tutorial", Some(Choice::FirstLaunch { tutorial: false, hints: true })),
-                (
-                    "Skip tutorial and turn off contextual hints",
-                    Some(Choice::FirstLaunch { tutorial: false, hints: false }),
-                ),
+            Prompt::SkipTutorial => vec![("No, keep playing it", None), ("Yes, skip it", Some(Choice::LeaveTutorial))],
+            Prompt::KeepHints => vec![
+                ("Yes, keep hints on", Some(Choice::FirstFloor { hints: true })),
+                ("No, turn hints off", Some(Choice::FirstFloor { hints: false })),
             ],
             Prompt::TutorialComplete => vec![("Main menu", None)],
         }
@@ -149,6 +155,9 @@ pub struct MenuInfo {
     pub keeps_run: bool,
     /// The paused run is the tutorial.
     pub tutorial: bool,
+    /// The tutorial that starts the player's first run is still to be played
+    /// or skipped.
+    pub first_run: bool,
     /// Contextual hints are on.
     pub hints: bool,
     /// For the "Customise UI" and "Sound" screens.
@@ -219,11 +228,6 @@ impl MainMenu {
         self.view = View::Buttons;
     }
 
-    /// Back to the buttons.
-    pub fn show_buttons(&mut self) {
-        self.view = View::Buttons;
-    }
-
     /// Contextual hints were turned on or off.
     pub fn set_hints(&mut self, on: bool) {
         self.info.hints = on;
@@ -252,7 +256,8 @@ impl MainMenu {
         let mut out = Vec::new();
         if self.info.tutorial {
             out.push(("Resume", Button::Resume));
-            out.push(("Leave tutorial", Button::LeaveTutorial));
+            let leave = if self.info.first_run { "Skip tutorial" } else { "Leave tutorial" };
+            out.push((leave, Button::LeaveTutorial));
         } else if self.info.paused {
             out.push(("Resume", Button::Resume));
             out.push(("New run", Button::NewRun));
@@ -264,7 +269,10 @@ impl MainMenu {
         }
         if !self.info.tutorial {
             out.push(("Enter a subject code", Button::EnterCode));
-            out.push(("Tutorial", Button::Tutorial));
+            // Before that, Start leads there (Chig).
+            if !self.info.first_run {
+                out.push(("Tutorial", Button::Tutorial));
+            }
         }
         out.push(("Encyclopedia", Button::Encyclopedia));
         out.push(("High scores", Button::Scores));
@@ -292,6 +300,7 @@ impl MainMenu {
             Button::NewRun => return self.new_run(None),
             Button::EnterCode => self.view = View::Code(CodeScreen::default()),
             Button::Tutorial => return Some(Choice::Tutorial),
+            Button::LeaveTutorial if self.info.first_run => self.ask(Prompt::SkipTutorial),
             Button::LeaveTutorial => return Some(Choice::LeaveTutorial),
             Button::Quit => return Some(Choice::Quit),
             Button::Encyclopedia => self.view = View::Encyclopedia(Box::default()),
@@ -377,7 +386,7 @@ impl MainMenu {
 
     /// The controls line at the bottom.
     fn help(&self) -> &'static str {
-        if matches!(self.view, View::Prompt(Prompt::FirstLaunch, _)) {
+        if matches!(&self.view, View::Prompt(p, _) if p.must_answer()) {
             "Up/Down: select   Enter or click: choose"
         } else if matches!(self.view, View::Prompt(..)) {
             "Up/Down: select   Enter or click: choose   Esc: back"
@@ -432,7 +441,7 @@ impl MainMenu {
             View::Sound(_) => buttons::full(vec![buttons::esc("back")]),
             View::Chart => buttons::full(vec![buttons::esc("back")]),
             View::Scores(_) => buttons::full(vec![buttons::esc("back"), buttons::tab("list")]),
-            View::Prompt(Prompt::FirstLaunch, _) => buttons::full(buttons::choices()),
+            View::Prompt(p, _) if p.must_answer() => buttons::full(buttons::choices()),
             View::Buttons if !self.info.paused => buttons::full(buttons::choices()),
             View::Prompt(..) => buttons::full(buttons::chooser("back")),
             View::Buttons => buttons::full(buttons::chooser("resume")),
@@ -494,8 +503,7 @@ impl MainMenu {
             },
             View::Prompt(prompt, selected) => {
                 let (answers, mut at) = (prompt.answers(), *selected);
-                // The first launch has no menu to go back to yet.
-                let must_answer = *prompt == Prompt::FirstLaunch;
+                let must_answer = prompt.must_answer();
                 let labels: Vec<&str> = answers.iter().map(|a| a.0).collect();
                 let picked = self.select(&mut at, &labels);
                 if let View::Prompt(_, selected) = &mut self.view {
@@ -678,12 +686,30 @@ mod tests {
     }
 
     #[test]
-    fn the_first_launch_offers_three_choices_in_order() {
-        let answers = Prompt::FirstLaunch.answers();
-        assert_eq!(
-            answers.iter().map(|a| a.0).collect::<Vec<_>>(),
-            ["Play tutorial", "Skip tutorial", "Skip tutorial and turn off contextual hints"]
-        );
+    fn the_tutorial_has_no_button_before_the_first_run() {
+        let m = MainMenu::new(MenuInfo { first_run: true, ..Default::default() }, None);
+        assert_eq!(labels(&m)[..3], ["Start", "Enter a subject code", "Encyclopedia"]);
+        assert!(labels(&MainMenu::new(MenuInfo::default(), None)).contains(&"Tutorial"));
+    }
+
+    #[test]
+    fn skipping_the_first_runs_tutorial_asks_first() {
+        let info = MenuInfo { paused: true, tutorial: true, first_run: true, ..Default::default() };
+        let mut m = MainMenu::new(info, None);
+        assert_eq!(labels(&m)[..2], ["Resume", "Skip tutorial"]);
+        assert_eq!(m.pick(Button::LeaveTutorial), None);
+        assert!(matches!(&m.view, View::Prompt(Prompt::SkipTutorial, 0)));
+        let answers = Prompt::SkipTutorial.answers();
+        assert_eq!(answers[0].1, None, "the answer already chosen skips nothing");
+        assert_eq!(m.answer(answers[1].1), Some(Choice::LeaveTutorial));
+    }
+
+    #[test]
+    fn the_end_of_the_first_runs_tutorial_asks_about_hints() {
+        let hints: Vec<_> = Prompt::KeepHints.answers().into_iter().map(|a| a.1).collect();
+        assert_eq!(hints, [true, false].map(|hints| Some(Choice::FirstFloor { hints })));
+        assert!(Prompt::KeepHints.must_answer());
+        assert!(!Prompt::SkipTutorial.must_answer());
     }
 
     #[test]

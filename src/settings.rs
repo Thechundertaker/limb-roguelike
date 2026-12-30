@@ -23,8 +23,11 @@ pub struct Settings {
     /// Window size at the last save, used for the next launch.
     pub window_w: f32,
     pub window_h: f32,
-    /// The first-launch question about the tutorial was answered.
+    /// The tutorial that starts the first run was played or skipped
+    /// (`crate::first_run`).
     pub tutorial_offered: bool,
+    /// The tutorial was played to its end.
+    pub tutorial_completed: bool,
     /// Contextual hints are on.
     pub hints: bool,
     /// The contextual hints already shown.
@@ -43,6 +46,7 @@ impl Default for Settings {
             window_w: crate::ui::WINDOW_W,
             window_h: crate::ui::WINDOW_H,
             tutorial_offered: false,
+            tutorial_completed: false,
             hints: true,
             hints_seen: Seen::default(),
             ui: Prefs::default(),
@@ -63,6 +67,7 @@ impl Settings {
             let Some((key, value)) = line.split_once('=') else { continue };
             match key.trim() {
                 "tutorial_offered" => s.tutorial_offered = value.trim() == "1",
+                "tutorial_completed" => s.tutorial_completed = value.trim() == "1",
                 "hints" => s.hints = value.trim() != "0",
                 "hints_seen" => s.hints_seen = Seen::parse(value),
                 // 0 is a volume like any other.
@@ -89,13 +94,14 @@ impl Settings {
 
     pub fn serialize(&self) -> String {
         format!(
-            "# Settings (delete this file to reset)\nzoom={:.3}\nsidebar_w={:.0}\nlog_h={:.0}\nwindow_w={:.0}\nwindow_h={:.0}\ntutorial_offered={}\nhints={}\nhints_seen={}\nvolume={}\nvolume_effects={}\nvolume_background={}\n{}",
+            "# Settings (delete this file to reset)\nzoom={:.3}\nsidebar_w={:.0}\nlog_h={:.0}\nwindow_w={:.0}\nwindow_h={:.0}\ntutorial_offered={}\ntutorial_completed={}\nhints={}\nhints_seen={}\nvolume={}\nvolume_effects={}\nvolume_background={}\n{}",
             self.zoom,
             self.sidebar_w,
             self.log_h,
             self.window_w,
             self.window_h,
             u8::from(self.tutorial_offered),
+            u8::from(self.tutorial_completed),
             u8::from(self.hints),
             self.hints_seen.serialize(),
             self.volumes.all,
@@ -203,10 +209,12 @@ mod tests {
         // A file from before they existed: hints on, tutorial not offered.
         let old = Settings::parse("zoom=1.5");
         assert!(old.hints && !old.tutorial_offered && old.hints_seen == Seen::default());
-        let mut s = Settings { hints: false, tutorial_offered: true, ..Settings::default() };
+        let mut s = Settings { hints: false, tutorial_offered: true, tutorial_completed: true, ..Settings::default() };
         s.hints_seen.add(Hint::Mulch);
         s.hints_seen.add(Hint::Ability);
-        assert!(s.serialize().contains("tutorial_offered=1\nhints=0\nhints_seen=mulch,ability\n"));
+        assert!(s
+            .serialize()
+            .contains("tutorial_offered=1\ntutorial_completed=1\nhints=0\nhints_seen=mulch,ability\n"));
         assert_eq!(Settings::parse(&s.serialize()), s);
     }
 

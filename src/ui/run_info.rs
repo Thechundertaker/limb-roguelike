@@ -176,7 +176,11 @@ fn summary_rows(game: &Game) -> Vec<Row> {
         format!("{}, {} points, on floor {}", b.name, fmt_points(b.points), b.floor)
     });
     // Which of the two high score lists it goes on, too.
-    let typed = if game.seeded { " (entered by you)" } else { "" };
+    let typed = match (game.seeded, game.from_tutorial) {
+        (true, _) => " (entered by you)",
+        (_, true) => " (its floors, but your body is from the tutorial)",
+        _ => "",
+    };
     out.extend(game.subject_code().map(|code| line("Subject", code + typed)));
     out.extend([
         line("Floor", game.depth.to_string()),
