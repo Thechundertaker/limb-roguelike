@@ -223,6 +223,12 @@ pub enum Action {
     CutOff {
         part: PartId,
     },
+    /// Take one of your own parts (not your last head, nor an alien part)
+    /// off whole, and all that hangs from it: they go to the inventory, or
+    /// the floor if there is no room. Costs what a swap does (`swap_cost`).
+    Detach {
+        part: PartId,
+    },
     /// Give the part `give` to the altar you stand on: it is destroyed for
     /// good and the shrine's gift goes to your part `to`. Costs
     /// `special_rooms::OFFER_COST`.

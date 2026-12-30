@@ -501,7 +501,7 @@ impl ExtraEffect {
             ExtraEffect::Conqueror(rule) => rule.describe().to_string(),
             ExtraEffect::PullsCloser => "its hits pull the target a tile closer".to_string(),
             ExtraEffect::MulchFromKills(x) => format!("{x:+}% mulch from kills"),
-            ExtraEffect::QuickSwaps => "swapping a part takes one turn".to_string(),
+            ExtraEffect::QuickSwaps => "swapping or detaching a part takes one turn".to_string(),
             ExtraEffect::Intelligence(x) => format!("{x:+} intelligence"),
             ExtraEffect::LimbThief => "limb thief: a part its strike cuts off is stitched onto it at once".to_string(),
         }

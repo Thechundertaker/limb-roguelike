@@ -194,8 +194,10 @@ pub(super) fn selection_keys(
             if part.category() == Category::Limb {
                 out.push(Key::new("T", format!("make it {}", part.pos.flipped().name())));
             }
-            if game.can_cut_off(*id).is_ok() {
-                out.push(Key::new("Del", "cut off"));
+            for (key, removal) in [("Shift+U", Removal::Detach), ("Del", Removal::CutOff)] {
+                if removal.allowed(game, *id) {
+                    out.push(Key::new(key, removal.name()));
+                }
             }
         }
     }

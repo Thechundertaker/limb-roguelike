@@ -1,0 +1,12 @@
+PATCH 0.8.2
+===========
+
+New
+---
+
+- You can detach a part of your own body and keep it: Shift+U on the body screen, or the detach button on a phone. It takes 5 turns, like a swap. What hung from the part comes loose with it, and all of it starts over at 0% acceptance. Your last head stays on, and so does anything that cursed gear is stuck to. Del still cuts a part off and destroys it. If your body lets you swap a part in one turn, detaching takes one turn too.
+
+Fixed
+-----
+
+- Continual improvements to game stability and performance

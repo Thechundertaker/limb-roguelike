@@ -58,6 +58,7 @@ const FOR_FINGERS: &[(&str, &str)] = &[
     ("Shift+E", "Sh+E"),
     ("Shift+H", "Sh+H"),
     ("Shift+R", "Sh+R"),
+    ("Shift+U", "Sh+U"),
     ("Shift+Tab", "Sh+Tab"),
     ("Double-click", "Double-tap"),
     ("clicks", "taps"),

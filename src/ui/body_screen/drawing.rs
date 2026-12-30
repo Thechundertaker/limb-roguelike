@@ -324,23 +324,15 @@ impl BodyScreen {
         if let Some(menu) = &self.slot_menu {
             menu.draw(game);
         }
-        if let Some(name) = self.confirm_cut.and_then(|id| body.part(id)).map(|p| p.name()) {
+        if let Some((removal, part)) = self.confirm_removal.and_then(|(r, id)| Some((r, body.part(id)?))) {
             super::super::keywords::clear();
-            draw_cut_prompt(&cut_prompt(name));
+            draw_removal_prompt(&removal.prompt(game, part.name()));
         }
     }
 }
 
-/// The confirmation line for Cut off (item generation, Chig 25).
-pub(in crate::ui) fn cut_prompt(part: &str) -> String {
-    format!(
-        "Cut off your {part}? It is destroyed; what hangs from it drops loose, its gear falls to the floor. ({}) Y / N",
-        turns(crate::game::CUT_OFF_COST)
-    )
-}
-
-/// The Cut off prompt: a box across the middle of the screen.
-pub(super) fn draw_cut_prompt(text: &str) {
+/// The question before a part comes off (`Removal::prompt`): a box across the middle of the screen.
+pub(super) fn draw_removal_prompt(text: &str) {
     let w = (text_width(text) + 40.0).min(screen_width() - 2.0 * MARGIN);
     let h = ROW_H * 2.0;
     let x = (screen_width() - w) / 2.0;

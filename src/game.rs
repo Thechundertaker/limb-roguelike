@@ -42,6 +42,7 @@ mod consume;
 // Item generation: identification, curses, Cut off, Blessed potion.
 mod item_curse;
 pub use item_curse::CUT_OFF_COST;
+mod detach;
 
 // group A: extras that attack and move.
 mod strike_move;
