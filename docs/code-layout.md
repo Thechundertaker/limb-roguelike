@@ -254,6 +254,8 @@ declares the files in the folder of its own name (`src/game/`).
   certificate and two Java files that pass on what Android tells it.
   `scripts/package-android.sh` builds the APK.
 - `src/settings.rs`: the remembered settings file.
+- `src/first_run.rs`: when a run starts in the tutorial, and going on from it
+  to floor 1.
 - `src/game/tutorial.rs`: the tutorial's rooms and steps; `src/hints.rs`: the
   contextual hints; tests in `src/tests/tutorial_tests.rs`.
 - `src/save.rs`: the save file (format, names for static data, where it

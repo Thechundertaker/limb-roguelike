@@ -7,7 +7,9 @@
 //! `ui::tutorial_box`.
 //!
 //! Nothing here is saved: `Game::tutorial` is skipped by the save, and the
-//! main loop never writes a tutorial to disk or the high scores.
+//! main loop never writes a tutorial to disk or the high scores. A player's
+//! first run starts here (`crate::first_run`): `into_run` takes the character
+//! on to floor 1.
 
 use super::*;
 use crate::body::{human, BodyRow, APE_ARM, CRAB_CLAW};
@@ -76,6 +78,8 @@ pub struct Tutorial {
     door_open: bool,
     /// The stairs were taken.
     pub complete: bool,
+    /// The stairs lead on to floor 1: nobody finished the tutorial before.
+    pub leads_on: bool,
     /// Successful actions of the kind this step waits for.
     done: usize,
     /// The game as it was when the player came into this room, for
@@ -133,6 +137,15 @@ fn build_map() -> Map {
 impl Game {
     /// The tutorial, from its first room.
     pub fn new_tutorial() -> Game {
+        Game::tutorial_for(false)
+    }
+
+    /// The tutorial as the start of a run.
+    pub fn new_tutorial_run() -> Game {
+        Game::tutorial_for(true)
+    }
+
+    fn tutorial_for(leads_on: bool) -> Game {
         // Always the same seed: the rooms are the same every time.
         let mut game = Game::base(7, build_map(), spot(0, 1, ROOM_H / 2));
         let mut body = human(&mut game.ids);
@@ -143,11 +156,52 @@ impl Game {
         game.enemy_gear_chance = 0;
         // Corpses rot to mulch, so every fight leaves some to gather.
         game.mulch_chance = 100;
-        game.tutorial = Some(Tutorial::default());
+        game.tutorial = Some(Tutorial { leads_on, ..Tutorial::default() });
         game.update_fov();
+        if leads_on {
+            game.message(OPENING.to_string());
+        }
         game.message("Welcome. You can't die here: a lost room just starts again.".to_string());
         game.tutorial_snapshot();
         game
+    }
+
+    /// The run that goes on from the finished tutorial: floor 1 of `seed`,
+    /// with the tutorial's character, healed, and all they carry.
+    pub fn into_run(mut self, seed: u64) -> Game {
+        self.heal_whole_body();
+        let mut run = Game::base(seed, Map::solid(3, 3), (1, 1));
+        // `base` rolled a body of its own, whose head gear may have been
+        // identified: nobody ever wore it.
+        run.lore = crate::consumables::Lore::new(seed);
+        run.uniques_found.clear();
+        run.log.clear();
+        run.log_turns.clear();
+        self.actors.truncate(1);
+        run.actors = self.actors;
+        run.ids = self.ids;
+        run.inventory = self.inventory;
+        run.gear = self.gear;
+        run.consumables = self.consumables;
+        run.mulch = self.mulch;
+        run.abilities = self.abilities;
+        run.from_tutorial = true;
+        run.enter_floor(1);
+        run.message("You take the stairs down to floor 1. From here on, death is final.".to_string());
+        run.note_special_rooms();
+        run.check_t3_notice();
+        run
+    }
+
+    /// Mend every part of the player. Returns whether any was hurt.
+    fn heal_whole_body(&mut self) -> bool {
+        let hurt = !self.player().body.damaged_parts().is_empty();
+        let ids: Vec<PartId> = self.player().body.parts.iter().map(|p| p.id).collect();
+        for id in ids {
+            self.actors[0].body.heal(id);
+        }
+        self.note_limbs(0);
+        hurt
     }
 
     /// What to do now: one to three short lines. Keys stand in square
@@ -215,6 +269,10 @@ impl Game {
             Step::Guardian => &[
                 "The stairs are sealed. Each of these dogs carries a guardian's seal.",
                 "Kill both to open the stairs.",
+            ],
+            Step::Stairs if t.leads_on => &[
+                "The seals are gone. Walk onto the > and press [>] or [Enter] to go down.",
+                "That ends the tutorial. You go on to the first floor as you are now.",
             ],
             Step::Stairs => {
                 &["The seals are gone. Walk onto the > and press [>] or [Enter] to go down.", "That ends the tutorial."]
@@ -385,13 +443,7 @@ impl Game {
             t.done = 0;
             t.door_open = false;
         }
-        let hurt = !self.player().body.damaged_parts().is_empty();
-        let ids: Vec<PartId> = self.player().body.parts.iter().map(|p| p.id).collect();
-        for id in ids {
-            self.actors[0].body.heal(id);
-        }
-        self.note_limbs(0);
-        if hurt {
+        if self.heal_whole_body() {
             self.message("You feel whole again.".to_string());
         }
         match room {
