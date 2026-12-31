@@ -77,6 +77,7 @@ to reset.
 | Every creature and its parts | [docs/creatures.md](docs/creatures.md) |
 | What each file of code holds | [docs/code-layout.md](docs/code-layout.md) |
 | How to work on the code | [CLAUDE.md](CLAUDE.md) |
+| Taking the project over: decisions, open work, traps | [docs/handoff.md](docs/handoff.md) |
 | What changed in each version | [patchnotes/](patchnotes) |
 
 ## Making a release

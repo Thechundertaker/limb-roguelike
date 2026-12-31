@@ -21,6 +21,16 @@ Ask Chig when a choice changes what the game is: a rule that differs from
 what they decided, a cut feature, or a design that turns out not to work.
 Carry on with the parts that don't depend on the answer.
 
+**Writing goes to a human writer** (Chig, 2026-12-31). The game's own prose,
+such as lore, descriptions, dialogue and endings, is not yours to write: open
+an issue on the repo for it. Say where the text appears, what it must tell the
+player, how long it can be, who speaks and to whom, and the file and name it
+goes in. One issue per piece of work. Until the text arrives, build with a
+short, plain stand-in and link the issue in the PR. You still write short
+functional text (buttons, errors, log lines that report a rule), patch notes
+and docs. Issues are public: for text about anything kept out of
+`docs/rules.md` on purpose, ask Chig instead of opening one.
+
 Handoffs, `NOTES.md` files and notes from other threads record what was
 true when they were written. Where one disagrees with the code, trust the
 code and correct the note. Decisions marked as Chig's stand until Chig
