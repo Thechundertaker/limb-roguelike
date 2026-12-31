@@ -2390,8 +2390,9 @@ subject code or `--seed=` (a guess), goes on a list of its own instead (Chig),
 game's executable, or in the settings folder if that one can't be written.
 A save from another version of the game gives a warning and can be loaded
 anyway; one that can't be read gives an error and stays until you delete
-it. On a phone the run is also saved after every second without a turn and on
-leaving the app, since the system may end it at any moment.
+it. On a phone the run is also saved once you have done nothing for a second
+and on leaving the app, what took no turn included, since the system may end
+it at any moment.
 
 The file is a short text header (version, floor, score, turn, checksum)
 and the whole `Game` as MessagePack with field names (`src/save.rs`). A

@@ -12,6 +12,7 @@ impl Game {
         let head_was_low = self.last_head_low();
         self.turn_under_way = before + 1;
         let acted = self.act(action);
+        self.changes += u64::from(acted);
         self.settle_alien_fight();
         self.count_alien_parts();
         self.turn_under_way = 0;

@@ -391,6 +391,10 @@ pub struct Game {
     /// The turn the player's action under way will be, 0 between actions.
     #[serde(skip)]
     turn_under_way: u64,
+    /// Goes up with everything the player does to the run, free actions and
+    /// settings included, so that `autosave` sees what took no turn.
+    #[serde(skip)]
+    pub changes: u64,
     /// What the last action did to whoever the player can see, for the map
     /// to show. The UI takes them; nothing in the rules reads them.
     #[serde(skip)]
@@ -591,6 +595,7 @@ impl Game {
             log: Vec::new(),
             log_turns: Vec::new(),
             turn_under_way: 0,
+            changes: 0,
             hits: Vec::new(),
             cues: Vec::new(),
             score: 0.0,
