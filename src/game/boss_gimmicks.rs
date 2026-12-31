@@ -157,7 +157,7 @@ impl Game {
 
     /// Something solid of the arena's is gone: its tile is floor now.
     fn open_arena_tile(&mut self, at: (i32, i32)) {
-        self.map.set(at.0, at.1, Tile::Floor);
+        self.change_tile(at, Tile::Floor);
         if let Some(room) = self.rooms.get_mut(ARENA) {
             room.add(at);
         }

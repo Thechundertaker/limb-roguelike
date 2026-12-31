@@ -186,7 +186,7 @@ impl Game {
         let Some(fight) = &mut self.alien_fights.now else { return };
         fight.take_on(id);
         if let Some(at) = self.stairs.take() {
-            self.map.set(at.0, at.1, Tile::Floor);
+            self.change_known_tile(at, Tile::Floor);
         }
         self.stairs_room = None;
         self.message("The Sergeant draws himself up. Behind you the stairs close.".to_string());

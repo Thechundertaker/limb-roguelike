@@ -213,7 +213,8 @@ up needs Chig's yes and a pull request of its own.
   names or tell junk from rock. Use the helpers under "Easy to miss" in
   `CLAUDE.md`, or the text gives it away.
 - **A tile that changes during play** goes through `Game::change_tile`, or the
-  remembered map shows what the player hasn't seen.
+  remembered map shows what the player hasn't seen. If the log tells them of
+  it, use `change_known_tile`.
 - **The game's font lacks `ā`** and several symbols. `src/ui/title.rs` draws the
   name's bar by hand. Check any new symbol on screen.
 - **The settings folder is still called `game`**, the first name, so that

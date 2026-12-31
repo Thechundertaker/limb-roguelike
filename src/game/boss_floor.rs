@@ -335,10 +335,11 @@ impl Game {
         shut && inside(from) != inside(to)
     }
 
+    /// The log always says when the gate shuts or opens.
     fn set_gate(&mut self, tile: Tile) {
         let gate = self.boss.as_ref().map(|b| b.gate.clone()).unwrap_or_default();
         for t in gate {
-            self.map.set(t.0, t.1, tile);
+            self.change_known_tile(t, tile);
         }
     }
 

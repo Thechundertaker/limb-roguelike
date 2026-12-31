@@ -385,7 +385,7 @@ impl Game {
         }
         t.door_open = true;
         let (x, y) = door_after(room);
-        self.map.set(x, y, Tile::Floor);
+        self.change_known_tile((x, y), Tile::Floor);
         self.tutorial_furnish(room + 1);
         self.update_fov();
         self.message("The door opens.".to_string());
@@ -428,7 +428,7 @@ impl Game {
                     body.add(seal, torso);
                 }
                 let (x, y) = spot(room, 5, 3);
-                self.map.set(x, y, Tile::Stairs);
+                self.change_tile((x, y), Tile::Stairs);
                 self.stairs = Some((x, y));
             }
             _ => {}

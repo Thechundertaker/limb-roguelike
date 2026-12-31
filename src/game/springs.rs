@@ -10,7 +10,7 @@ use super::*;
 impl Game {
     /// Hook in `settle_terrain`: the actor at `idx` just stepped onto its
     /// tile.
-    pub(super) fn spring_heals(&mut self, idx: usize) {
+    pub(crate) fn spring_heals(&mut self, idx: usize) {
         let a = &self.actors[idx];
         let (x, y) = a.pos;
         if self.map.tile(x, y) != Tile::Spring {
@@ -18,13 +18,13 @@ impl Game {
         }
         if !a.body.parts.iter().any(|p| p.hp < p.max_hp()) {
             if self.drains_springs(idx) {
-                self.map.set(x, y, Tile::Shallow);
+                self.change_tile((x, y), Tile::Shallow);
                 self.message("You stir up the spring until it runs dry.".to_string());
                 self.cue_at(idx, Sound::Place(Place::Spring));
             }
             return;
         }
-        self.map.set(x, y, Tile::Shallow);
+        self.change_tile((x, y), Tile::Shallow);
         if !self.unseen(idx) {
             self.message(format!("The spring heals {}, and runs dry.", self.object(idx)));
             self.cue_at(idx, Sound::Place(Place::Spring));

@@ -284,7 +284,7 @@ impl Game {
             return true;
         }
         worked.remove(i);
-        self.map.set(at.0, at.1, Tile::StoppedMachine);
+        self.change_tile(at, Tile::StoppedMachine);
         self.cue_own(Sound::Place(Place::ChainBreaks));
         self.message(format!("You stop the {what}."));
         let still = self.map.tiles_of(Tile::MainMachine).len();

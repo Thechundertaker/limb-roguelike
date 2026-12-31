@@ -98,7 +98,7 @@ impl Game {
         let Some(Gimmick::Racks { racks, .. }) = self.boss.as_mut().map(|b| &mut b.gimmick) else { return Vec::new() };
         let Some(rack) = racks.iter_mut().find(|r| r.at == at) else { return Vec::new() };
         let holds = std::mem::take(&mut rack.holds);
-        self.map.set(at.0, at.1, Tile::Rack);
+        self.change_tile(at, Tile::Rack);
         holds
     }
 
@@ -187,7 +187,7 @@ impl Game {
         *ready = fight.turns + CHANGE_EVERY;
         if let (Some(g), Some(rack)) = (hung, racks.iter_mut().find(|r| r.at == at)) {
             rack.holds = vec![g];
-            self.map.set(at.0, at.1, Tile::StockedRack);
+            self.change_tile(at, Tile::StockedRack);
         }
     }
 }

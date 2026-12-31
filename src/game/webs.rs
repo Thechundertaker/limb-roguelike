@@ -58,7 +58,7 @@ impl Game {
             let (pos, gone) = (a.pos, a.swallowed());
             if let Some(web) = a.rules.webbed.filter(|web| *web != pos || gone) {
                 self.actors[i].rules.webbed = None;
-                self.map.set(web.0, web.1, Tile::Floor);
+                self.change_tile(web, Tile::Floor);
             }
             if gone || self.map.tile(pos.0, pos.1) != Tile::Web {
                 continue;
@@ -86,7 +86,7 @@ impl Game {
     fn leave_web(&mut self, idx: usize, does: (&str, &str), what: &str) {
         let pos = self.actors[idx].pos;
         self.actors[idx].rules.webbed = None;
-        self.map.set(pos.0, pos.1, Tile::Floor);
+        self.change_tile(pos, Tile::Floor);
         self.say_of(idx, does, &format!("{what}."));
         self.cue_at(idx, Sound::Place(Place::WebTears));
     }
