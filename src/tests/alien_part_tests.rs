@@ -145,6 +145,49 @@ fn an_element_that_mends_a_creatures_part_switches_it_back_on_at_once() {
 }
 
 #[test]
+fn healing_out_of_turn_switches_a_creatures_part_back_on_at_once() {
+    let ways: [fn(&mut Game, usize); 2] =
+        [|g, i| g.heal_for_hit(i, 2, "The rat's teeth"), |g, i| _ = g.heal_logged(i, 2, "blood drinker")];
+    for heal in ways {
+        let mut g = arena();
+        let rat = spawn(&mut g, Species::Rat, (5, 4));
+        let vents = graft(&mut g, rat, &SPORE_VENTS, None);
+        hurt(&mut g, rat, vents, 500);
+        heal(&mut g, rat);
+        let p = g.actors[rat].body.part(vents).unwrap();
+        assert_eq!((p.hp, p.disabled), (2, false), "{:?}", g.log);
+    }
+}
+
+#[test]
+fn a_knocked_out_torso_that_swells_works_again_at_once() {
+    let mut g = arena();
+    let rat = spawn(&mut g, Species::Rat, (5, 4));
+    let hull = graft(&mut g, rat, &SAUCER_HULL, None);
+    graft(&mut g, rat, &crate::creatures::humanoids_b3::SPRIGGAN_SWELL, None);
+    hurt(&mut g, rat, hull, 500);
+    assert!(g.actors[rat].body.part(hull).unwrap().disabled);
+    g.tick_swell(rat);
+    let p = g.actors[rat].body.part(hull).unwrap();
+    assert_eq!((p.hp, p.disabled), (crate::game::hex_and_swell::SWELL_HEAL, false));
+}
+
+#[test]
+fn a_hit_that_heals_your_disabled_limb_says_so_and_it_works_again() {
+    let mut g = arena();
+    let arm = find(&g.player().body, &HUMAN_ARM);
+    let to_minus_one = worn(&g, arm).hp + 1;
+    hurt(&mut g, 0, arm, to_minus_one);
+    assert_eq!((worn(&g, arm).hp, worn(&g, arm).disabled), (-1, true));
+    g.heal_for_hit(0, 1, "Your fangs");
+    assert!(worn(&g, arm).disabled, "still at 0");
+    g.heal_for_hit(0, 1, "Your fangs");
+    assert!(!worn(&g, arm).disabled);
+    assert!(logged(&g, "Your fangs heals you 1 HP."));
+    assert!(logged(&g, "works again") || logged(&g, "work again"), "{:?}", g.log);
+}
+
+#[test]
 fn a_knocked_out_torso_stops_alone_and_what_hangs_from_it_works_on() {
     let (mut g, hull) = wearing(arena(), &SAUCER_HULL);
     let arm = graft(&mut g, 0, &HUMAN_ARM, Some(hull));

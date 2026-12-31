@@ -195,9 +195,6 @@ build on it, and delete it here when it ships.
 - At 640x480 the sidebar drew its controls over the parts list (seen at 0.5.2,
   not checked since).
 - Mixed names can double a word, as in "bone giant giant orchid mantis".
-- A boss's part healed up from 0 HP was once still marked disabled (bug hunt,
-  0.7.5: Colosseum, seed 4, floor 9). `Body::refresh_disabled` may not run
-  after that kind of healing.
 - Two Colosseum games in the bug hunt had a single turn of about half a second.
 - Nothing caps how many limbs a large budget can give a creature.
 

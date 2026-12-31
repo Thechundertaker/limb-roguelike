@@ -173,15 +173,8 @@ impl Game {
 
     fn heal_on_hit(&mut self, att_id: u32, atk: &Attack, n: i32) {
         let Some(a) = self.index_of(att_id) else { return };
-        let body = &mut self.actors[a].body;
-        let before: i32 = body.parts.iter().map(|p| p.hp).sum();
-        body.regenerate(n);
-        let healed = body.parts.iter().map(|p| p.hp).sum::<i32>() - before;
-        if healed > 0 {
-            let a = &self.actors[a];
-            let whom = if a.is_player() { "you" } else { "it" };
-            self.message(format!("{} heals {whom} {healed} HP.", a.owned(atk.source_name)));
-        }
+        let what = self.actors[a].owned(atk.source_name);
+        self.heal_for_hit(a, n, &what);
     }
 
     /// A one-shot part (a barbed stinger) tears off after its hit: it is
