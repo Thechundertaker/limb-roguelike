@@ -132,9 +132,9 @@ impl Game {
     pub(super) fn web_note(&self) -> String {
         let me = self.player();
         if me.status.has(StatusKind::Burning) {
-            "You are on fire: you would burn right through it.".to_string()
+            "You are on fire: you'll burn right through it.".to_string()
         } else if holds(&me.body) {
-            format!("It would hold you, with a {WEB_BREAK_CHANCE}% chance a turn to tear free.")
+            format!("It will trap you ({WEB_BREAK_CHANCE}% chance per turn to tear free).")
         } else {
             "It can't hold you: walk right over it.".to_string()
         }

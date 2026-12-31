@@ -161,7 +161,7 @@ impl Game {
         if leads_on {
             game.message(OPENING.to_string());
         }
-        game.message("Welcome. You can't die here: a lost room just starts again.".to_string());
+        game.message("Welcome. You can't die here: if you fall, the room resets.".to_string());
         game.tutorial_snapshot();
         game
     }
@@ -209,7 +209,7 @@ impl Game {
     pub fn tutorial_text(&self) -> &'static [&'static str] {
         let Some(t) = &self.tutorial else { return &[] };
         if t.door_open {
-            return &["The door is open. Walk through it, to the east."];
+            return &["The door is open. Head east through it."];
         }
         match t.step() {
             Step::Walk => &[
@@ -218,16 +218,16 @@ impl Game {
             ],
             Step::Wait => &["Everything else moves only when you do.", "Press [S] or [.] to wait a turn."],
             Step::Rat => {
-                &["A rat! Walk into it, or click it when it is next to you.", "That attacks with everything you have."]
+                &["A rat! Walk into it, or click it once you're next to it.", "That attacks with every part you have."]
             }
             Step::Aim => &[
                 "You can aim too. With the giant beetle next to you, press [F] or right-click it.",
                 "Pick an attack with [1-9] or a click, then a leg with its letter or a click.",
-                "Small parts are harder to hit. Every leg lost takes some of its speed.",
+                "Small parts are harder to hit. Each lost leg slows it down.",
             ],
             Step::Beetle => &[
                 "Finish the beetle. A creature dies when it loses its last head.",
-                "Blunt hits also hurt the part behind. Sharp hits can cut a hurt part off.",
+                "Blunt hits also bruise the part behind. Sharp hits can sever wounded parts.",
             ],
             Step::Gather => &["Corpses rot into mulch, the brown *.", "Walk onto the pile to gather it."],
             Step::Graft => &[
@@ -235,9 +235,10 @@ impl Game {
                 "Select a human hand (Up/Down or click), then press the claw's letter",
                 "or click it twice. [Enter] or a click on Confirm swaps them.",
             ],
-            Step::Heal => {
-                &["Your arm is hurt. Mulch mends it.", "Press [Tab], select the arm (Up/Down or click) and press [H]."]
-            }
+            Step::Heal => &[
+                "Your arm is wounded. You can mend it with mulch.",
+                "Press [Tab], select the arm (Up/Down or click) and press [H].",
+            ],
             Step::Slot => &[
                 "Mulch also makes room for more parts.",
                 "Press [Tab], select your torso and press [N]. Then [3] or a click",
@@ -249,22 +250,22 @@ impl Game {
                 "([N] on an empty slot grows a random part instead.)",
             ],
             Step::Crab => &[
-                "A one-clawed crab. Get next to it and fight.",
-                "Its claw is strong. Watch your parts in the sidebar.",
+                "A one-clawed crab. Close in and fight it.",
+                "That claw hits hard. Keep an eye on your parts in the sidebar.",
             ],
             Step::Disabled => &[
-                "Your arm is disabled: under 1 HP it can't attack or use what it holds.",
-                "Hurt far enough below that, it is destroyed.",
-                "Fight on with the rest of you, and finish the crab.",
+                "Your arm is disabled: below 1 HP it can't attack or use held gear.",
+                "If it drops far enough below zero, it is destroyed.",
+                "Fight on with the rest of your body and finish the crab.",
             ],
             Step::Mend => &[
-                "Press [Tab], select what is disabled (HP under 1) and press [H].",
-                "The \"accept\" column is acceptance. Parts gain it by hitting and being hit,",
-                "and work better for it.",
+                "Press [Tab], select the disabled part (under 1 HP) and press [H].",
+                "The \"accept\" column is acceptance. Parts earn it in combat",
+                "and perform better as it rises.",
             ],
             Step::Evolve => &[
-                "A part with 10% acceptance can be upgraded into a better one.",
-                "Press [Tab], select the part marked 10% or more and press [P].",
+                "At 10% acceptance, a part can evolve into a stronger form.",
+                "Press [Tab], select a part at 10% or higher, and press [P].",
             ],
             Step::Guardian => &[
                 "The stairs are sealed. Each of these dogs carries a guardian's seal.",
@@ -272,7 +273,7 @@ impl Game {
             ],
             Step::Stairs if t.leads_on => &[
                 "The seals are gone. Walk onto the > and press [>] or [Enter] to go down.",
-                "That ends the tutorial. You go on to the first floor as you are now.",
+                "That ends the tutorial. You'll enter the first floor with this body.",
             ],
             Step::Stairs => {
                 &["The seals are gone. Walk onto the > and press [>] or [Enter] to go down.", "That ends the tutorial."]

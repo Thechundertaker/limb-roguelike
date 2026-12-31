@@ -332,89 +332,89 @@ fn example_power(k: StatusKind) -> i32 {
 const TERRAIN: [(Tile, &str); 31] = [
     (
         Tile::Shallow,
-        "Anyone can wade through it, 20 slower unless they swim or fly. Stepping into water puts out Burning. It doesn't block sight or shots.",
+        "Anyone can wade through shallow water, moving 20 slower unless they swim or fly. Stepping in puts out Burning. It doesn't block sight or shots.",
     ),
     (
         Tile::Deep,
-        "Only creatures that swim or fly cross it. Stepping into water puts out Burning. Nothing sinks: what is dropped over it lands on the nearest floor.",
+        "Only swimmers and fliers can cross deep water. Stepping in puts out Burning. Nothing sinks: dropped items land on the nearest solid tile.",
     ),
     (
         Tile::Chasm,
-        "Only creatures that fly cross it. Nobody falls in: a knockback stops at the edge, and what is dropped over it lands on the nearest floor. Leaps, sight and shots go across.",
+        "Only fliers can cross a chasm. Nobody falls in: knockback stops at the edge, and dropped items land on the nearest solid tile. Leaps, sight and shots pass across.",
     ),
-    (Tile::Tomb, "Solid stone. It blocks the way, sight and shots, like a pillar."),
-    (Tile::Tree, "A solid trunk. It blocks the way, sight and shots, like a pillar."),
-    (Tile::Stem, "Grass, for someone the size of a beetle. It blocks the way, sight and shots, like a pillar."),
-    (Tile::Heap, "The dead, piled up. It blocks the way, sight and shots, like a pillar."),
+    (Tile::Tomb, "Solid stone. Blocks movement, sight and shots like a pillar."),
+    (Tile::Tree, "A solid trunk. Blocks movement, sight and shots like a pillar."),
+    (Tile::Stem, "Grass, for someone the size of a beetle. Blocks movement, sight and shots like a pillar."),
+    (Tile::Heap, "A pile of the dead. Blocks movement, sight and shots like a pillar."),
     (
         Tile::Spring,
-        "Clear water. The first hurt one to step in, you or a creature, has its most hurt parts healed to full, as many as a mending potion of that floor would heal. Then it is shallow water like any other. Who isn't hurt leaves it as it is.",
+        "Clear water. The first wounded creature (or you) to step in has its most damaged parts healed to full, matching a mending potion for that floor. It then becomes ordinary shallow water. Healthy visitors leave it untouched.",
     ),
     (
         Tile::Plants,
-        "Anyone walks through them, but nobody sees or shoots past them. Whoever stands at the edge of a patch can be seen from outside, and sees out. Whoever stands deeper sees only the tiles next to them, and is seen only from there.",
+        "Anyone can walk through tall plants, but sight and shots can't pass through them. Standing at the edge lets you see out and be seen; deeper inside, you only see adjacent tiles and can only be seen from them.",
     ),
     (
         Tile::Trampled,
-        "Someone of size 4 or 5 walked here. Sight and shots pass, and anyone can walk on them. They stand up again, as tall plants, 20 turns after the last one that big has left.",
+        "Flattened by a size 4 or 5 creature. Sight, shots and movement all pass normally. The plants stand back up 20 turns after the last large creature leaves.",
     ),
     (
         Tile::Embers,
-        "Anyone can step on them. Each step onto them, and each turn spent on them, has an even chance to set the walker Burning. Standing still there doesn't put it out. Fliers are safe. Creatures without fire affinity go round, unless embers are the only way to you.",
+        "Passable by anyone. Stepping onto embers or spending a turn on them has an even chance to inflict Burning, and standing still won't put it out. Fliers are safe. Creatures without fire affinity walk round them unless there's no other way to you.",
     ),
     (
         Tile::Bars,
-        "Nobody gets through, not even by a leap or a knockback. Sight, shots, spells and long weapons do, both ways. A creature that sees you through them has to walk round.",
+        "Blocks all movement, including leaps and knockback. Sight, shots, spells and long weapons pass both ways. Enemies that spot you through bars have to walk round.",
     ),
     (
         Tile::Tar,
-        "Anyone can wade through it, 40 slower. Swimming doesn't help, only flying does. It neither burns nor puts out fire, and creatures don't go round it.",
+        "Passable by anyone, though wading slows movement by 40. Swimming doesn't help; only flying ignores it. Tar neither burns nor puts out fire, and creatures don't walk round it.",
     ),
     (
         Tile::Web,
-        "Strung between two pillars. It holds whoever steps in, you or a creature, flying or not: they can fight but not leave, with a 40% chance at the end of each turn to tear free, and then the web is gone. It doesn't hold a body with two or more working arthropod legs, or anyone Burning, who burns it away. Sight and shots pass. There is always a way round.",
+        "Strung between two pillars. Traps anything that steps in, flying or not: trapped creatures can fight but can't move, with a 40% chance at the end of each turn to tear free and destroy the web. Bodies with two or more working arthropod legs walk right over it, and anything Burning burns it away. Sight and shots pass through, and there is always a way round.",
     ),
     (
         Tile::Tunnel,
-        "A hole low in the earth between two rooms. Only bodies of size 1 and 2 fit, you too. Nobody sees or shoots through it, and whoever is in it sees only the tiles next to them. Who grows too big inside can only go back to open ground. What is dropped in one lands on the nearest floor.",
+        "A low hole in the earth between two rooms. Only size 1 and 2 bodies fit (including you). Blocks sight and shots, and limits anyone inside to seeing adjacent tiles. Growing too large inside leaves you able only to step back out to open ground. Dropped items land on the nearest floor tile.",
     ),
     (
         Tile::Cloud,
-        "It hides what is in it as tall plants do: anyone walks through, but nobody sees or shoots past, and whoever stands deep in one sees only the tiles next to them. It drifts a tile every 2 turns, so whoever stands still comes out of it. You don't remember where clouds were.",
+        "Conceals anything inside, like tall plants: anyone can walk through, sight and shots can't pass, and deep inside you only see adjacent tiles. Clouds drift one tile every 2 turns, leaving stationary creatures behind. The map doesn't remember where clouds were.",
     ),
-    (Tile::Hedge, "The walls of a Bramble Maze. They block the way, sight and shots."),
+    (Tile::Hedge, "Walls of a Bramble Maze. Block movement, sight and shots."),
     (
         Tile::Coil,
-        "The walls of the Coils. They block the way, sight and shots, and every 40 turns some of them move: ways close and others open.",
+        "Walls of the Coils. Block movement, sight and shots. Every 40 turns, some shift to close old ways and open new ones.",
     ),
     (
         Tile::HighAltar,
-        "A block of stone with candles on it. It blocks the way, sight and shots, like a pillar. It takes no offerings: only a shrine's altar does.",
+        "A stone block with candles. Blocks movement, sight and shots like a pillar. Doesn't accept offerings; only a shrine's altar does.",
     ),
-    (Tile::Bone, "A rib of something huge. It blocks the way, sight and shots, like a pillar."),
-    (Tile::Bed, "Someone sleeps here. It blocks the way, sight and shots, like a pillar."),
-    (Tile::Rack, "It marks a Stronghold's armoury. It blocks the way, sight and shots, like a pillar."),
-    (Tile::Bench, "Heavy, and bolted down. It blocks the way, sight and shots, like a pillar."),
+    (Tile::Bone, "A rib of something huge. Blocks movement, sight and shots like a pillar."),
+    (Tile::Bed, "Someone sleeps here. Blocks movement, sight and shots like a pillar."),
+    (Tile::Rack, "Marks a Stronghold's armoury. Blocks movement, sight and shots like a pillar."),
+    (Tile::Bench, "Heavy and bolted down. Blocks movement, sight and shots like a pillar."),
     (
         Tile::Gate,
-        "The way into a boss's arena. Nobody sees past it. Step onto it and you are through, allies next to you too, and it shuts behind you until the boss is dead.",
+        "Entrance to a boss arena. Blocks sight. Stepping onto it pulls you and any adjacent allies inside, then shuts behind you until the boss dies.",
     ),
-    (Tile::CellDoor, "The way into a cell. It stands open, and anyone can walk, see and shoot through."),
-    (Tile::Glass, "Floor with something broken on it. It does nothing."),
-    (Tile::Flowers, "Floor with flowers on it. They do nothing."),
+    (Tile::CellDoor, "An open cell doorway. Movement, sight and shots all pass freely."),
+    (Tile::Glass, "Floor strewn with broken glass. Purely decorative."),
+    (Tile::Flowers, "Floor dotted with flowers. Purely decorative."),
     (
         Tile::Egg,
-        "Eggs ring the arena of an arthropod boss. One hatches every few turns while the boss lives. Walk into one to smash it, which takes a turn. It blocks the way, sight and shots, like a pillar.",
+        "Eggs ring an arthropod boss's arena, hatching every few turns while the boss lives. Walk into one to smash it (1 turn). Blocks movement, sight and shots like a pillar.",
     ),
     (
         Tile::StockedRack,
-        "It holds a weapon in a humanoid boss's arena. The boss changes its own for it. Walk into it to take what it holds, which takes a turn. It blocks the way, sight and shots.",
+        "Holds a weapon in a humanoid boss's arena. The boss can swap its weapon there, and you can walk into it to take what it holds (1 turn). Blocks movement, sight and shots.",
     ),
     (
         Tile::Plate,
-        "One of six in an oddity boss's arena, each with an element. The boss turns to the element of the lit one every few turns. Otherwise it is floor.",
+        "One of six elemental plates in an oddity boss's arena. The boss shifts to the lit plate's element every few turns. Otherwise behaves as floor.",
     ),
-    (Tile::Pillar, "It blocks the way, sight and shots. A dinosaur boss that charges into one smashes it."),
+    (Tile::Pillar, "Blocks movement, sight and shots. A charging dinosaur boss smashes straight through it."),
 ];
 
 fn terrain_lines(t: Tile) -> Vec<Line> {
@@ -428,7 +428,7 @@ fn special_lines(k: SpecialKind) -> Vec<Line> {
         Vec::new(),
         para(k.describe()),
         Vec::new(),
-        prose("Floor 1 has one special room, every later floor one or two of different kinds. They are dead ends, never on the way to the stairs.", DIM_TEXT),
+        prose("Floor 1 has one special room; later floors have one or two of different kinds. They are always dead ends, never on the path to the stairs.", DIM_TEXT),
     ]
 }
 
@@ -436,14 +436,14 @@ fn theme_lines(t: Theme) -> Vec<Line> {
     let mut lines =
         vec![vec![chunk(t.name(), HIGHLIGHT), chunk("  floor", DIM_TEXT)], Vec::new(), para(t.arrival()), Vec::new()];
     lines.push(match t.home() {
-        _ if t.set() == Set::Boss => para("Every fifth floor is one of these, and the stairs above offer two bosses to choose from. Any creature can be the boss."),
+        _ if t.set() == Set::Boss => para("Every fifth floor is one of these, with two bosses offered at the stairs above. Any creature can be the boss."),
         Home::Anyone => para("Any creature can live here. Floor 1 is always Halls."),
         Home::Half([a, b], _) => {
-            para(&format!("About half of its creatures come from two groups: {}; {}.", a.name(), b.name()))
+            para(&format!("About half of the creatures here come from two groups: {}; {}.", a.name(), b.name()))
         }
         Home::Only(_) => para(t.dwellers()),
         Home::Kin(_, group) => para(&format!(
-            "{} Where none of them is of the right strength, one of their wider group fills in: {}.",
+            "{} When none match the needed strength, their wider group fills in: {}.",
             t.dwellers(),
             group.name()
         )),
@@ -454,18 +454,21 @@ fn theme_lines(t: Theme) -> Vec<Line> {
             AtHome::Fliers => "Fliers",
             AtHome::Fiery => "Creatures with fire affinity",
         };
-        lines.push(para(&format!("{who} are the likeliest of them.")));
+        lines.push(para(&format!("{who} are the most common.")));
     }
     lines.extend(t.special_rule().map(para));
     if t.first_floor() > 2 && t.set() != Set::Boss {
         lines.push(para(&format!(
-            "It can turn up from floor {} on{}.",
+            "Can appear from floor {} onward{}.",
             t.first_floor(),
-            if t.set() == Set::Subtype { ", once a run" } else { "" }
+            if t.set() == Set::Subtype { ", once per run" } else { "" }
         )));
     }
     lines.push(Vec::new());
-    lines.push(prose("The stairs lead to two floors with different looks, and you pick one. Neither is ever the look of the floor you are on.", DIM_TEXT));
+    lines.push(prose(
+        "The stairs offer a choice between two distinct floor themes, never matching the floor you are leaving.",
+        DIM_TEXT,
+    ));
     lines
 }
 
@@ -501,7 +504,7 @@ fn status_lines(k: StatusKind) -> Vec<Line> {
     }
     if let Some(e) = k.good_element() {
         let s = format!(
-            "The good status of {}: the holder's {} affinity scales it. Clarity doesn't clear it.",
+            "The positive {} status: the holder's {} affinity scales it. Clarity doesn't clear it.",
             e.name(),
             e.name()
         );
@@ -511,11 +514,11 @@ fn status_lines(k: StatusKind) -> Vec<Line> {
         lines.push(prose("A poison may carry an element of its own.", DIM_TEXT));
     }
     let stacking = if k == StatusKind::Numbed {
-        "Another dose refreshes the duration (the longer of the two) and moves to the newly struck part."
+        "Reapplying refreshes the duration (keeping the longer one) and moves it to the newly struck part."
     } else if k == StatusKind::Freezing {
-        "Another dose refreshes the duration (the longer of the two) and adds its power."
+        "Reapplying refreshes the duration (keeping the longer one) and adds its power."
     } else {
-        "Another dose refreshes the duration (the longer of the two) and keeps the stronger power."
+        "Reapplying refreshes the duration (keeping the longer one) and keeps the higher power."
     };
     lines.push(prose(&format!("{stacking} Statuses tick on their owner's turn."), DIM_TEXT));
     lines
@@ -531,15 +534,15 @@ fn element_lines(e: Element) -> Vec<Line> {
     let fed_by = Element::FIVE.into_iter().find(|x| x.feeds() == Some(e));
     let status = |label: &str, s: StatusKind, color: Color| vec![chunk(label, DIM_TEXT), chunk(s.adjective(), color)];
     if e == Element::Lightning {
-        lines.push(para("Rare, strong against everything and weak to everything. It is outside both cycles."));
+        lines.push(para("Rare element, strong against everything and weak to everything, outside both cycles."));
         lines.push(status("Bad status: ", StatusKind::bad_of(e), ENEMY_COLOR));
         lines.push(status("Good status: ", StatusKind::good_of(e), BOON_COLOR));
         lines.push(Vec::new());
         let s = format!(
-            "A lightning hit does {:.0}% more damage per point of affinity the target has for the other five \
-             elements, and has a {ELEMENT_STATUS_CHANCE}% chance to numb the part it strikes. Each point of lightning \
-             affinity takes {LIGHTNING_DRAIN} off the body's affinity for each of the other five, makes numbness \
-             less likely and shorter, and a static charge stronger.",
+            "A lightning hit deals {:.0}% more damage per point of affinity the target has for the other five \
+             elements, with a {ELEMENT_STATUS_CHANCE}% chance to numb the struck part. Each point of lightning \
+             affinity subtracts {LIGHTNING_DRAIN} from the body's affinity for each of the other five, makes numbness \
+             less likely and shorter, and strengthens Static charge.",
             SCORE_STEP * 100.0
         );
         lines.push(prose(&s, DIM_TEXT));
@@ -553,10 +556,11 @@ fn element_lines(e: Element) -> Vec<Line> {
         lines.push(Vec::new());
         let name = |x: Option<Element>| x.map_or("", Element::name);
         let s = format!(
-            "A part of this element gives its body {n} affinity equal to its size. A body with {n} affinity takes \
-             less damage from {} and {} hits and more from {} and {} hits ({:.0}% a point). Lightning hits hurt it \
-             more. A {n} hit has a {ELEMENT_STATUS_CHANCE}% chance to put on {}; affinity scales that chance and \
-             every status's power and turns by less with each point ({:.0}% for the first, down to {:.0}% a point).",
+            "Each part of this element grants {n} affinity equal to its size. {n} affinity reduces damage from \
+             {} and {} hits and increases it from {} and {} hits ({:.0}% per point). Lightning hits hurt it more. \
+             A {n} hit has a {ELEMENT_STATUS_CHANCE}% chance to inflict {}; affinity scales that chance as well as \
+             every status's power and duration, with diminishing returns per point ({:.0}% for the first, down to \
+             {:.0}% per point).",
             name(e.beats()),
             name(fed_by),
             name(e.beaten_by()),

@@ -58,7 +58,7 @@ impl Game {
                 a.mind.fixed = Some(Temperament::Aggressive);
             }
         }
-        self.message(format!("Counters spin on the wall and stop: {}%. The room fills.", (odds * 100.0).round()));
+        self.message(format!("Wall counters whir and lock at {}%. The room fills.", (odds * 100.0).round()));
         self.cue_own(Sound::Place(Place::ChainWorked));
         self.update_fov();
     }

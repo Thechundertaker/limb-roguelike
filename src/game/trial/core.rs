@@ -17,41 +17,41 @@ const DIE: &str = "Let go, and die";
 /// What the run is remembered for if the player dies here by choice, and the
 /// last words.
 pub const LAST_SUBJECT: &str = "Victory: the last subject";
-const LET_GO: &str = "You sit down against the core and let go. It goes dark when you do.";
+const LET_GO: &str = "You sit down against the core and let go. As you fade, its light goes out with you.";
 
 /// The choice at the core, one for each intelligence tier from the lowest.
 /// `accepted` closes the run after the cutscene (`ui::cutscene`).
 pub const CORE_ENDINGS: [Ending; 4] = [
     Ending {
         title: "Victory: the trial that ate an empire",
-        scene: "The other you falls, and is gone. The big warm thing in the middle opens a little. It smells of everything that ever lived down here.",
+        scene: "The double collapses and vanishes. Ahead, the big warm shape at the room's centre opens a fraction, carrying the scent of everything that ever lived down here.",
         accept: FUSE,
         deny: DIE,
-        accepted: "World after world goes quiet, and the trial grows another floor. It is still hungry.",
+        accepted: "One by one, worlds go dark and silent, and the trial carves another floor. It is still hungry.",
         denied: LET_GO,
     },
     Ending {
         title: "Victory: the grey tide",
-        scene: "The other you comes apart like wet paper. Nothing stands before the heart of the place now. It turns toward you and waits, as if you were the one with the answers.",
+        scene: "The double comes apart like soaked paper. Nothing stands between you and the heart of the trial now. It turns toward you and waits, as though you hold the answers.",
         accept: FUSE,
         deny: DIE,
-        accepted: "A large part of the sky is you now. You still want more. You have forgotten what the question was.",
+        accepted: "A vast stretch of the sky is you now. You still want more, though you've forgotten what the question ever was.",
         denied: LET_GO,
     },
     Ending {
         title: "Victory: Earth's guardian",
-        scene: "The copy looks surprised as it goes, the way you must have looked at the start. The core has nobody better to send. It opens. You could put your hands in, or you could stop here, and it would stop with you.",
+        scene: "The copy looks startled as it falls, wearing the face you must have worn at the start. The core has no one stronger left to throw at you. It opens. You could plunge your hands inside, or stop right here and end it with yourself.",
         accept: FUSE,
         deny: DIE,
-        accepted: "The ships go home. On a beach, a child picks up a shell and holds it to one ear. You say hello.",
+        accepted: "In the end, the ships turn around. On a quiet beach, a child picks up a shell and presses it to an ear. You say hello.",
         denied: LET_GO,
     },
     Ending {
         title: "Victory: everything after",
-        scene: "You knew each thing it would do, and it knew the same of you, up to the day it was written down. That was the difference. The core has no more defences. What it has left is a place, exactly your size.",
+        scene: "You anticipated every move it made, and it knew yours too, right up to the moment the core copied you. That sliver of time made the difference. No defences remain; what waits ahead is a space cut exactly to your shape.",
         accept: FUSE,
         deny: DIE,
-        accepted: "Nothing you have ever been was this large, or this free. You haven't decided yet. There is no hurry.",
+        accepted: "You have never been this vast, or this completely free. You haven't decided what comes next. There is no hurry.",
         denied: LET_GO,
     },
 ];
@@ -61,7 +61,7 @@ pub const CORE_ENDINGS: [Ending; 4] = [
 /// of the bots that got there lost to it (`run_sim::trial`).
 const MENDS: u32 = 3;
 const MENDS_BELOW: f32 = 0.5;
-const IT_MENDS: &str = "The double spreads mulch over its wounds, the way you do, and they close.";
+const IT_MENDS: &str = "The double packs mulch over its wounds just like you do, and the flesh knits shut.";
 
 /// The copy, while it lives.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -150,7 +150,11 @@ impl Game {
 
     /// What the core is to the player.
     pub(super) fn core_note(&self) -> String {
-        let note = if self.copy_lives() { "It has one more subject to show you." } else { "It is waiting for you." };
+        let note = if self.copy_lives() {
+            "It still has one last subject to show you."
+        } else {
+            "It waits in silence for you."
+        };
         format!("The heart of the trial. {note}")
     }
 

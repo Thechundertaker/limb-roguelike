@@ -261,7 +261,7 @@ impl Game {
     pub(super) fn open_the_way_out(&mut self) {
         let Some(at) = self.alien_fights.now.as_ref().map(|f| f.stairs) else { return };
         self.lay_stairs(at);
-        self.message("Stairs open in the middle of the floor.".to_string());
+        self.message("Stairs grind open in the centre of the floor.".to_string());
         self.cue_own(Sound::Place(Place::StairsOpen));
         self.update_fov();
     }

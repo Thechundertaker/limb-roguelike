@@ -15,7 +15,7 @@ use crate::theme::TrialFloor;
 const JUNK_IN_A_ROOM: (i32, i32) = (1, 3);
 /// Sets the dice for what lies on the ship apart from the run's own.
 const SHIP_SEED: u64 = 0x0C0A_57A1_5EA2_C4ED;
-const DOORS_OPEN: &str = "All round the bridge, doors slide open.";
+const DOORS_OPEN: &str = "All round the bridge, doors slide open with a quiet hiss.";
 /// The first of the ten floors.
 const UNDER_THE_TRIAL: Way = Way::Trial(TrialFloor::ALL[0]);
 
@@ -43,7 +43,7 @@ impl Keepsake {
         match self {
             Keepsake::Summons => "The Sergeant's summons. Use it on open stairs to go back to him.",
             Keepsake::Compass => {
-                "A compass. The needle ignores north. It trembles near stairs, and holds still only where something great has died."
+                "A compass whose needle ignores north. It shivers near stairs and only settles where something great has died."
             }
         }
     }
@@ -61,12 +61,12 @@ impl Keepsake {
 /// What the player reads as they first set foot in a room of the ship.
 fn first_look(cabin: Cabin) -> &'static str {
     match cabin {
-        Cabin::Barracks => "Rows of bunks, all made. The crew left in good order.",
-        Cabin::Armoury => "The racks are empty. They took every weapon with them.",
-        Cabin::MapRoom => "Worlds turn slowly over the machines, each with a mark on it.",
-        Cabin::TrophyHall => "Bones of things much larger than you, each polished and lit.",
-        Cabin::Cell => "A cell. Someone counted the days on the wall, and stopped.",
-        Cabin::Quarters => "One bed, one rack, and nothing on the walls. He lived like a soldier.",
+        Cabin::Barracks => "Rows of bunks, every blanket squared off. The crew departed in good order.",
+        Cabin::Armoury => "Empty racks from wall to wall. They took every weapon when they left.",
+        Cabin::MapRoom => "Projected worlds turn slowly above the consoles, each stamped with a mark.",
+        Cabin::TrophyHall => "Bones of beasts far larger than you, each one polished and lit from below.",
+        Cabin::Cell => "A bare cell. Someone scratched tallies for the days across the wall, then stopped.",
+        Cabin::Quarters => "One cot, one weapon rack, and bare walls. He lived like a soldier.",
     }
 }
 

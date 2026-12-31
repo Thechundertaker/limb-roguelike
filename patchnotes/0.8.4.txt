@@ -1,0 +1,7 @@
+PATCH 0.8.4
+===========
+
+Changed
+-------
+
+- Rewrote and polished in-game prose across the tutorial, contextual hints, encyclopedia, tooltips, menus, and narrative text for clearer, more natural phrasing. No rules or mechanics changed.

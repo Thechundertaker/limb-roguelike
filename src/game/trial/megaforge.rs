@@ -50,7 +50,7 @@ impl Game {
         let piece = self.roll_better_gear(def, FORGED_BETTER);
         self.rules.trial.floor.forged.push(piece.id);
         if self.in_view(at) {
-            self.message(format!("Still glowing, {} drops off the line.", floors::with_article(&piece.label())));
+            self.message(format!("Still glowing hot, {} drops off the chute.", floors::with_article(&piece.label())));
             self.cue_own(Sound::Place(Place::ChainWorked));
         }
         self.floor_gear.push((at, piece));

@@ -109,19 +109,19 @@ fn operation_rows(game: &Game) -> Vec<Row> {
     let no_graft = if game.loose_parts().is_empty() {
         "you have no loose part to graft"
     } else {
-        "no loose part fits a part of yours with acceptance"
+        "no loose part fits a part with acceptance"
     };
     let mut rows = vec![
-        row("Careful graft", "a loose part takes over a part's acceptance; free", Step::CarefulPart, no_graft),
+        row("Careful graft", "a loose part inherits a part's acceptance; free", Step::CarefulPart, no_graft),
         row(
             "Guided evolve",
-            "pick what a part becomes; normal mulch",
+            "choose what a part evolves into; normal mulch",
             Step::EvolvePart,
-            "no part of yours can evolve now",
+            "none of your parts can evolve right now",
         ),
         row(
             "Reshape a slot",
-            "an empty slot gets another type; free",
+            "change an empty slot's type; free",
             Step::ReshapeSlot,
             "you have no empty slot to reshape",
         ),
@@ -130,7 +130,7 @@ fn operation_rows(game: &Game) -> Vec<Row> {
     if game.player().body.parts.iter().any(Part::is_alien) {
         rows.push(row(
             "Take a part off",
-            "a part that won't let go comes loose; free",
+            "remove a part that won't let go; free",
             Step::TakeOffPart,
             "you would die without it",
         ));
@@ -342,29 +342,29 @@ impl TableScreen {
         match self.step {
             Step::Operations => {
                 let takes = turns_text(OPERATION_COST / TURN);
-                format!("The table does one of these, once. It takes {takes}, and creatures can reach you meanwhile.")
+                format!("Single-use operating table. Each operation takes {takes}, and enemies can still reach you.")
             }
-            Step::CarefulPart => "Careful graft: which part comes off?".to_string(),
+            Step::CarefulPart => "Careful graft: which part are you replacing?".to_string(),
             Step::CarefulLoose { part } | Step::CarefulConfirm { part, .. } => {
-                format!("What goes on in place of your {}? It takes over that part's acceptance.", name(part))
+                format!("Which loose part replaces your {}? It inherits that part's acceptance.", name(part))
             }
             Step::EvolvePart => format!("Guided evolve: which part? You have {} mulch.", game.mulch),
             Step::EvolveInto { part } if self.rows.len() == 1 => {
-                format!("Your {} has only one result, so a normal evolve would give the same.", name(part))
+                format!("Your {} only has one outcome, so a normal evolve gives the same result.", name(part))
             }
-            Step::EvolveInto { part } => format!("What does your {} become?", name(part)),
+            Step::EvolveInto { part } => format!("What should your {} evolve into?", name(part)),
             Step::EvolveConfirm { part, into } => {
                 let cost = body.part(part).and_then(Part::upgrade_price).unwrap_or_default();
-                format!("Evolve your {} into the {into} for {cost} mulch? Its acceptance goes back to 0%.", name(part))
+                format!("Evolve your {} into the {into} for {cost} mulch? Its acceptance resets to 0%.", name(part))
             }
-            Step::ReshapeSlot => "Reshape: which empty slot gets another type?".to_string(),
-            Step::ReshapeKind { holder, slot } => format!("What does the {} become?", slot_name(holder, slot)),
+            Step::ReshapeSlot => "Reshape: which empty slot do you want to change?".to_string(),
+            Step::ReshapeKind { holder, slot } => format!("What should the {} become?", slot_name(holder, slot)),
             Step::ReshapeConfirm { holder, slot, kind } => {
-                format!("Turn the {} into {} slot for good?", slot_name(holder, slot), kind.with_article())
+                format!("Permanently convert the {} into {} slot?", slot_name(holder, slot), kind.with_article())
             }
             Step::TakeOffPart => "Take a part off: which one?".to_string(),
             Step::TakeOffConfirm { part } => {
-                format!("Take your {} off? It stays whole, and so does its slot.", name(part))
+                format!("Remove your {}? Both the part and its slot stay intact.", name(part))
             }
         }
     }
@@ -379,7 +379,7 @@ impl TableScreen {
             Step::ReshapeConfirm { holder, slot, .. } => {
                 let n = game.player().body.remembered_beyond(holder, slot);
                 let slots = if n == 1 { "the 1 slot".to_string() } else { format!("the {n} slots") };
-                (n > 0).then(|| format!("Your body forgets {slots} it remembers for what grew there before."))
+                (n > 0).then(|| format!("Your body forgets {slots} remembered from what grew here before."))
             }
             Step::TakeOffConfirm { part } => {
                 let mut body = game.player().body.clone();

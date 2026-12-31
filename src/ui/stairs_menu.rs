@@ -101,7 +101,7 @@ impl Row {
     fn feed(boss: usize, depth: u32, level: u32, mulch: u32) -> Row {
         if level == 0 {
             let lines = [
-                ("Its creatures fight as they always do.".to_string(), TEXT_COLOR),
+                ("Creatures fight at normal strength.".to_string(), TEXT_COLOR),
                 ("No picks from the boss's body.".to_string(), DIM_TEXT),
             ];
             return Row { next: Next::Go(Way::Boss(boss)), name: "Don't feed it".to_string(), lines };

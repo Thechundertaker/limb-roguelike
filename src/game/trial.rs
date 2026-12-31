@@ -360,46 +360,46 @@ impl Game {
         let what = self.under_the_trial().map_or("machine", TrialFloor::machine);
         let text = match tile {
             Tile::Belt(heading) if runs => {
-                format!("It carries whoever is on it a tile {} every {} turns.", heading.name(), belts::BELT_EVERY)
+                format!("Carries anything on it one tile {} every {} turns.", heading.name(), belts::BELT_EVERY)
             }
-            Tile::Belt(_) => "It lies still.".to_string(),
-            Tile::Crate => "Something in it moves. It opens when you come close.".to_string(),
+            Tile::Belt(_) => "The belt lies dead.".to_string(),
+            Tile::Crate => "Something shifts inside. It springs open if you step close.".to_string(),
             Tile::Crusher if runs => format!(
-                "It comes down every {} turns, next in {}. What it kills gives double mulch.",
+                "Slams down every {} turns (next in {}). Anything it kills yields double mulch.",
                 crushers::CRUSH_EVERY,
                 self.crushers_wait()
             ),
-            Tile::Crusher => "It stays up.".to_string(),
-            Tile::Shelf => "Parts lie by it, for anyone to take. Somebody counts them.".to_string(),
+            Tile::Crusher => "Frozen overhead.".to_string(),
+            Tile::Shelf => "Loose parts sit along it, free for the taking, though somebody keeps count.".to_string(),
             Tile::Chute if runs => {
                 format!(
-                    "Gear drops out of one of these every {} turns, next in {}.",
+                    "Gear tumbles out of one of these every {} turns (next in {}).",
                     megaforge::FORGE_EVERY,
                     self.forge_wait()
                 )
             }
             Tile::PowerCoil if runs => format!(
-                "Lightning jumps between coils that face each other every {} turns, next in {}.",
+                "Lightning arcs between facing coils every {} turns (next in {}).",
                 power_plant::BOLT_EVERY,
                 self.bolts_wait()
             ),
-            Tile::Chute | Tile::PowerCoil => "It is still.".to_string(),
+            Tile::Chute | Tile::PowerCoil => "Silent and still.".to_string(),
             Tile::MainMachine if self.under_the_trial() == Some(TrialFloor::Core) => self.core_note(),
             Tile::MainMachine if self.under_the_trial() == Some(TrialFloor::GuardianWorks) => format!(
-                "The {what}: from when you see the guardian, it gains a part every {} turns, {} at most. Walk into it to stop it: {} of work.",
+                "The {what}: once you spot the guardian, it adds a part every {} turns ({} max). Walk into it to stop it ({} of work).",
                 guardian_works::PART_EVERY,
                 guardian_works::PARTS_MOST,
                 turns_text(MACHINE_WORK)
             ),
             Tile::MainMachine if self.under_the_trial() == Some(TrialFloor::SetShop) => format!(
-                "The {what}: every room changes in {}. Walk into it to stop it: {} of work.",
+                "The {what}: every room shifts in {}. Walk into it to stop it ({} of work).",
                 turns_text(self.scene_wait() as u32),
                 turns_text(MACHINE_WORK)
             ),
             Tile::MainMachine => {
-                format!("The {what}. Walk into it to stop it: {} of work.", turns_text(MACHINE_WORK))
+                format!("The {what}. Walk into it to stop it ({} of work).", turns_text(MACHINE_WORK))
             }
-            Tile::StoppedMachine => format!("The {what} stands still."),
+            Tile::StoppedMachine => format!("The {what} stands dead."),
             _ => return None,
         };
         Some(text)

@@ -57,10 +57,10 @@ pub static PIECES: [Piece; 12] = [
         "loose camera",
         "Number two, reported missing. Still sending.",
     ),
-    piece("looped junk", "A band with writing on it, made to go round a limb.", "subject tag", OTHER_CODE),
+    piece("looped junk", "A stamped band meant to strap around a limb.", "subject tag", OTHER_CODE),
     piece(
         "bristly junk",
-        "It cleaned something, round and round.",
+        "A squat disc that scrubbed floors in circles.",
         "floor cleaner",
         "It swept one corner until its wheels wore off.",
     ),
@@ -70,19 +70,29 @@ pub static PIECES: [Piece; 12] = [
         "stapler head",
         "From an automatic surgeon. Good for 10,000 joins. It has done 10,412.",
     ),
-    piece("cold junk", "A box that kept something fresh.", "storage capsule", "\"One arm, good. Return by conveyor.\""),
+    piece(
+        "cold junk",
+        "A sealed box built to keep flesh cold.",
+        "storage capsule",
+        "\"One arm, good. Return by conveyor.\"",
+    ),
     piece(
         "toothed junk",
-        "It let small things through and kept big ones back.",
+        "A grate that caught the big scraps and let the rest through.",
         "mulch filter",
         "Blocked with teeth. Replacement ordered 212 years ago.",
     ),
-    piece("stamped junk", "It pressed the same mark, over and over.", "seal press", "It makes one for every guardian."),
-    piece("hollow junk", "It made a sound, but not a voice.", "cave speaker", "Plays dripping water, loop 4 of 9."),
-    piece("glassy junk", "It gave light, and could be turned down.", "ceiling lamp", "The bored voted for \"gloomy\"."),
+    piece(
+        "stamped junk",
+        "A heavy die made to stamp the same seal again and again.",
+        "seal press",
+        "It makes one for every guardian.",
+    ),
+    piece("hollow junk", "A box built to play recorded noise.", "cave speaker", "Plays dripping water, loop 4 of 9."),
+    piece("glassy junk", "A dimmed lamp made to hang overhead.", "ceiling lamp", "The bored voted for \"gloomy\"."),
     piece(
         "ticking junk",
-        "It counted something. It has stopped.",
+        "A dialled counter that stopped mid-tally.",
         "odds counter",
         "It works out your chances after every wound.",
     ),
@@ -92,7 +102,7 @@ pub static PIECES: [Piece; 12] = [
         "conqueror's probe",
         "It grades subjects for the empire. Last grade: \"not yet\".",
     ),
-    piece("gritty junk", "It dropped things, evenly, from high up.", "rock dispenser", "Set to two a room."),
+    piece("gritty junk", "A hopper built to drop things at set intervals.", "rock dispenser", "Set to two a room."),
 ];
 
 /// What an alien leaves behind. Its truth is what is `Written` on it.

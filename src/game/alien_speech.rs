@@ -10,10 +10,10 @@ use crate::subject_code::code;
 /// What the cameras of The proof say, one each (Chig approved the lines).
 const CAMERA_LINES: [&str; 5] = [
     "Subject {code}. Still standing. Adjust the odds.",
-    "The conquerors want this one. The bored want it to last longer.",
-    "Camera six is for the children. Keep it clean.",
-    "If it wins, mend it and send it back down. The next part is better.",
-    "Nobody wrote down the last subject's name.",
+    "The conquerors have their eye on this one. The bored just want a longer show.",
+    "Camera six is for the children. Try to keep it tidy.",
+    "If it wins, patch it up and drop it back down. Wait until it gets the next part.",
+    "Nobody bothered logging the last subject's name.",
 ];
 /// Turns before the same alien speaks again. GUESS.
 const QUIET_TURNS: u64 = 6;
@@ -60,14 +60,16 @@ impl Game {
         }
         let part = |id| self.actors[0].body.part(id).map(|p| p.def.name);
         let line = match on {
-            Remark::Sees if self.at_final_offer() => "You killed the bored ones. Good. Now earn this.".to_string(),
-            Remark::Sees => "There. Ours, by the smell of it.".to_string(),
+            Remark::Sees if self.at_final_offer() => {
+                "So you butchered the bored ones. Good. Now prove you deserve to be here.".to_string()
+            }
+            Remark::Sees => "There. I can smell our own parts on it.".to_string(),
             Remark::AimsAt(id) => match part(id) {
                 Some(name) => format!("Watch the {name}. It comes off next."),
                 None => return,
             },
-            Remark::CoreHurt => "Not there! Everything I am is in there!".to_string(),
-            Remark::OneLess => "One less to share the last blow with.".to_string(),
+            Remark::CoreHurt => "Keep away from that! Everything I am lives inside it!".to_string(),
+            Remark::OneLess => "Good. One fewer rival for the killing blow.".to_string(),
         };
         let line = self.in_alien_script(&line);
         self.actors[idx].rules.alien.spoke = Some(self.player_turns);

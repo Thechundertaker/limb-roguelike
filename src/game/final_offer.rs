@@ -108,7 +108,7 @@ impl Game {
     pub(super) fn meet_the_sergeant(&mut self) {
         self.alien_fights.last.prisoner_dead = true;
         self.post_sergeant();
-        self.message("Another one walks in, alone, and stops at the great window. He is waiting for you.".to_string());
+        self.message("Another figure enters alone and pauses beside the great window, waiting for you.".to_string());
         self.cue_own(Sound::Alien(Strange::Hatch));
     }
 
@@ -189,7 +189,7 @@ impl Game {
             self.change_known_tile(at, Tile::Floor);
         }
         self.stairs_room = None;
-        self.message("The Sergeant draws himself up. Behind you the stairs close.".to_string());
+        self.message("The Sergeant straightens to his full height. Behind you, the stairs slam shut.".to_string());
         self.cue_own(Sound::Place(Place::GateShuts));
     }
 
@@ -207,7 +207,7 @@ impl Game {
         let last = &self.alien_fights.last;
         back.then_some(match last.sergeant_dead {
             true => "The bridge again. Nobody is here.",
-            false => "The bridge again. The Sergeant hasn't moved.",
+            false => "Back on the bridge. The Sergeant hasn't moved an inch.",
         })
     }
 
@@ -236,6 +236,6 @@ impl Game {
             return None;
         }
         last.summons = true;
-        Some(format!("There is something in your pack that you didn't put there. {}", Keepsake::Summons.text()))
+        Some(format!("There is something in your pack you never put there. {}", Keepsake::Summons.text()))
     }
 }

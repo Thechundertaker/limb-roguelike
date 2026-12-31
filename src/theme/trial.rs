@@ -66,24 +66,24 @@ impl TrialFloor {
     /// The log line for arriving there. GUESS on the words.
     pub fn arrival(self) -> &'static str {
         match self {
-            TrialFloor::Receiving => "Receiving: belts run in from the dark with sealed crates on them.",
+            TrialFloor::Receiving => "Receiving: conveyor belts rumble out of the dark, carrying sealed crates.",
             TrialFloor::ColdStores => {
-                "Cold Stores: shelves of labelled limbs, all in good condition. Somebody counts them."
+                "Cold Stores: frost-rimmed shelves of labelled limbs, kept in pristine shape. Somebody is counting them."
             }
             TrialFloor::Megaforge => {
-                "The Megaforge: a hammer beats, metal runs in channels, and new gear drops off the line."
+                "The Megaforge: a towering hammer falls, molten metal runs in channels, and fresh gear tumbles off the line."
             }
             TrialFloor::MulchWorks => {
-                "Mulch Works: grinders and filters. Strips of the floor come down on a steady beat."
+                "Mulch Works: grinders and filters. Whole strips of the floor slam down on a steady beat."
             }
-            TrialFloor::SetShop => "The Set Shop: caves, crypts and jungles stand about in pieces, on ropes and rails.",
+            TrialFloor::SetShop => "The Set Shop: half-built caves, crypts and jungles dangle on ropes and rails.",
             TrialFloor::GuardianWorks => {
-                "Guardian Works: here they are put together, and sealed. One is still on the line."
+                "Guardian Works: this is where they're assembled and sealed. One is still on the line."
             }
-            TrialFloor::OddsRoom => "The Odds Room: counters on every wall, and all of them are about you.",
-            TrialFloor::Gallery => "The Gallery: rows of seats behind dark glass, and they are taken.",
-            TrialFloor::Core => "The Core: one white room, and the heart of it all. Someone is here already.",
-            TrialFloor::PowerPlant => "The Power Plant: three generators, and lightning between rows of tall coils.",
+            TrialFloor::OddsRoom => "The Odds Room: spinning counters line every wall, and every tally is about you.",
+            TrialFloor::Gallery => "The Gallery: tiered seats loom behind dark glass, and none of them are empty.",
+            TrialFloor::Core => "The Core: a single white chamber around the heart of it all. Someone is already waiting.",
+            TrialFloor::PowerPlant => "The Power Plant: three roaring generators, with arcs of lightning snapping between tall coils.",
         }
     }
 
@@ -106,17 +106,17 @@ impl TrialFloor {
     /// What else happens when that stops. GUESS on the words.
     pub fn standstill(self) -> &'static str {
         match self {
-            TrialFloor::Receiving => "The belts run out and lie still.",
-            TrialFloor::ColdStores => "Nobody will come for the stock now, but it begins to thaw.",
-            TrialFloor::Megaforge => "The line stands still, and the channels go dull.",
-            TrialFloor::MulchWorks => "The crushers stay up.",
-            TrialFloor::SetShop => "The scenes stay as they are.",
-            TrialFloor::GuardianWorks => "It will gain no more parts.",
-            TrialFloor::OddsRoom => "The counters stand at nothing.",
-            TrialFloor::Gallery => "Every camera hangs its head.",
+            TrialFloor::Receiving => "The belts empty out and groan to a halt.",
+            TrialFloor::ColdStores => "Nobody will come for the stock now, though it is already starting to thaw.",
+            TrialFloor::Megaforge => "The line grinds still, and the molten channels dull.",
+            TrialFloor::MulchWorks => "The crushers hang frozen overhead.",
+            TrialFloor::SetShop => "The half-built sets hang motionless.",
+            TrialFloor::GuardianWorks => "It won't gain another part.",
+            TrialFloor::OddsRoom => "Every counter drops to zero.",
+            TrialFloor::Gallery => "Every camera slumps dark.",
             // Nothing stops it but the choice.
             TrialFloor::Core => "",
-            TrialFloor::PowerPlant => "It is dark, and quiet.",
+            TrialFloor::PowerPlant => "Silence settles in the dark.",
         }
     }
 }

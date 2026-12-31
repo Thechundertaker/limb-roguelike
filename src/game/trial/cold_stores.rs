@@ -39,7 +39,7 @@ impl Game {
         // What a creature took or the floor destroyed is nobody's fault.
         for _ in gone.iter().filter(|(_, at)| distance(*at, me) <= 1) {
             if self.send_machine(TrialMachine::Porter) {
-                let line = "A bell rings somewhere, and heavy feet set off. Somebody wants that back.";
+                let line = "A bell rings in the dark, and heavy boots start running. Somebody wants that back.";
                 self.message(line.to_string());
                 self.cue_own(Sound::Place(Place::Alarm));
             }
@@ -60,7 +60,7 @@ impl Game {
             std::mem::take(&mut self.floor).into_iter().partition(|(_, p)| stock.iter().any(|(id, _)| *id == p.id));
         self.floor = rest;
         if !rotten.is_empty() {
-            self.message("What was left on the shelves has thawed, and rots into mulch.".to_string());
+            self.message("Everything left on the shelves has thawed and slumps into mulch.".to_string());
         }
         for (at, p) in rotten {
             self.add_mulch(at, p.mulch_value());
