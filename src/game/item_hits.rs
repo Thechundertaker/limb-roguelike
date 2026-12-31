@@ -272,14 +272,7 @@ impl Game {
             self.inflict(def, BLEED_TIER_BLEED, source, &cause, Some(target));
         }
         if g.has(Affix::Leeching) {
-            let body = &mut self.actors[att].body;
-            let before: i32 = body.parts.iter().map(|p| p.hp).sum();
-            body.regenerate(1);
-            let healed = body.parts.iter().map(|p| p.hp).sum::<i32>() - before;
-            if healed > 0 {
-                let whom = if self.actors[att].is_player() { "you" } else { "it" };
-                self.message(format!("{} heals {whom} {healed} HP.", capitalised(&cause)));
-            }
+            self.heal_for_hit(att, 1, &capitalised(&cause));
         }
         if g.downside_count(Downside::BleedingEdge) > 0 && self.rng.percent(BLEEDING_EDGE_CHANCE) {
             let main = self.actors[att].body.part(atk.source).map(|p| p.id);

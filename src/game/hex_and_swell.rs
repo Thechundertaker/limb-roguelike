@@ -142,6 +142,7 @@ impl Game {
             };
             self.message(line);
         }
+        self.note_limbs(idx);
     }
 
     /// Hook in `add_creature`: a creature that holds a weapon in the doc

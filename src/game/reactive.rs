@@ -319,7 +319,7 @@ impl Game {
 
     /// Heal `amount` HP on `idx` (most hurt part first) and log it with
     /// the extra that did it. Returns the HP healed.
-    pub(super) fn heal_logged(&mut self, idx: usize, amount: i32, extra: &str) -> i32 {
+    pub(crate) fn heal_logged(&mut self, idx: usize, amount: i32, extra: &str) -> i32 {
         let body = &mut self.actors[idx].body;
         let before = body.all_hp().0;
         body.regenerate(amount);
@@ -335,8 +335,25 @@ impl Game {
             if !self.unseen(idx) {
                 self.message(line);
             }
+            self.note_limbs(idx);
         }
         healed
+    }
+
+    /// Heal `amount` HP on `idx` (most hurt part first) for a hit of its own,
+    /// and log it with `what` did it ("Your fangs").
+    pub(crate) fn heal_for_hit(&mut self, idx: usize, amount: i32, what: &str) {
+        let body = &mut self.actors[idx].body;
+        // A disabled limb's HP below 0 counts too, unlike in `all_hp`.
+        let hp = |b: &Body| b.parts.iter().map(|p| p.hp).sum::<i32>();
+        let before = hp(body);
+        body.regenerate(amount);
+        let healed = hp(body) - before;
+        if healed > 0 {
+            let whom = if self.actors[idx].is_player() { "you" } else { "it" };
+            self.message(format!("{what} heals {whom} {healed} HP."));
+            self.note_limbs(idx);
+        }
     }
 
     /// At the start of `idx`'s turn: whether it spends the turn in a
