@@ -1,7 +1,7 @@
 # Handoff
 
 For an agent or person taking over this project with no earlier notes or
-chats. Written 2026-12-31, at version 0.8.2.
+chats. Written 2026-12-31, brought up to version 0.8.3.
 
 It holds what the other files don't: how the project got here, what its owner
 decided, what is open, and traps. How to work is in
@@ -22,8 +22,8 @@ off, grafted, grown and evolved.
   on Steam once it feels good enough, always with a note that AI was used.
 - **Licence:** PolyForm Noncommercial 1.0.0. Leave `LICENSE` unmodified and
   keep the "Required Notice" line in the README.
-- **State:** 0.8.2 is released for all three systems. `main` is clean, all
-  2,175 tests pass, and no pull request or half-built feature is waiting.
+- **State:** 0.8.3 is released for all three systems. `main` is clean, all
+  2,188 tests pass, and no pull request or half-built feature is waiting.
 - **History:** work began on 2026-12-10 in a private repo and moved here at
   0.6.1. That repo is an archive: if your clone's remote isn't
   `limb-roguelike`, make a new clone. Pull request numbers here start again at

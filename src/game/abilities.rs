@@ -320,6 +320,7 @@ impl Game {
             Some(s) => s.mode = mode,
             None => self.abilities.settings.push(AbilitySetting { part, kind, mode }),
         }
+        self.changes += 1;
         true
     }
 
