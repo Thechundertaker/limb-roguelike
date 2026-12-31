@@ -31,6 +31,44 @@ fn the_lists_share_the_rows() {
     }
 }
 
+/// A window of 640x480 leaves less room than the sections that don't shrink
+/// take, with a few statuses and abilities.
+#[test]
+fn what_does_not_fit_is_left_out() {
+    let block = |gap, lines: usize| {
+        let lines = (0..lines).map(|n| Row::Line(Line::new(n.to_string(), TEXT_COLOR)));
+        Block { gap, rows: std::iter::once(Row::Heading(Heading::new("heading"))).chain(lines).collect() }
+    };
+    let blocks = || vec![block(false, 3), block(true, 9), block(true, 1), block(true, 0)];
+    let bottoms = |end| place(blocks(), end).iter().map(|(y, _)| *y).collect::<Vec<f32>>();
+    // Each row below the one before it, a gap above each block but the first.
+    let all = bottoms(1000.0);
+    assert_eq!((all.len(), all[0]), (17, TOP + LINE_H));
+    assert!(all.windows(2).all(|w| w[1] - w[0] >= LINE_H));
+    assert_eq!(all[4] - all[3], LINE_H + GAP);
+    let whole = all[16];
+    assert_eq!(bottoms(whole).len(), 17, "just enough");
+    for end in 0..whole as i32 {
+        let fit = bottoms(end as f32);
+        assert!(fit.iter().all(|y| *y <= end as f32), "{fit:?} in {end}");
+        assert_eq!(fit[..], all[..fit.len()], "cut off at the end only");
+        assert!(all[fit.len()] > end as f32, "no more than needed: {end}");
+    }
+}
+
+#[test]
+fn a_list_too_long_says_how_much_is_left_out() {
+    let cut = |n: usize, budget| {
+        let lines = (0..n).map(|i| Line::new(i.to_string(), TEXT_COLOR)).collect();
+        let cut = cut_to(lines, budget, |n| Line::new(format!("{n} more"), DIM_TEXT));
+        cut.into_iter().map(|l| l.segs[0].0.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(cut(3, 3), ["0", "1", "2"]);
+    assert_eq!(cut(4, 3), ["0", "1", "2 more"]);
+    assert_eq!(cut(4, 1), ["4 more"]);
+    assert!(cut(4, 0).is_empty() && cut(0, 0).is_empty());
+}
+
 #[test]
 fn healthy_parts_drop_off_the_list_first() {
     assert_eq!(shown_parts(&[0, 1, 2], 3), [0, 1, 2]);

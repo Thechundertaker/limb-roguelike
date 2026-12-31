@@ -192,8 +192,6 @@ build on it, and delete it here when it ships.
 
 **Small things nobody has picked up**
 - The README says "Eight groups of creatures". There are nine since 0.6.4.
-- At 640x480 the sidebar drew its controls over the parts list (seen at 0.5.2,
-  not checked since).
 - Mixed names can double a word, as in "bone giant giant orchid mantis".
 - Two Colosseum games in the bug hunt had a single turn of about half a second.
 - Nothing caps how many limbs a large budget can give a creature.
