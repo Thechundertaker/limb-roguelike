@@ -9,10 +9,11 @@ use crate::touch::buttons::{self, Button};
 /// whole story, with the price.
 fn button(key: &Key) -> Option<(usize, Button)> {
     let (place, code, name) = match key.key.as_str() {
+        "Shift+U" => return Some((DETACH, Button::shifted(KeyCode::U, "Sh+U", Removal::Detach.name()))),
         "H" => (1, KeyCode::H, "heal"),
         "D" => (4, KeyCode::D, "drop"),
         "U" => (6, KeyCode::U, "take off"),
-        "Del" => (7, KeyCode::Delete, "cut off"),
+        "Del" => (7, KeyCode::Delete, Removal::CutOff.name()),
         "N" if key.what.contains("part") => (8, KeyCode::N, "grow part"),
         "N" => (8, KeyCode::N, "new slot"),
         "P" => (9, KeyCode::P, "upgrade"),
@@ -27,11 +28,12 @@ fn button(key: &Key) -> Option<(usize, Button)> {
 
 /// How many places the buttons have that come and go with what is selected.
 /// Each keeps its own: two taps in a row must never press two different ones.
-const PLACES: usize = 12;
+const PLACES: usize = 13;
 const HEAL_ALL: usize = 0;
 const LETTER: usize = 2;
 const LETTER_SHIFTED: usize = 3;
 const PICK_UP: usize = 5;
+const DETACH: usize = 12;
 
 /// The buttons for the letter of the loose thing `shown`.
 fn letter_buttons((index, thing): (usize, Loose)) -> Vec<(usize, Button)> {
@@ -53,8 +55,8 @@ impl BodyScreen {
         if self.pending.is_some() {
             return vec![buttons::esc("cancel"), buttons::enter("swap")];
         }
-        if self.confirm_cut.is_some() {
-            return vec![Button::new(KeyCode::N, "N", "no"), Button::new(KeyCode::Y, "Y", "cut off")];
+        if let Some((removal, _)) = self.confirm_removal {
+            return vec![Button::new(KeyCode::N, "N", "no"), Button::new(KeyCode::Y, "Y", removal.name())];
         }
         if self.slot_menu.is_some() || self.picking() {
             return buttons::chooser("cancel");
@@ -123,6 +125,6 @@ mod tests {
                 }
             }
         }
-        assert!(["N", "Del", "Sh+H"].iter().all(|cap| seen.contains_key(*cap)), "{seen:?}");
+        assert!(["N", "Del", "Sh+H", "Sh+U"].iter().all(|cap| seen.contains_key(*cap)), "{seen:?}");
     }
 }

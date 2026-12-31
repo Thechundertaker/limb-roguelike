@@ -152,6 +152,11 @@ impl Game {
             Action::Operate(Operation::CarefulGraft { part, source }) => {
                 self.swap_curse_refusal(body.preview_careful_swap(part, self.peek_part(source)?)?)
             }
+            Action::Detach { part } => {
+                let mut after = body.clone();
+                after.sever(part);
+                self.swap_curse_refusal(after)
+            }
             Action::Operate(Operation::TakeOff { part }) => {
                 let mut after = body.clone();
                 after.take_off_alien(part).ok()?;
@@ -176,7 +181,7 @@ impl Game {
     }
 
     /// The refusal if the player's body would shed a cursed item by
-    /// becoming `after`, a swap of one of its parts.
+    /// becoming `after`, with one of its parts swapped or detached.
     fn swap_curse_refusal(&self, mut after: Body) -> Option<String> {
         after.check_grips();
         shed_curse(&self.player().body, &after).map(|g| format!("{} Cut the part off instead.", stuck(g)))

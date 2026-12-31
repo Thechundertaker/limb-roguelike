@@ -87,8 +87,8 @@ impl BodyScreen {
         if let Some(p) = self.pending {
             return Some(self.update_pending(game, p));
         }
-        if let Some(part) = self.confirm_cut {
-            return Some(self.update_confirm_cut(game, part));
+        if let Some(asked) = self.confirm_removal {
+            return Some(self.update_confirm_removal(game, asked));
         }
         if let Some(menu) = &mut self.slot_menu {
             let (result, keep) = menu.update(game);
@@ -193,19 +193,26 @@ impl BodyScreen {
             return Some(ScreenResult::Act(Action::UpgradePart { part: id }));
         }
         if is_key_pressed(KeyCode::Delete) {
-            // A refused cut (the last head) goes to the game, which
-            // says why; anything else asks first.
-            if game.can_cut_off(id).is_err() {
-                return Some(ScreenResult::Act(Action::CutOff { part: id }));
-            }
-            self.confirm_cut = Some(id);
-            return Some(ScreenResult::Stay);
+            return Some(self.ask_removal(game, Removal::CutOff, id));
+        }
+        if shift_down() && is_key_pressed(KeyCode::U) {
+            return Some(self.ask_removal(game, Removal::Detach, id));
         }
         if let Some(n) = digit_pressed().filter(|&n| n < gear) {
             self.gear_pick = Some((id, n));
             return Some(ScreenResult::Stay);
         }
         None
+    }
+
+    /// Ask before a part comes off. A refused one (the last head) goes to the
+    /// game, which says why.
+    fn ask_removal(&mut self, game: &Game, removal: Removal, part: PartId) -> ScreenResult {
+        if !removal.allowed(game, part) {
+            return ScreenResult::Act(removal.action(part));
+        }
+        self.confirm_removal = Some((removal, part));
+        ScreenResult::Stay
     }
 
     /// A click on your body, if it landed there.

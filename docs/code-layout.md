@@ -94,7 +94,7 @@ declares the files in the folder of its own name (`src/game/`).
 - `src/game.rs`: the rules with no drawing: the run (`Game`), the energy turn
   queue and pathfinding. Its folder holds the rest: `actor.rs`, `action.rs`
   (what the player can do), carrying it out (`player_turn.rs`,
-  `item_actions.rs`, `body_actions.rs`), `pack.rs`, `throwing.rs`,
+  `item_actions.rs`, `body_actions.rs`, `detach.rs`), `pack.rs`, `throwing.rs`,
   `attack_choice.rs`, one blow (`strike.rs`), parts coming off and deaths
   (`cutting.rs`), `weapon_worth.rs` and `spawning.rs`.
 - `src/game/status_fx.rs` and its folder: statuses, auras, bursts and natural

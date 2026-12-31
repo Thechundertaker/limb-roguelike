@@ -84,6 +84,7 @@ mod b4_t3_notice_tests;
 mod save_tests;
 mod special_room_tests;
 mod graft_room_tests;
+mod detach_tests;
 mod subtype_floors_2_tests;
 mod bug_hunt_fix_tests;
 mod alien_part_tests;

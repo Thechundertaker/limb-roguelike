@@ -161,6 +161,7 @@ impl Game {
         }
         match action {
             Action::CutOff { part } => self.cut_off_own_part(part),
+            Action::Detach { part } => self.detach_own_part(part),
             Action::Offer { give, to } => self.offer(give, to).map(|_| Some(special_rooms::OFFER_COST)),
             Action::Operate(operation) => self.operate(operation),
             Action::Wait => Ok(Some(TURN)),

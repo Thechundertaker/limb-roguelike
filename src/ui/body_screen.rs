@@ -386,14 +386,61 @@ pub struct BodyScreen {
     /// The focused organ waits for a body part to be used on (E on an
     /// organ). Esc cancels; it ends when the organ is no longer there.
     picking: bool,
-    /// Item generation: Del on a part asks "Cut off your X? (y/n)"
-    /// before `Action::CutOff`; while it asks, nothing else responds.
-    confirm_cut: Option<PartId>,
+    /// Del and Shift+U on a part ask before it comes off (`Removal`); while
+    /// one asks, nothing else responds.
+    confirm_removal: Option<(Removal, PartId)>,
     /// What the left column shows.
     view: View,
     /// How far a picture is scrolled; None until it is first shown, with
     /// the selected box in the middle.
     pan: Option<(f32, f32)>,
+}
+
+/// A way to take a part off your own body.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Removal {
+    /// Destroyed (`Action::CutOff`).
+    CutOff,
+    /// Whole (`Action::Detach`).
+    Detach,
+}
+
+impl Removal {
+    fn action(self, part: PartId) -> Action {
+        match self {
+            Removal::CutOff => Action::CutOff { part },
+            Removal::Detach => Action::Detach { part },
+        }
+    }
+
+    fn allowed(self, game: &Game, part: PartId) -> bool {
+        match self {
+            Removal::CutOff => game.can_cut_off(part).is_ok(),
+            Removal::Detach => game.can_detach(part).is_ok(),
+        }
+    }
+
+    /// What its key and its button say.
+    fn name(self) -> &'static str {
+        match self {
+            Removal::CutOff => "cut off",
+            Removal::Detach => "detach",
+        }
+    }
+
+    /// The question before it is done to the part called `part`.
+    fn prompt(self, game: &Game, part: &str) -> String {
+        match self {
+            Removal::CutOff => format!(
+                "Cut off your {part}? It is destroyed; what hangs from it drops loose, its gear falls to the floor. ({}) Y / N",
+                turns(crate::game::CUT_OFF_COST)
+            ),
+            Removal::Detach => format!(
+                "Detach your {part}? You keep it and what hangs from it, at 0% acceptance. ({}) Y / N",
+                turns(game.detach_cost())
+            ),
+        }
+    }
 }
 
 /// What picking a loose part for the selected row does.
@@ -673,7 +720,7 @@ impl BodyScreen {
         if (wx, wy) != (0.0, 0.0)
             && self.pending.is_none()
             && self.slot_menu.is_none()
-            && self.confirm_cut.is_none()
+            && self.confirm_removal.is_none()
             && mouse_in(x, y, w, h)
         {
             // Shift turns the wheel sideways.
@@ -708,20 +755,20 @@ impl BodyScreen {
         }
     }
 
-    /// Input while "Cut off your X? (y/n)" shows: Y / Enter cuts, N / Esc
-    /// cancels; it closes by itself if the part is gone.
-    fn update_confirm_cut(&mut self, game: &Game, part: PartId) -> ScreenResult {
+    /// Input while "Cut off your X?" or "Detach your X?" shows: Y / Enter does
+    /// it, N / Esc cancels; it closes by itself if the part is gone.
+    fn update_confirm_removal(&mut self, game: &Game, (removal, part): (Removal, PartId)) -> ScreenResult {
         if game.player().body.part(part).is_none() {
-            self.confirm_cut = None;
+            self.confirm_removal = None;
             return ScreenResult::Stay;
         }
         if any_pressed(&[KeyCode::Escape, KeyCode::N]) {
-            self.confirm_cut = None;
+            self.confirm_removal = None;
             return ScreenResult::Stay;
         }
         if any_pressed(&[KeyCode::Y, KeyCode::Enter, KeyCode::KpEnter]) {
-            self.confirm_cut = None;
-            return ScreenResult::Act(Action::CutOff { part });
+            self.confirm_removal = None;
+            return ScreenResult::Act(removal.action(part));
         }
         ScreenResult::Stay
     }
@@ -741,7 +788,7 @@ impl BodyScreen {
             self.focus,
             self.pending,
             self.picking,
-            self.confirm_cut,
+            self.confirm_removal,
             self.slot_menu.as_ref().map(SlotMenu::spot),
         ))
     }

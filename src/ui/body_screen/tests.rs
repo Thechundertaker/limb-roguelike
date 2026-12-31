@@ -243,9 +243,11 @@ fn only_the_keys_that_work_on_the_row_are_listed() {
         BodyRow::Part { id, depth: 0 }
     };
     let keys = |g: &Game, row: &BodyRow| keys_text(&selection_keys(g, row, &loose_things(g), None, 0));
-    // A whole foot: only cutting it off. The last head can't be.
-    assert_eq!(keys(&g, &row(&g, "human foot")), ["Del cut off"]);
-    assert!(!keys(&g, &row(&g, "human head")).contains(&"Del cut off".to_string()));
+    // A whole foot: only taking it off. The last head can't be.
+    assert_eq!(keys(&g, &row(&g, "human foot")), ["Shift+U detach", "Del cut off"]);
+    for off in ["Shift+U detach", "Del cut off"] {
+        assert!(!keys(&g, &row(&g, "human head")).contains(&off.to_string()));
+    }
     assert!(keys(&g, &row(&g, "human arm")).contains(&"T make it lower".to_string()));
     // A hurt one can be healed, and shows what is missing to pay for it.
     let i = g.player().body.parts.iter().position(|p| p.name() == "human foot").unwrap();
@@ -253,7 +255,7 @@ fn only_the_keys_that_work_on_the_row_are_listed() {
     g.mulch = 0;
     let foot = row(&g, "human foot");
     let list = selection_keys(&g, &foot, &[], None, 0);
-    assert_eq!(keys_text(&list), ["H heal", "Del cut off"]);
+    assert_eq!(keys_text(&list), ["H heal", "Shift+U detach", "Del cut off"]);
     let text = |mulch| list[0].chunk(mulch).iter().map(|(t, _)| t.as_str()).collect::<String>();
     let price = list[0].cost.unwrap();
     assert_eq!(text(0).trim_end(), format!("H heal, {price} mulch (you have 0)"));

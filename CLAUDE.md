@@ -325,6 +325,7 @@ the review that wrote them; they are listed under what they test.
 | Feeding a boss floor, the picks from its boss | `src/game/feeding.rs`, `src/game/boss_picks.rs`, `src/ui/stairs_menu.rs` (`mod tests`) |
 | Special rooms (vaults, nests, shrines, graft rooms) | `special_room_tests.rs`, `src/ui/special_ui.rs` (`mod tests`) |
 | The graft room's operations: careful graft, guided evolve, reshaping a slot | `graft_room_tests.rs`, `src/ui/graft_table.rs` (`mod tests`) |
+| Detaching your own parts | `detach_tests.rs` |
 | Enemy AI, temperaments, intelligence tiers | `ai_tests.rs`, `t3_ai_tests.rs`, `src/game/ai_act/tests.rs` |
 | Tier 3 species and the tier 3 notice | `t3_species_tests.rs`, `b4_t3_notice_tests.rs` |
 | Creature rules, batch 2 | `b2_special_tests.rs`, `b2_strike_tests.rs` (grab, swallow, sweep), `b2_gaps_tests.rs`, `review4_tests.rs` |

@@ -91,7 +91,7 @@ const BODY: &[Group] = &[
         ],
     ),
     (
-        "The selected part (1 turn each, T is free)",
+        "The selected part (1 turn each, detaching 5, T free)",
         &[
             ("H, Shift+H", "heal it, heal everything"),
             ("N", "grow a slot, or a part in one"),
@@ -99,7 +99,8 @@ const BODY: &[Group] = &[
             ("T", "flip a limb upper or lower"),
             ("U", "take off its gear"),
             ("1-9", "choose among its gear"),
-            ("Del", "cut it off"),
+            ("Shift+U", "detach it whole and keep it"),
+            ("Del", "cut it off, which destroys it"),
         ],
     ),
     ("Leaving", &[("Tab, Esc", "back to the map")]),

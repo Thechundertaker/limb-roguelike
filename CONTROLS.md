@@ -361,6 +361,7 @@ The menu closes after a slot is grown. Picking a row you can't afford leaves it 
 |---|---|
 | U | Unequip: take off or let go of the selected part's gear (1 turn). |
 | 1 to 9 | When the selected part has more than one piece of gear, choose which one U and D act on. It also shows that gear's stats panel (material, quality, affixes or "unknown enchantment"). |
+| Shift + U | Detach the selected part whole and keep it (not your last head, nor a part with cursed gear). Asks first: Y or Enter confirms, N or Esc cancels. It goes into your pack, or on the floor if there is no room, and so does what hung from it. All of it starts over at 0% acceptance. Worn armour stays on. 5 turns, like a swap. |
 | Del | Cut off the selected part (not your last head). Asks first: Y or Enter confirms, N or Esc cancels. The part is destroyed as if in combat, what hung from it drops loose, its armour and held gear drop to the floor. 1 turn. The way to get a cursed item off. |
 | D | Drop. If a carried item is shown (clicked once), drop that item (1 turn). Otherwise drop the selected part's gear. |
 | T | Flip the selected limb between upper and lower (free). |

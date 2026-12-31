@@ -297,6 +297,13 @@ Stats are worked out from the parts:
   children move onto the new part where it has free slots of their type; the old
   part and anything left over go to your inventory or the floor. A swap that
   would leave you without a head is refused.
+- **Detaching** a part of your own takes it off whole, so you can keep it or
+  put it somewhere else (Chig, 2026-12-30). It takes as long as a swap, 5 turns.
+  The part and everything that hung from it go to your inventory or the floor
+  at 0% acceptance, with the armour they wear; what a hand held goes to your
+  pack. Refused for your last head, for a part whose going would take cursed
+  gear off you, and for alien parts and whatever one hangs from. It is not a
+  cut: no head grows back for it and losing a halo this way is no fall.
 - **Flipping** a limb between upper and lower is free.
 
 ### Part value, mulch and acceptance

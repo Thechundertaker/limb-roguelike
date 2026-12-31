@@ -710,6 +710,7 @@ fn anything(g: &Game, rng: &mut Rng) -> Action {
             }
         }
         31 if rng.percent(20) => Action::CutOff { part },
+        31 if rng.percent(25) => Action::Detach { part },
         32 => Action::Offer { give: part, to: other },
         37 => Action::Operate(random_operation(g, rng, part, source)),
         33 if !worn.is_empty() => Action::MakeAmmo { launcher: worn[rng.index(worn.len())] },
