@@ -267,7 +267,7 @@ impl Game {
     }
 
     fn lay_stairs(&mut self, at: (i32, i32)) {
-        self.map.set(at.0, at.1, Tile::Stairs);
+        self.change_known_tile(at, Tile::Stairs);
         self.stairs = Some(at);
         self.stairs_room = Some(0);
     }

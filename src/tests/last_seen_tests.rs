@@ -162,3 +162,55 @@ fn a_mimic_stays_on_the_map_as_gear_when_out_of_view() {
     s.go(s.near);
     assert_eq!(s.g.fake_gear_at(s.tile), None, "gone once you look");
 }
+
+#[test]
+fn a_web_torn_out_of_sight_stays_on_the_map_until_you_look() {
+    let mut s = setup();
+    s.g.map.set(s.tile.0, s.tile.1, Tile::Web);
+    s.go(s.near);
+    let rat = crate::test_util::spawn(&mut s.g, Species::Rat, s.tile);
+    s.go(s.far);
+    s.g.settle_webs();
+    assert_eq!(s.g.actors[rat].rules.webbed, Some(s.tile));
+    // Something drags it out.
+    s.g.actors[rat].pos = (s.tile.0 + 1, s.tile.1);
+    s.g.settle_webs();
+    assert_eq!(s.g.map.tile(s.tile.0, s.tile.1), Tile::Floor);
+    assert_eq!(s.g.known_tile(s.tile), Tile::Web, "nobody told them");
+    s.g.actors.truncate(1);
+    s.go(s.near);
+    assert_eq!(s.g.known_tile(s.tile), Tile::Floor);
+}
+
+#[test]
+fn a_spring_drunk_dry_out_of_sight_stays_on_the_map_until_you_look() {
+    let mut s = setup();
+    s.g.map.set(s.tile.0, s.tile.1, Tile::Spring);
+    s.go(s.near);
+    s.go(s.far);
+    let rat = crate::test_util::spawn(&mut s.g, Species::Rat, s.tile);
+    s.g.actors[rat].body.parts[0].hp = 1;
+    s.g.spring_heals(rat);
+    assert_eq!(s.g.map.tile(s.tile.0, s.tile.1), Tile::Shallow);
+    assert_eq!(s.g.known_tile(s.tile), Tile::Spring);
+    s.g.actors.truncate(1);
+    s.go(s.near);
+    assert_eq!(s.g.known_tile(s.tile), Tile::Shallow);
+}
+
+#[test]
+fn a_change_you_are_told_of_is_known_at_once() {
+    use crate::tests::boss_floor_tests::{at_the_gate, boss_id, gate, on_boss_floor, walk_in};
+    let mut g = on_boss_floor(1, 5);
+    at_the_gate(&mut g);
+    walk_in(&mut g);
+    let shut = gate(&g)[0];
+    assert_eq!(g.known_tile(shut), Tile::Door);
+    let far = g.rooms.iter().map(|r| r.center()).max_by_key(|c| crate::map::distance(*c, shut)).unwrap();
+    g.actors[0].pos = far;
+    g.update_fov();
+    assert!(!g.in_view(shut));
+    // "The boss is dead: the gate and the stairs are open."
+    g.test_kill(boss_id(&g), "you");
+    assert_eq!(g.known_tile(shut), Tile::Floor);
+}

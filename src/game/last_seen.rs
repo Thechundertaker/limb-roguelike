@@ -82,7 +82,8 @@ impl Game {
     }
 
     /// Change a tile. If the player knows it but doesn't see it now, they go
-    /// on taking it for what it was.
+    /// on taking it for what it was. Every tile that changes during play goes
+    /// through here or `change_known_tile`, never `Map::set`.
     pub(super) fn change_tile(&mut self, pos: Pos, tile: Tile) {
         let was = self.map.tile(pos.0, pos.1);
         let unseen = self.has_explored(pos) && !self.in_view(pos);
@@ -90,6 +91,15 @@ impl Game {
             if !memory.tiles.iter().any(|(p, _)| *p == pos) {
                 memory.tiles.push((pos, was));
             }
+        }
+        self.map.set(pos.0, pos.1, tile);
+    }
+
+    /// Change a tile the player is told about, so they know what it is now
+    /// even if they don't see it.
+    pub(super) fn change_known_tile(&mut self, pos: Pos, tile: Tile) {
+        if let Some(memory) = self.last_seen.as_mut() {
+            memory.tiles.retain(|(p, _)| *p != pos);
         }
         self.map.set(pos.0, pos.1, tile);
     }

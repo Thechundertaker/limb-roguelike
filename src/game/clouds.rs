@@ -53,13 +53,13 @@ impl Game {
             let Some(room) = self.rooms.get(bank.room).copied() else { continue };
             for t in &bank.cells {
                 if self.map.tile(t.0, t.1) == Tile::Cloud {
-                    self.map.set(t.0, t.1, Tile::Floor);
+                    self.change_tile(*t, Tile::Floor);
                 }
             }
             for t in &mut bank.cells {
                 *t = (room.x + (t.0 - room.x + dx).rem_euclid(room.w), room.y + (t.1 - room.y + dy).rem_euclid(room.h));
                 if room.contains(*t) && self.map.tile(t.0, t.1) == Tile::Floor {
-                    self.map.set(t.0, t.1, Tile::Cloud);
+                    self.change_tile(*t, Tile::Cloud);
                 }
             }
         }

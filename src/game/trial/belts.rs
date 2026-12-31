@@ -138,9 +138,8 @@ impl Game {
         }
         let Some(i) = self.rules.trial.floor.crates.iter().position(|c| c.at == at) else { return };
         let was = std::mem::replace(&mut self.rules.trial.floor.crates[i], Crate { at: to, under });
-        // Remembered crates have moved on by the time the player is back.
-        self.map.set(at.0, at.1, was.under);
-        self.map.set(to.0, to.1, Tile::Crate);
+        self.change_tile(at, was.under);
+        self.change_tile(to, Tile::Crate);
         // What lies there is under it now, and comes along.
         self.move_lying(to, at);
     }
@@ -169,7 +168,7 @@ impl Game {
         let opening: Vec<Crate> = self.rules.trial.floor.crates.iter().copied().filter(near).collect();
         for c in opening {
             self.rules.trial.floor.crates.retain(|o| o.at != c.at);
-            self.map.set(c.at.0, c.at.1, c.under);
+            self.change_tile(c.at, c.under);
             self.unpack(c.at);
         }
     }
