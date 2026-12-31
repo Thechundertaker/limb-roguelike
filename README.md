@@ -9,7 +9,7 @@ end a fight with is rarely the one you started it with. Written in Rust with
 
 ![A Hive floor: you are the @, with your parts listed on the right](docs/screenshot.png)
 
-- Eight groups of creatures, 75 species in each, and every floor mutates
+- Nine groups of creatures, 75 species in each, and every floor mutates
   its own versions of them.
 - Every part of a body has its own HP, attacks and quirks, and all of it can
   be yours: legs, heads, wings, venom glands, a phoenix's ash heart.
@@ -17,7 +17,7 @@ end a fight with is rarely the one you started it with. Written in Rust with
   evolves what you have.
 - Floors only go down. Break the guardian's seals, then pick one of two floors
   at the stairs. Every fifth floor is an arena with a boss in it.
-- A run can be won or go on for ever, and death is final.
+- A run can be won or go on forever, and death is final.
 
 ## Playing it
 
@@ -43,31 +43,32 @@ To build it yourself:
 ```sh
 cargo run --release            # random seed
 cargo run --release -- --seed=42   # replay the same floors
-cargo run --release -- --arena=crab   # the fixed test hall with just you and one creature
-cargo run --release -- --gear  # one of every item at your feet, for trying them out
-cargo run --release -- --touch # the phone's screen, with the mouse as the finger
+cargo run --release -- --arena=crab   # fixed test hall against one creature
+cargo run --release -- --gear  # spawn one of every item at your feet
+cargo run --release -- --touch # phone layout, using the mouse for touch
 cargo test                     # run the rule tests (no window needed)
 ```
 
 `--seed=N` gives the same floors every time: the same rooms, creature types,
-encounters and gear on each floor, whatever you did on the floors above. It
-takes a run's subject code (`--seed=K7Q-4MX`) too.
+encounters and gear on each floor, regardless of what you did above. It accepts
+a run's subject code (`--seed=K7Q-4MX`) too.
 
 `--arena=` takes `rat`, `cat`, `dog`, `beetle`, `hound`, `crab` or `ape`, and
-can be combined with `--seed=` and `--gear`. It does not start a generated
-floor: it starts the old fixed test hall (one hand-made map, no rooms, no
-stairs, everything in plain sight), with the creature a few steps away.
+can be combined with `--seed=` and `--gear`. It doesn't start a generated
+floor; instead it launches the old fixed test hall (a single hand-made map with
+no rooms or stairs and everything in plain sight) with the creature a few steps
+away.
 
 Every key and mouse action is in [CONTROLS.md](CONTROLS.md), and `?` shows
 them in the game.
 
-Your choices in Customise UI, the zoom, panel sizes and the window size are
-remembered between runs and launches in a small `key=value` file:
+Your choices in Customise UI, zoom level, panel sizes and window size are
+saved between runs in a small `key=value` file:
 `$XDG_CONFIG_HOME/game/settings.txt` or `~/.config/game/settings.txt` on
 Linux, `~/Library/Application Support/game/settings.txt` on macOS,
 `%APPDATA%\game\settings.txt` on Windows (or `settings.txt` in the current
-folder if those can't be written; `game` is the game's first name). Delete it
-to reset.
+folder if those can't be written; `game` is the game's original name). Delete
+it to reset.
 
 ## More to read
 
@@ -75,22 +76,22 @@ to reset.
 | --- | --- |
 | Every rule in the game | [docs/rules.md](docs/rules.md) |
 | Every creature and its parts | [docs/creatures.md](docs/creatures.md) |
-| What each file of code holds | [docs/code-layout.md](docs/code-layout.md) |
+| Map of the codebase | [docs/code-layout.md](docs/code-layout.md) |
 | How to work on the code | [CLAUDE.md](CLAUDE.md) |
-| Taking the project over: decisions, open work, traps | [docs/handoff.md](docs/handoff.md) |
+| Project handoff: decisions, open items, and pitfalls | [docs/handoff.md](docs/handoff.md) |
 | What changed in each version | [patchnotes/](patchnotes) |
 
 ## Making a release
 
-Set the version with `scripts/bump.sh <version>` (it needs
+Set the version with `scripts/bump.sh <version>` (requires
 `patchnotes/<version>.txt`) and merge. Then open the Actions tab on GitHub,
-pick "Release", press "Run workflow" and type the version. The workflow runs
-the tests, builds the Windows zip, the Linux tarball and the Android app, and
-publishes them. The app is signed with the repository secret
-`ANDROID_SIGNING_KEY`; without it the release goes out without the app.
+select "Release", click "Run workflow" and enter the version. The workflow runs
+the tests, builds the Windows zip, Linux tarball and Android APK, and publishes
+all three. The APK is signed with the repository secret `ANDROID_SIGNING_KEY`;
+without it, the release publishes without the APK.
 
-`scripts/package-android.sh` builds the app on your own computer; its first
-lines say what it needs.
+`scripts/package-android.sh` builds the APK locally; check the comments at the
+top of the script for prerequisites.
 
 ## Licence
 
@@ -99,8 +100,8 @@ Required Notice: Copyright (c) 2026 Thechundertaker (https://github.com/Thechund
 The game is under the
 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
 ([LICENSE](LICENSE)): you may play, copy, change and share it for any
-noncommercial purpose, but not make money from it. This paragraph is a
-summary; the licence text is what counts.
+noncommercial purpose, but not make money from it. This is just a summary; the
+full licence text governs.
 
 Libraries, the font and Kenney's sounds keep their own licences, listed in
 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
