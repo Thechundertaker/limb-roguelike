@@ -40,13 +40,13 @@ The main menu opens when the game starts. Press Esc on the map to open it over y
 |---|---|
 | Up / Down (or W / X) | Move the selection. |
 | Enter, Space or left-click a button | Choose it. |
-| Start (at launch, with no saved run) | Start a run. |
+| Start (at launch, with no saved run) | Start a run. Your first one starts in the tutorial (see First run below). |
 | Continue (at launch, with a saved run) | Go on with your saved run. The button shows its floor, score and turn. If the save is from another version of the game, you are warned first and can load it anyway, delete it or go back. |
 | Resume (over a run) | Go back to the paused run. Esc does the same. |
 | New run (over a run, or with a saved run) | End that run and start a new one. The game asks first. |
 | Enter a subject code | Play the run of a code you type in (see Subject codes below). If that ends a run, the game asks first. |
-| Tutorial | Play the tutorial: seven small rooms, a few minutes. Over a run, the run is saved first: pick it up again with Continue. |
-| Leave tutorial (over the tutorial) | Go back to the main menu. |
+| Tutorial (once you have finished or skipped it in your first run) | Play the tutorial: seven small rooms, a few minutes. Over a run, the run is saved first: pick it up again with Continue. |
+| Leave tutorial (over the tutorial) | Go back to the main menu. In your first run it says Skip tutorial, and the game asks first. |
 | Hints: On / Off in the bottom right corner, or H | Turn contextual hints on or off: one-line tips in the message log the first time something happens. Each shows only once. |
 | Encyclopedia | Browse every part, status, element, floor look, terrain, special room and item. |
 | High scores | Show your ten best runs and, on a second tab, your ten best from a subject code. Tab, Left / Right or a click on a tab changes the list. Esc or a click anywhere else closes it. |
@@ -67,9 +67,9 @@ Every run has a subject code, such as `K7Q-4MX`. The run screen (I), the death a
 | Enter | Play that run. |
 | Esc | Back to the main menu. |
 
-### First launch
+### First run
 
-The first time the game starts, it asks what you want before showing the menu: "Play tutorial", "Skip tutorial" or "Skip tutorial and turn off contextual hints". Choose with Up / Down and Enter, or a click. It asks only once.
+Your first run starts in the tutorial. The first time you take its stairs you go on to floor 1 with the same character, healed, and the game asks whether to keep contextual hints on. To skip the tutorial, press Esc and choose Skip tutorial: Start then begins on floor 1.
 
 ### Customise UI
 
@@ -117,9 +117,9 @@ The box at the top of the map (on the body screen, under your body) says what to
 | Key / mouse | What it does |
 |---|---|
 | Shift + R | Start the current room again. |
-| Esc | Open the main menu, with Leave tutorial. |
+| Esc | Open the main menu, with Leave tutorial (Skip tutorial in your first run). |
 
-You can't die in the tutorial: the room starts again instead. Nothing in it is saved or scored.
+You can't die in the tutorial: the room starts again instead. Nothing in it is saved or scored: if you close the game, it starts from the first room.
 
 ## Keyword tooltips
 
@@ -489,7 +489,7 @@ Saved between runs and between launches:
 - message log height
 - everything set under Customise UI: the sidebar's order, what is hidden, the text size
 - window size (the window opens at the size it had last time)
-- whether contextual hints are on, which ones you have seen, and that the first-launch question was answered
+- whether contextual hints are on, which ones you have seen, and whether you have finished or skipped the tutorial
 
 They are kept in a small text file called `settings.txt`, in `$XDG_CONFIG_HOME/game/` or `~/.config/game/` on Linux, `$XDG_CONFIG_HOME/game/` or `~/Library/Application Support/game/` on macOS, and `%APPDATA%\game\` on Windows. If that place cannot be written, the file goes in the folder the game was started from. Delete the file to go back to the defaults.
 
@@ -504,7 +504,7 @@ The save (`save.dat`) and your ten best runs (`scores.txt` and, for runs from a 
 | Flag | What it does |
 |---|---|
 | `--touch` | Play with the buttons and gestures of a phone (see Touch above). The mouse is the finger. |
-| `--seed=NUMBER` | Start the first run from that seed, so the same number gives the same run. A subject code works too. Such runs go on the high scores for subject codes. Without the flag every run gets a new code. |
+| `--seed=NUMBER` | Start the first run from that seed, so the same number gives the same run. It skips the first run's tutorial, as the three flags below do. A subject code works too. Such runs go on the high scores for subject codes. Without the flag every run gets a new code. |
 | `--arena=CREATURE` | Start in a fixed test hall instead of floor 1, alone with one creature of that kind a few steps away, for trying a fight. Use the creature's short name, for example `--arena=rat`, `--arena=cat`, `--arena=dog`, `--arena=beetle`, `--arena=hound`, `--arena=crab` or `--arena=ape`. With a name the game does not know, you get the test hall with its usual creatures. |
 | `--theme=NAME` | Give every floor of the run one look, floor 1 included: `halls`, `flooded`, `rifts`, `crypts`, `wilds`, `overgrown`, `foundry`, `caves`, `ruins`, `temple`, `undergrowth`, `windingdeep`, `battlefield`, `sacredgrove`, `menagerie`, `tarpits`, `stronghold`, `laboratory`, `webs`, `warren`, `paradise`, `charnelhouse`, `jungle`, `prison`, `confluence`, `cloudtops`, `bramblemaze`, `coils`, `hive`, `aerie`, `workshop`, `haunt`, `wolfden`, `huntinggrounds`, `giantshall`, `dragonhoard` or `colosseum` (every floor a boss floor). The stairs then offer no choice. |
 | `--gear` | Put one of every item on your starting tile, for trying them out. |

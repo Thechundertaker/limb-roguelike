@@ -174,6 +174,44 @@ fn the_whole_tutorial_can_be_played() {
 }
 
 #[test]
+fn the_first_run_goes_on_to_floor_1_with_the_same_character() {
+    let mut g = Game::new_tutorial_run();
+    play_to(&mut g, Step::Stairs);
+    assert!(g.tutorial_text().iter().any(|l| l.contains("first floor")));
+    let stairs = g.stairs.unwrap();
+    walk(&mut g, stairs);
+    g.mulch = 9;
+    assert!(g.player_act(Action::Descend));
+    let parts = |g: &Game| g.player().body.parts.iter().map(|p| (p.id, p.name().to_string())).collect::<Vec<_>>();
+    let (body, natural) = (parts(&g), g.player().rules.b2.natural.clone());
+    let mut run = g.into_run(42);
+    assert_eq!(parts(&run), body, "the same parts, the grown and grafted ones too");
+    assert_eq!(run.player().rules.b2.natural, natural);
+    assert!(run.player().body.damaged_parts().is_empty(), "healed");
+    assert_eq!((run.mulch, run.depth, run.score, run.kills, run.player_turns), (9, 1, 0.0, 0, 0));
+    assert!(run.tutorial.is_none() && run.from_tutorial && !run.seeded);
+    assert_eq!(run.log[0], "You take the stairs down to floor 1. From here on, death is final.");
+    // The floor is that of the run's code, and new parts get ids of their own.
+    let plain = Game::new(42);
+    assert_eq!((run.map.width, run.map.height, run.stairs), (plain.map.width, plain.map.height, plain.stairs));
+    let all: Vec<PartId> = run.actors.iter().flat_map(|a| a.body.parts.iter().map(|p| p.id)).collect();
+    let next = run.ids().next();
+    assert!(all.iter().all(|id| *id < next));
+    assert_eq!(all.iter().collect::<std::collections::HashSet<_>>().len(), all.len());
+    // It is a run like any other from here: saved, and played on.
+    let mut back = crate::save::decode(&crate::save::encode(&run).unwrap()).unwrap();
+    assert!(back.from_tutorial);
+    assert!(back.player_act(Action::Wait));
+}
+
+#[test]
+fn a_room_started_again_still_leads_on() {
+    let mut g = Game::new_tutorial_run();
+    g.tutorial_restart_room("Again.");
+    assert!(g.tutorial.is_some_and(|t| t.leads_on));
+}
+
+#[test]
 fn dying_starts_the_room_again_healed() {
     let mut g = Game::new_tutorial();
     play_to(&mut g, Step::Rat);

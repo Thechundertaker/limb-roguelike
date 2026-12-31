@@ -352,7 +352,7 @@ the review that wrote them; they are listed under what they test.
 | Creature data, roster, points, part rules | `group_tests.rs`, `names_tests.rs`, `part_rules_tests.rs`, `audit_price_tests.rs`, `audit_bugs_tests.rs`, `audit_dinos_tests.rs`, `audit_fantastic_tests.rs`, `audit_mundane_tests.rs` |
 | Engine fixes from the consistency audit | `audit_engine_tests.rs` |
 | Saving a run, high scores, subject codes | `save_tests.rs`, `src/scores.rs`, `src/subject_code.rs`, `src/ui/code_screen.rs` (`mod tests`), `src/main.rs` (`mod main_tests`), `src/ui/main_menu.rs` (`mod tests`) |
-| Tutorial, contextual hints, first launch | `tutorial_tests.rs`, `src/main.rs` (`mod main_tests`), `src/settings.rs` (`mod tests`), `src/ui/main_menu.rs` (`mod tests`) |
+| Tutorial, contextual hints, first run | `tutorial_tests.rs`, `src/first_run.rs` (`mod tests`), `src/main.rs` (`mod main_tests`), `src/settings.rs` (`mod tests`), `src/ui/main_menu.rs` (`mod tests`) |
 | Run screen (journal), one letter per floor, seal mark | `run_info_tests.rs`, `src/ui/run_info.rs` (`mod tests`) |
 | Body screen's slot pictures | `src/ui/slot_view.rs` (`mod tests`) |
 | Customise UI, text size, message log, hits on the map, `?` screens, sidebar, attack menu | `mod tests` in `src/ui/`: `prefs.rs`, `customise.rs`, `scale.rs`, `message_log.rs`, `hits.rs`, `keys_screen.rs`, `sidebar.rs`, `attack_menu.rs` |

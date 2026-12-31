@@ -512,6 +512,10 @@ pub struct Game {
     /// The creatures seen and killed this run, for the run screen (`journal`).
     #[serde(default)]
     pub journal: journal::Journal,
+    /// The run began in the tutorial, so its first body isn't the one of its
+    /// subject code (`crate::first_run`).
+    #[serde(default)]
+    pub from_tutorial: bool,
     /// Set in the tutorial, which is never saved.
     #[serde(skip)]
     pub tutorial: Option<tutorial::Tutorial>,
@@ -634,6 +638,7 @@ impl Game {
             item_def: item_defence::ItemDefState::default(),
             item_hits: ItemHits::default(),
             journal: Default::default(),
+            from_tutorial: false,
             tutorial: None,
         };
         game.roll_temperaments();
