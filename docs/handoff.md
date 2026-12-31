@@ -97,6 +97,9 @@ it.
   useful; silence about it isn't.
 - Show a new design before building it. A yes to a design covers the numbers
   you listed in it.
+- The game's prose goes to a human writer through issues on the repo, from
+  2026-12-31 on. `CLAUDE.md`, "How far to go on your own", says which text
+  that is and what an issue needs.
 - Numbers Chig chose are in `rules.md`, "Numbers Chig decided". Those marked
   `GUESS` in the code are open (`scripts/list-guesses.sh`).
 
@@ -159,7 +162,8 @@ there. That gap is deliberate (Chig), so don't fill it.
 - Don't describe such things in docs, patch notes, commit messages, pull
   request titles or texts, and add no hints or log lines about them in the
   game.
-- Report anything about them to Chig directly, difficulty numbers included.
+- Report anything about them to Chig directly, difficulty numbers included, and
+  ask Chig for their texts: issues are public.
 - `patchnotes/0.8.0.txt` shows the tone: "The trial goes deeper than it did.
   How deep is for you to find out."
 

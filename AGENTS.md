@@ -30,6 +30,8 @@ Then only what the task needs. `docs/code-layout.md` says which file holds what.
 - Source only, no builds or other binaries.
 - A change players notice raises the version by 0.0.1 with
   `patchnotes/<version>.txt` and `scripts/bump.sh`. Docs-only changes don't.
+- Lore, descriptions, dialogue and endings are for a human writer: open an
+  issue instead of writing them. `CLAUDE.md` says what goes in it.
 - Some of the late game is left out of the rules and patch notes on purpose.
   See "Kept quiet on purpose" in `docs/handoff.md` before writing about it.
 
