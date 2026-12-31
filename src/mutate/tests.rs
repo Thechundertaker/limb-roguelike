@@ -214,18 +214,52 @@ fn slow_a_conversion_keeps_the_heads_and_takes_the_donor_body() {
         assert_eq!(k.bold, k.proto.size_class() >= 5);
         // The donor's name, with its element word swapped if the
         // element pick changed it ("rock kraken" to "fire kraken").
-        let donor_name = k
+        let own_donor = k
             .history
             .element
             .and_then(|e| swap_element_word(short_name(donor), e))
             .unwrap_or_else(|| short_name(donor).to_string());
         let own_swapped = k.history.element.is_some_and(|e| swap_element_word(k.species.name(), e).is_some());
         if !own_swapped {
-            assert!(k.name.ends_with(&format!("{donor_name} {}", k.species.name())), "{}", k.name);
+            assert!(k.name.ends_with(&naming::donor_name(&own_donor, k.species.name())), "{}", k.name);
         }
         assert_eq!(k.changes[0], facts().of(donor).conversion);
     });
     assert!(seen > 50, "only {seen} conversions");
+}
+
+#[test]
+fn a_word_two_names_share_is_said_once() {
+    assert_eq!(donor_name("dragon", "rat"), "dragon rat");
+    assert_eq!(donor_name("bone giant", "giant orchid mantis"), "bone giant orchid mantis");
+    assert_eq!(donor_name("king crab", "crab"), "king crab");
+    assert_eq!(donor_name("vampire", "vampire bat"), "vampire-bodied vampire bat");
+    assert_eq!(donor_name("crab", "crab"), "crab-bodied crab");
+}
+
+/// Every donor with every species, of any element, and every word a part
+/// gives.
+#[test]
+fn no_name_says_a_word_twice_in_a_row() {
+    let doubled = |name: &str| {
+        let words: Vec<&str> = name.split(' ').collect();
+        words.windows(2).any(|w| w[0] == w[1])
+    };
+    let words: Vec<String> = body::ALL_PARTS.iter().map(|d| describing_word(d)).collect();
+    for own in Species::ALL.iter().map(|s| s.name()) {
+        let mut owns = vec![own.to_string()];
+        owns.extend(Element::FIVE.into_iter().filter_map(|e| swap_element_word(own, e)));
+        for own in &owns {
+            for donor in Species::ALL.iter().map(|s| short_name(*s)) {
+                let name = donor_name(donor, own);
+                assert!(!doubled(&name) && name != *own, "{own} on a {donor}: {name}");
+            }
+            for word in &words {
+                let left_out = starts_with_word(own, word);
+                assert!(left_out || !doubled(&format!("{word} {own}")), "{word} {own}");
+            }
+        }
+    }
 }
 
 #[test]
@@ -344,6 +378,15 @@ fn names_come_from_the_biggest_change() {
     let both = hand_made(Species::Rat, &[("rat leg", 1), ("unicorn horn", 0)], &[]);
     assert_eq!(both.name, "unicorn-horned rat");
     assert_eq!(both.changes, vec!["+1 unicorn horn", "+1 rat leg"]);
+}
+
+#[test]
+fn a_change_the_species_is_named_for_adds_no_word() {
+    let spits = body::ALL_PARTS.iter().find(|d| describing_word(d) == "spitting").unwrap();
+    let cobra = *Species::ALL.iter().find(|s| s.name() == "spitting cobra").unwrap();
+    let grown = hand_made(cobra, &[(spits.name, 0)], &[]);
+    assert_eq!((grown.name, grown.changes.len()), ("spitting cobra", 1));
+    assert_eq!(hand_made(Species::Rat, &[(spits.name, 0)], &[]).name, "spitting rat");
 }
 
 #[test]

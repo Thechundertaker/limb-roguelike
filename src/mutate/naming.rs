@@ -9,6 +9,26 @@ pub(super) fn short_name(species: Species) -> &'static str {
     name.strip_prefix("giant ").or_else(|| name.strip_prefix("small ")).unwrap_or(name)
 }
 
+/// Whether the first word of `name` is `word`.
+pub(super) fn starts_with_word(name: &str, word: &str) -> bool {
+    name.split(' ').next() == Some(word)
+}
+
+/// The name of `own` on the body of `donor`: "dragon rat". A word that ends
+/// the one and starts the other is said once: a bone giant's giant ant is a
+/// "bone giant ant". Where that would leave nothing of the donor, its body is
+/// named: "vampire-bodied vampire bat".
+pub(super) fn donor_name(donor: &str, own: &str) -> String {
+    let (first, rest) = own.split_once(' ').unwrap_or((own, ""));
+    if donor.rsplit(' ').next() != Some(first) {
+        return format!("{donor} {own}");
+    }
+    if donor == first {
+        return format!("{donor}-bodied {own}");
+    }
+    format!("{donor} {rest}").trim_end().to_string()
+}
+
 /// The plural of a part name: "rat legs", "crab claws", "human feet".
 pub(super) fn plural(name: &str) -> String {
     let (front, last) = name.rsplit_once(' ').map_or(("", name), |(a, b)| (a, b));

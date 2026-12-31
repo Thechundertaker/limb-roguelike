@@ -251,7 +251,7 @@ pub(super) fn count_word(n: usize) -> String {
 /// The name is the species name with a prefix for the biggest change:
 /// - more heads than the template: "two-headed rat";
 /// - a conversion: the donor's name, "dragon rat" (and both together,
-///   "two-headed dragon rat");
+///   "two-headed dragon rat"; `donor_name`);
 /// - otherwise the costliest single swapped or added part: "clawed
 ///   horse", "winged rat", "dragon-legged cat";
 /// - and an element pick's element in front of the species or donor
@@ -348,7 +348,9 @@ pub(super) fn describe(species: Species, body: &Body, history: &History) -> (&'s
     }
     if history.donor.is_none() && prefix.is_empty() {
         if let Some((_, def)) = best {
-            prefix.push(describing_word(def));
+            // A spitting cobra that spits some more is still just that.
+            let word = describing_word(def);
+            prefix.extend((!starts_with_word(species.name(), &word)).then_some(word));
         }
     }
     // The element goes next to the species (or donor) name: "fire rat",
@@ -368,7 +370,10 @@ pub(super) fn describe(species: Species, body: &Body, history: &History) -> (&'s
             prefix.push(element_word_for(&own, e).to_string());
         }
     }
-    prefix.extend(donor);
+    let own = match donor {
+        Some(donor) => donor_name(&donor, &own),
+        None => own,
+    };
     let name = if prefix.is_empty() && own == species.name() {
         species.name()
     } else {
