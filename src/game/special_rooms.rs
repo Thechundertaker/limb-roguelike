@@ -71,10 +71,10 @@ impl SpecialKind {
     /// What the encyclopedia says of it.
     pub fn describe(self) -> &'static str {
         match self {
-            SpecialKind::Vault => "Three prizes and one guard, stronger than most creatures of the floor. You may take one prize: the other two crumble. The prizes are gear one quality step better than usual, or parts of strong creatures. No creature can take them. The guard keeps to its room unless something draws it out.",
-            SpecialKind::Nest => "A pack of one of the floor's weak creatures, half again as many as a normal room holds. They guard their nest. In it lie two of their organs and a pile of mulch.",
-            SpecialKind::Shrine => "An altar that takes one body part for good and gives another part a lasting gift, which you see before you pay. The part you give must be at least 50% accepted, and can't be your last head. Its slot stays, so you can graft something new there. Each shrine works once.",
-            SpecialKind::GraftRoom => "An operating table that works once. Choose one of three operations, each 5 turns long. A careful graft swaps in a loose part that keeps all the acceptance of the part it replaces, and its acceptance slot. A guided evolve costs its normal mulch, but you pick the result. Reshaping turns an empty slot, except an extra slot, into a head, structural, limb or appendage slot for good.",
+            SpecialKind::Vault => "Three prizes guarded by a creature stronger than most on the floor. You may take one prize, and the other two crumble. Prizes are gear one quality tier better than usual, or parts from strong creatures; no creature can pick them up. The guard stays in its room unless lured out.",
+            SpecialKind::Nest => "A pack of one of the floor's weaker creatures, half again as large as a normal room's group. They guard two of their organs and a pile of mulch.",
+            SpecialKind::Shrine => "An altar that permanently sacrifices one body part to grant another a lasting gift, previewed before you pay. The offered part must be at least 50% accepted and can't be your last head. Its slot remains, so you can graft something new there. Each shrine works once.",
+            SpecialKind::GraftRoom => "A single-use operating table offering three 5-turn operations. Careful graft swaps in a loose part while keeping the old part's acceptance and acceptance slot. Guided evolve costs the usual mulch but lets you pick the outcome. Reshaping permanently converts a non-extra empty slot into a head, structural, limb or appendage slot.",
         }
     }
 }

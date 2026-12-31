@@ -61,50 +61,56 @@ fn kw(phrases: &[&'static str], title: impl Into<String>, color: Color, text: im
 /// `StatusKind` and its constants.
 pub(super) fn status_text(k: StatusKind) -> String {
     match k {
-        StatusKind::Poison => "Deals its power in damage each turn to the owner's most hurt part.".into(),
+        StatusKind::Poison => "Deals its power as damage each turn to the most damaged part.".into(),
         StatusKind::Bleed => {
-            "Deals its power in damage each turn to the wounded part (else to the most hurt part).".into()
+            "Deals its power as damage each turn to the wounded part (or the most damaged part).".into()
         }
-        StatusKind::Slow => "Lowers speed by its power.".into(),
-        StatusKind::Stun => "The owner loses its turns.".into(),
-        StatusKind::Sleep => "The owner loses its turns until it takes damage or the status runs out.".into(),
-        StatusKind::AccuracyDown => "Every attack has its power less accuracy.".into(),
-        StatusKind::Frightened => "Each of its turns, the owner has a chance (its power, in percent) to spend the turn \
-             stepping away from the nearest hostile it can see. Works on you too."
+        StatusKind::Slow => "Reduces speed by its power.".into(),
+        StatusKind::Stun => "Prevents the owner from taking turns.".into(),
+        StatusKind::Sleep => "Prevents the owner from taking turns until damaged or it wears off.".into(),
+        StatusKind::AccuracyDown => "Reduces accuracy of every attack by its power.".into(),
+        StatusKind::Frightened => "Each turn, has a chance (equal to its power in percent) to force a step \
+             away from the nearest visible hostile. Works on you too."
             .into(),
         StatusKind::Blinded => format!(
-            "Lowers vision by its power (never below 1), and its attacks lose half the power in accuracy, rounded up, \
-             at most {BLINDED_MAX_ACCURACY_LOSS}."
+            "Reduces vision by its power (minimum 1) and cuts attack accuracy by half its power, rounded up, \
+             up to {BLINDED_MAX_ACCURACY_LOSS}."
         ),
-        StatusKind::Weakened => "Every attack deals its power less damage (never below 1 a hit).".into(),
-        StatusKind::Burning => "Deals its power in damage each turn to a random part. A turn spent standing still \
-             puts it out, unless it is on embers. Counts as fire."
+        StatusKind::Weakened => "Reduces every attack's damage by its power (minimum 1 per hit).".into(),
+        StatusKind::Burning => "Deals its power as damage each turn to a random part. Standing still for a turn \
+             puts it out, unless standing on embers. Counts as fire."
             .into(),
-        StatusKind::Exposed => "Every hit taken deals its power more damage.".into(),
+        StatusKind::Exposed => "Increases damage taken from every hit by its power.".into(),
         StatusKind::Muddy => {
-            format!("Each point of power takes {MUDDY_SPEED} off speed and {MUDDY_EVASION} off evasion.")
+            format!("Each point of power reduces speed by {MUDDY_SPEED} and evasion by {MUDDY_EVASION}.")
         }
         StatusKind::Freezing => format!(
-            "Each point of power takes {FREEZING_SPEED} off speed. Being chilled again adds to the power, and at \
-             {FREEZE_POWER} the owner is frozen: it loses its next turn, then Freezing ends."
+            "Each point of power reduces speed by {FREEZING_SPEED}. Being chilled again stacks its power; at \
+             {FREEZE_POWER} the owner is frozen, losing its next turn before Freezing clears."
         ),
         StatusKind::Rotting => {
-            "The struck part takes its power more damage from every hit and can't be healed with mulch.".into()
+            "The struck part takes extra damage equal to its power from every hit and can't be healed with mulch."
+                .into()
         }
-        StatusKind::Flourishing => "Heals its power in HP each turn on the most hurt part.".into(),
-        StatusKind::Kindled => "Every attack deals its power more damage.".into(),
-        StatusKind::Grounded => "Raises accuracy by its power.".into(),
-        StatusKind::Ironclad => "Every hit taken deals its power less damage (never below 1).".into(),
-        StatusKind::Flowing => format!("Each point of power adds {FLOWING_SPEED} speed."),
-        StatusKind::Numbed => "One part goes dead: it makes no attack, uses no ability and adds nothing to speed or accuracy. A numb \
-             hand keeps its grip, but can't swing or shoot what it holds; a numb head sees only what is next to it. \
-             The rest of the body works on. Ends early if the part comes off."
-            .into(),
+        StatusKind::Flourishing => "Heals the most damaged part by its power in HP each turn.".into(),
+        StatusKind::Kindled => "Increases every attack's damage by its power.".into(),
+        StatusKind::Grounded => "Increases accuracy by its power.".into(),
+        StatusKind::Ironclad => "Reduces damage taken from every hit by its power (minimum 1).".into(),
+        StatusKind::Flowing => format!("Each point of power grants {FLOWING_SPEED} speed."),
+        StatusKind::Numbed => {
+            "Disables one part: it can't attack, use abilities or contribute speed or accuracy. A numb \
+             hand keeps its grip but can't swing or fire held gear; a numb head sees only adjacent tiles. \
+             The rest of the body works normally. Ends early if the part is lost."
+                .into()
+        }
         StatusKind::StaticCharge => format!(
-            "The next {STATIC_HITS} hits the owner lands each deal its power more damage and jump to one other enemy next to \
-             the target for {STATIC_JUMP_DAMAGE} lightning damage. A miss spends nothing."
+            "The next {STATIC_HITS} hits landed each deal bonus damage equal to its power and arc to one other enemy \
+             adjacent to the target for {STATIC_JUMP_DAMAGE} lightning damage. Misses don't spend a charge."
         ),
-        StatusKind::Pinned => "Pinned by a shot: it can't step, leap or take the stairs this turn, but still fights and shoots.".to_string(),
+        StatusKind::Pinned => {
+            "Pinned by a shot: can't step, leap or take the stairs this turn, though it can still fight and shoot."
+                .to_string()
+        }
     }
 }
 
@@ -140,7 +146,7 @@ fn element_keyword(e: Element) -> Keyword {
     let status = StatusKind::adjective;
     let text = if e == Element::Lightning {
         format!(
-            "Rare, strong against everything and weak to everything, outside both cycles. Bad status: {}; good status: {}.",
+            "Rare element, strong against everything and weak to everything, outside both cycles. Bad status: {}; good status: {}.",
             status(StatusKind::bad_of(e)),
             status(StatusKind::good_of(e))
         )
@@ -148,7 +154,7 @@ fn element_keyword(e: Element) -> Keyword {
         let fed_by = Element::FIVE.into_iter().find(|x| x.feeds() == Some(e));
         format!(
             "Beats {}, beaten by {}. Feeds {}, fed by {}. Bad status: {}; good status: {}. A body's {} affinity \
-             cuts damage from {} and {} hits and raises it from {} and {} hits.",
+             reduces damage from {} and {} hits and increases it from {} and {} hits.",
             name(e.beats()),
             name(e.beaten_by()),
             name(e.feeds()),
@@ -195,79 +201,79 @@ pub fn glossary() -> &'static [Keyword] {
 fn build_glossary() -> Vec<Keyword> {
     let mut g = vec![
         // Part tags (`Part::tags`).
-        kw(&["sensing"], "Sensing (tag)", GOOD_COLOR, "A head. Your vision and base accuracy come from your best head; with no head you see nothing."),
-        kw(&["walking"], "Walking (tag)", GOOD_COLOR, "A limb in a lower slot: it adds its speed and evasion to the whole body, like a leg."),
-        kw(&["slithering"], "Slithering (tag)", GOOD_COLOR, "A serpent body or tail that moves without legs: it adds its own speed and evasion to the whole body, like a leg does."),
-        kw(&["grasping"], "Grasping (tag)", GOOD_COLOR, "Can grip. On an upper limb it is a hand: it holds weapons, throws and carries more."),
-        kw(&["armored"], "Armored (tag)", GOOD_COLOR, "Naturally armored: every hit on this part deals 1 less damage."),
+        kw(&["sensing"], "Sensing (tag)", GOOD_COLOR, "A head. Your vision and base accuracy come from your best head; without one you see nothing."),
+        kw(&["walking"], "Walking (tag)", GOOD_COLOR, "A limb in a lower slot: adds its speed and evasion to the whole body, like a leg."),
+        kw(&["slithering"], "Slithering (tag)", GOOD_COLOR, "A serpent body or tail that moves without legs: adds its speed and evasion to the whole body, like a leg."),
+        kw(&["grasping"], "Grasping (tag)", GOOD_COLOR, "Can grip. On an upper limb it acts as a hand, letting you wield weapons, throw and carry more."),
+        kw(&["armored"], "Armored (tag)", GOOD_COLOR, "Naturally armored: reduces damage from every hit on this part by 1."),
         // Damage types (`DamageType`).
-        kw(&["sharp"], "Sharp damage", ENEMY_COLOR, "May sever the struck part outright; the more HP it is missing, the likelier."),
-        kw(&["blunt"], "Blunt damage", ENEMY_COLOR, "Also hits the part the target hangs from for 10% of the damage."),
-        kw(&["elemental"], "Elemental damage", ENEMY_COLOR, format!("A breath, spray or glare: neither blunt nor sharp, so it never severs or spills. Its element comes from the part. Any hit that carries an element has a {}% chance to put on that element's bad status (a lightning hit numbs the part it strikes), less against a body that resists it.", crate::game::ELEMENT_STATUS_CHANCE)),
+        kw(&["sharp"], "Sharp damage", ENEMY_COLOR, "May sever the struck part outright; the more HP it is missing, the higher the chance."),
+        kw(&["blunt"], "Blunt damage", ENEMY_COLOR, "Also deals 10% of its damage to the parent part the target hangs from."),
+        kw(&["elemental"], "Elemental damage", ENEMY_COLOR, format!("A breath, spray or glare: neither blunt nor sharp, so it never severs or spills over. Its element comes from the part. Any elemental hit has a {}% chance to inflict that element's bad status (lightning numbs the struck part), reduced against targets that resist it.", crate::game::ELEMENT_STATUS_CHANCE)),
         // Abilities (`AbilityKind`).
-        kw(&["leap"], "Leap (ability)", HIGHLIGHT, "Jump up to a few tiles in a straight line (J, or its number key), then wait some turns before leaping again."),
-        kw(&["wall step"], "Wall step (ability)", HIGHLIGHT, "Step straight through a wall one tile thick (its number key, then a direction), then wait some turns before doing it again."),
-        kw(&["burst"], "Burst (ability)", HIGHLIGHT, "Every few turns, puts a status on every enemy within a few tiles."),
-        kw(&["cocoon"], "Cocoon (ability)", HIGHLIGHT, "Once, when badly hurt: wraps up in a cocoon, helpless for a few turns, then heals half its missing HP."),
-        kw(&["grab", "grabs", "grabbed"], "Grab (ability)", HIGHLIGHT, "Its hits grab: the target can't step away until it breaks free. Some grabs also squeeze for damage each turn."),
-        kw(&["swallow", "swallows", "swallowed"], "Swallow (ability)", HIGHLIGHT, "A bite swallows a smaller creature whole, one at a time. It takes damage each turn until it is cut free."),
+        kw(&["leap"], "Leap (ability)", HIGHLIGHT, "Jump up to a few tiles in a straight line (J, or its number key), then wait for its cooldown."),
+        kw(&["wall step"], "Wall step (ability)", HIGHLIGHT, "Step straight through a one-tile-thick wall (its number key, then a direction), then wait for its cooldown."),
+        kw(&["burst"], "Burst (ability)", HIGHLIGHT, "Every few turns, inflicts a status on every enemy within a few tiles."),
+        kw(&["cocoon"], "Cocoon (ability)", HIGHLIGHT, "Once, when badly hurt: wraps into a cocoon, helpless for a few turns, then heals half its missing HP."),
+        kw(&["grab", "grabs", "grabbed"], "Grab (ability)", HIGHLIGHT, "Hits grab the target, preventing it from stepping away until it breaks free. Some grabs also squeeze for damage each turn."),
+        kw(&["swallow", "swallows", "swallowed"], "Swallow (ability)", HIGHLIGHT, "A bite swallows a smaller creature whole, one at a time. It takes damage each turn until cut free."),
         kw(&["one-shot"], "One-shot (ability)", HIGHLIGHT, "Strikes once, then tears off."),
-        kw(&["dig in", "burrow", "burrows"], "Dig in (ability)", HIGHLIGHT, "Digs in out of sight: hidden until something is next to it, with +2 accuracy on its first strike."),
-        kw(&["brood"], "Brood (ability)", HIGHLIGHT, "Once, when badly hurt, young scatter from it. On you: 3 young allies, free once a floor, then it costs mulch."),
-        kw(&["stitch a horror", "stitched horror", "stitched horrors"], "Stitch a horror (ability)", HIGHLIGHT, "Stitches loose parts into a stitched horror ally. You can have 1 alive at a time."),
-        kw(&["disguise", "disguised"], "Disguise (ability)", HIGHLIGHT, "Pass for something else: gear on the floor while you stay still (mimicry), or the floor's weakest creature for up to 30 turns (shapeshifter's skin)."),
-        kw(&["hungry stitches"], "Hungry stitches (ability)", HIGHLIGHT, "Loose limbs, appendages and extras you step on graft onto you for free."),
-        kw(&["neck stump"], "Neck stump (ability)", HIGHLIGHT, "A loose head you step on grafts onto this torso for free."),
-        kw(&["sweep"], "Sweep (ability)", HIGHLIGHT, "Its attack hits every adjacent tile."),
-        kw(&["knockback", "knocks the target back"], "Knockback (ability)", HIGHLIGHT, "Its hits knock the target back a tile or more."),
-        kw(&["charge knockback"], "Charge knockback (ability)", HIGHLIGHT, "A charging bump (after 2 or more straight steps) knocks the target back."),
-        kw(&["charge", "charging"], "Charge", HIGHLIGHT, "A bump after 2 or more straight steps toward the target. Some parts deal extra damage or more on a charge."),
+        kw(&["dig in", "burrow", "burrows"], "Dig in (ability)", HIGHLIGHT, "Burrows out of sight: hidden until something steps adjacent, with +2 accuracy on its first strike."),
+        kw(&["brood"], "Brood (ability)", HIGHLIGHT, "Once, when badly hurt, spawns young. On you: summons 3 young allies (free once per floor, then costs mulch)."),
+        kw(&["stitch a horror", "stitched horror", "stitched horrors"], "Stitch a horror (ability)", HIGHLIGHT, "Stitches loose parts into a stitched horror ally. Limit 1 alive at a time."),
+        kw(&["disguise", "disguised"], "Disguise (ability)", HIGHLIGHT, "Pass for something else: floor gear while standing still (mimicry), or the floor's weakest creature for up to 30 turns (shapeshifter's skin)."),
+        kw(&["hungry stitches"], "Hungry stitches (ability)", HIGHLIGHT, "Loose limbs, appendages and extras you step on graft onto you automatically for free."),
+        kw(&["neck stump"], "Neck stump (ability)", HIGHLIGHT, "A loose head you step on grafts onto this torso automatically for free."),
+        kw(&["sweep"], "Sweep (ability)", HIGHLIGHT, "Hits every adjacent tile."),
+        kw(&["knockback", "knocks the target back"], "Knockback (ability)", HIGHLIGHT, "Hits knock the target back one or more tiles."),
+        kw(&["charge knockback"], "Charge knockback (ability)", HIGHLIGHT, "A charge attack (after 2+ straight steps) knocks the target back."),
+        kw(&["charge", "charging"], "Charge", HIGHLIGHT, "Attacking after 2 or more straight steps toward the target. Some parts deal extra damage or bonus effects on a charge."),
         // Body and combat terms.
-        kw(&["acceptance", "accepted"], "Acceptance", GOOD_COLOR, "How well your body has taken a part, 0-100%. It rises each time the part deals or takes damage. At 10% you can upgrade the part, at 50% the part grows a free extra slot; a part works better as it rises. A part that leaves the body drops back to 0%."),
-        kw(&["mulch"], "Mulch", MULCH_COLOR, "What a kill's rotting parts leave behind (the brown *). Spend it in the body screen to heal parts (H), grow slots (N) and upgrade parts that are at least 10% accepted (P); spare parts can be mulched too."),
+        kw(&["acceptance", "accepted"], "Acceptance", GOOD_COLOR, "How well your body has taken to a part, from 0% to 100%. Rises whenever the part deals or takes damage, improving its performance. Unlocks upgrading at 10% and grows a free extra slot at 50%. Resets to 0% if the part leaves your body."),
+        kw(&["mulch"], "Mulch", MULCH_COLOR, "Left behind by rotting parts from kills (the brown *). Spend it on the body screen to heal parts (H), grow slots (N) or evolve parts at 10%+ acceptance (P). Spare parts can be mulched too."),
         kw(&["speed"], "Speed", TEXT_COLOR, "How often you act: every action, attacks included, costs energy. Comes from walking limbs (50 when crawling), size and extras. Being faster than an attacker also helps you dodge."),
-        kw(&["evasion"], "Evasion", TEXT_COLOR, "Makes you harder to hit: each point is 5% off an attacker's hit chance. Comes from lower limbs and extras."),
-        kw(&["accuracy"], "Accuracy", TEXT_COLOR, "Each point is 5% on the hit chance. Comes from your best head, the upper limb an attack sits on, and extras."),
-        kw(&["vision"], "Vision", TEXT_COLOR, "How many tiles you can see, from your best head."),
-        kw(&["protection"], "Protection", TEXT_COLOR, "Damage taken off each hit on a part: natural armor, worn armour and extras growing on it."),
-        kw(&["affinity"], "Affinity", TEXT_COLOR, format!("Each living part with an element gives the body affinity for it equal to its size. Each point changes damage from other elements' hits by {:.0}%. Statuses change less with every point: {:.0}% for the first, down to {:.0}% a point.", SCORE_STEP * 100.0, STATUS_FIRST_STEP * 100.0, STATUS_MIN_STEP * 100.0)),
-        kw(&["downside"], "Downside", ENEMY_COLOR, "A cost that comes with a part's extra effect."),
+        kw(&["evasion"], "Evasion", TEXT_COLOR, "Makes you harder to hit: each point subtracts 5% from an attacker's hit chance. Comes from lower limbs and extras."),
+        kw(&["accuracy"], "Accuracy", TEXT_COLOR, "Each point adds 5% to hit chance. Comes from your best head, the upper limb an attack sits on, and extras."),
+        kw(&["vision"], "Vision", TEXT_COLOR, "How many tiles away you can see, set by your best head."),
+        kw(&["protection"], "Protection", TEXT_COLOR, "Damage subtracted from each hit on a part, combining natural armour, worn armour and extras growing on it."),
+        kw(&["affinity"], "Affinity", TEXT_COLOR, format!("Each living elemental part grants affinity equal to its size. Each point shifts damage from other elements by {:.0}%. Status scaling has diminishing returns: {:.0}% for the first point, tapering down to {:.0}% per point.", SCORE_STEP * 100.0, STATUS_FIRST_STEP * 100.0, STATUS_MIN_STEP * 100.0)),
+        kw(&["downside"], "Downside", ENEMY_COLOR, "A drawback bundled with a part's extra effect."),
         kw(&["mutation only"], "Mutation only", HIGHLIGHT, "No species starts with this part; only mutated creatures grow it."),
         // Creature batch 3 (arthropods): the corroding bite.
-        kw(&["corroding bite"], "Corroding bite (ability)", HIGHLIGHT, "Each of its bites that lands strips armour from the part it hits, down to 0, for good."),
-        kw(&["corroded", "corrodes"], "Corroded (tag)", ENEMY_COLOR, "A corroding bite ate some of this part's protection away. It does not come back."),
+        kw(&["corroding bite"], "Corroding bite (ability)", HIGHLIGHT, "Each bite that lands permanently strips armour from the struck part, down to 0."),
+        kw(&["corroded", "corrodes"], "Corroded (tag)", ENEMY_COLOR, "A corroding bite permanently stripped some of this part's protection."),
         // Creature batch 3, mundane animals (src/game/tongue_pull.rs).
-        kw(&["tongue pull"], "Tongue pull", HIGHLIGHT, "Its tongue is a shot. A hit from 2 or more tiles away drags the target along the line to the tile next to it, if that tile is free. A held or swallowed target stays put."),
-        kw(&["never frightened"], "Never frightened", GOOD_COLOR, "Shrugs off fright and ignores fear auras."),
+        kw(&["tongue pull"], "Tongue pull", HIGHLIGHT, "A ranged tongue attack. Hits from 2+ tiles away pull the target into an adjacent tile if free. Held or swallowed targets stay put."),
+        kw(&["never frightened"], "Never frightened", GOOD_COLOR, "Immune to fright and fear auras."),
         // Creature batch 3, shared rules (src/game/grips_and_rising.rs).
-        kw(&["sticky hide"], "Sticky hide", HIGHLIGHT, "A limb that hits it bare (no weapon) sticks fast, like a grab in reverse: the attacker can't step away until it pulls free, a set chance each turn."),
-        kw(&["snatch", "snatches"], "Snatch (ability)", HIGHLIGHT, format!("A hit with this part lifts a small enough target, carries it up to {} tiles in a straight line and drops it, hurting one part.", crate::game::grips_and_rising::SNATCH_TILES)),
-        kw(&["telekinesis"], "Telekinesis (ability)", HIGHLIGHT, "A shot that flings the most damaging loose part or gear lying within reach at a target within reach, for that item's thrown damage. The item lands where it hits. A creature whose only attack it is keeps its distance and moves slowly while nothing lies in reach."),
-        kw(&["rises again", "rise again"], "Rise again", HIGHLIGHT, format!("When it dies its corpse stays where it fell, and {} turns later it gets up at half health, as often as the rule says. A killing blow of an element its body is weak to keeps it down. Only the last death drops parts and scores.", crate::game::grips_and_rising::RISE_TURNS)),
-        kw(&["element-fed"], "Element-fed", HIGHLIGHT, "Hits of an element the body has net affinity for heal the part they land on instead of hurting it."),
-        kw(&["hollow"], "Hollow", HIGHLIGHT, "The body needs no head to live: the hollow part keeps it going and sees for it. No head shots, and it is never blinded, frightened or put to sleep."),
+        kw(&["sticky hide"], "Sticky hide", HIGHLIGHT, "Bare limbs hitting it stick fast like a reverse grab: the attacker can't step away until pulling free (chance each turn)."),
+        kw(&["snatch", "snatches"], "Snatch (ability)", HIGHLIGHT, format!("Lifts a small enough target, carries it up to {} tiles in a straight line and drops it, damaging one part.", crate::game::grips_and_rising::SNATCH_TILES)),
+        kw(&["telekinesis"], "Telekinesis (ability)", HIGHLIGHT, "Hurls the highest-damage loose part or gear within reach at a target within reach for its thrown damage. The item lands where it hits. Creatures with only this attack keep their distance and move slowly when nothing is nearby to throw."),
+        kw(&["rises again", "rise again"], "Rise again", HIGHLIGHT, format!("On death, leaves a corpse that rises again {} turns later at half health, as many times as the rule states. A killing blow with an element its body is weak to keeps it down. Only the final death scores or drops parts.", crate::game::grips_and_rising::RISE_TURNS)),
+        kw(&["element-fed"], "Element-fed", HIGHLIGHT, "Hits of an element the body has net affinity for heal the struck part instead of damaging it."),
+        kw(&["hollow"], "Hollow", HIGHLIGHT, "Doesn't need a head to live: the hollow part sustains and sees for it. Immune to head shots, blinding, fright and sleep."),
         // Creature batch 3, humanoids (src/game/hex_and_swell.rs).
-        kw(&["hex"], "Hex", HIGHLIGHT, "Its shot curses what it hits with one random status: slow, weakened, accuracy down, frightened or rotting. The log names the curse."),
-        kw(&["swell"], "Swell", HIGHLIGHT, "Once, the first time its torso drops below half HP, it grows a size for good: the torso heals 2 and every hit it lands deals 1 more."),
+        kw(&["hex"], "Hex", HIGHLIGHT, "Curses the target on hit with one random status: slow, weakened, accuracy down, frightened or rotting. The log names the curse."),
+        kw(&["swell"], "Swell", HIGHLIGHT, "Once, the first time its torso drops below half HP, it permanently grows one size: healing the torso for 2 and dealing +1 damage per hit."),
         // Creature batch 3, elementals, constructs and oddities (src/game/splitting.rs).
-        kw(&["split", "splits in two"], "Split", HIGHLIGHT, "A sharp hit that lands while it is above half health splits it into two copies that share the health it has left. Neither splits again until healed above half."),
-        kw(&["weak spot"], "Weak spot (tag)", ENEMY_COLOR, "A small marked part. Aim at it: destroying or severing it kills its owner outright."),
+        kw(&["split", "splits in two"], "Split", HIGHLIGHT, "A sharp hit landing above half health splits it into two copies sharing the remaining HP. Neither splits again until healed above half."),
+        kw(&["weak spot"], "Weak spot (tag)", ENEMY_COLOR, "A small marked part. Destroying or severing it kills the owner outright."),
         // Creature batch 3, undead (src/game/undead_rules.rs).
-        kw(&["incorporeal"], "Incorporeal", HIGHLIGHT, "A hit that would land passes through half the time. An elemental hit always lands, unless the body resists that element (then it may pass like a plain hit). It can't be grabbed or swallowed."),
-        kw(&["raise dead"], "Raise dead", HIGHLIGHT, "Every 10 of its turns, a creature that died within 3 tiles stands up as a zombie of its kind at half health: slow, bloodless and hostile to you."),
-        kw(&["limb thief"], "Limb thief", HIGHLIGHT, "A part its strike cuts off is stitched onto its own open slot at once instead of falling. Kill it to get the part back."),
+        kw(&["incorporeal"], "Incorporeal", HIGHLIGHT, "Half of all hits pass straight through. Elemental hits always connect unless resisted (then they may pass through like plain hits). Can't be grabbed or swallowed."),
+        kw(&["raise dead"], "Raise dead", HIGHLIGHT, "Every 10 turns, raises a creature that died within 3 tiles as a hostile zombie of its kind at half health: slow and bloodless."),
+        kw(&["limb thief"], "Limb thief", HIGHLIGHT, "Immediately stitches any severed part onto its own open slot instead of dropping it. Kill it to reclaim the part."),
         // The celestials' rules (src/game/halo.rs, choir_and_mending.rs, starfall.rs, eye_for_an_eye.rs).
-        kw(&["halo", "halos"], "Halo", HIGHLIGHT, "If it is cut off or destroyed while its owner lives, the owner falls: +20% damage for the rest of its life, once. A part you take off yourself is no fall."),
-        kw(&["fallen"], "Fallen", ENEMY_COLOR, "It lost its halo: +20% damage for the rest of its life."),
-        kw(&["choir"], "Choir", HIGHLIGHT, "Each hit deals 1 more damage for every other friendly creature with a singing part within 3 tiles, at most 2 more. On you, your allies count."),
-        kw(&["mending"], "Mending", HIGHLIGHT, "Every 4 of its turns, the most hurt part of the most hurt friend within 3 tiles heals 3 HP. It counts itself. On you, that is you or an ally."),
-        kw(&["starfall"], "Starfall (ability)", HIGHLIGHT, "Every 8 turns it marks the tile its target stands on. 2 turns later a star lands there: 4-8 damage, half to the 8 tiles around, to everyone but its owner. On you: aim at any tile in sight (T, or its number key)."),
-        kw(&["eye for an eye"], "Eye for an eye", HIGHLIGHT, "When a melee blow takes a part off its body and it lives, the part that struck takes 3 damage, but keeps at least 1 HP. With a held weapon, the hand takes it."),
+        kw(&["halo", "halos"], "Halo", HIGHLIGHT, "Losing this while alive causes the owner to fall: +20% damage permanently (once). Detaching your own halo doesn't trigger a fall."),
+        kw(&["fallen"], "Fallen", ENEMY_COLOR, "Lost its halo: deals +20% damage permanently."),
+        kw(&["choir"], "Choir", HIGHLIGHT, "Deals +1 damage per other friendly creature with a singing part within 3 tiles (up to +2). On you, your allies count."),
+        kw(&["mending"], "Mending", HIGHLIGHT, "Every 4 turns, heals 3 HP to the most damaged part of the most wounded friend within 3 tiles (including itself, or you and your allies)."),
+        kw(&["starfall"], "Starfall (ability)", HIGHLIGHT, "Every 8 turns, marks the target's tile. Two turns later a star strikes for 4-8 damage (half to the 8 surrounding tiles), sparing the owner. On you: aim at any visible tile (T, or its number key)."),
+        kw(&["eye for an eye"], "Eye for an eye", HIGHLIGHT, "When a melee hit severs or destroys a part without killing it, the striking part takes 3 damage (leaving at least 1 HP). With a held weapon, the hand takes the damage."),
         // Water and chasms (src/game/terrain.rs).
-        kw(&["swims", "swim"], "Swims", HIGHLIGHT, "One working part that swims is enough for the whole body: it crosses deep water, and shallow water doesn't slow it."),
-        kw(&["tall plants"], "Tall plants", HIGHLIGHT, "Anyone walks through them, but nobody sees or shoots past them. Only the edge of a patch is seen from outside."),
-        kw(&["embers"], "Embers", HIGHLIGHT, "Stepping on them, and each turn spent on them, has an even chance to set the walker Burning. Fliers are safe, and creatures without fire affinity go round if they can."),
-        kw(&["flies", "fly"], "Flies", HIGHLIGHT, "Working wings carry a body no bigger than their size over chasms, water and embers. Flying doesn't dodge attacks. The size is the body's own, so growing can ground it."),
+        kw(&["swims", "swim"], "Swims", HIGHLIGHT, "One working swimming part lets the whole body cross deep water and ignore shallow-water slowing."),
+        kw(&["tall plants"], "Tall plants", HIGHLIGHT, "Passable on foot, but blocks sight and shots. Only the outer edge of a patch is visible from outside."),
+        kw(&["embers"], "Embers", HIGHLIGHT, "Stepping onto embers or spending a turn on them has an even chance to inflict Burning. Fliers are safe, and creatures without fire affinity walk round when possible."),
+        kw(&["flies", "fly"], "Flies", HIGHLIGHT, "Working wings carry a body no larger than their size over chasms, water and embers. Doesn't dodge attacks. Growing past wing size grounds the body."),
     ];
     g.extend(StatusKind::ALL.into_iter().map(status_keyword));
     g.extend(Element::ALL.into_iter().map(element_keyword));

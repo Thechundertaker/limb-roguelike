@@ -201,11 +201,11 @@ impl ShrineScreen {
         let help = l.y + l.h - PAD;
         let list_text = |i: usize| l.list_y + i as f32 * ROW_H + ROW_H * 0.75;
         let ask = match self.step {
-            Step::Give => "Which part do you give? It is destroyed for good; its slot stays.".to_string(),
-            Step::To { give } => format!("You give your {}. Which part gets the gift?", name(give)),
+            Step::Give => "Which part do you offer? It is permanently destroyed, though its slot remains.".to_string(),
+            Step::To { give } => format!("Offering your {}. Which part receives the gift?", name(give)),
             Step::Confirm { give, to } => {
                 let gain = body.part(to).map_or(gift, |p| gift.on(p)).text();
-                let again = format!("Give your {} for good, and your {} gains {gain}?", name(give), name(to));
+                let again = format!("Permanently sacrifice your {} so your {} gains {gain}?", name(give), name(to));
                 text_at(&clip_text(&again, PANEL_W - 2.0 * PAD, TEXT_SIZE), x, row_y(HEAD_ROWS - 2), TEXT_COLOR);
                 if mouse_in(x, l.list_y, PANEL_W - 2.0 * PAD, ROW_H) {
                     draw_rectangle(x - 6.0, l.list_y, PANEL_W - 2.0 * PAD + 12.0, ROW_H, HOVER_COLOR);
@@ -213,7 +213,7 @@ impl ShrineScreen {
                 text_at("Yes, give it (Enter)", x, list_text(0), HIGHLIGHT);
                 let loose: Vec<String> = body.clone().destroy(give).iter().map(|p| p.name().to_string()).collect();
                 if !loose.is_empty() {
-                    let text = format!("Comes loose with it, whole: {}.", loose.join(", "));
+                    let text = format!("Detaches intact with it: {}.", loose.join(", "));
                     text_at(&clip_text(&text, PANEL_W - 2.0 * PAD, TEXT_SIZE), x, list_text(1), DIM_TEXT);
                 }
                 text_at("Enter or Y: yes   Esc or N: back   (1 turn)", x, help, DIM_TEXT);

@@ -37,6 +37,6 @@ impl Game {
     pub(super) fn spring_note(&self) -> String {
         let n = crate::consumables::potency(self.depth);
         let parts = if n == 1 { "most hurt part".to_string() } else { format!("{n} most hurt parts") };
-        format!("It heals the {parts} of the first hurt one to step in, then runs dry.")
+        format!("Heals the {parts} of the first wounded creature (or you) to step in, then runs dry.")
     }
 }

@@ -40,8 +40,8 @@ macro_rules! hints {
 
 hints! {
     Enemy, "enemy", "Walk into a creature to attack it. F or right-click to aim, V or middle-click to inspect.";
-    Disabled, "disabled", "A limb under 1 HP is disabled. Tab, select it, then H heals it with mulch.";
-    Sever, "sever", "Severed parts can be grafted. Stand on one and press Tab to put it on your body.";
+    Disabled, "disabled", "A limb under 1 HP is disabled. Press Tab, select it, and hit H to heal it with mulch.";
+    Sever, "sever", "Severed parts can be grafted. Stand on one and press Tab to attach it.";
     Status, "status", "You have a status, listed in the sidebar. Move the mouse over its name to see what it does.";
     LoosePart, "loose_part", "A loose part. Stand on it: G or Tab takes or grafts it, Tab then right-click mulches it.";
     Mulch, "mulch", "The brown * is mulch. Walk or click onto it, then spend it in Tab: H heals, N grows slots.";
@@ -54,36 +54,36 @@ hints! {
     Gate, "gate", "A boss waits past this gate, which shuts behind you until it is dead. Heal and graft first.";
     CunningMind, "cunning_mind", "Some creatures plan: they retreat, heal and follow you down. V or middle-click to inspect.";
     Follower, "follower", "Something is coming down the stairs after you. Move on, or get ready for a fight.";
-    Evolve, "evolve", "A part of yours is 10% accepted. Tab, select it, then P upgrades it for mulch.";
-    ExtraSlot, "extra_slot", "A half accepted part grew an extra slot. Tab shows it; graft a loose extra (~) into it.";
-    RunInfo, "run_info", "You learned what something does. I lists all you know this run, and the creatures you saw.";
+    Evolve, "evolve", "A part reached 10% acceptance. Press Tab, select it, and hit P to evolve it.";
+    ExtraSlot, "extra_slot", "A 50% accepted part grew an extra slot. Press Tab to graft a loose extra (~) into it.";
+    RunInfo, "run_info", "You identified something. Press I to see what you know and the creatures you've met.";
     Water, "water", "Water: shallows slow you, and only swimmers and fliers cross the deep. It puts out fire.";
-    Chasm, "chasm", "A chasm. Only fliers cross it, but a leap can clear it. There is always a way round on foot.";
-    Plants, "plants", "Tall plants hide what stands deep in them, you too. No shot passes, but you can walk in.";
-    Embers, "embers", "Embers can set you Burning. There is always a way round. Most creatures keep off them.";
-    Spring, "spring", "A spring. It heals the first hurt one to step in, you or a creature, then runs dry.";
-    Bars, "bars", "Bars stop everyone, but not sight or shots: yours or theirs. Every pen has a door somewhere.";
-    Tar, "tar", "Tar makes you 40 slower while you stand in it, and creatures too, unless they fly.";
-    Web, "web", "Webs hold whoever steps in, creatures too. Arthropod legs cross them, and fire burns them.";
-    Tunnel, "tunnel", "A low tunnel. Only bodies of size 1 and 2 fit through, and they can come out behind you.";
-    Cloud, "cloud", "Clouds hide what stands deep in them, you too, and drift. Walk along to stay hidden.";
-    MazeHunter, "maze_hunter", "The roar is a creature that always knows where you are. The log tells how near it is.";
-    Coils, "coils", "Ways here close and open every 40 turns. You are warned first. All rooms stay in reach.";
-    Calm, "calm", "Pale ones are calm until you hurt one or take their treasure. Then their room attacks.";
-    Charnel, "charnel", "Undead here stitch on the loose limbs they find. Take or mulch them before they do.";
+    Chasm, "chasm", "A chasm. Only fliers cross it, though a leap can clear it. There is always a way round on foot.";
+    Plants, "plants", "Tall plants hide anything deep inside, including you. Shots can't pass, though you can.";
+    Embers, "embers", "Embers can set you Burning. Most creatures avoid them, and there's always a way round.";
+    Spring, "spring", "A spring heals the first wounded creature (or you) to step in, then runs dry.";
+    Bars, "bars", "Bars block movement, not sight or shots. Every pen has a door somewhere.";
+    Tar, "tar", "Tar slows movement by 40 for anything wading through it, unless it flies.";
+    Web, "web", "Webs trap anything that steps in. Arthropod legs cross safely, and fire burns them.";
+    Tunnel, "tunnel", "A low tunnel. Only size 1 or 2 bodies fit, and enemies can flank you through them.";
+    Cloud, "cloud", "Drifting clouds hide anything deep inside, including you. Move with them to stay hidden.";
+    MazeHunter, "maze_hunter", "That roar means a hunter is tracking you. Check the log to see how close it is.";
+    Coils, "coils", "Passages shift every 40 turns, with a warning beforehand. Every room stays reachable.";
+    Calm, "calm", "Pale creatures stay calm unless harmed or robbed, then their whole room turns hostile.";
+    Charnel, "charnel", "Undead here stitch on loose limbs they find. Take or mulch spares first.";
     Trail, "trail", "Something big flattened these plants. You can see along its trail until they grow back.";
     Prisoner, "prisoner", "A prisoner. Walk into it for 3 turns to break its chains, and it will fight for you.";
-    RoomElement, "room_element", "This room has an element. Blows that have none of their own take it, yours and theirs.";
-    Riser, "riser", "A grey corpse will get up again where it lies, at half health. Be ready, or be gone.";
-    Hive, "hive", "Hurt one here and the rooms next door come too. Pick where you fight, or strike and fall back.";
-    Statue, "statue", "Those statues are creatures. They wake within 3 tiles, or at a hit: pick them off one by one.";
-    Dark, "dark", "It is dark: everyone sees 2 tiles less far. The sidebar shows how far you see (Vision).";
-    RoamingPack, "roaming_pack", "Packs roam this floor and attack what they see. Tall plants hide you; a doorway thins them out.";
-    Crossing, "crossing", "A part of yours swims or flies. Point at water or a chasm to see if you can cross it.";
-    Vault, "vault", "A vault. Beat or lure out its guard, stand on one prize and press G. V compares the three.";
-    Altar, "altar", "An altar. Stand on it and press Enter to give it a part that is at least 50% accepted.";
-    Table, "table", "An operating table. Stand on it and press Enter to see its three operations. It works once.";
-    Ability, "ability", "Your body has an ability. B, or its number key, uses or sets it. Click a row in B to change it.";
+    RoomElement, "room_element", "This room is charged with an element. Plain attacks pick it up, yours and theirs.";
+    Riser, "riser", "Grey corpses rise again at half health where they fell. Be ready, or move on.";
+    Hive, "hive", "Attacking one alerts adjacent rooms too. Pick your choke point, or hit and run.";
+    Statue, "statue", "Those statues are alive. They wake within 3 tiles or when hit, so pull them one by one.";
+    Dark, "dark", "It's dark: everyone loses 2 tiles of sight. Check Vision in the sidebar.";
+    RoamingPack, "roaming_pack", "Packs roam here and attack on sight. Hide in tall plants, or funnel them through doors.";
+    Crossing, "crossing", "You have a swimming or flying part. Point at water or a chasm to check if you can cross.";
+    Vault, "vault", "A vault. Beat or lure away the guard, stand on a prize, and press G. V compares all three.";
+    Altar, "altar", "An altar. Stand on it and press Enter to offer a part with at least 50% acceptance.";
+    Table, "table", "An operating table (single use). Stand on it and press Enter to choose an operation.";
+    Ability, "ability", "You have an ability. Press its number key to use it, or B to change its setup.";
 }
 
 /// The hints that have been shown, as a set.

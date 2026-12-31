@@ -186,7 +186,7 @@ impl Game {
             a.mind.fixed = Some(Temperament::Aggressive);
             a.mind.foe = Some(PLAYER_ID);
             let name = a.name();
-            self.message(format!("The crate bursts open, and {} gets out!", floors::with_article(name)));
+            self.message(format!("The crate bursts open and {} lunges out!", floors::with_article(name)));
         }
         self.cue_shatter(at);
         self.update_fov();

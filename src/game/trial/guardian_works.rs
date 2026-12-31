@@ -69,7 +69,7 @@ impl Game {
         }
         if !u.seen {
             let name = self.actors[idx].name();
-            self.message(format!("The {name} stands on the line, not finished yet. The seal press swings toward it."));
+            self.message(format!("The half-built {name} stands on the line as the seal press swings overhead."));
         }
         let turns = u.turns + 1;
         let due = turns.is_multiple_of(PART_EVERY) && u.parts < PARTS_MOST;
@@ -93,7 +93,7 @@ impl Game {
         self.actors[idx].body.add(part, Some(holder));
         if !self.unseen(idx) {
             let name = self.actors[idx].name();
-            self.message(format!("The seal press comes down: the {name} has {} now.", floors::with_article(def.name)));
+            self.message(format!("The seal press stamps down: the {name} now has {}.", floors::with_article(def.name)));
         }
         self.cue_at(idx, Sound::Place(Place::Stitch));
     }

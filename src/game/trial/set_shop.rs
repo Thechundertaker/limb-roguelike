@@ -98,12 +98,12 @@ impl Game {
             return;
         }
         if self.scene_wait() == SCENE_WARNING {
-            self.message("Ropes creak overhead: the scenes are about to change.".to_string());
+            self.message("Ropes creak overhead: the sets are about to shift.".to_string());
             self.cue_own(Sound::Place(Place::CoilsTense));
         } else if self.floor_turns.is_multiple_of(SCENE_TURNS) {
             self.change_scenes();
             let here = self.room_at(self.actors[0].pos).and_then(|r| self.rules.trial.floor.scenes.get(r));
-            let what = here.map(|s| format!(" You stand in {} now.", s.name())).unwrap_or_default();
+            let what = here.map(|s| format!(" You're standing in {} now.", s.name())).unwrap_or_default();
             self.message(format!("The scenes change.{what}"));
             self.cue_own(Sound::Place(Place::CoilsShift));
             self.update_fov();

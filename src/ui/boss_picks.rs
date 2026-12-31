@@ -56,7 +56,7 @@ impl PicksScreen {
         let s = if picks.left == 1 { "" } else { "s" };
         let mut out: Vec<Fact> = vec![
             ("", format!("Take {} more part{s}, as good as new.", picks.left), GOOD_COLOR),
-            ("", "What you leave rots or drops as from any creature, once you are done.".to_string(), DIM_TEXT),
+            ("", "Anything you leave behind rots or drops normally once you finish.".to_string(), DIM_TEXT),
         ];
         if self.leaving {
             out.push(("", format!("You are leaving {} pick{s} behind.", picks.left), ENEMY_COLOR));

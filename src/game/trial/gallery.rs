@@ -78,7 +78,7 @@ impl Game {
         }
         self.rules.trial.floor.cameras.push((at, now + CAMERA_REST));
         if self.send_machine(TrialMachine::CameraGuard) {
-            self.message("A camera turns to look at you, and somewhere a guard is told.".to_string());
+            self.message("A camera swivels onto you; somewhere a guard is told.".to_string());
             self.cue_own(Sound::Alien(alien_sounds::Strange::Camera));
         }
     }
@@ -87,9 +87,9 @@ impl Game {
     pub(in crate::game) fn gallery_camera_note(&self) -> Option<String> {
         self.under_the_trial()?;
         Some(if self.machine_runs() {
-            format!("It sees {CAMERA_SIGHT} tiles far. Each time it sees you it calls a guard.")
+            format!("Watches {CAMERA_SIGHT} tiles ahead. Every sighting calls a guard.")
         } else {
-            "It looks at nothing.".to_string()
+            "Blind and dark.".to_string()
         })
     }
 }
