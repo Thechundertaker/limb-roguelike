@@ -21,14 +21,22 @@ shot() {
     sleep 2
     adb exec-out screencap -p >"$shots/$1.png"
 }
+focus() { adb shell dumpsys window displays | grep "mCurrentFocus" || true; }
 start() {
     adb shell am start -W -n "$app/.MainActivity"
     # Keys and taps go to whatever is in front.
+    local front stuck
     for _ in {1..30}; do
-        if adb shell dumpsys window displays | grep "mCurrentFocus" | grep -qF "$app"; then return; fi
+        front=$(focus)
+        if grep -qF "$app" <<<"$front"; then return; fi
+        # A note that some other app isn't responding, put up before they were
+        # turned off (below), stays in front of the game until that app ends.
+        stuck=$(sed -nE 's/.*Application Not Responding: ([A-Za-z0-9_.]+).*/\1/p' <<<"$front")
+        if [ -n "$stuck" ]; then adb shell am force-stop "$stuck"; fi
         sleep 1
     done
-    fail "The game never came to the front."
+    shot not-in-front
+    fail "The game never came to the front. In front: $front"
 }
 # Tap at a share of the screen's width and height, in thousandths.
 tap() {
@@ -50,13 +58,13 @@ fail() {
 }
 running() { adb shell pidof "$app"; }
 
+# No notes that some other app isn't responding, common on a virtual phone that
+# has just started: they would take the first taps.
+adb shell settings put global hide_error_dialogs 1
 adb uninstall "$app" >/dev/null 2>&1 || true
 adb install "$apk"
 # Android's own "Viewing full screen" note would take the first taps.
 adb shell settings put secure immersive_mode_confirmations confirmed
-# So would its notes that some other app isn't responding, common on a virtual
-# phone that has just started.
-adb shell settings put global hide_error_dialogs 1
 adb logcat -G 8M
 adb logcat -b all -c
 start
