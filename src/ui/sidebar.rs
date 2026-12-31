@@ -14,7 +14,7 @@ use macroquad::prelude::*;
 
 use super::scale::{draw_text, measure_text};
 
-use super::prefs::Section;
+use super::prefs::{Prefs, Section};
 use super::*;
 use crate::body::{Body, BodyRow, Category};
 use crate::consumables::Consumable;
@@ -43,6 +43,8 @@ fn floor_title(game: &Game) -> String {
 
 /// Gap between sections.
 const GAP: f32 = 8.0;
+/// Where the first row starts.
+const TOP: f32 = 2.0;
 /// Rows the parts list keeps even when the hover panel is large.
 const MIN_PART_ROWS: usize = 4;
 /// Rows the hover panel gets first when there is too little room for
@@ -121,33 +123,96 @@ fn hp_text(hp: i32, max: i32) -> String {
     format!("{hp}/{max}")
 }
 
-/// A text cursor moving down the sidebar.
-struct Cursor {
-    x0: f32,
-    width: f32,
-    y: f32,
+/// A section's heading, with what is said at the right edge of its row, so
+/// that it costs no row of its own: the first of `notes` that fits beside the
+/// heading (give them longest first).
+struct Heading {
+    text: String,
+    notes: Vec<String>,
+    color: Color,
 }
 
-impl Cursor {
-    fn heading(&mut self, text: &str) {
-        self.y += LINE_H;
-        draw_text(text, self.x0, self.y - 4.0, HEADING_FONT, HIGHLIGHT);
+impl Heading {
+    fn new(text: impl Into<String>) -> Heading {
+        Heading::with_notes(text, Vec::new(), DIM_TEXT)
     }
 
-    /// A heading with a note at the right edge of the same row, so the
-    /// note costs no row of its own. The first of `notes` that fits
-    /// beside the heading is drawn (give them longest first).
-    fn heading_with_note(&mut self, text: &str, notes: &[String], color: Color) {
-        self.heading(text);
-        let used = measure_text(text, None, HEADING_FONT as u16, 1.0).width + 12.0;
-        if let Some(note) = notes.iter().find(|n| used + text_w(n) <= self.width) {
-            draw_text(note, self.x0 + self.width - text_w(note), self.y - 4.0, FONT, color);
+    fn with_notes(text: impl Into<String>, notes: Vec<String>, color: Color) -> Heading {
+        Heading { text: text.into(), notes, color }
+    }
+}
+
+/// One row of the sidebar.
+enum Row {
+    Heading(Heading),
+    Line(Line),
+    /// The keys line; `ruled` off from what is above it.
+    Keys {
+        ruled: bool,
+    },
+}
+
+/// A section as it is drawn.
+struct Block {
+    /// Leave a gap above it.
+    gap: bool,
+    rows: Vec<Row>,
+}
+
+/// Where each row goes, by its bottom edge, from the top of the sidebar down
+/// to `end`. What there is no room for in a small window is left out: from
+/// the first row that doesn't fit, nothing more is placed.
+fn place(blocks: Vec<Block>, end: f32) -> Vec<(f32, Row)> {
+    let mut placed = Vec::new();
+    let mut y = TOP;
+    for block in blocks {
+        if block.gap {
+            y += GAP;
+        }
+        for row in block.rows {
+            y += LINE_H;
+            if y > end {
+                return placed;
+            }
+            placed.push((y, row));
+        }
+    }
+    placed
+}
+
+/// The column the sidebar's rows are drawn in.
+struct Column {
+    x0: f32,
+    width: f32,
+}
+
+impl Column {
+    /// Draw a row whose bottom edge is at `y`.
+    fn draw(&self, y: f32, row: &Row) {
+        match row {
+            Row::Heading(heading) => self.heading(y, heading),
+            Row::Line(line) => self.line(y, line),
+            Row::Keys { ruled } => {
+                if *ruled {
+                    let top = y - LINE_H - 3.0;
+                    draw_line(self.x0, top, self.x0 + self.width, top, 1.0, PANEL_BORDER);
+                }
+                self.keys(y);
+            }
         }
     }
 
-    fn line(&mut self, line: &Line) {
-        self.y += LINE_H;
-        let base = self.y - 4.0;
+    fn heading(&self, y: f32, heading: &Heading) {
+        let Heading { text, notes, color } = heading;
+        draw_text(text, self.x0, y - 4.0, HEADING_FONT, HIGHLIGHT);
+        let used = measure_text(text, None, HEADING_FONT as u16, 1.0).width + 12.0;
+        if let Some(note) = notes.iter().find(|n| used + text_w(n) <= self.width) {
+            draw_text(note, self.x0 + self.width - text_w(note), y - 4.0, FONT, *color);
+        }
+    }
+
+    fn line(&self, bottom: f32, line: &Line) {
+        let base = bottom - 4.0;
         let right_edge = self.x0 + self.width;
         let mut limit = right_edge;
         if let Some((text, color)) = &line.right {
@@ -165,28 +230,32 @@ impl Cursor {
             let from = (x + 8.0).max(self.x0 + self.width * 0.34).floor();
             let w = limit - 4.0 - from;
             if w >= 12.0 {
-                let y = self.y - LINE_H + 5.0;
+                let y = bottom - LINE_H + 5.0;
                 draw_rectangle(from, y, w, LINE_H - 7.0, Color::new(0.2, 0.05, 0.05, 1.0));
                 draw_rectangle(from, y, (w * full.clamp(0.0, 1.0)).ceil(), LINE_H - 7.0, ratio_color(full));
             }
         }
     }
 
-    /// Draw up to `budget` lines; if they don't all fit, the last one is
-    /// replaced by `more(hidden_count)`.
-    fn lines(&mut self, lines: &[Line], budget: usize, more: impl Fn(usize) -> Line) {
-        if lines.len() <= budget {
-            lines.iter().for_each(|l| self.line(l));
-        } else if budget > 0 {
-            let shown = budget - 1;
-            lines[..shown].iter().for_each(|l| self.line(l));
-            self.line(&more(lines.len() - shown));
+    /// "? all keys  Tab body  Esc menu". Drawn without keyword tooltips.
+    fn keys(&self, y: f32) {
+        let mut x = self.x0;
+        for (key, what) in [("?", "all keys"), ("Tab", "body"), ("Esc", "menu")] {
+            x += draw_text(key, x, y - 4.0, FONT, HIGHLIGHT).width + 6.0;
+            x += draw_text(what, x, y - 4.0, FONT, DIM_TEXT).width + 16.0;
         }
     }
+}
 
-    fn gap(&mut self) {
-        self.y += GAP;
+/// Up to `budget` of the lines; if they don't all fit, the last one is
+/// replaced by `more(hidden_count)`.
+fn cut_to(mut lines: Vec<Line>, budget: usize, more: impl Fn(usize) -> Line) -> Vec<Line> {
+    if lines.len() > budget {
+        let hidden = lines.len() - budget.saturating_sub(1);
+        lines.truncate(budget.saturating_sub(1));
+        lines.extend((budget > 0).then(|| more(hidden)));
     }
+    lines
 }
 
 /// One line per string, all in the warning colour.
@@ -489,145 +558,146 @@ pub fn draw_sidebar(game: &Game, lay: &Layout, hover: Option<(i32, i32)>, border
     } else {
         draw_line(left + 1.0, 0.0, left + 1.0, bottom, 1.0, PANEL_BORDER);
     }
-    let mut cur = Cursor { x0: left + PAD, width: lay.sidebar_w - 2.0 * PAD, y: 2.0 };
-    let body = &game.player().body;
-    let prefs = prefs::get();
-
-    // Enemies that can hit you at range right now, or soon will.
-    let threats: Vec<Line> = if !prefs.has(Section::Threats) {
-        Vec::new()
-    } else {
-        threat_entries(game)
-            .into_iter()
-            .map(|(text, wait)| match wait {
-                None => Line::new(text, ENEMY_COLOR).indented(1),
-                Some(wait) => {
-                    // "ready in 4", or just "in 4" when the name would be cut.
-                    let fits = INDENT + text_w(&text) + 6.0 + text_w(&wait) <= cur.width;
-                    let wait = if fits { wait } else { wait.trim_start_matches("ready ").to_string() };
-                    Line::new(text, DIM_TEXT).indented(1).with_right(wait, DIM_TEXT)
-                }
-            })
-            .collect()
-    };
-    let gear = if prefs.has(Section::Gear) { gear_lines(game, cur.width) } else { Vec::new() };
-    let listed = listed_parts(body, prefs.has(Section::Heads));
-    // Pointing at a tile you know tells of it; else, who is in view.
-    let hover = hover.filter(|p| game.in_view(*p) || game.has_explored(*p));
-    let mouse = match (prefs.has(Section::Mouse), hover) {
-        (false, _) => Vec::new(),
-        (true, None) => in_view_lines(game),
-        (true, Some(_)) => hover_lines(game, hover, cur.width),
-    };
-
-    // The sections on show, with the lines of those of a fixed size and
-    // whether a heading comes first.
-    let mut under_body = false;
-    let shown: Vec<(Section, Option<Vec<Line>>, bool)> = prefs
-        .sections
-        .into_iter()
-        .filter(|s| prefs.has(*s))
-        .filter_map(|section| {
-            let lines = fixed_lines(game, section, cur.width);
-            // Nothing to say: no gap either. The floor always has its name.
-            let empty = match section {
-                Section::Threats => threats.is_empty(),
-                _ => lines.as_ref().is_some_and(Vec::is_empty) && section != Section::Floor,
-            };
-            if empty {
-                return None;
-            }
-            let heading = match section {
-                Section::Floor | Section::Threats | Section::Parts | Section::Gear | Section::Mouse => true,
-                // "Your body" once over a run of them.
-                _ => of_body(section) && !under_body,
-            };
-            under_body = of_body(section);
-            Some((section, lines, heading))
-        })
-        .collect();
-    // Sections run on without a gap where they read as one block.
-    let gap_before = |i: usize| {
-        let (section, _, heading) = &shown[i];
-        let run_on = |s: Section| matches!(s, Section::Floor | Section::Score | Section::Turn);
-        i > 0 && (*heading || !of_body(*section) && !(run_on(*section) && run_on(shown[i - 1].0)))
-    };
-    // The keys line at the end keeps to the bottom edge.
-    let keys_top = bottom - LINE_H - 8.0;
-    let keys_last = shown.last().is_some_and(|s| s.0 == Section::Keys);
-    let fixed: f32 = shown
-        .iter()
-        .enumerate()
-        .filter(|(_, s)| !(keys_last && s.0 == Section::Keys))
-        .map(|(i, (section, lines, heading))| {
-            let rows =
-                lines.as_ref().map_or(0, Vec::len) + usize::from(*heading) + usize::from(*section == Section::Keys);
-            rows as f32 * LINE_H + if gap_before(i) { GAP } else { 0.0 }
-        })
-        .sum();
-    let end = if keys_last { keys_top } else { bottom - 4.0 };
-    let free = ((end - cur.y - fixed) / LINE_H).floor().max(0.0) as usize;
-    let parts = if prefs.has(Section::Parts) { listed.len() } else { 0 };
-    let rows = Rows { threats: threats.len(), gear: gear.len(), parts, hover: mouse.len() }.share(free);
-
-    let more_tab = |n| Line::new(format!("... {n} more (Tab)"), DIM_TEXT).indented(1);
-    for (i, (section, lines, heading)) in shown.iter().enumerate() {
-        if gap_before(i) {
-            cur.gap();
-        }
-        if of_body(*section) && *heading {
-            cur.heading("Your body");
-        }
-        match section {
-            Section::Floor => {
-                // The stairs' state is beside the floor's name.
-                let stairs = game.stairs_state();
-                let floor = if game.tutorial.is_some() { "Tutorial".to_string() } else { floor_title(game) };
-                cur.heading_with_note(&floor, &stairs_notes(stairs, game.on_stairs()), stairs_color(stairs));
-            }
-            Section::Threats => {
-                cur.heading("In range of you");
-                cur.lines(&threats, rows.threats, |n| Line::new(format!("... {n} more"), DIM_TEXT).indented(1));
-            }
-            Section::Gear => {
-                cur.heading(if gear.is_empty() { "Gear: none" } else { "Gear" });
-                cur.lines(&gear, rows.gear, more_tab);
-            }
-            Section::Parts => {
-                cur.heading_with_note("Your parts", &disabled_note(body), ENEMY_COLOR);
-                part_lines(&listed, rows.parts).iter().for_each(|l| cur.line(l));
-            }
-            Section::Mouse => {
-                cur.heading(if hover.is_some() { "Under the mouse" } else { "In view" });
-                let look = can_look && super::inspect::open_target(game, hover).is_ok();
-                cur.lines(&mouse, rows.hover, |n| match (hover, look) {
-                    (Some(_), true) => Line::new("V: see everything", HIGHLIGHT),
-                    (Some(_), false) => Line::new(format!("... {n} more lines"), DIM_TEXT),
-                    (None, _) => Line::new(format!("... {n} more"), DIM_TEXT).indented(1),
-                });
-            }
-            Section::Keys => {
-                if keys_last {
-                    cur.y = keys_top;
-                    draw_line(cur.x0, cur.y + 1.0, cur.x0 + cur.width, cur.y + 1.0, 1.0, PANEL_BORDER);
-                    cur.y += 4.0;
-                }
-                draw_keys_line(&mut cur);
-            }
-            _ => {}
-        }
-        lines.iter().flatten().for_each(|l| cur.line(l));
+    let column = Column { x0: left + PAD, width: lay.sidebar_w - 2.0 * PAD };
+    for (y, row) in rows(game, column.width, bottom, hover, can_look) {
+        column.draw(y, &row);
     }
 }
 
-/// "? all keys  Tab body  Esc menu". Drawn without keyword tooltips.
-fn draw_keys_line(cur: &mut Cursor) {
-    cur.y += LINE_H;
-    let mut x = cur.x0;
-    for (key, what) in [("?", "all keys"), ("Tab", "body"), ("Esc", "menu")] {
-        x += draw_text(key, x, cur.y - 4.0, FONT, HIGHLIGHT).width + 6.0;
-        x += draw_text(what, x, cur.y - 4.0, FONT, DIM_TEXT).width + 16.0;
+/// Enemies that can hit you at range right now, or soon will.
+fn threat_lines(game: &Game, width: f32) -> Vec<Line> {
+    let line = |(text, wait): (String, Option<String>)| match wait {
+        None => Line::new(text, ENEMY_COLOR).indented(1),
+        Some(wait) => {
+            // "ready in 4", or just "in 4" when the name would be cut.
+            let fits = INDENT + text_w(&text) + 6.0 + text_w(&wait) <= width;
+            let wait = if fits { wait } else { wait.trim_start_matches("ready ").to_string() };
+            Line::new(text, DIM_TEXT).indented(1).with_right(wait, DIM_TEXT)
+        }
+    };
+    threat_entries(game).into_iter().map(line).collect()
+}
+
+/// A section on show.
+struct Shown {
+    section: Section,
+    /// The lines of one that takes the room it needs.
+    fixed: Vec<Line>,
+    /// A heading comes first.
+    heading: bool,
+    /// A gap comes before that.
+    gap: bool,
+}
+
+impl Shown {
+    /// How high it is without the lines of a list.
+    fn height(&self) -> f32 {
+        let rows = self.fixed.len() + usize::from(self.heading) + usize::from(self.section == Section::Keys);
+        rows as f32 * LINE_H + if self.gap { GAP } else { 0.0 }
     }
+}
+
+/// The sections on show, in order. Those with nothing to say are left out,
+/// gap and all; the floor always has its name.
+fn shown_sections(game: &Game, width: f32, prefs: &Prefs, threatened: bool) -> Vec<Shown> {
+    // Sections run on without a gap where they read as one block.
+    let run_on = |s: Section| matches!(s, Section::Floor | Section::Score | Section::Turn);
+    let mut out: Vec<Shown> = Vec::new();
+    for section in prefs.sections.into_iter().filter(|s| prefs.has(*s)) {
+        let fixed = fixed_lines(game, section, width);
+        let empty = match section {
+            Section::Threats => !threatened,
+            Section::Floor => false,
+            _ => fixed.as_ref().is_some_and(Vec::is_empty),
+        };
+        if empty {
+            continue;
+        }
+        let before = out.last().map(|s| s.section);
+        let heading = match section {
+            Section::Floor | Section::Threats | Section::Parts | Section::Gear | Section::Mouse => true,
+            // "Your body" once over a run of them.
+            _ => of_body(section) && !before.is_some_and(of_body),
+        };
+        let gap = before.is_some_and(|b| heading || !of_body(section) && !(run_on(section) && run_on(b)));
+        out.push(Shown { section, fixed: fixed.unwrap_or_default(), heading, gap });
+    }
+    out
+}
+
+/// The heading of a section that has one.
+fn heading_of(game: &Game, section: Section, no_gear: bool, pointing: bool) -> Heading {
+    match section {
+        Section::Floor => {
+            // The stairs' state is beside the floor's name.
+            let stairs = game.stairs_state();
+            let floor = if game.tutorial.is_some() { "Tutorial".to_string() } else { floor_title(game) };
+            Heading::with_notes(floor, stairs_notes(stairs, game.on_stairs()), stairs_color(stairs))
+        }
+        Section::Threats => Heading::new("In range of you"),
+        Section::Gear => Heading::new(if no_gear { "Gear: none" } else { "Gear" }),
+        Section::Parts => Heading::with_notes("Your parts", disabled_note(&game.player().body), ENEMY_COLOR),
+        Section::Mouse => Heading::new(if pointing { "Under the mouse" } else { "In view" }),
+        _ => Heading::new("Your body"),
+    }
+}
+
+/// Every row of the sidebar, `width` wide, and where its bottom edge is, no
+/// lower than `bottom`.
+fn rows(game: &Game, width: f32, bottom: f32, hover: Option<(i32, i32)>, can_look: bool) -> Vec<(f32, Row)> {
+    let prefs = prefs::get();
+    let mut threats = if prefs.has(Section::Threats) { threat_lines(game, width) } else { Vec::new() };
+    let mut gear = if prefs.has(Section::Gear) { gear_lines(game, width) } else { Vec::new() };
+    let listed = listed_parts(&game.player().body, prefs.has(Section::Heads));
+    // Pointing at a tile you know tells of it; else, who is in view.
+    let hover = hover.filter(|p| game.in_view(*p) || game.has_explored(*p));
+    let mut mouse = match (prefs.has(Section::Mouse), hover) {
+        (false, _) => Vec::new(),
+        (true, None) => in_view_lines(game),
+        (true, Some(_)) => hover_lines(game, hover, width),
+    };
+    let mut shown = shown_sections(game, width, &prefs, !threats.is_empty());
+
+    // The keys line at the end keeps to the bottom edge.
+    let keys_top = bottom - LINE_H - 8.0;
+    let keys_last = shown.pop_if(|s| s.section == Section::Keys).is_some();
+    let end = if keys_last { keys_top } else { bottom - 4.0 };
+    let fixed: f32 = shown.iter().map(Shown::height).sum();
+    let free = ((end - TOP - fixed) / LINE_H).floor().max(0.0) as usize;
+    let parts = if prefs.has(Section::Parts) { listed.len() } else { 0 };
+    let budget = Rows { threats: threats.len(), gear: gear.len(), parts, hover: mouse.len() }.share(free);
+
+    let more = |n: usize| Line::new(format!("... {n} more"), DIM_TEXT).indented(1);
+    let mut blocks = Vec::new();
+    for Shown { section, fixed, heading, gap } in shown {
+        let heading = heading.then(|| Row::Heading(heading_of(game, section, gear.is_empty(), hover.is_some())));
+        let lines = match section {
+            Section::Threats => cut_to(std::mem::take(&mut threats), budget.threats, more),
+            Section::Gear => cut_to(std::mem::take(&mut gear), budget.gear, |n| {
+                Line::new(format!("... {n} more (Tab)"), DIM_TEXT).indented(1)
+            }),
+            Section::Parts => part_lines(&listed, budget.parts),
+            Section::Mouse => {
+                let look = can_look && super::inspect::open_target(game, hover).is_ok();
+                cut_to(std::mem::take(&mut mouse), budget.hover, |n| match (hover, look) {
+                    (Some(_), true) => Line::new("V: see everything", HIGHLIGHT),
+                    (Some(_), false) => Line::new(format!("... {n} more lines"), DIM_TEXT),
+                    (None, _) => more(n),
+                })
+            }
+            _ => fixed,
+        };
+        let keys = (section == Section::Keys).then_some(Row::Keys { ruled: false });
+        blocks.push(Block {
+            gap,
+            rows: heading.into_iter().chain(lines.into_iter().map(Row::Line)).chain(keys).collect(),
+        });
+    }
+    let mut placed = place(blocks, end);
+    if keys_last {
+        placed.push((keys_top + 4.0 + LINE_H, Row::Keys { ruled: true }));
+    }
+    placed
 }
 
 #[cfg(test)]
