@@ -61,7 +61,7 @@ pub(in crate::ui) fn part_stats_lines(part: &Part, stats: &[PartStat], body: Opt
 
     let accepted = part.acceptance >= 1.0;
     lines.push(vec![
-        chunk(part.name(), HIGHLIGHT),
+        chunk(part.name(), part_color(part, HIGHLIGHT)),
         chunk(format!("  {}", part.category().name()), DIM_TEXT),
         chunk(
             format!(
@@ -173,7 +173,11 @@ pub(in crate::ui) fn part_stats_lines(part: &Part, stats: &[PartStat], body: Opt
             _ => "",
         };
         match filled.and_then(|id| body.and_then(|b| b.part(id))) {
-            Some(p) => line.push(chunk(format!("{}{origin}: {}{sep}", kind.name(), p.name()), TEXT_COLOR)),
+            Some(p) => line.push(vec![
+                piece(format!("{}{origin}: ", kind.name()), TEXT_COLOR),
+                piece(p.name(), part_color(p, TEXT_COLOR)),
+                piece(sep, TEXT_COLOR),
+            ]),
             None => line.push(chunk(format!("{}{origin}: empty{sep}", kind.name()), DIM_TEXT)),
         }
     }

@@ -689,13 +689,15 @@ pub(crate) fn draw(body: &Body, rows: &[BodyRow], view: View, pic: &Picture, pan
             }
             continue;
         };
+        // Red for a disabled part whatever its element: a compact box has
+        // no room for the word.
         let name_color = match (selected, part.off_word().is_some()) {
-            (true, _) => HIGHLIGHT,
             (false, true) => ENEMY_COLOR,
-            (false, false) => TEXT_COLOR,
+            (true, _) => part_color(part, HIGHLIGHT),
+            (false, false) => part_color(part, TEXT_COLOR),
         };
         if view == View::Gear {
-            centred(part.name(), r, base(0), if selected { HIGHLIGHT } else { DIM_TEXT });
+            centred(part.name(), r, base(0), part_color(part, if selected { HIGHLIGHT } else { DIM_TEXT }));
             for (i, slot) in b.gear.iter().enumerate() {
                 let y = base(i + 1);
                 let nothing = format!("no {}", slot.what);

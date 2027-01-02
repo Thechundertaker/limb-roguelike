@@ -10,8 +10,28 @@ use std::ops::Range;
 use macroquad::prelude::Color;
 
 use super::element_color;
-use crate::body::DamageType;
+use super::world::dimmed;
+use crate::body::{DamageType, Part};
 use crate::element::{Affinity, Element};
+
+/// How bright a disabled part's element colour stays. GUESS.
+const DISABLED_BRIGHTNESS: f32 = 0.8;
+
+/// The element a part shows: none for an alien part the player can't read,
+/// or its colour would give away what its text hides.
+pub fn shown_element(part: &Part) -> Option<Element> {
+    part.def.element.filter(|_| part.is_readable())
+}
+
+/// The colour a part's name is drawn in: its element's, darker while the
+/// part is disabled, or `plain` for a part without an element.
+pub fn part_color(part: &Part, plain: Color) -> Color {
+    match shown_element(part).map(element_color) {
+        Some(c) if part.off_word().is_some() => dimmed(c, DISABLED_BRIGHTNESS),
+        Some(c) => c,
+        None => plain,
+    }
+}
 
 /// An attack's kind for panels: "blunt", "sharp + fire", or just "fire"
 /// for an element-only attack (a breath, a spray).

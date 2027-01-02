@@ -319,7 +319,8 @@ impl AttackMenu {
                 name.push_str(&format!(" (+{attached} attached)"));
             }
             let nx = tx + 36.0 + row.depth.min(6) as f32 * 16.0;
-            text(&fit(&name, c_hp - 12.0 - nx), nx, top, color);
+            // The letter and HP keep the warning colour.
+            text(&fit(&name, c_hp - 12.0 - nx), nx, top, part_color(part, color));
             text(&format!("{}/{} hp", part.hp, part.max_hp()), c_hp, top, color);
             text(&format!("size {}", part.def.size), c_size, top, DIM_TEXT);
             if part.is_readable() && part.def.armored {
@@ -355,7 +356,7 @@ impl AttackMenu {
         if parts.iter().any(|p| last_head(target, p.id)) {
             notes.push("Losing its last head kills it.");
         }
-        notes.push("Orange parts carry an attack.");
+        notes.push("Orange letter: that part carries an attack.");
         draw_text(notes.join("  ").trim_start(), tx, base(l.help_y - ROW_H), 17.0, DIM_TEXT);
         draw_text(
             "1-9 / Up / Down: choose attack    a-z / click: aim at a part    Space: anywhere    Esc: cancel",

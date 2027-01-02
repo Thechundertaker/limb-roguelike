@@ -46,6 +46,8 @@ enum Next {
 
 struct Row {
     text: String,
+    /// The element of the part it names, for its colour.
+    element: Option<Element>,
     /// Depth in the body tree.
     depth: usize,
     note: String,
@@ -56,7 +58,12 @@ struct Row {
 
 impl Row {
     fn new(text: impl Into<String>, note: impl Into<String>, next: Next) -> Row {
-        Row { text: text.into(), depth: 0, note: note.into(), refused: None, next }
+        Row { text: text.into(), element: None, depth: 0, note: note.into(), refused: None, next }
+    }
+
+    /// A row named for a part.
+    fn of_part(part: &Part, note: impl Into<String>, next: Next) -> Row {
+        Row { element: shown_element(part), ..Row::new(part.name(), note, next) }
     }
 
     fn refused(self, refused: Option<String>) -> Row {
@@ -142,7 +149,7 @@ fn take_off_rows(game: &Game) -> Vec<Row> {
     let worn = game.player().body.parts.iter().filter(|p| p.is_alien());
     worn.map(|p| {
         let note = format!("HP {}/{}", p.hp, p.max_hp());
-        Row::new(p.name(), note, Next::Ask(Step::TakeOffConfirm { part: p.id })).refused(game.take_off_refusal(p.id))
+        Row::of_part(p, note, Next::Ask(Step::TakeOffConfirm { part: p.id })).refused(game.take_off_refusal(p.id))
     })
     .collect()
 }
@@ -157,7 +164,7 @@ fn careful_part_rows(game: &Game) -> Vec<Row> {
     rows_of_parts(game, |id, p| {
         let slot = if p.accepted_slot { ", with its extra slot" } else { "" };
         let note = format!("{} accepted{slot}", acceptance_text(p));
-        Row::new(p.name(), note, Next::Ask(Step::CarefulLoose { part: id })).refused(game.careful_part_refusal(id))
+        Row::of_part(p, note, Next::Ask(Step::CarefulLoose { part: id })).refused(game.careful_part_refusal(id))
     })
 }
 
@@ -169,7 +176,7 @@ fn careful_loose_rows(game: &Game, part: PartId) -> Vec<Row> {
         .map(|(source, p)| {
             let place = if matches!(source, Source::Floor(_)) { ", on the floor" } else { "" };
             let note = format!("HP {}/{}{place}", p.hp, p.max_hp());
-            Row::new(p.name(), note, Next::Ask(Step::CarefulConfirm { part, source }))
+            Row::of_part(p, note, Next::Ask(Step::CarefulConfirm { part, source }))
                 .refused(game.careful_refusal(part, source))
         })
         .collect()
@@ -184,9 +191,9 @@ fn evolve_part_rows(game: &Game) -> Vec<Row> {
                     [one] => format!("only one result, the {}", one.name),
                     many => format!("{} results", many.len()),
                 };
-                Row::new(p.name(), format!("{cost} mulch, {results}"), next)
+                Row::of_part(p, format!("{cost} mulch, {results}"), next)
             }
-            Err(_) => Row::new(p.name(), "", next).refused(Some(short_evolve_refusal(game, p))),
+            Err(_) => Row::of_part(p, "", next).refused(Some(short_evolve_refusal(game, p))),
         }
     })
 }
@@ -204,8 +211,8 @@ fn evolve_into_rows(game: &Game, part: PartId) -> Vec<Row> {
     options
         .into_iter()
         .map(|to| {
-            Row::new(to.name, "", Next::Ask(Step::EvolveConfirm { part, into: to.name }))
-                .refused(game.guided_refusal(part, to.name))
+            let row = Row::new(to.name, "", Next::Ask(Step::EvolveConfirm { part, into: to.name }));
+            Row { element: to.element, ..row }.refused(game.guided_refusal(part, to.name))
         })
         .collect()
 }
@@ -447,10 +454,11 @@ impl TableScreen {
 
 /// A row's name and its note, or why it can't be chosen.
 fn draw_row(row: &Row, x: f32, y: f32, selected: bool) {
-    let color = match &row.refused {
-        Some(_) => DIM_TEXT,
-        None if selected => HIGHLIGHT,
-        None => TEXT_COLOR,
+    let color = match (&row.refused, row.element) {
+        (Some(_), _) => DIM_TEXT,
+        (None, Some(e)) => element_color(e),
+        (None, None) if selected => HIGHLIGHT,
+        (None, None) => TEXT_COLOR,
     };
     let name_x = x + row.depth.min(8) as f32 * 14.0;
     let note_x = x + NOTE_X;

@@ -238,7 +238,8 @@ impl ShrineScreen {
             };
             let y = list_text(i - first);
             let nx = x + (*depth).min(8) as f32 * 14.0;
-            text_at(&clip_text(p.name(), c_acc - 30.0 - nx, TEXT_SIZE), nx, y, color);
+            let name_color = if why.is_some() { color } else { part_color(p, color) };
+            text_at(&clip_text(p.name(), c_acc - 30.0 - nx, TEXT_SIZE), nx, y, name_color);
             text_at(&acceptance_text(p), c_acc, y, color);
             text_at(&format!("{}/{}", p.hp, p.max_hp()), c_hp, y, color);
             // A part that would gain less than the gift says so.

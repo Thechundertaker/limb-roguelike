@@ -274,19 +274,27 @@ fn wrapped_lines(text: &str, width: f32, color: Color, max_rows: usize) -> impl 
 
 /// Lay out coloured items separated by ", ", wrapping at `width` pixels.
 fn wrap_items(items: &[(String, Color)], width: f32, indent: usize) -> Vec<Line> {
+    wrap_pieces(items.iter().map(|i| vec![i.clone()]).collect(), width, indent)
+}
+
+/// `wrap_items` for items of more than one colour: an item never breaks
+/// across lines.
+fn wrap_pieces(items: Vec<Vec<(String, Color)>>, width: f32, indent: usize) -> Vec<Line> {
     let avail = width - indent as f32 * INDENT;
     let mut lines = Vec::new();
     let mut cur: Vec<(String, Color)> = Vec::new();
     let mut cur_w = 0.0;
-    for (i, (text, color)) in items.iter().enumerate() {
-        let sep = if i + 1 < items.len() { ", " } else { "" };
-        let piece = format!("{text}{sep}");
-        let w = text_w(&piece);
+    let last = items.len().saturating_sub(1);
+    for (i, mut item) in items.into_iter().enumerate() {
+        if let Some((text, _)) = item.last_mut().filter(|_| i < last) {
+            text.push_str(", ");
+        }
+        let w: f32 = item.iter().map(|(text, _)| text_w(text)).sum();
         if !cur.is_empty() && cur_w + w > avail {
             lines.push(Line::segs(std::mem::take(&mut cur)).indented(indent));
             cur_w = 0.0;
         }
-        cur.push((piece, *color));
+        cur.extend(item);
         cur_w += w;
     }
     if !cur.is_empty() {
@@ -350,7 +358,8 @@ fn part_lines(parts: &[(&crate::body::Part, usize)], budget: usize) -> Vec<Line>
         .iter()
         .map(|i| {
             let (p, depth) = parts[*i];
-            let mut segs = vec![(p.name().to_string(), if p.off_word().is_some() { DIM_TEXT } else { TEXT_COLOR })];
+            let mut segs =
+                vec![(p.name().to_string(), part_color(p, if p.off_word().is_some() { DIM_TEXT } else { TEXT_COLOR }))];
             segs.extend(p.off_word().map(|w| (format!(" {w}"), ENEMY_COLOR)));
             Line::segs(segs).indented(depth + 1).with_right(hp_text(p.hp, p.max_hp()), hp_color(p.hp, p.max_hp()))
         })
@@ -381,7 +390,8 @@ fn head_lines(body: &Body) -> Vec<Line> {
         .iter()
         .map(|p| {
             let name = if n == 1 { "Head" } else { p.name() };
-            let mut line = Line::new(name, HIGHLIGHT).with_right(hp_text(p.hp, p.max_hp()), hp_color(p.hp, p.max_hp()));
+            let mut line = Line::new(name, part_color(p, HIGHLIGHT))
+                .with_right(hp_text(p.hp, p.max_hp()), hp_color(p.hp, p.max_hp()));
             line.bar = Some(p.hp.max(0) as f32 / p.max_hp().max(1) as f32);
             line
         })

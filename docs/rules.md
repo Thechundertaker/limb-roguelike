@@ -619,7 +619,9 @@ weapons carry none (yet).
   affinity 2" and, on the red downside line, what that affinity makes you
   weak to. The hover panel, your sidebar, the look screen (V) and the body
   screen's summary show the body's net affinity ("Affinity fire 3, water
-  -2") and a "Weak to ... Resists ..." line.
+  -2") and a "Weak to ... Resists ..." line. Wherever a screen lists parts, a
+  part's name is in its element's colour (darker while it is disabled). An
+  alien part you can't read yet doesn't show its element this way.
 
 ## Enemy minds and ranged fights
 
