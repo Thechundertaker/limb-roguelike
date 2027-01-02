@@ -406,11 +406,12 @@ pub(in crate::ui) fn draw_body_list(
             }
             BodyRow::Part { id, .. } => {
                 let Some(part) = body.part(*id) else { continue };
-                let name_color = match (i == selected, part.off_word().is_some()) {
+                let plain = match (i == selected, part.off_word().is_some()) {
                     (true, _) => HIGHLIGHT,
                     (false, true) => DIM_TEXT,
                     (false, false) => TEXT_COLOR,
                 };
+                let name_color = part_color(part, plain);
                 // Long names are cut short of the hp column; the stats
                 // panel shows the full name.
                 let after_name = text_at(&clip_text(part.name(), name_w, TEXT_SIZE), name_x, base, name_color);
@@ -568,7 +569,7 @@ fn draw_loose_item(game: &Game, item: Loose, base: f32, name_w: f32, text_right:
             } else {
                 format!("{} [{}]", part.name(), worn.join(", "))
             };
-            text_at(&clip_text(&name, name_w, TEXT_SIZE), RIGHT_X + COL_R_NAME, base, ITEM_COLOR);
+            text_at(&clip_text(&name, name_w, TEXT_SIZE), RIGHT_X + COL_R_NAME, base, part_color(part, ITEM_COLOR));
             // What mulching it would give, in place of its category.
             let m = format!("{} mulch", part.spare_mulch_value());
             clip_at(&m, RIGHT_X + COL_R_MULCH, base, MULCH_COLOR);

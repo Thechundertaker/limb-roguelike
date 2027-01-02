@@ -463,7 +463,10 @@ pub(super) fn special_lines(game: &Game, pos: (i32, i32), width: f32) -> Vec<Lin
             }
         }
         Some((_, Prize::Part(p))) => {
-            out.push(Line::new(format!("Prize: {}", p.name()), ITEM_COLOR).with_right(p.category().name(), DIM_TEXT));
+            out.push(
+                Line::segs(vec![("Prize: ".into(), ITEM_COLOR), (p.name().into(), part_color(p, ITEM_COLOR))])
+                    .with_right(p.category().name(), DIM_TEXT),
+            );
             let stats: Vec<String> = p.stats().iter().map(|s| format!("{} {}", s.label, s.value)).collect();
             out.extend(wrapped_lines(&stats.join(", "), width - INDENT, TEXT_COLOR, 4).map(|l| l.indented(1)));
         }
@@ -501,6 +504,14 @@ fn at_ease_lines(a: &Actor, away: i32) -> Vec<Line> {
     let name = vec![(format!("{} ", a.glyph()), super::super::world::ALLY_COLOR), (a.name().to_string(), TEXT_COLOR)];
     let how = Line::new("Walk into him to talk.", super::super::world::ALLY_COLOR);
     vec![Line::segs(name).with_right(format!("{away} away"), DIM_TEXT), how]
+}
+
+/// "hand 3/5" for a part named "ape hand" on an ape, whose heading already
+/// says ape: the name in its element's colour, if it has one.
+pub(super) fn part_health(p: &Part, species: &str) -> Vec<(String, Color)> {
+    let health = hp_color(p.hp, p.max_hp());
+    let name = format!("{} ", short_part_name(p.name(), species));
+    vec![(name, part_color(p, health)), (hp_text(p.hp, p.max_hp()), health)]
 }
 
 /// Everything about the hovered tile, most important first.
@@ -578,16 +589,9 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
             out.extend(warn_lines(game.motion_status(a)));
             out.extend(warn_lines(game.gimmick_lines(a)));
             out.extend(enemy_gear_lines(&shown));
-            let parts: Vec<(String, Color)> = parts_in_order(b)
-                .into_iter()
-                .map(|(p, _)| {
-                    // "ape hand" reads as "hand" under a heading that already says ape.
-                    let name = p.name();
-                    let short = short_part_name(name, species_name(&shown));
-                    (format!("{short} {}", hp_text(p.hp, p.max_hp())), hp_color(p.hp, p.max_hp()))
-                })
-                .collect();
-            out.extend(wrap_items(&parts, width, 1));
+            let parts: Vec<_> =
+                parts_in_order(b).into_iter().map(|(p, _)| part_health(p, species_name(&shown))).collect();
+            out.extend(wrap_pieces(parts, width, 1));
         }
         None => {
             let t = game.known_tile(pos);
@@ -680,7 +684,7 @@ pub(super) fn hover_lines(game: &Game, hover: Option<(i32, i32)>, width: f32) ->
         let shown = items.len().min(MAX_FLOOR_ITEMS);
         for p in &items[..shown] {
             out.push(
-                Line::new(p.name(), TEXT_COLOR)
+                Line::new(p.name(), part_color(p, TEXT_COLOR))
                     .indented(1)
                     .with_right(hp_text(p.hp, p.max_hp()), hp_color(p.hp, p.max_hp())),
             );

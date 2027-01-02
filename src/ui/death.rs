@@ -2,6 +2,8 @@
 //! you, your score, the last messages, what your body looked like at the end,
 //! and the gear left where you fell.
 
+use std::ops::Range;
+
 use macroquad::prelude::*;
 
 use super::scale::{draw_text, measure_text, screen_height, screen_width};
@@ -50,7 +52,58 @@ fn gear_note(body: &Body, part: &Part) -> String {
     s
 }
 
-/// The body as an ASCII tree, one string per row, using only plain
+/// A line of the list of parts.
+struct PartLine {
+    text: String,
+    /// The bytes of `text` that name a part with an element, and its colour.
+    name: Option<(Range<usize>, Color)>,
+}
+
+impl PartLine {
+    /// `part`'s label after `prefix`.
+    fn new(prefix: String, part: &Part) -> PartLine {
+        let at = prefix.len();
+        let name = shown_element(part).map(|_| (at..at + part.name().len(), part_color(part, TEXT_COLOR)));
+        PartLine { text: prefix + &part_label(part), name }
+    }
+
+    fn plain(text: impl Into<String>) -> PartLine {
+        PartLine { text: text.into(), name: None }
+    }
+
+    /// Cut to `width`.
+    fn clipped(&self, width: f32) -> PartLine {
+        let text = clip_text(&self.text, width, LIST_SIZE).to_string();
+        let name = self.name.clone().map(|(r, c)| (r.start.min(text.len())..r.end.min(text.len()), c));
+        PartLine { text, name }
+    }
+
+    /// Draw it without its first `skip` bytes, the name in its own colour.
+    fn draw_from(&self, skip: usize, x: f32, y: f32, color: Color) {
+        let end = self.text.len();
+        let (name, name_color) = self.name.clone().unwrap_or((end..end, color));
+        let mut x = x;
+        for (range, c) in [(skip..name.start, color), (name.clone(), name_color), (name.end..end, color)] {
+            let Some(text) = self.text.get(range).filter(|t| !t.is_empty()) else { continue };
+            draw_text(text, x, y, LIST_SIZE, c);
+            x += measure_text(text, None, LIST_SIZE as u16, 1.0).width;
+        }
+    }
+}
+
+impl From<&'static str> for PartLine {
+    fn from(text: &'static str) -> PartLine {
+        PartLine::plain(text)
+    }
+}
+
+/// `diagram_lines` without the colours.
+#[cfg(test)]
+pub fn body_diagram(body: &Body) -> Vec<String> {
+    diagram_lines(body).into_iter().map(|l| l.text).collect()
+}
+
+/// The body as an ASCII tree, one line per row, using only plain
 /// characters so it renders in the default font:
 ///
 /// ```text
@@ -60,7 +113,7 @@ fn gear_note(body: &Body, part: &Part) -> String {
 ///    |  `- human hand 4/4
 ///    `- (empty slot)
 /// ```
-pub fn body_diagram(body: &Body) -> Vec<String> {
+fn diagram_lines(body: &Body) -> Vec<PartLine> {
     let rows = body.rows();
     let depth = BodyRow::depth;
     // Does the row at `i` (at depth `d`) have a later sibling, i.e. another
@@ -83,27 +136,27 @@ pub fn body_diagram(body: &Body) -> Vec<String> {
         if d > 0 {
             line.push_str(if has_next_sibling(i, d) { "+- " } else { "`- " });
         }
-        match row {
+        out.push(match row {
             BodyRow::Part { id, .. } => match body.part(*id) {
                 Some(p) => {
-                    line.push_str(&part_label(p));
-                    line.push_str(&gear_note(body, p));
+                    let mut line = PartLine::new(line, p);
+                    line.text.push_str(&gear_note(body, p));
+                    line
                 }
-                None => line.push_str("(missing part)"),
+                None => PartLine::plain(line + "(missing part)"),
             },
-            BodyRow::EmptySlot { holder, slot, .. } => line.push_str(&body.empty_slot_label(*holder, *slot)),
-        }
-        out.push(line);
+            BodyRow::EmptySlot { holder, slot, .. } => PartLine::plain(line + &body.empty_slot_label(*holder, *slot)),
+        });
     }
     out
 }
 
 /// Cut `lines` to at most `max` entries, ending with "..." if anything was
 /// dropped.
-fn fit_lines(mut lines: Vec<String>, max: usize) -> Vec<String> {
+fn fit_lines<T: From<&'static str>>(mut lines: Vec<T>, max: usize) -> Vec<T> {
     if lines.len() > max {
         lines.truncate(max.saturating_sub(1));
-        lines.push("...".to_string());
+        lines.push("...".into());
     }
     lines
 }
@@ -129,16 +182,15 @@ fn tree_line_width(line: &str) -> f32 {
 }
 
 /// Draw a diagram line with the tree prefix on a fixed grid.
-fn draw_tree_line(line: &str, x: f32, y: f32) {
-    let split = prefix_len(line);
-    for (i, ch) in line[..split].chars().enumerate() {
+fn draw_tree_line(line: &PartLine, x: f32, y: f32) {
+    let split = prefix_len(&line.text);
+    for (i, ch) in line.text[..split].chars().enumerate() {
         if ch != ' ' {
             draw_text(ch.to_string(), x + i as f32 * TREE_CHAR_W, y, LIST_SIZE, DIM_TEXT);
         }
     }
-    let label = &line[split..];
-    let color = if label.starts_with('(') { DIM_TEXT } else { TEXT_COLOR };
-    draw_text(label, x + split as f32 * TREE_CHAR_W, y, LIST_SIZE, color);
+    let color = if line.text[split..].starts_with('(') { DIM_TEXT } else { TEXT_COLOR };
+    line.draw_from(split, x + split as f32 * TREE_CHAR_W, y, color);
 }
 
 /// The run's numbers on one line, the floor reached first.
@@ -194,10 +246,11 @@ pub fn draw_last_screen(game: &Game) {
 
     let body = &game.player().body;
     let (title, lines, tree) = if !body.parts.is_empty() {
-        ("Your body at the end", body_diagram(body), true)
+        ("Your body at the end", diagram_lines(body), true)
     } else {
-        let left: Vec<String> = game.items_at(game.player().pos).into_iter().map(part_label).collect();
-        let lines = if left.is_empty() { vec!["(nothing)".to_string()] } else { left };
+        let left = game.items_at(game.player().pos).into_iter();
+        let left: Vec<PartLine> = left.map(|p| PartLine::new(String::new(), p)).collect();
+        let lines = if left.is_empty() { vec!["(nothing)".into()] } else { left };
         ("What was left of you", lines, false)
     };
     draw_centered_at(title, cx, y, TEXT_SIZE, ITEM_COLOR);
@@ -220,14 +273,15 @@ pub fn draw_last_screen(game: &Game) {
     let lines = fit_lines(lines, max_lines);
     let block_w = lines
         .iter()
-        .map(|l| if tree { tree_line_width(l) } else { measure_text(l, None, LIST_SIZE as u16, 1.0).width })
+        .map(|l| if tree { tree_line_width(&l.text) } else { measure_text(&l.text, None, LIST_SIZE as u16, 1.0).width })
         .fold(0.0, f32::max);
     let x = (cx - block_w / 2.0).max(16.0);
     for l in &lines {
+        let l = l.clipped(cx + col_w / 2.0 - x);
         if tree {
-            draw_tree_line(&clip_text(l, cx + col_w / 2.0 - x, LIST_SIZE), x, y);
+            draw_tree_line(&l, x, y);
         } else {
-            draw_text(clip_text(l, cx + col_w / 2.0 - x, LIST_SIZE), x, y, LIST_SIZE, TEXT_COLOR);
+            l.draw_from(0, x, y, TEXT_COLOR);
         }
         y += LIST_LINE_H;
     }
@@ -299,6 +353,18 @@ mod tests {
         let idx = lines.iter().rposition(|l| l.starts_with("   +- ") || l.starts_with("   `- ")).unwrap();
         assert!(lines[idx].starts_with("   `- "), "{lines:#?}");
         assert!(lines[idx + 1..].iter().all(|l| l.starts_with("      ")), "{lines:#?}");
+    }
+
+    #[test]
+    fn diagram_colours_only_the_name_of_a_part_with_an_element() {
+        let mut ids = IdGen::default();
+        let mut body = human(&mut ids);
+        let torso = body.parts.iter_mut().find(|p| p.name() == "human torso").unwrap();
+        torso.def = crate::body::elemented(torso.def, crate::element::Element::Fire);
+        let lines = diagram_lines(&body);
+        assert!(lines[0].name.is_none());
+        let (range, color) = lines[1].name.clone().unwrap();
+        assert_eq!((&lines[1].text[range], color), ("human torso", FIRE_COLOR));
     }
 
     #[test]

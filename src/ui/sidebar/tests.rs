@@ -248,3 +248,14 @@ fn words_wrap_at_the_width() {
     assert_eq!(wrap_words("a extraordinarily b", 5.0, w), vec!["a", "extraordinarily", "b"]);
     assert!(wrap_words("", 5.0, w).is_empty());
 }
+
+#[test]
+fn a_hovered_creatures_part_names_its_element_by_colour_and_keeps_its_health_colour() {
+    use crate::body::{elemented, LimbPos, Part, RAT_HEAD};
+    let mut head = Part::new(1, &RAT_HEAD, LimbPos::Upper);
+    let health = hp_color(head.hp, head.max_hp());
+    let hp = hp_text(head.hp, head.max_hp());
+    assert_eq!(part_health(&head, "rat"), [("head ".to_string(), health), (hp.clone(), health)]);
+    head.def = elemented(&RAT_HEAD, crate::element::Element::Fire);
+    assert_eq!(part_health(&head, "rat"), [("head ".to_string(), FIRE_COLOR), (hp, health)]);
+}

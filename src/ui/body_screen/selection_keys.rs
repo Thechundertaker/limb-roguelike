@@ -212,7 +212,7 @@ pub(super) fn selection_name(body: &Body, row: &BodyRow) -> Chunk {
         }
         BodyRow::Part { id, .. } => {
             let Some(part) = body.part(*id) else { return Vec::new() };
-            let mut out = vec![piece(part.name(), ITEM_COLOR)];
+            let mut out = vec![piece(part.name(), part_color(part, ITEM_COLOR))];
             if let Some(off) = part.off_word() {
                 out.push(piece(format!(", {off}"), ENEMY_COLOR));
             }

@@ -50,6 +50,7 @@ use crate::element::Element;
 use crate::game::Action;
 use crate::items::Gear;
 use crate::touch;
+use element_ui::{part_color, shown_element};
 
 /// Base tile size at zoom 1.0. The map is drawn at `zoom` times this.
 pub const CELL_W: f32 = 16.0;

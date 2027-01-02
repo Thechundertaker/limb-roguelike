@@ -149,7 +149,7 @@ impl Entry {
     /// The colour of its name in the list.
     fn color(self) -> Color {
         match self {
-            Entry::Part(_) => ITEM_COLOR,
+            Entry::Part(d) => d.element.map_or(ITEM_COLOR, element_color),
             Entry::Status(k) if k.harmful() => ENEMY_COLOR,
             Entry::Status(_) => BOON_COLOR,
             Entry::Element(e) => element_color(e),

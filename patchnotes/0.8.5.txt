@@ -1,0 +1,8 @@
+PATCH 0.8.5
+===========
+
+Changed
+-------
+
+- Body parts with an element now have their name in that element's colour: on the body screen, in the sidebar, in the close-up of a creature, when you aim at a part, when you compare, graft or evolve parts, in the encyclopedia and on the last screen of a run. A disabled part shows a darker shade. Parts without an element look as before.
+- When you aim at a part, an orange letter and orange numbers mark one that carries an attack, and red ones a creature's last head. The name shows the element.

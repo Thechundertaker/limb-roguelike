@@ -5,7 +5,8 @@
 
 use macroquad::prelude::Color;
 
-use crate::body::{AttackDef, Category, DamageType, LimbPos, Part, PartDef, BLANK};
+use crate::body::{elemented, AttackDef, Category, DamageType, LimbPos, Part, PartDef, BLANK, HUMAN_ARM};
+use crate::creatures::alien_parts::SAUCER_HULL;
 use crate::element::{Affinity, Element};
 use crate::ui::element_ui::*;
 use crate::ui::{element_color, MULCH_COLOR, STAIRS_OPEN, STAIRS_SEALED, TEXT_COLOR};
@@ -195,4 +196,27 @@ fn element_colours_stand_apart() {
             assert!(dist(c, element_color(*f)) > 0.25, "{e:?} too close to {f:?}");
         }
     }
+}
+
+#[test]
+fn a_parts_name_has_the_colour_of_its_element() {
+    let mut part = Part::new(1, &HUMAN_ARM, LimbPos::Upper);
+    assert_eq!(part_color(&part, TEXT_COLOR), TEXT_COLOR);
+    for e in Element::ALL {
+        part.def = elemented(&HUMAN_ARM, e);
+        assert_eq!(part_color(&part, TEXT_COLOR), element_color(e), "{e:?}");
+    }
+    // Disabled: still its own hue, but darker.
+    part.disabled = true;
+    let (off, on) = (part_color(&part, TEXT_COLOR), element_color(Element::Lightning));
+    assert!(off.r < on.r && off.g < on.g && off.b < on.b, "{off:?}");
+    part.def = &HUMAN_ARM;
+    assert_eq!(part_color(&part, TEXT_COLOR), TEXT_COLOR);
+}
+
+#[test]
+fn a_part_that_cant_be_read_keeps_its_element_to_itself() {
+    let part = Part::new(1, elemented(&SAUCER_HULL, Element::Fire), LimbPos::Upper);
+    assert!(!part.is_readable());
+    assert_eq!((shown_element(&part), part_color(&part, TEXT_COLOR)), (None, TEXT_COLOR));
 }

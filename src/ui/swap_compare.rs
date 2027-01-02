@@ -143,8 +143,8 @@ struct Row {
 /// Everything the comparison shows.
 pub struct SwapView {
     title: String,
-    old_name: String,
-    new_name: String,
+    old_name: Chunk,
+    new_name: Chunk,
     rows: Vec<Row>,
     /// Why the swap would be refused, if it would.
     pub refused: Option<&'static str>,
@@ -242,8 +242,8 @@ impl SwapView {
         let slot_goes = after.as_ref().is_some_and(|b| b.part(new.id).is_none());
         SwapView {
             title,
-            old_name: old.name().to_string(),
-            new_name: new.name().to_string(),
+            old_name: plain(old.name(), part_color(old, ITEM_COLOR)),
+            new_name: plain(new.name(), part_color(new, ITEM_COLOR)),
             rows,
             refused,
             falls_off,
@@ -354,8 +354,8 @@ pub fn draw(view: &SwapView) {
     let base = |row: usize| p.y + PAD + row as f32 * ROW_H + ROW_H * 0.75;
 
     draw_text(clip_text(&view.title, p.w - 2.0 * PAD, TEXT_SIZE), label_x, base(0), TEXT_SIZE, HIGHLIGHT);
-    draw_chunk(&plain(view.old_name.clone(), ITEM_COLOR), old_x, base(1), col_w);
-    draw_chunk(&plain(view.new_name.clone(), ITEM_COLOR), new_x, base(1), col_w);
+    draw_chunk(&view.old_name, old_x, base(1), col_w);
+    draw_chunk(&view.new_name, new_x, base(1), col_w);
     let line_y = p.y + PAD + 2.0 * ROW_H + 2.0;
     draw_line(label_x, line_y, p.x + p.w - PAD, line_y, 1.0, BORDER_FAINT);
 
